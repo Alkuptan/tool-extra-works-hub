@@ -27,6 +27,13 @@ import { listAllPmOptions } from "@/features/project-managers/queries";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
+// Pixel widths, in column order: Case, Unit, Client, Scope, Status, Schedule,
+// PM, Value, Progress, Delayed days, Max planned, Max contractual, Backlog,
+// Invoiced. Sized for the longest usual value of each (e.g. "Behind schedule",
+// "27 Sept 2026", "12,345,678").
+const COLUMN_WIDTHS = [128, 120, 180, 180, 120, 144, 160, 112, 88, 104, 120, 132, 112, 116];
+const TOTAL_WIDTH = COLUMN_WIDTHS.reduce((sum, width) => sum + width, 0);
+
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
@@ -105,10 +112,18 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
         <Badge variant="secondary">{total.toLocaleString("en-GB")} cases</Badge>
       </PageHeader>
       <CaseFilters pms={pms} />
-      <Table>
+      {/* Fixed column widths: the layout no longer jumps with each page's data.
+          Long text is cut with "…" and shown whole on hover; the case column
+          stays in view while the table scrolls sideways. */}
+      <Table className="table-fixed" style={{ minWidth: `${TOTAL_WIDTH}px` }}>
+        <colgroup>
+          {COLUMN_WIDTHS.map((width, index) => (
+            <col key={index} style={{ width: `${width}px` }} />
+          ))}
+        </colgroup>
         <TableHeader>
           <TableRow>
-            <TableHead>Case</TableHead>
+            <TableHead className="sticky left-0 z-10 bg-background">Case</TableHead>
             <TableHead>Unit</TableHead>
             <TableHead>Client</TableHead>
             <TableHead>Scope</TableHead>
@@ -134,11 +149,11 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
           ) : (
             rows.map((c) => (
               <TableRow key={c.id}>
-                <TableCell>
+                <TableCell className="sticky left-0 z-10 bg-background">
                   <Link href={`/cases/${c.id}`} className="font-medium hover:underline">
                     {c.case_ref}
                   </Link>
-                  <div className="text-xs text-muted-foreground">
+                  <div className="truncate text-xs text-muted-foreground">
                     {c.category === "fees"
                       ? `Fees · ${c.fee_type ? FEE_TYPE_LABELS[c.fee_type] : ""}`
                       : c.stream
@@ -149,25 +164,32 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
                       : ""}
                   </div>
                 </TableCell>
-                <TableCell>{c.unit_code ?? "—"}</TableCell>
-                <TableCell className="max-w-44 truncate" title={c.client_name ?? ""}>
+                <TableCell className="truncate" title={c.unit_code ?? ""}>
+                  {c.unit_code ?? "—"}
+                </TableCell>
+                <TableCell className="truncate" title={c.client_name ?? ""}>
                   {c.client_name ?? "—"}
                 </TableCell>
-                <TableCell className="max-w-48 truncate" title={c.scope_of_work ?? c.service ?? ""}>
+                <TableCell className="truncate" title={c.scope_of_work ?? c.service ?? ""}>
                   {c.scope_of_work ?? c.service ?? "—"}
                 </TableCell>
                 <TableCell>
                   <StatusBadge status={c.status} />
                   {c.value_changed_flag ? (
-                    <div className="text-xs text-destructive">value changed in import</div>
+                    <div
+                      className="truncate text-xs text-destructive"
+                      title="value changed in import"
+                    >
+                      value changed in import
+                    </div>
                   ) : null}
                 </TableCell>
-                <TableCell className="whitespace-nowrap">
+                <TableCell className="truncate">
                   {c.contractual_index
                     ? (SCHEDULE_INDEX_LABELS[c.contractual_index] ?? c.contractual_index)
                     : "—"}
                 </TableCell>
-                <TableCell className="max-w-40 truncate" title={c.pm_names ?? ""}>
+                <TableCell className="truncate" title={c.pm_names ?? ""}>
                   {c.pm_names ?? "—"}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">
