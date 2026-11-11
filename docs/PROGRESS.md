@@ -207,4 +207,8 @@ cloud (164/164), deploy run green.
 - Checked: `dashboard.test.sql` 18/18 and 164 earlier; 78 unit tests; e2e;
   build; the browser as admin.
 
-**Next:** push 0014, publish, `pnpm load-dashboard` for the cloud.
+**Live** the same day: 0014 pushed, history loaded to the cloud (a second run
+added nothing), all seven SQL test files pass against the cloud (182/182),
+deploy run green.
+
+**Next:** roadmap item 7, welcome and handover emails.
