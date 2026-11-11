@@ -160,4 +160,7 @@ cloud (105/105), deploy run green.
 - Checked: `bd_status.test.sql` 21/21, the other SQL files 105/105,
   `pnpm verify` 60 tests, the browser as admin. Data notes in plan 004.
 
-**Next:** push 0011 and publish.
+**Live** the same day: 0011 pushed, all four SQL test files pass against the
+cloud (126/126), deploy run green.
+
+**Next:** roadmap item 4, finance deferred and comparison.
