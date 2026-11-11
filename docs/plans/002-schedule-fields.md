@@ -12,9 +12,6 @@ them, with these deliberate differences (owner to confirm):
 - **Open agreement days**: the sheet's `NETWORKDAYS.INTL(..., "0011000",
 Holidays!A1:A6)` takes Wednesday + Thursday as the weekend and reads only 6
   of the 19 holidays. The tool uses Friday + Saturday and every listed holiday.
-- **Duration** is computed as column Y does (agreement period for the
-  quotation, else a default per scope, never above the contractual duration);
-  the stored `duration_days` is used only when that cannot be computed.
 - Where the sheet would show an error (no POC yet, no handover date on a unit
   that is not handed over), the tool treats POC as 0 and uses today + 30.
 - Unassigned is treated as Not Started.
@@ -39,10 +36,14 @@ values in the sheet's Duration column.
 - `holidays` (date, name) with RLS: everyone signed in reads; admin inserts,
   updates, deletes. Pre-filled with the 19 dates of the sheet's Holidays tab.
 - `working_days(from, to)`: Friday/Saturday and holidays off.
-- `unit_invoices_over_1m(unit_code)`: security definer, returns only a
-  boolean, so a PM's "updates by" does not depend on cases they cannot see.
-- `case_schedule` view (security_invoker), one row per case, `today` in
-  Cairo time. `case_overview` re-created with its columns appended.
+- `units_over_1m()`: security definer, returns only (finance system, unit)
+  pairs over 1M incl. VAT, so a PM's "updates by" does not depend on cases they
+  cannot see.
+- `case_overview` re-created with the schedule columns, computed per case;
+  `case_schedule` is a thin view over it. Select policies ask "sees all cases"
+  once per query (DECISIONS 0011).
+- `cases.planned_start_set` / `planned_finish_set`: dates set by hand, admin
+  only, with a note in the change history.
 
 ## Screens
 
