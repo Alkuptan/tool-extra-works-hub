@@ -125,5 +125,7 @@ PMs and link each login to their PM record.
   view now computes per case and the access check runs once per query
   (DECISIONS 0011).
 
-**Next:** push migration 0009 to the cloud, load `schedule_overrides.csv`
-there, deploy.
+**Live** the same day: 0009 pushed, the 85 typed dates loaded (no other rows
+added), both SQL test files pass against the cloud (75/75), deploy run green.
+
+**Next:** roadmap item 2, date change requests.
