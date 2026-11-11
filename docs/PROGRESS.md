@@ -190,4 +190,7 @@ cloud (143/143), deploy run green. The owner uploads the two files live.
 - Checked: `targets.test.sql` 21/21 and every other SQL file (164 in all),
   71 unit tests, e2e, build, the full flow in the browser as admin and PM.
 
-**Next:** push 0013 and publish.
+**Live** the same day: 0013 pushed, all six SQL test files pass against the
+cloud (164/164), deploy run green.
+
+**Next:** roadmap item 6, management dashboard.
