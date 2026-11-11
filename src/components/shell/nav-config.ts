@@ -1,7 +1,9 @@
 import {
+  BarChart3,
   Briefcase,
   Building2,
   CalendarDays,
+  CalendarRange,
   Target,
   ClipboardList,
   HardHat,
@@ -41,6 +43,7 @@ export type NavCounts = Partial<Record<NonNullable<NavItem["countKey"]>, number>
 // "member" is the read-only Viewer role (management team).
 export const NAV_ITEMS: NavItem[] = [
   { href: "/my-cases", label: "My cases", icon: ClipboardList, roles: ["project_manager"] },
+  { href: "/dashboard", label: "Dashboard", icon: BarChart3, roles: ["admin", "member"] },
   { href: "/cases", label: "All cases", icon: Briefcase, roles: ["admin", "member"] },
   { href: "/assignments", label: "Assignments", icon: UserPlus, roles: ["admin"] },
   {
@@ -51,6 +54,7 @@ export const NAV_ITEMS: NavItem[] = [
     countKey: "waitingRequests",
   },
   { href: "/targets", label: "Targets", icon: Target, roles: ["admin", "member"] },
+  { href: "/monthly-figures", label: "Monthly figures", icon: CalendarRange, roles: ["admin"] },
   { href: "/import", label: "Import", icon: Upload, roles: ["admin"] },
   {
     href: "/finance",

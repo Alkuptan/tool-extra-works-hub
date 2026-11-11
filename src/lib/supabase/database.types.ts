@@ -346,6 +346,91 @@ export type Database = {
           },
         ];
       };
+      case_log: {
+        Row: {
+          case_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          kind: string;
+          logged_on: string;
+          note: string | null;
+          pm_id: string | null;
+          removed_at: string | null;
+          source: string;
+          unit_code: string;
+        };
+        Insert: {
+          case_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          kind: string;
+          logged_on: string;
+          note?: string | null;
+          pm_id?: string | null;
+          removed_at?: string | null;
+          source?: string;
+          unit_code: string;
+        };
+        Update: {
+          case_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          kind?: string;
+          logged_on?: string;
+          note?: string | null;
+          pm_id?: string | null;
+          removed_at?: string | null;
+          source?: string;
+          unit_code?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "case_log_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_log_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_log_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_log_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_log_pm_id_fkey";
+            columns: ["pm_id"];
+            isOneToOne: false;
+            referencedRelation: "pm_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_log_pm_id_fkey";
+            columns: ["pm_id"];
+            isOneToOne: false;
+            referencedRelation: "project_managers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       case_requests: {
         Row: {
           approved_finish: string | null;
@@ -962,6 +1047,143 @@ export type Database = {
           {
             foreignKeyName: "import_batches_uploaded_by_fkey";
             columns: ["uploaded_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      monthly_finance: {
+        Row: {
+          deferred: number | null;
+          month: string;
+          revenue: number | null;
+          revenue_target: number | null;
+          stream: Database["public"]["Enums"]["ew_stream"];
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          deferred?: number | null;
+          month: string;
+          revenue?: number | null;
+          revenue_target?: number | null;
+          stream: Database["public"]["Enums"]["ew_stream"];
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          deferred?: number | null;
+          month?: string;
+          revenue?: number | null;
+          revenue_target?: number | null;
+          stream?: Database["public"]["Enums"]["ew_stream"];
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "monthly_finance_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      monthly_gross_profit: {
+        Row: {
+          cogs: number;
+          month: string;
+          revenue: number;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          cogs: number;
+          month: string;
+          revenue: number;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          cogs?: number;
+          month?: string;
+          revenue?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "monthly_gross_profit_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      monthly_product_counts: {
+        Row: {
+          month: string;
+          paid: number;
+          product: string;
+          studied: number;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          month: string;
+          paid?: number;
+          product: string;
+          studied?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          month?: string;
+          paid?: number;
+          product?: string;
+          studied?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "monthly_product_counts_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      monthly_sales_targets: {
+        Row: {
+          month: string;
+          sales_target: number;
+          stream: Database["public"]["Enums"]["ew_stream"];
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          month: string;
+          sales_target: number;
+          stream: Database["public"]["Enums"]["ew_stream"];
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          month?: string;
+          sales_target?: number;
+          stream?: Database["public"]["Enums"]["ew_stream"];
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "monthly_sales_targets_updated_by_fkey";
+            columns: ["updated_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
@@ -1806,6 +2028,18 @@ export type Database = {
         Returns: Database["public"]["Enums"]["app_role"];
       };
       current_pm_id: { Args: never; Returns: string };
+      dashboard: {
+        Args: {
+          p_contractor: string;
+          p_month: number;
+          p_pm: string;
+          p_product: string;
+          p_stream: Database["public"]["Enums"]["ew_stream"];
+          p_year: number;
+          p_zone: string;
+        };
+        Returns: Json;
+      };
       decide_case_request: {
         Args: {
           p_approve: boolean;
@@ -1854,6 +2088,15 @@ export type Database = {
       is_admin: { Args: never; Returns: boolean };
       issue_targets: { Args: { p_month: string }; Returns: undefined };
       jsonb_drop_blanks: { Args: { p: Json }; Returns: Json };
+      log_case_entry: {
+        Args: {
+          p_case_id: string;
+          p_kind: string;
+          p_note: string;
+          p_on: string;
+        };
+        Returns: string;
+      };
       map_sheet_status: {
         Args: {
           p_class: string;
@@ -1886,6 +2129,10 @@ export type Database = {
         Args: { p_case_id: string; p_poc: number; p_reason?: string };
         Returns: number;
       };
+      remove_case_log_entry: {
+        Args: { p_id: string; p_note: string };
+        Returns: undefined;
+      };
       request_case_change: {
         Args: {
           p_case_id: string;
@@ -1916,6 +2163,7 @@ export type Database = {
       schedule_today: { Args: never; Returns: string };
       seed_agreements: { Args: { p_rows: Json }; Returns: number };
       seed_assignments: { Args: { p_rows: Json }; Returns: number };
+      seed_case_log: { Args: { p_rows: Json }; Returns: number };
       seed_cases: { Args: { p_rows: Json }; Returns: number };
       seed_poc: { Args: { p_rows: Json }; Returns: number };
       seed_project_managers: { Args: { p_rows: Json }; Returns: number };

@@ -51,6 +51,9 @@ import { listActivePmOptions } from "@/features/project-managers/queries";
 import { CaseRequestsCard } from "@/features/requests/components/case-requests-card";
 import { getHoldTotals, listCaseHolds, listCaseRequests } from "@/features/requests/queries";
 import { canSeeFinance, getCaseFinance } from "@/features/finance/queries";
+import { LogForm, RemoveLogEntry } from "@/features/case-log/components/log-form";
+import { listUnitLog } from "@/features/case-log/queries";
+import { LOG_KINDS } from "@/features/case-log/schema";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -101,6 +104,11 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
     user.role !== "project_manager" && (await canSeeFinance())
       ? await getCaseFinance(c.finance_system ?? "", c.invoice_id, c.quotation_id)
       : undefined;
+
+  const unitLog = c.unit_code ? await listUnitLog(c.unit_code) : [];
+  const cairoToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(
+    new Date(),
+  );
 
   const isWorks = c.category === "works";
   const closed = c.record_class === "historic" || c.status === "cancelled" || c.status === "void";
@@ -348,6 +356,53 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
               </dl>
             </CardContent>
           ) : null}
+        </Card>
+      ) : null}
+
+      {c.unit_code ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Updates and feedback</CardTitle>
+            <CardDescription>
+              Schedule updates sent to the client, baselines, appreciations and escalations for unit{" "}
+              {c.unit_code}. They feed the dashboard.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            {admin || holds ? <LogForm caseId={id} today={cairoToday} /> : null}
+            {unitLog.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Nothing recorded yet.</p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead>What</TableHead>
+                    <TableHead>PM</TableHead>
+                    <TableHead>Note</TableHead>
+                    {admin ? <TableHead className="w-24" /> : null}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {unitLog.slice(0, 50).map((e) => (
+                    <TableRow key={e.id}>
+                      <TableCell className="whitespace-nowrap">{formatDate(e.logged_on)}</TableCell>
+                      <TableCell>{LOG_KINDS[e.kind as keyof typeof LOG_KINDS] ?? e.kind}</TableCell>
+                      <TableCell>{e.pm?.name ?? "—"}</TableCell>
+                      <TableCell className="max-w-72 whitespace-normal">
+                        {e.note ?? (e.source === "history" ? "From the planning dashboard" : "—")}
+                      </TableCell>
+                      {admin ? (
+                        <TableCell>
+                          <RemoveLogEntry id={e.id} />
+                        </TableCell>
+                      ) : null}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
         </Card>
       ) : null}
 

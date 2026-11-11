@@ -75,6 +75,10 @@ Employees only. Three roles.
 | Enter the monthly revenue requirement; generate, override and issue targets |        yes         |           no           |                no                |
 | See monthly targets                                                         |        all         | own cases, once issued |               all                |
 | See the requirement, the gap and actual revenue                             |        yes         |           no           |  only if finance is switched on  |
+| See the management dashboard (counts, values, sales)                        |        yes         |           no           |               yes                |
+| See dashboard finance tiles (revenue, deferred, COGS, gross profit)         |        yes         |           no           |  only if finance is switched on  |
+| Enter the monthly figures                                                   |        yes         |           no           |                no                |
+| Record an update sent, appreciation or escalation                           |        all         |       own cases        |                no                |
 | See date change requests and their outcome                                  |        all         |       own cases        |               all                |
 
 ¹ "Own cases" = cases where the signed-in person has a **current** assignment.
@@ -371,6 +375,52 @@ Excluded: Hold, VOID, Cancelled, Completed, Fees, historic cases.
 PMs see their own cases' issued targets (% and EGP) on My cases, with their
 month total; never other PMs' targets, the requirement or the gap.
 
+### 12. Monthly figures (roadmap item 6)
+
+Typed by the admin once a month, per year and month:
+
+- **Revenue** and **revenue target**, per stream (After / Before Delivery),
+  before VAT.
+- **Sales target** per stream. Actual **sales** are not typed: they are the
+  register's invoices dated that month, before VAT, per stream.
+- **Deferred revenue** (one figure for the month).
+- **Revenue** and **COGS** for gross profit (gross profit = revenue − COGS).
+- **Studied** and **paid** counts per product (studied-to-paid ratio).
+
+### 13. Case log: updates and feedback (roadmap item 6)
+
+Entries kept against a unit (and the case they were recorded from), each with
+a type, a date, the PM, and an optional note:
+
+- **Baseline** and **Update sent** — the schedule baseline and the updates
+  sent to the client ("updates sent" on the dashboard).
+- **Appreciation** and **Escalation** — client feedback about the PM.
+- Recorded from the case page by an admin, or by the PM on their own case.
+  Never edited; an admin may remove a wrong entry (it stays in the change
+  history).
+- The history from the Planning Dashboard workbook is loaded once.
+
+### 14. Management dashboard (roadmap item 6)
+
+Two pages, **After Delivery** and **Before Delivery**, for admins and
+viewers, replacing the two extra-works pages of `EW Dashboard.pbix`.
+
+- **Filters**: year and month (of the invoice date), zone, product (the scope
+  of work), contractor, PM. Every tile and breakdown follows them.
+- **Counts** by status and by schedule (the contractual schedule index for
+  After Delivery, the Before Delivery status for Before Delivery).
+- **Values**: invoice value, agreement value, active work volume (backlog of
+  open cases), all before VAT except agreement value (incl. tax, as in the
+  agreement report).
+- **Breakdowns** by zone, product, contractor and PM: cases, invoice value,
+  active work volume.
+- **By month for the chosen year**: sales against target, revenue against
+  target, deferred revenue, gross profit, updates sent, appreciations and
+  escalations, studied against paid by product.
+- Finance tiles (revenue, deferred, COGS, gross profit) follow the finance
+  switch; everything else is visible to viewers.
+- Charts are drawn by the tool itself (no chart library).
+
 ## Imports (v1)
 
 The admin drops a downloaded iGouna file on the Import screen, sees a preview
@@ -466,7 +516,6 @@ client names and money: **never commit them to git** (the folder is in
 
 Each of these is a later feature in `brief/ROADMAP.md` or a dev-team item.
 
-- Management dashboard and monthly figures
 - Welcome and handover emails; the newsletter module
 - Imports of the Sales, Client Relations and Readiness workbooks
 - Any connection to iGouna, SharePoint or other company systems

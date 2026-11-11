@@ -194,3 +194,17 @@ cloud (143/143), deploy run green. The owner uploads the two files live.
 cloud (164/164), deploy run green.
 
 **Next:** roadmap item 6, management dashboard.
+
+## 2026-11-12 — management dashboard (roadmap item 6)
+
+- Dashboard with After / Before Delivery pages for admins and viewers: counts
+  by status and schedule, invoice / agreement value, active work volume,
+  breakdowns by zone, product, contractor and PM, and month-by-month sales,
+  revenue, deferred, gross profit, updates sent, appreciations / escalations,
+  studied vs paid. Filters by year, month, zone, product, contractor, PM.
+- Monthly figures screen for the admin; Updates and feedback log on cases.
+- History loaded from the current Planning Dashboard workbook (2023–2026).
+- Checked: `dashboard.test.sql` 18/18 and 164 earlier; 78 unit tests; e2e;
+  build; the browser as admin.
+
+**Next:** push 0014, publish, `pnpm load-dashboard` for the cloud.

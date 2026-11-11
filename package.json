@@ -27,7 +27,9 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv ./cloudflare-env.d.ts",
     "prepare": "husky",
     "load-data": "dotenv -e .env.production.local -- tsx scripts/load-initial-data.ts",
-    "load-data:local": "dotenv -e .env.local -- tsx scripts/load-initial-data.ts"
+    "load-data:local": "dotenv -e .env.local -- tsx scripts/load-initial-data.ts",
+    "load-dashboard": "dotenv -e .env.production.local -- tsx scripts/load-dashboard-history.ts",
+    "load-dashboard:local": "dotenv -e .env.local -- tsx scripts/load-dashboard-history.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

@@ -83,6 +83,13 @@ passes those through `orNull()`; do the same rather than sending "".
 first showed 504 of 602 invoices. Read in pages with `.range()` when a list
 can pass 1,000 (see `listFinanceComparison`).
 
+### SheetJS counts columns from the first used one
+
+`sheet_to_json(ws, { header: 1 })` starts each row at the sheet's first used
+column, so on a tab that starts at column B, index 0 is B. The Planning
+Dashboard loader read every block one column off until it forced `range` to
+start at A (`rows()` in `scripts/load-dashboard-history.ts`).
+
 ## Graduation triggers
 
 <!-- Requests the scope guard blocked (RULES.md). Each becomes an agenda item
