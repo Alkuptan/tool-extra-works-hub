@@ -34,9 +34,15 @@ export function CaseEditForm({
   const [isPending, startTransition] = useTransition();
 
   // A PM may keep the present status even when it is one only an admin can set.
-  const options = isAdmin
-    ? STATUS_ORDER
-    : STATUS_ORDER.filter((s) => PM_STATUSES.includes(s) || s === status);
+  // Hold is entered and left only through a request (0010), so on Hold the
+  // status is fixed here, and elsewhere Hold is not offered.
+  const options =
+    status === "hold"
+      ? (["hold"] as CaseStatus[])
+      : (isAdmin
+          ? STATUS_ORDER
+          : STATUS_ORDER.filter((s) => PM_STATUSES.includes(s) || s === status)
+        ).filter((s) => s !== "hold");
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -66,6 +72,9 @@ export function CaseEditForm({
             </option>
           ))}
         </NativeSelect>
+        <p className="text-xs text-muted-foreground">
+          To put the case on Hold or resume it, use Finish date and hold below.
+        </p>
       </div>
       {form.status === "hold" ? (
         <div className="flex flex-col gap-2">

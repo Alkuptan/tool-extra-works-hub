@@ -47,6 +47,8 @@ import {
 } from "@/features/cases/queries";
 import { ADMIN_FIELDS, type AdminField } from "@/features/cases/schema";
 import { listActivePmOptions } from "@/features/project-managers/queries";
+import { CaseRequestsCard } from "@/features/requests/components/case-requests-card";
+import { getHoldTotals, listCaseHolds, listCaseRequests } from "@/features/requests/queries";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -68,7 +70,18 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   if (!c || !c.id || !c.status) notFound();
 
   const admin = isAdmin(user);
-  const [holds, agreements, assignments, pocHistory, margin, changes, pms] = await Promise.all([
+  const [
+    holds,
+    agreements,
+    assignments,
+    pocHistory,
+    margin,
+    changes,
+    pms,
+    requests,
+    holdRecords,
+    holdTotals,
+  ] = await Promise.all([
     holdsCase(id),
     listAgreements(id),
     listAssignments(id),
@@ -76,6 +89,9 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
     canSeeMargin(user) ? getCaseMargin(id) : Promise.resolve(null),
     admin ? listChanges(id) : Promise.resolve([]),
     canAssign(user) ? listActivePmOptions() : Promise.resolve([]),
+    listCaseRequests(id),
+    listCaseHolds(id),
+    getHoldTotals(id),
   ]);
 
   const isWorks = c.category === "works";
@@ -263,6 +279,19 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
           </dl>
         </CardContent>
       </Card>
+
+      {isWorks ? (
+        <CaseRequestsCard
+          caseId={id}
+          status={c.status}
+          requests={requests}
+          holds={holdRecords}
+          totals={holdTotals}
+          userId={user.id}
+          canAsk={!admin && holds && !closed && c.status !== "completed" && c.status !== "fees"}
+          isAdmin={admin}
+        />
+      ) : null}
 
       {mayRecord ? (
         <Card>

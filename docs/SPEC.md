@@ -49,21 +49,27 @@ matches from both systems.
 
 Employees only. Three roles.
 
-| Capability                                            |       Admin        | Project manager | Viewer |
-| ----------------------------------------------------- | :----------------: | :-------------: | :----: |
-| Upload iGouna reports                                 |        yes         |       no        |   no   |
-| See cases                                             |        all         | own cases only¹ |  all   |
-| See invoice value and agreement value                 |        yes         |    own cases    |  yes   |
-| See margin and dry cost                               |        yes         |     **no**      |   no   |
-| Assign / reassign PMs, bulk handover                  |        yes         |       no        |   no   |
-| Enter current cumulative POC                          |        all         |    own cases    |   no   |
-| Enter a POC lower than the last one                   | yes, with a reason |       no        |   no   |
-| Edit status, notes, hold reason                       |        all         |    own cases    |   no   |
-| Change an imported figure (invoice value and similar) | yes, note required |       no        |   no   |
-| Change a unit's dates by hand                         | yes, note required |       no        |   no   |
-| Manage users, the PM list and lookup lists            |        yes         |       no        |   no   |
-| See schedule fields (planned dates, targets, delays)  |        all         |    own cases    |  all   |
-| Manage the holiday list                               |        yes         |       no        |   no   |
+| Capability                                             |       Admin        | Project manager | Viewer |
+| ------------------------------------------------------ | :----------------: | :-------------: | :----: |
+| Upload iGouna reports                                  |        yes         |       no        |   no   |
+| See cases                                              |        all         | own cases only¹ |  all   |
+| See invoice value and agreement value                  |        yes         |    own cases    |  yes   |
+| See margin and dry cost                                |        yes         |     **no**      |   no   |
+| Assign / reassign PMs, bulk handover                   |        yes         |       no        |   no   |
+| Enter current cumulative POC                           |        all         |    own cases    |   no   |
+| Enter a POC lower than the last one                    | yes, with a reason |       no        |   no   |
+| Edit status, notes, hold reason (not into/out of Hold) |        all         |    own cases    |   no   |
+| Change an imported figure (invoice value and similar)  | yes, note required |       no        |   no   |
+| Change a unit's dates by hand                          | yes, note required |       no        |   no   |
+| Manage users, the PM list and lookup lists             |        yes         |       no        |   no   |
+| See schedule fields (planned dates, targets, delays)   |        all         |    own cases    |  all   |
+| Manage the holiday list                                |        yes         |       no        |   no   |
+| Ask for a new finish date (date change request)        |         —          |    own cases    |   no   |
+| Ask for a hold, or to resume from one                  |         —          |    own cases    |   no   |
+| Withdraw a request still waiting                       |         —          |  own requests   |   no   |
+| Approve / reject a request; change a finish directly   | yes, note required |       no        |   no   |
+| Put on hold / resume directly                          | yes, note required |       no        |   no   |
+| See date change requests and their outcome             |        all         |    own cases    |  all   |
 
 ¹ "Own cases" = cases where the signed-in person has a **current** assignment.
 Enforced by RLS, not only on screen. Margin and dry cost must be unreadable to
@@ -227,6 +233,46 @@ One row per uploaded file.
 - File name, report type, finance system, uploaded by, uploaded at
 - Rows added, rows changed, rows rejected (with reasons)
 
+### 8. Date change request (roadmap item 2)
+
+A request to move a case's finish date, or an admin's direct change of it.
+
+- Case, which finish (**planned**, **contractual** or **both**), new date
+  (earlier or later — no limit), reason, who asked and when.
+- Status: **Waiting** → **Approved** or **Rejected** (admin, with a note), or
+  **Withdrawn** by the PM who asked while it still waits. An admin's direct
+  change is recorded as **Changed by admin**, already applied.
+- The PM proposes which finish; the admin may switch it before approving. What
+  was approved is stored next to what was asked.
+- One waiting request per case at a time.
+- On approval (or a direct change) the date becomes the case's **revised
+  finish** (planned), **contractual revised finish** (contractual), or both, and
+  every schedule field recalculates. The old and new dates also go into the
+  case's change history with the note.
+- Nothing is deleted: the case page lists every request and change, newest
+  first.
+
+### 9. Hold (roadmap item 2, owner's addition)
+
+A case goes on Hold, and comes back from it, only through a request the admin
+approves (or the admin's direct action). The status box no longer moves a case
+into or out of Hold, for anyone.
+
+- **Asking for a hold**: the PM, on an open case (Not started / In progress),
+  gives a reason. On approval the admin chooses which finish dates this hold
+  will move when it ends: **planned**, **contractual**, **both** or **none**
+  (e.g. a client hold extends the contract, an internal one does not). The case
+  becomes Hold from the approval date; the reason becomes its hold reason.
+- **Asking to resume**: the PM, on a case on Hold, gives a note. On approval the
+  hold ends that day, the case returns to the status it had before, and the
+  chosen finish dates move forward by the days held: the revised finish becomes
+  Max Planned + days (planned), the contractual revised finish becomes Max
+  Contractual + days (contractual).
+- **Counter**: the case shows the days on the current hold and the total days
+  held over all its holds, with each hold's dates and what it moved.
+- Cases already on Hold before this feature have no start date: they show
+  "on hold since before the tool", and resuming them moves no dates.
+
 ## Imports (v1)
 
 The admin drops a downloaded iGouna file on the Import screen, sees a preview
@@ -274,6 +320,14 @@ Matching rules:
 9. **Lookups**: scopes of work, fee types, zones, holidays. (Built so far:
    **Holidays** — admin adds and removes dates, everyone can read them.)
 10. **Users** (the template's built-in screen).
+11. **Requests** (admin): every finish-date, hold and resume request waiting
+    for a decision, oldest first, with case, PM, which finish, current and
+    asked date, reason; approve (choosing or switching which finish) or reject,
+    each with a note. The menu
+    shows how many are waiting. The case page shows the request form (PM, own
+    case), the hold / resume request buttons (PM), the waiting request with
+    approve/reject (admin), direct change / hold / resume (admin), the hold
+    counter and the full list.
 
 ## Initial data
 
@@ -309,7 +363,6 @@ client names and money: **never commit them to git** (the folder is in
 
 Each of these is a later feature in `brief/ROADMAP.md` or a dev-team item.
 
-- Date change requests (the schedule fields themselves are built)
 - Before Delivery status measure
 - Finance deferred import and the finance-versus-PM comparison
 - Monthly PM targets

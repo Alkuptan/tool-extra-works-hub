@@ -129,3 +129,21 @@ PMs and link each login to their PM record.
 added), both SQL test files pass against the cloud (75/75), deploy run green.
 
 **Next:** roadmap item 2, date change requests.
+
+## 2026-11-11 — finish-date requests and holds (roadmap item 2)
+
+- PMs ask for a new finish date (planned / contractual / both), a hold, or to
+  resume; the admin approves or rejects with a note, on a new Requests screen
+  (waiting count in the menu) or on the case. Admins can also change a finish,
+  hold or resume directly. Approved dates move the schedule at once.
+- Holds: the admin chooses which finish dates a hold moves; on resume they move
+  forward by the days held. The case shows days on the current hold and in
+  total. The status box no longer moves cases into or out of Hold.
+- All cases: fixed column widths, long text cut with the full text on hover,
+  the case column pinned while scrolling sideways.
+- Checked: `pnpm verify` (60 tests), migration-lint, `requests.test.sql` 30/30,
+  `schedule.test.sql` 25/25, `register_rules.test.sql` 50/50, e2e 4/4; the
+  full flow in the browser as PM and admin (ask, approve with a switched
+  finish, hold, resume).
+
+**Next:** push 0010 to the cloud and publish.

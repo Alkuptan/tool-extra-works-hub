@@ -127,3 +127,16 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
 - **Why:** The spec says Friday and Saturday; the sheet's mask is a slip.
 - **Forecloses:** Matching the sheet's open-days figure exactly (it differs by a
   few days per case).
+
+## 0013 — One request list for finish dates and holds; Hold guarded by a trigger
+
+- **What:** `case_requests` holds finish-date, hold and resume requests and
+  the admin's direct changes; `case_holds` the hold periods. A trigger on
+  `cases.status` refuses any move into or out of Hold unless the request
+  functions set `app.hold_flow` for the transaction.
+- **Why:** The owner wanted the admin to approve holds and the dates to move by
+  the days held. One list gives one admin queue and one history per case. The
+  trigger closes every other path (status box, admin field form, imports)
+  without rewriting each function.
+- **Forecloses:** Setting Hold through `pm_update_case` or
+  `admin_update_case_field`; both now get the message to use the requests.

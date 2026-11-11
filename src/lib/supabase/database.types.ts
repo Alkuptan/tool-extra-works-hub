@@ -206,6 +206,146 @@ export type Database = {
           },
         ];
       };
+      case_holds: {
+        Row: {
+          case_id: string;
+          end_request_id: string | null;
+          ended_on: string | null;
+          id: string;
+          shift: string;
+          start_request_id: string | null;
+          started_on: string;
+          status_before: Database["public"]["Enums"]["case_status"];
+        };
+        Insert: {
+          case_id: string;
+          end_request_id?: string | null;
+          ended_on?: string | null;
+          id?: string;
+          shift: string;
+          start_request_id?: string | null;
+          started_on: string;
+          status_before: Database["public"]["Enums"]["case_status"];
+        };
+        Update: {
+          case_id?: string;
+          end_request_id?: string | null;
+          ended_on?: string | null;
+          id?: string;
+          shift?: string;
+          start_request_id?: string | null;
+          started_on?: string;
+          status_before?: Database["public"]["Enums"]["case_status"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "case_holds_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_holds_end_request_id_fkey";
+            columns: ["end_request_id"];
+            isOneToOne: false;
+            referencedRelation: "case_requests";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_holds_start_request_id_fkey";
+            columns: ["start_request_id"];
+            isOneToOne: false;
+            referencedRelation: "case_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      case_requests: {
+        Row: {
+          approved_finish: string | null;
+          case_id: string;
+          contractual_after: string | null;
+          contractual_before: string | null;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_note: string | null;
+          finish: string | null;
+          hold_days: number | null;
+          id: string;
+          kind: string;
+          new_date: string | null;
+          planned_after: string | null;
+          planned_before: string | null;
+          reason: string;
+          requested_at: string;
+          requested_by: string | null;
+          status: string;
+        };
+        Insert: {
+          approved_finish?: string | null;
+          case_id: string;
+          contractual_after?: string | null;
+          contractual_before?: string | null;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          finish?: string | null;
+          hold_days?: number | null;
+          id?: string;
+          kind: string;
+          new_date?: string | null;
+          planned_after?: string | null;
+          planned_before?: string | null;
+          reason: string;
+          requested_at?: string;
+          requested_by?: string | null;
+          status?: string;
+        };
+        Update: {
+          approved_finish?: string | null;
+          case_id?: string;
+          contractual_after?: string | null;
+          contractual_before?: string | null;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          finish?: string | null;
+          hold_days?: number | null;
+          id?: string;
+          kind?: string;
+          new_date?: string | null;
+          planned_after?: string | null;
+          planned_before?: string | null;
+          reason?: string;
+          requested_at?: string;
+          requested_by?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "case_requests_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_requests_decided_by_fkey";
+            columns: ["decided_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_requests_requested_by_fkey";
+            columns: ["requested_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       cases: {
         Row: {
           action_required: string | null;
@@ -790,6 +930,24 @@ export type Database = {
           },
         ];
       };
+      case_hold_totals: {
+        Row: {
+          case_id: string | null;
+          hold_count: number | null;
+          hold_days_current: number | null;
+          hold_days_total: number | null;
+          on_hold_since: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "case_holds_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       case_latest_poc: {
         Row: {
           case_id: string | null;
@@ -963,6 +1121,16 @@ export type Database = {
       };
     };
     Functions: {
+      admin_case_change: {
+        Args: {
+          p_case_id: string;
+          p_finish: string;
+          p_kind: string;
+          p_new_date: string;
+          p_note: string;
+        };
+        Returns: string;
+      };
       admin_update_case_field: {
         Args: {
           p_case_id: string;
@@ -978,6 +1146,27 @@ export type Database = {
           p_note: string;
           p_unit_id: string;
           p_value: string;
+        };
+        Returns: undefined;
+      };
+      apply_finish: {
+        Args: {
+          p_case: string;
+          p_contractual: string;
+          p_finish: string;
+          p_note: string;
+          p_planned: string;
+          p_request: string;
+        };
+        Returns: undefined;
+      };
+      apply_hold: {
+        Args: {
+          p_case: string;
+          p_finish: string;
+          p_kind: string;
+          p_note: string;
+          p_request: string;
         };
         Returns: undefined;
       };
@@ -1009,6 +1198,15 @@ export type Database = {
         Returns: Database["public"]["Enums"]["app_role"];
       };
       current_pm_id: { Args: never; Returns: string };
+      decide_case_request: {
+        Args: {
+          p_approve: boolean;
+          p_finish: string;
+          p_note: string;
+          p_request_id: string;
+        };
+        Returns: undefined;
+      };
       guess_fee_type: {
         Args: { p_scope: string; p_service: string };
         Returns: Database["public"]["Enums"]["fee_type"];
@@ -1060,6 +1258,16 @@ export type Database = {
         Args: { p_case_id: string; p_poc: number; p_reason?: string };
         Returns: number;
       };
+      request_case_change: {
+        Args: {
+          p_case_id: string;
+          p_finish: string;
+          p_kind: string;
+          p_new_date: string;
+          p_reason: string;
+        };
+        Returns: string;
+      };
       schedule_index: {
         Args: {
           p_category: Database["public"]["Enums"]["case_category"];
@@ -1094,6 +1302,10 @@ export type Database = {
         }[];
       };
       week_start_of: { Args: { p_day: string }; Returns: string };
+      withdraw_case_request: {
+        Args: { p_request_id: string };
+        Returns: undefined;
+      };
       working_days: { Args: { p_from: string; p_to: string }; Returns: number };
       write_change: {
         Args: {

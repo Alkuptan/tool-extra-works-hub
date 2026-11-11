@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ClipboardList,
   HardHat,
+  Inbox,
   Settings,
   Upload,
   UserPlus,
@@ -24,13 +25,24 @@ export type NavItem = {
   icon: LucideIcon;
   /** Who sees the entry. Omitted = everyone. The pages re-check on the server. */
   roles?: Role[];
+  /** Key into the counts the layout passes in; shown as a small number when above 0. */
+  countKey?: "waitingRequests";
 };
+
+export type NavCounts = Partial<Record<NonNullable<NavItem["countKey"]>, number>>;
 
 // "member" is the read-only Viewer role (management team).
 export const NAV_ITEMS: NavItem[] = [
   { href: "/my-cases", label: "My cases", icon: ClipboardList, roles: ["project_manager"] },
   { href: "/cases", label: "All cases", icon: Briefcase, roles: ["admin", "member"] },
   { href: "/assignments", label: "Assignments", icon: UserPlus, roles: ["admin"] },
+  {
+    href: "/requests",
+    label: "Requests",
+    icon: Inbox,
+    roles: ["admin"],
+    countKey: "waitingRequests",
+  },
   { href: "/import", label: "Import", icon: Upload, roles: ["admin"] },
   { href: "/project-managers", label: "Project managers", icon: HardHat, roles: ["admin"] },
   { href: "/units", label: "Units", icon: Building2, roles: ["admin", "member"] },

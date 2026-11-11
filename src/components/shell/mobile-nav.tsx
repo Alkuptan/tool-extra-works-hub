@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { navItemsFor } from "@/components/shell/nav-config";
+import { navItemsFor, type NavCounts } from "@/components/shell/nav-config";
 import type { Enums } from "@/lib/supabase/database.types";
 
 /** Mobile bottom tab bar — same items and role filtering as the sidebar. */
-export function MobileNav({ role }: { role: Enums<"app_role"> }) {
+export function MobileNav({ role, counts = {} }: { role: Enums<"app_role">; counts?: NavCounts }) {
   const pathname = usePathname();
   const items = navItemsFor(role);
 
@@ -27,6 +27,9 @@ export function MobileNav({ role }: { role: Enums<"app_role"> }) {
           >
             <item.icon className="size-5" />
             {item.label}
+            {item.countKey && (counts[item.countKey] ?? 0) > 0
+              ? ` (${counts[item.countKey]})`
+              : null}
           </Link>
         );
       })}

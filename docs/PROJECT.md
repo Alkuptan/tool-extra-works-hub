@@ -70,6 +70,12 @@ the real types file is not updated. Generate with
 `supabase gen types typescript --linked > src/lib/supabase/database.types.ts`
 directly, or use `db:types:local`.
 
+### Generated types make every function argument required
+
+`supabase gen types` types each RPC argument as a required `string`, even when
+the function takes NULL to mean "not given". `src/features/requests/actions.ts`
+passes those through `orNull()`; do the same rather than sending "".
+
 ## Graduation triggers
 
 <!-- Requests the scope guard blocked (RULES.md). Each becomes an agenda item

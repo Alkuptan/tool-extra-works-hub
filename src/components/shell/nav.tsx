@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { navItemsFor } from "@/components/shell/nav-config";
+import { navItemsFor, type NavCounts } from "@/components/shell/nav-config";
 // Type-only import from the generated types file — client components must
 // never import @/lib/supabase/dal (server-only), so Role comes from here.
 import type { Enums } from "@/lib/supabase/database.types";
@@ -12,7 +12,7 @@ import type { Enums } from "@/lib/supabase/database.types";
  * Desktop sidebar nav. The role prop is computed server-side in the layout —
  * client components receive the role, they never derive it.
  */
-export function Nav({ role }: { role: Enums<"app_role"> }) {
+export function Nav({ role, counts = {} }: { role: Enums<"app_role">; counts?: NavCounts }) {
   const pathname = usePathname();
   const items = navItemsFor(role);
 
@@ -36,6 +36,11 @@ export function Nav({ role }: { role: Enums<"app_role"> }) {
           >
             <item.icon className="size-4" />
             {item.label}
+            {item.countKey && (counts[item.countKey] ?? 0) > 0 ? (
+              <span className="ml-auto rounded-full bg-primary px-2 text-xs text-primary-foreground tabular-nums">
+                {counts[item.countKey]}
+              </span>
+            ) : null}
           </Link>
         );
       })}
