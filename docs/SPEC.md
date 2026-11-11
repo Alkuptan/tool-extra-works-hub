@@ -49,30 +49,33 @@ matches from both systems.
 
 Employees only. Three roles.
 
-| Capability                                             |       Admin        | Project manager |              Viewer              |
-| ------------------------------------------------------ | :----------------: | :-------------: | :------------------------------: |
-| Upload iGouna reports                                  |        yes         |       no        |                no                |
-| See cases                                              |        all         | own cases only¹ |               all                |
-| See invoice value and agreement value                  |        yes         |    own cases    |               yes                |
-| See margin and dry cost                                |        yes         |     **no**      |                no                |
-| Assign / reassign PMs, bulk handover                   |        yes         |       no        |                no                |
-| Enter current cumulative POC                           |        all         |    own cases    |                no                |
-| Enter a POC lower than the last one                    | yes, with a reason |       no        |                no                |
-| Edit status, notes, hold reason (not into/out of Hold) |        all         |    own cases    |                no                |
-| Change an imported figure (invoice value and similar)  | yes, note required |       no        |                no                |
-| Change a unit's dates by hand                          | yes, note required |       no        |                no                |
-| Manage users, the PM list and lookup lists             |        yes         |       no        |                no                |
-| See schedule fields (planned dates, targets, delays)   |        all         |    own cases    |               all                |
-| Manage the holiday list                                |        yes         |       no        |                no                |
-| Ask for a new finish date (date change request)        |         —          |    own cases    |                no                |
-| Ask for a hold, or to resume from one                  |         —          |    own cases    |                no                |
-| Withdraw a request still waiting                       |         —          |  own requests   |                no                |
-| Approve / reject a request; change a finish directly   | yes, note required |       no        |                no                |
-| Put on hold / resume directly                          | yes, note required |       no        |                no                |
-| Upload the monthly finance deferred files              |        yes         |       no        |                no                |
-| See finance deferred and the comparison                |        yes         |     **no**      | only if the admin switches it on |
-| Switch finance figures on / off for viewers            |        yes         |       no        |                no                |
-| See date change requests and their outcome             |        all         |    own cases    |               all                |
+| Capability                                                                  |       Admin        |    Project manager     |              Viewer              |
+| --------------------------------------------------------------------------- | :----------------: | :--------------------: | :------------------------------: |
+| Upload iGouna reports                                                       |        yes         |           no           |                no                |
+| See cases                                                                   |        all         |    own cases only¹     |               all                |
+| See invoice value and agreement value                                       |        yes         |       own cases        |               yes                |
+| See margin and dry cost                                                     |        yes         |         **no**         |                no                |
+| Assign / reassign PMs, bulk handover                                        |        yes         |           no           |                no                |
+| Enter current cumulative POC                                                |        all         |       own cases        |                no                |
+| Enter a POC lower than the last one                                         | yes, with a reason |           no           |                no                |
+| Edit status, notes, hold reason (not into/out of Hold)                      |        all         |       own cases        |                no                |
+| Change an imported figure (invoice value and similar)                       | yes, note required |           no           |                no                |
+| Change a unit's dates by hand                                               | yes, note required |           no           |                no                |
+| Manage users, the PM list and lookup lists                                  |        yes         |           no           |                no                |
+| See schedule fields (planned dates, targets, delays)                        |        all         |       own cases        |               all                |
+| Manage the holiday list                                                     |        yes         |           no           |                no                |
+| Ask for a new finish date (date change request)                             |         —          |       own cases        |                no                |
+| Ask for a hold, or to resume from one                                       |         —          |       own cases        |                no                |
+| Withdraw a request still waiting                                            |         —          |      own requests      |                no                |
+| Approve / reject a request; change a finish directly                        | yes, note required |           no           |                no                |
+| Put on hold / resume directly                                               | yes, note required |           no           |                no                |
+| Upload the monthly finance deferred files                                   |        yes         |           no           |                no                |
+| See finance deferred and the comparison                                     |        yes         |         **no**         | only if the admin switches it on |
+| Switch finance figures on / off for viewers                                 |        yes         |           no           |                no                |
+| Enter the monthly revenue requirement; generate, override and issue targets |        yes         |           no           |                no                |
+| See monthly targets                                                         |        all         | own cases, once issued |               all                |
+| See the requirement, the gap and actual revenue                             |        yes         |           no           |  only if finance is switched on  |
+| See date change requests and their outcome                                  |        all         |       own cases        |               all                |
 
 ¹ "Own cases" = cases where the signed-in person has a **current** assignment.
 Enforced by RLS, not only on screen. Margin and dry cost must be unreadable to
@@ -334,6 +337,40 @@ closes the month, compared with what the PM's progress implies.
 - **Who sees it**: admins. Viewers only when an admin switches it on (a setting
   on the Finance screen); PMs never. Enforced in the database.
 
+### 11. Monthly PM targets (roadmap item 5)
+
+For each month the admin generates a proposal, adjusts it, and issues it. The
+target is always the **increment** for the month (target POC − current POC),
+as a percentage and as EGP before VAT (× the case's amount before VAT).
+Excluded: Hold, VOID, Cancelled, Completed, Fees, historic cases.
+
+1. **Deadlines first.**
+   - After Delivery: straight line from the actual start (planned start if not
+     started) to Max Planned; the target POC is where that line is at the end of
+     the month. A case at or past Max Planned owes its whole remainder.
+   - Before Delivery: the remaining scope (1 − POC) spread evenly over the
+     months from this one to the month of the unit's contractual delivery; a
+     case whose delivery month has passed owes its whole remainder.
+2. **Finance requirement second.** The admin enters the revenue required for
+   the month, per stream (After / Before Delivery), **before VAT**. If the
+   deadline total is below it, targets are raised on cases that can take more
+   — started (progress above 0 or In progress), not on hold, scope remaining —
+   nearest deadline first (Max Planned for AD, contractual delivery for BD),
+   each up to 100%, until the requirement is met. No cap on one month.
+3. If every eligible case is at 100% and the total is still short, the **gap**
+   is shown in EGP.
+4. **Override** per case before issue (with a note). The tool keeps the
+   proposal (deadline part and raised part), the override and the final
+   target. A proposal can be regenerated until the month is **issued**; after
+   that it is fixed and the PMs see it.
+5. **Actual revenue** for a closed month comes from finance's files, not PM
+   entries: per case, deferred at the previous month-end file minus deferred at
+   this month-end file, converted to before VAT with the case's own VAT ratio.
+   Shown per case and per stream once two consecutive months are uploaded.
+
+PMs see their own cases' issued targets (% and EGP) on My cases, with their
+month total; never other PMs' targets, the requirement or the gap.
+
 ## Imports (v1)
 
 The admin drops a downloaded iGouna file on the Import screen, sees a preview
@@ -429,7 +466,6 @@ client names and money: **never commit them to git** (the folder is in
 
 Each of these is a later feature in `brief/ROADMAP.md` or a dev-team item.
 
-- Monthly PM targets
 - Management dashboard and monthly figures
 - Welcome and handover emails; the newsletter module
 - Imports of the Sales, Client Relations and Readiness workbooks

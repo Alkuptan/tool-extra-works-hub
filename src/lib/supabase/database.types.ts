@@ -94,6 +94,13 @@ export type Database = {
             foreignKeyName: "agreements_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: false;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "agreements_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -184,6 +191,13 @@ export type Database = {
             foreignKeyName: "assignments_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: false;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "assignments_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -244,6 +258,13 @@ export type Database = {
             foreignKeyName: "case_financials_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: true;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_financials_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -288,6 +309,13 @@ export type Database = {
           status_before?: Database["public"]["Enums"]["case_status"];
         };
         Relationships: [
+          {
+            foreignKeyName: "case_holds_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
           {
             foreignKeyName: "case_holds_case_id_fkey";
             columns: ["case_id"];
@@ -384,6 +412,13 @@ export type Database = {
             foreignKeyName: "case_requests_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: false;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_requests_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -404,6 +439,93 @@ export type Database = {
           {
             foreignKeyName: "case_requests_requested_by_fkey";
             columns: ["requested_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      case_targets: {
+        Row: {
+          amount_before_vat_egp: number;
+          case_id: string;
+          current_poc: number;
+          deadline_date: string | null;
+          deadline_pct: number;
+          final_pct: number | null;
+          generation: number;
+          month: string;
+          override_by: string | null;
+          override_note: string | null;
+          override_pct: number | null;
+          proposal_pct: number | null;
+          raised_pct: number;
+          stream: Database["public"]["Enums"]["ew_stream"];
+        };
+        Insert: {
+          amount_before_vat_egp: number;
+          case_id: string;
+          current_poc: number;
+          deadline_date?: string | null;
+          deadline_pct?: number;
+          final_pct?: number | null;
+          generation: number;
+          month: string;
+          override_by?: string | null;
+          override_note?: string | null;
+          override_pct?: number | null;
+          proposal_pct?: number | null;
+          raised_pct?: number;
+          stream: Database["public"]["Enums"]["ew_stream"];
+        };
+        Update: {
+          amount_before_vat_egp?: number;
+          case_id?: string;
+          current_poc?: number;
+          deadline_date?: string | null;
+          deadline_pct?: number;
+          final_pct?: number | null;
+          generation?: number;
+          month?: string;
+          override_by?: string | null;
+          override_note?: string | null;
+          override_pct?: number | null;
+          proposal_pct?: number | null;
+          raised_pct?: number;
+          stream?: Database["public"]["Enums"]["ew_stream"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_targets_month_fkey";
+            columns: ["month"];
+            isOneToOne: false;
+            referencedRelation: "target_months";
+            referencedColumns: ["month"];
+          },
+          {
+            foreignKeyName: "case_targets_override_by_fkey";
+            columns: ["override_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
@@ -882,6 +1004,13 @@ export type Database = {
             foreignKeyName: "poc_updates_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: false;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "poc_updates_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -996,6 +1125,83 @@ export type Database = {
         };
         Relationships: [];
       };
+      target_months: {
+        Row: {
+          generated_at: string | null;
+          generated_by: string | null;
+          generation: number;
+          issued_at: string | null;
+          issued_by: string | null;
+          month: string;
+          status: string;
+        };
+        Insert: {
+          generated_at?: string | null;
+          generated_by?: string | null;
+          generation?: number;
+          issued_at?: string | null;
+          issued_by?: string | null;
+          month: string;
+          status?: string;
+        };
+        Update: {
+          generated_at?: string | null;
+          generated_by?: string | null;
+          generation?: number;
+          issued_at?: string | null;
+          issued_by?: string | null;
+          month?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "target_months_generated_by_fkey";
+            columns: ["generated_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "target_months_issued_by_fkey";
+            columns: ["issued_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      target_requirements: {
+        Row: {
+          amount_egp: number;
+          month: string;
+          stream: Database["public"]["Enums"]["ew_stream"];
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          amount_egp: number;
+          month: string;
+          stream: Database["public"]["Enums"]["ew_stream"];
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          amount_egp?: number;
+          month?: string;
+          stream?: Database["public"]["Enums"]["ew_stream"];
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "target_requirements_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       units: {
         Row: {
           built_up_area: number | null;
@@ -1061,6 +1267,18 @@ export type Database = {
       };
     };
     Views: {
+      case_actuals: {
+        Row: {
+          actual_before_vat: number | null;
+          actual_incl_vat: number | null;
+          case_id: string | null;
+          finance_system: string | null;
+          key_id: number | null;
+          month: string | null;
+          stream: Database["public"]["Enums"]["ew_stream"] | null;
+        };
+        Relationships: [];
+      };
       case_agreement_totals: {
         Row: {
           agreement_count: number | null;
@@ -1070,6 +1288,13 @@ export type Database = {
           contractor_serials: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "agreements_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
           {
             foreignKeyName: "agreements_case_id_fkey";
             columns: ["case_id"];
@@ -1093,6 +1318,13 @@ export type Database = {
           pm_names: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "assignments_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
           {
             foreignKeyName: "assignments_case_id_fkey";
             columns: ["case_id"];
@@ -1122,6 +1354,13 @@ export type Database = {
             foreignKeyName: "case_holds_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: false;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_holds_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -1143,6 +1382,13 @@ export type Database = {
           poc_week_start: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "poc_updates_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
           {
             foreignKeyName: "poc_updates_case_id_fkey";
             columns: ["case_id"];
@@ -1170,6 +1416,13 @@ export type Database = {
           target_margin: number | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "case_financials_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
           {
             foreignKeyName: "case_financials_case_id_fkey";
             columns: ["case_id"];
@@ -1304,6 +1557,15 @@ export type Database = {
         };
         Relationships: [];
       };
+      finance_actuals: {
+        Row: {
+          actual_incl_vat: number | null;
+          finance_system: string | null;
+          key_id: number | null;
+          month: string | null;
+        };
+        Relationships: [];
+      };
       finance_comparison: {
         Row: {
           amount: number | null;
@@ -1352,6 +1614,69 @@ export type Database = {
             columns: ["upload_id"];
             isOneToOne: false;
             referencedRelation: "finance_uploads";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      month_targets: {
+        Row: {
+          amount_before_vat_egp: number | null;
+          case_id: string | null;
+          case_ref: string | null;
+          case_status: Database["public"]["Enums"]["case_status"] | null;
+          current_poc: number | null;
+          deadline_date: string | null;
+          deadline_pct: number | null;
+          final_egp: number | null;
+          final_pct: number | null;
+          generation: number | null;
+          month: string | null;
+          month_status: string | null;
+          override_by: string | null;
+          override_note: string | null;
+          override_pct: number | null;
+          pm_ids: string[] | null;
+          pm_names: string | null;
+          proposal_pct: number | null;
+          raised_pct: number | null;
+          scope: string | null;
+          stream: Database["public"]["Enums"]["ew_stream"] | null;
+          unit_code: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_targets_month_fkey";
+            columns: ["month"];
+            isOneToOne: false;
+            referencedRelation: "target_months";
+            referencedColumns: ["month"];
+          },
+          {
+            foreignKeyName: "case_targets_override_by_fkey";
+            columns: ["override_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -1436,6 +1761,10 @@ export type Database = {
         Returns: undefined;
       };
       assert_service_caller: { Args: never; Returns: undefined };
+      assert_target_month_open: {
+        Args: { p_month: string };
+        Returns: undefined;
+      };
       assign_case: {
         Args: {
           p_case_id: string;
@@ -1486,6 +1815,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      generate_targets: { Args: { p_month: string }; Returns: number };
       guess_fee_type: {
         Args: { p_scope: string; p_service: string };
         Returns: Database["public"]["Enums"]["fee_type"];
@@ -1522,6 +1852,7 @@ export type Database = {
         Returns: Json;
       };
       is_admin: { Args: never; Returns: boolean };
+      issue_targets: { Args: { p_month: string }; Returns: undefined };
       jsonb_drop_blanks: { Args: { p: Json }; Returns: Json };
       map_sheet_status: {
         Args: {
@@ -1531,6 +1862,15 @@ export type Database = {
           p_status: string;
         };
         Returns: Database["public"]["Enums"]["case_status"];
+      };
+      override_target: {
+        Args: {
+          p_case_id: string;
+          p_month: string;
+          p_note: string;
+          p_pct: number;
+        };
+        Returns: undefined;
       };
       pm_update_case: {
         Args: {
@@ -1584,6 +1924,14 @@ export type Database = {
       sees_all_cases: { Args: never; Returns: boolean };
       sees_finance: { Args: never; Returns: boolean };
       set_finance_for_viewers: { Args: { p_on: boolean }; Returns: undefined };
+      set_target_requirement: {
+        Args: {
+          p_amount: number;
+          p_month: string;
+          p_stream: Database["public"]["Enums"]["ew_stream"];
+        };
+        Returns: undefined;
+      };
       units_over_1m: {
         Args: never;
         Returns: {

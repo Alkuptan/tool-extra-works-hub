@@ -15,6 +15,8 @@ import { PocInput } from "@/features/cases/components/poc-input";
 import { StatusBadge } from "@/features/cases/components/status-badge";
 import { STREAM_LABELS } from "@/features/cases/labels";
 import { listMyCases } from "@/features/cases/queries";
+import { listMonthTargets } from "@/features/targets/queries";
+import { currentMonthInCairo } from "@/features/targets/schema";
 
 /** Saturday that starts the current week, as YYYY-MM-DD (Cairo). */
 function currentWeekStart(): string {
@@ -27,7 +29,16 @@ function currentWeekStart(): string {
 
 export default async function MyCasesPage() {
   await requireRolePage("project_manager", "admin");
-  const cases = await listMyCases();
+  const month = currentMonthInCairo();
+  const [cases, targets] = await Promise.all([listMyCases(), listMonthTargets(month)]);
+  // Only an issued month counts here (RLS already hides drafts from PMs).
+  const targetByCase = new Map(
+    targets.filter((t) => t.month_status === "issued").map((t) => [t.case_id, t]),
+  );
+  const monthTotal = cases.reduce(
+    (sum, c) => sum + Number(targetByCase.get(c.id!)?.final_egp ?? 0),
+    0,
+  );
   const weekStart = currentWeekStart();
   const notUpdated = cases.filter((c) => !c.poc_week_start || c.poc_week_start < weekStart).length;
 
@@ -40,6 +51,9 @@ export default async function MyCasesPage() {
         <Badge variant={notUpdated > 0 ? "destructive" : "secondary"}>
           {notUpdated} not updated this week
         </Badge>
+        {targetByCase.size > 0 ? (
+          <Badge variant="secondary">Target this month: EGP {formatEgp(monthTotal)}</Badge>
+        ) : null}
       </PageHeader>
       {cases.length === 0 ? (
         <p className="text-sm text-muted-foreground">
@@ -56,6 +70,7 @@ export default async function MyCasesPage() {
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Value before VAT</TableHead>
               <TableHead className="text-right">Last progress</TableHead>
+              <TableHead className="text-right">Target this month</TableHead>
               <TableHead>Current progress</TableHead>
             </TableRow>
           </TableHeader>
@@ -94,6 +109,18 @@ export default async function MyCasesPage() {
                     >
                       {c.poc_week_start ? `week of ${formatDate(c.poc_week_start)}` : "never"}
                     </div>
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {targetByCase.has(c.id!) ? (
+                      <>
+                        +{formatPercent(targetByCase.get(c.id!)?.final_pct, 1)}
+                        <div className="text-xs text-muted-foreground">
+                          EGP {formatEgp(targetByCase.get(c.id!)?.final_egp)}
+                        </div>
+                      </>
+                    ) : (
+                      "—"
+                    )}
                   </TableCell>
                   <TableCell>
                     <PocInput caseId={c.id!} current={c.poc_current} canLower={false} />

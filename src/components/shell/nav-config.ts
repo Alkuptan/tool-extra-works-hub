@@ -2,6 +2,7 @@ import {
   Briefcase,
   Building2,
   CalendarDays,
+  Target,
   ClipboardList,
   HardHat,
   Inbox,
@@ -49,6 +50,7 @@ export const NAV_ITEMS: NavItem[] = [
     roles: ["admin"],
     countKey: "waitingRequests",
   },
+  { href: "/targets", label: "Targets", icon: Target, roles: ["admin", "member"] },
   { href: "/import", label: "Import", icon: Upload, roles: ["admin"] },
   {
     href: "/finance",

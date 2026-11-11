@@ -179,3 +179,15 @@ cloud (126/126), deploy run green.
 cloud (143/143), deploy run green. The owner uploads the two files live.
 
 **Next:** roadmap item 5, monthly PM targets.
+
+## 2026-11-12 — monthly PM targets (roadmap item 5)
+
+- New Targets screen: the admin enters the month's requirement per stream
+  (before VAT), generates targets (deadlines first, then raised nearest
+  deadline first, gap shown), overrides cases with a note, and issues. PMs
+  then see their own targets on My cases. Actual revenue from finance's files
+  appears once two consecutive months are uploaded.
+- Checked: `targets.test.sql` 21/21 and every other SQL file (164 in all),
+  71 unit tests, e2e, build, the full flow in the browser as admin and PM.
+
+**Next:** push 0013 and publish.
