@@ -175,4 +175,7 @@ cloud (126/126), deploy run green.
   `finance.test.sql` 17/17 and 126/126 earlier; 67 unit tests; e2e; build;
   browser as admin and viewer (switch on and off).
 
-**Next:** push 0012, publish, upload the two files live.
+**Live** the same day: 0012 pushed, all five SQL test files pass against the
+cloud (143/143), deploy run green. The owner uploads the two files live.
+
+**Next:** roadmap item 5, monthly PM targets.

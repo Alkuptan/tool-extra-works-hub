@@ -21,9 +21,8 @@ https://tool-extra-works-hub.pmoteam.workers.dev — cloud Supabase project
 `wcfdnnkavbdtyklpadcm` (Town Team's Org), Cloudflare account pmoteam.
 **Deploys run from GitHub Actions only** (`gh workflow run deploy`): a
 Windows-built bundle fails at runtime (DECISIONS 0010). Never `pnpm run deploy`
-from this PC. Roadmap items 1–3 are live. Item 4 (finance deferred, plan 005) is built on
-branch `feature/finance-deferred`. Next: publish it (then upload the two
-finance files on the live Finance screen), then roadmap item 5.
+from this PC. Roadmap items 1–4 are live (plans 002–005). The owner uploads the finance
+files monthly on the Finance screen. Next: roadmap item 5, monthly PM targets.
 
 ## The five commands
 
