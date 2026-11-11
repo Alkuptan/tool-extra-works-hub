@@ -22,6 +22,7 @@ const LIST_COLUMNS =
   "stream, category, fee_type, record_class, status, invoice_date, amount_before_vat_egp, agreement_value_egp, " +
   "contractor, poc_current, poc_previous, poc_week_start, poc_entered_at, backlog_egp, pm_names, pm_ids, " +
   "value_changed_flag, hold_reason, action_required, contractual_index, project_index, delayed_days, " +
+  "schedule_status, bd_status, " +
   "max_planned, max_contractual";
 export type CaseListRow = Pick<
   CaseOverview,
@@ -56,6 +57,8 @@ export type CaseListRow = Pick<
   | "hold_reason"
   | "action_required"
   | "contractual_index"
+  | "schedule_status"
+  | "bd_status"
   | "project_index"
   | "delayed_days"
   | "max_planned"
@@ -86,7 +89,8 @@ export async function listCases(
   if (filters.pm) query = query.contains("pm_ids", [filters.pm]);
   if (filters.from) query = query.gte("invoice_date", filters.from);
   if (filters.to) query = query.lte("invoice_date", filters.to);
-  if (filters.sched) query = query.eq("contractual_index", filters.sched);
+  // After Delivery: the contractual index; Before Delivery: its own status (0011).
+  if (filters.sched) query = query.eq("schedule_status", filters.sched);
   if (filters.q) {
     // Keep only characters that cannot break out of the PostgREST or-filter.
     const text = filters.q.replace(/[^\p{L}\p{N} \-_/]/gu, "").trim();

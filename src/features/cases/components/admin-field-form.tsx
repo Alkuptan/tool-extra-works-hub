@@ -14,6 +14,7 @@ import {
   RECORD_CLASS_LABELS,
   STATUS_LABELS,
   STREAM_LABELS,
+  BD_GROUP_LABELS,
 } from "../labels";
 import { ADMIN_FIELDS, type AdminField } from "../schema";
 
@@ -23,6 +24,7 @@ const CHOICES: Record<string, Record<string, string>> = {
   fee_type: FEE_TYPE_LABELS,
   record_class: RECORD_CLASS_LABELS,
   status: STATUS_LABELS,
+  bd_group: BD_GROUP_LABELS,
 };
 
 /**

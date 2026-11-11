@@ -24,6 +24,7 @@ import {
   FEE_TYPE_LABELS,
   FINANCE_SYSTEM_LABELS,
   RECORD_CLASS_LABELS,
+  BD_GROUP_LABELS,
   SCHEDULE_INDEX_LABELS,
   STREAM_LABELS,
   isPmLocked,
@@ -279,6 +280,40 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
           </dl>
         </CardContent>
       </Card>
+
+      {isWorks && c.stream === "before_delivery" ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Before Delivery status</CardTitle>
+            <CardDescription>
+              Where the work should be today on the way to 30 days before the unit&apos;s
+              contractual delivery. Straight line; weight curves come later.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
+              <Field label="Status">
+                {c.bd_status ? (SCHEDULE_INDEX_LABELS[c.bd_status] ?? c.bd_status) : "—"}
+              </Field>
+              <Field label="Target today">{formatPercent(c.bd_target_today)}</Field>
+              <Field label="Progress">{formatPercent(c.poc_current ?? 0)}</Field>
+              <Field label="Group">
+                {c.bd_group ? BD_GROUP_LABELS[c.bd_group] : "—"}
+                {c.bd_product_group ? (
+                  <span className="ml-2 text-xs text-muted-foreground">set by hand</span>
+                ) : null}
+              </Field>
+              <Field label="Window starts">{formatDate(c.bd_window_start)}</Field>
+              <Field label="Window ends">{formatDate(c.bd_window_end)}</Field>
+            </dl>
+            {c.bd_window_start === null ? (
+              <p className="mt-4 text-sm text-muted-foreground">
+                No window: the unit has no contractual delivery date.
+              </p>
+            ) : null}
+          </CardContent>
+        </Card>
+      ) : null}
 
       {isWorks ? (
         <CaseRequestsCard

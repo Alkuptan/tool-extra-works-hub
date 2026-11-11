@@ -354,6 +354,7 @@ export type Database = {
           agreement_subtotal_egp: number | null;
           agreement_total_egp: number | null;
           amount_before_vat_egp: number | null;
+          bd_product_group: string | null;
           case_ref: string | null;
           category: Database["public"]["Enums"]["case_category"];
           client_email: string | null;
@@ -411,6 +412,7 @@ export type Database = {
           agreement_subtotal_egp?: number | null;
           agreement_total_egp?: number | null;
           amount_before_vat_egp?: number | null;
+          bd_product_group?: string | null;
           case_ref?: string | null;
           category?: Database["public"]["Enums"]["case_category"];
           client_email?: string | null;
@@ -468,6 +470,7 @@ export type Database = {
           agreement_subtotal_egp?: number | null;
           agreement_total_egp?: number | null;
           amount_before_vat_egp?: number | null;
+          bd_product_group?: string | null;
           case_ref?: string | null;
           category?: Database["public"]["Enums"]["case_category"];
           client_email?: string | null;
@@ -997,6 +1000,12 @@ export type Database = {
           agreement_value_egp: number | null;
           amount_before_vat_egp: number | null;
           backlog_egp: number | null;
+          bd_group: string | null;
+          bd_product_group: string | null;
+          bd_status: string | null;
+          bd_target_today: number | null;
+          bd_window_end: string | null;
+          bd_window_start: string | null;
           case_ref: string | null;
           category: Database["public"]["Enums"]["case_category"] | null;
           client_email: string | null;
@@ -1051,6 +1060,7 @@ export type Database = {
           record_class: Database["public"]["Enums"]["record_class"] | null;
           revised_finish: string | null;
           schedule_duration_days: number | null;
+          schedule_status: string | null;
           scope_of_work: string | null;
           sector: string | null;
           service: string | null;
@@ -1073,6 +1083,11 @@ export type Database = {
       };
       case_schedule: {
         Row: {
+          bd_group: string | null;
+          bd_status: string | null;
+          bd_target_today: number | null;
+          bd_window_end: string | null;
+          bd_window_start: string | null;
           case_id: string | null;
           contract_finish: string | null;
           contractual_index: string | null;
@@ -1086,6 +1101,7 @@ export type Database = {
           project_index: string | null;
           project_weight: number | null;
           schedule_duration_days: number | null;
+          schedule_status: string | null;
           target_today: number | null;
           updates_by: string | null;
         };
@@ -1179,6 +1195,20 @@ export type Database = {
           p_shared?: boolean;
         };
         Returns: undefined;
+      };
+      bd_group_for_scope: { Args: { p_scope: string }; Returns: string };
+      bd_status: {
+        Args: {
+          p_end: string;
+          p_poc: number;
+          p_readiness: string;
+          p_revised: string;
+          p_start: string;
+          p_status: Database["public"]["Enums"]["case_status"];
+          p_target: number;
+          p_today: string;
+        };
+        Returns: string;
       };
       bulk_handover: {
         Args: { p_from_pm: string; p_note: string; p_to_pm: string };

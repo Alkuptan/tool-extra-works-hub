@@ -150,3 +150,14 @@ added), both SQL test files pass against the cloud (75/75), deploy run green.
 cloud (105/105), deploy run green.
 
 **Next:** roadmap item 3, Before Delivery status.
+
+## 2026-11-11 — Before Delivery status (roadmap item 3)
+
+- Every Before Delivery works case shows a status (Not due / On track / Ahead
+  / Behind / At risk for handover / Completed), its target for today, its
+  product group and window. All cases shows it in the Schedule column, so
+  filters and sorting cover both streams. Admins can change a case's group.
+- Checked: `bd_status.test.sql` 21/21, the other SQL files 105/105,
+  `pnpm verify` 60 tests, the browser as admin. Data notes in plan 004.
+
+**Next:** push 0011 and publish.

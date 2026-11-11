@@ -128,7 +128,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
             <TableHead>Client</TableHead>
             <TableHead>Scope</TableHead>
             <SortHead label="Status" {...sortProps("status")} />
-            <SortHead label="Schedule" {...sortProps("contractual_index")} />
+            <SortHead label="Schedule" {...sortProps("schedule_status")} />
             <TableHead>PM</TableHead>
             <TableHead className="text-right">Value</TableHead>
             <TableHead className="text-right">Progress</TableHead>
@@ -185,8 +185,8 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
                   ) : null}
                 </TableCell>
                 <TableCell className="truncate">
-                  {c.contractual_index
-                    ? (SCHEDULE_INDEX_LABELS[c.contractual_index] ?? c.contractual_index)
+                  {c.schedule_status
+                    ? (SCHEDULE_INDEX_LABELS[c.schedule_status] ?? c.schedule_status)
                     : "—"}
                 </TableCell>
                 <TableCell className="truncate" title={c.pm_names ?? ""}>

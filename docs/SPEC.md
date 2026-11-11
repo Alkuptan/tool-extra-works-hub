@@ -151,6 +151,32 @@ Acceptance: for 50 sampled cases the results equal the AD workbook on the same
 date (the owner provides the workbook in `brief/data`). Where they differ, the
 workbook's formula is checked and the rule above corrected with the owner.
 
+#### Before Delivery status (roadmap item 3)
+
+For Before Delivery works cases only. Worked out on read, like the schedule.
+
+- **Product group** decides the window. _Built form and modifications_ (Unit
+  Extension, Interiors, Roof Room, Arch. Modifications, and any scope not
+  listed): from **15 months** before the unit's contractual delivery date.
+  _Pools, landscape and outdoor_ (Swimming Pool and its heater or jacuzzi,
+  Landscape, Softscape, Pergola, Outdoor Room / Garden Room, Jetty, SOG,
+  Shutters): from **6 months** before. A mixed scope ("Swimming Pool + Unit
+  Extension") takes the longer window. An admin can set a case's group by hand
+  (with a note), which replaces the one from the scope.
+- **Window start**: the actual start if one is recorded; otherwise, if progress
+  has been entered, the week of the first progress above 0; otherwise the
+  default from the group. **Window end**: 30 days before contractual delivery.
+- **Target today**: straight line from start to end, 0–100%. (Weight curves
+  per product are a later feature.)
+- **Status**, first match wins: **Completed** (status Completed or progress
+  100%); **Hold** / **Cancelled** pass through; **Not due** (today before the
+  window starts and no progress); **At risk for handover** (the unit's
+  readiness date is earlier than the case's expected finish — the later of its
+  revised finish and the window end); **Ahead** (progress more than 15 points
+  above target); **Behind** (progress below target by more than 14 days of the
+  window); otherwise **On track**.
+- Unit without a contractual delivery date: no window, status blank.
+
 ### 2. Agreement
 
 A subcontract agreement against a case. Imported only.
@@ -306,7 +332,8 @@ Matching rules:
    the current cumulative POC, "not updated this week" marker. Phone and laptop.
 2. **All cases** (admin/viewer first screen): searchable, filter by finance
    system, stream, category, record class, status, PM, zone, **invoice date
-   range** and **schedule index**. Columns include invoice date, status,
+   range** and **schedule index** (for Before Delivery cases this is the
+   Before Delivery status). Columns include invoice date, status,
    schedule index, delayed days, Max Planned and Max Contractual; click a
    heading to sort by it. 12,000+ rows, so paginate, filter and sort on the
    server.
@@ -363,7 +390,6 @@ client names and money: **never commit them to git** (the folder is in
 
 Each of these is a later feature in `brief/ROADMAP.md` or a dev-team item.
 
-- Before Delivery status measure
 - Finance deferred import and the finance-versus-PM comparison
 - Monthly PM targets
 - Management dashboard and monthly figures

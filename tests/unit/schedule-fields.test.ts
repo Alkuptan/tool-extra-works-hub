@@ -6,7 +6,7 @@ const id = "33333333-0000-4000-8000-000000000001";
 
 describe("All cases sort and filters", () => {
   it("accepts the sortable columns and both directions", () => {
-    for (const sort of ["invoice_date", "status", "contractual_index", "delayed_days"]) {
+    for (const sort of ["invoice_date", "status", "schedule_status", "delayed_days"]) {
       expect(caseFiltersSchema.safeParse({ sort, dir: "asc" }).success).toBe(true);
       expect(caseFiltersSchema.safeParse({ sort, dir: "desc" }).success).toBe(true);
     }

@@ -61,6 +61,16 @@ export const SCHEDULE_INDEX_LABELS: Record<string, string> = {
   hold: "Hold",
   completed: "Completed",
   cancelled: "Cancelled",
+  // Before Delivery status (0011)
+  not_due: "Not due",
+  on_track: "On track",
+  at_risk: "At risk for handover",
+};
+
+/** Before Delivery product groups: which window a case gets (0011). */
+export const BD_GROUP_LABELS: Record<string, string> = {
+  built_form: "Built form and modifications (15 months)",
+  pool_landscape: "Pools, landscape and outdoor (6 months)",
 };
 
 export const ASSIGNMENT_TYPE_LABELS: Record<AssignmentType, string> = {

@@ -41,6 +41,7 @@ export const ADMIN_FIELDS = {
   dry_cost_egp: { label: "Dry cost (EGP)", kind: "number" },
   planned_start_set: { label: "Planned start (set by hand)", kind: "date" },
   planned_finish_set: { label: "Planned finish (set by hand)", kind: "date" },
+  bd_product_group: { label: "Before Delivery group", kind: "bd_group" },
   client_name: { label: "Client name", kind: "text" },
   unit_code: { label: "Unit", kind: "text" },
 } as const;
@@ -78,7 +79,7 @@ const SCHEDULE_INDEXES = Object.keys(SCHEDULE_INDEX_LABELS) as [string, ...strin
 export const SORT_KEYS = [
   "invoice_date",
   "status",
-  "contractual_index",
+  "schedule_status",
   "delayed_days",
   "max_planned",
   "max_contractual",
