@@ -146,4 +146,7 @@ added), both SQL test files pass against the cloud (75/75), deploy run green.
   full flow in the browser as PM and admin (ask, approve with a switched
   finish, hold, resume).
 
-**Next:** push 0010 to the cloud and publish.
+**Live** the same day: 0010 pushed, all three SQL test files pass against the
+cloud (105/105), deploy run green.
+
+**Next:** roadmap item 3, Before Delivery status.
