@@ -1,10 +1,31 @@
-// GENERATED FILE — do not hand-edit.
-// Regenerate after every migration:
-//   local dev:      pnpm db:types:local
-//   linked project: pnpm db:types
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
+  graphql_public: {
+    Tables: {
+      [_ in never]: never;
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json;
+          operationName?: string;
+          query?: string;
+          variables?: Json;
+        };
+        Returns: Json;
+      };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
   public: {
     Tables: {
       agreements: {
@@ -28,7 +49,6 @@ export type Database = {
           total: number | null;
           updated_at: string;
         };
-        ComputedFields: never;
         Insert: {
           agreement_date?: string | null;
           agreement_id: number;
@@ -106,7 +126,6 @@ export type Database = {
           pm_id: string;
           to_date: string | null;
         };
-        ComputedFields: never;
         Insert: {
           assignment_type?: Database["public"]["Enums"]["assignment_type"];
           case_id: string;
@@ -177,7 +196,6 @@ export type Database = {
           dry_cost_source: string;
           updated_at: string;
         };
-        ComputedFields: never;
         Insert: {
           case_id: string;
           dry_cost_before_tax_egp?: number | null;
@@ -265,7 +283,6 @@ export type Database = {
           vat_currency: number | null;
           zone: string | null;
         };
-        ComputedFields: never;
         Insert: {
           action_required?: string | null;
           actual_finish?: string | null;
@@ -273,7 +290,7 @@ export type Database = {
           agreement_subtotal_egp?: number | null;
           agreement_total_egp?: number | null;
           amount_before_vat_egp?: number | null;
-          case_ref?: never;
+          case_ref?: string | null;
           category?: Database["public"]["Enums"]["case_category"];
           client_email?: string | null;
           client_id?: number | null;
@@ -328,7 +345,7 @@ export type Database = {
           agreement_subtotal_egp?: number | null;
           agreement_total_egp?: number | null;
           amount_before_vat_egp?: number | null;
-          case_ref?: never;
+          case_ref?: string | null;
           category?: Database["public"]["Enums"]["case_category"];
           client_email?: string | null;
           client_id?: number | null;
@@ -405,7 +422,6 @@ export type Database = {
           record_id: string;
           table_name: string;
         };
-        ComputedFields: never;
         Insert: {
           changed_at?: string;
           changed_by?: string | null;
@@ -448,7 +464,6 @@ export type Database = {
           title: string;
           updated_at: string;
         };
-        ComputedFields: never;
         Insert: {
           created_at?: string;
           created_by: string;
@@ -483,7 +498,7 @@ export type Database = {
           finance_system: string;
           finished_at: string | null;
           id: string;
-          rejected: NonNullable<Json>;
+          rejected: Json;
           report_type: string;
           rows_added: number;
           rows_changed: number;
@@ -492,13 +507,12 @@ export type Database = {
           uploaded_at: string;
           uploaded_by: string | null;
         };
-        ComputedFields: never;
         Insert: {
           file_name: string;
           finance_system: string;
           finished_at?: string | null;
           id?: string;
-          rejected?: NonNullable<Json>;
+          rejected?: Json;
           report_type: string;
           rows_added?: number;
           rows_changed?: number;
@@ -512,7 +526,7 @@ export type Database = {
           finance_system?: string;
           finished_at?: string | null;
           id?: string;
-          rejected?: NonNullable<Json>;
+          rejected?: Json;
           report_type?: string;
           rows_added?: number;
           rows_changed?: number;
@@ -542,7 +556,6 @@ export type Database = {
           source: string;
           week_start: string;
         };
-        ComputedFields: never;
         Insert: {
           case_id: string;
           entered_at?: string;
@@ -597,7 +610,6 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"];
           updated_at: string;
         };
-        ComputedFields: never;
         Insert: {
           created_at?: string;
           email: string;
@@ -631,7 +643,6 @@ export type Database = {
           updated_at: string;
           work_email: string | null;
         };
-        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -672,7 +683,6 @@ export type Database = {
           key: string;
           window_start: string;
         };
-        ComputedFields: never;
         Insert: {
           count?: number;
           key: string;
@@ -706,7 +716,6 @@ export type Database = {
           unit_code: string;
           updated_at: string;
         };
-        ComputedFields: never;
         Insert: {
           built_up_area?: number | null;
           contract_date?: string | null;
@@ -759,7 +768,6 @@ export type Database = {
           contractor: string | null;
           contractor_serials: string | null;
         };
-        ComputedFields: never;
         Relationships: [
           {
             foreignKeyName: "agreements_case_id_fkey";
@@ -783,7 +791,6 @@ export type Database = {
           pm_ids: string[] | null;
           pm_names: string | null;
         };
-        ComputedFields: never;
         Relationships: [
           {
             foreignKeyName: "assignments_case_id_fkey";
@@ -809,7 +816,6 @@ export type Database = {
           poc_previous: number | null;
           poc_week_start: string | null;
         };
-        ComputedFields: never;
         Relationships: [
           {
             foreignKeyName: "poc_updates_case_id_fkey";
@@ -837,7 +843,6 @@ export type Database = {
           margin: number | null;
           target_margin: number | null;
         };
-        ComputedFields: never;
         Relationships: [
           {
             foreignKeyName: "case_financials_case_id_fkey";
@@ -922,7 +927,6 @@ export type Database = {
           vat_currency: number | null;
           zone: string | null;
         };
-        ComputedFields: never;
         Relationships: [
           {
             foreignKeyName: "cases_first_batch_id_fkey";
@@ -958,7 +962,6 @@ export type Database = {
           updated_at: string | null;
           work_email: string | null;
         };
-        ComputedFields: never;
         Relationships: [
           {
             foreignKeyName: "project_managers_profile_id_fkey";
@@ -989,10 +992,7 @@ export type Database = {
         };
         Returns: undefined;
       };
-      assert_service_caller: {
-        Args: Record<PropertyKey, never>;
-        Returns: undefined;
-      };
+      assert_service_caller: { Args: never; Returns: undefined };
       assign_case: {
         Args: {
           p_case_id: string;
@@ -1016,10 +1016,10 @@ export type Database = {
       csv_num: { Args: { p: string }; Returns: number };
       csv_text: { Args: { p: string }; Returns: string };
       current_app_role: {
-        Args: Record<PropertyKey, never>;
+        Args: never;
         Returns: Database["public"]["Enums"]["app_role"];
       };
-      current_pm_id: { Args: Record<PropertyKey, never>; Returns: string };
+      current_pm_id: { Args: never; Returns: string };
       guess_fee_type: {
         Args: { p_scope: string; p_service: string };
         Returns: Database["public"]["Enums"]["fee_type"];
@@ -1046,7 +1046,7 @@ export type Database = {
         Args: { p_finance_system: string; p_keys: Json; p_report_type: string };
         Returns: Json;
       };
-      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_admin: { Args: never; Returns: boolean };
       jsonb_drop_blanks: { Args: { p: Json }; Returns: Json };
       map_sheet_status: {
         Args: {
@@ -1077,7 +1077,7 @@ export type Database = {
       seed_poc: { Args: { p_rows: Json }; Returns: number };
       seed_project_managers: { Args: { p_rows: Json }; Returns: number };
       seed_units: { Args: { p_rows: Json }; Returns: number };
-      sees_all_cases: { Args: Record<PropertyKey, never>; Returns: boolean };
+      sees_all_cases: { Args: never; Returns: boolean };
       week_start_of: { Args: { p_day: string }; Returns: string };
       write_change: {
         Args: {
@@ -1227,6 +1227,9 @@ export type CompositeTypes<
     : never;
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {
       app_role: ["admin", "member", "project_manager"],

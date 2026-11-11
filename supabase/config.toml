@@ -5,21 +5,24 @@
 # other template-derived projects on the same machine.
 project_id = "tool-extra-works-hub"
 
+# Ports moved from the 5432x defaults to 5542x so this stack can run alongside
+# another template-derived project (the newsletter tool) on the same machine.
+
 [api]
 enabled = true
-port = 54321
+port = 55421
 schemas = ["public", "graphql_public"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
 
 [db]
-port = 54322
-shadow_port = 54320
+port = 55422
+shadow_port = 55420
 major_version = 17
 
 [studio]
 enabled = true
-port = 54323
+port = 55423
 
 # Invite-only internal tool: public self-signup is DISABLED. Users arrive only
 # via the admin invite flow (auth.admin.inviteUserByEmail) or create-admin,
@@ -49,3 +52,11 @@ sql_paths = ["./seed.sql"]
 [storage]
 enabled = true
 file_size_limit = "50MiB"
+
+[inbucket]
+enabled = true
+port = 55424
+
+[analytics]
+enabled = true
+port = 55427
