@@ -16,8 +16,12 @@ non-developer through Claude Code, on the org-standard stack.
 docs/PROGRESS.md. After completing work, update this section and append to
 docs/PROGRESS.md. -->
 
-Template state — no tool built yet. Next step: run `/kickoff` and describe
-the tool you want (the interview needs nothing installed).
+Version 1 (core register) is live at
+https://tool-extra-works-hub.pmoteam.workers.dev — cloud Supabase project
+`wcfdnnkavbdtyklpadcm` (Town Team's Org), Cloudflare account pmoteam.
+**Deploys run from GitHub Actions only** (`gh workflow run deploy`): a
+Windows-built bundle fails at runtime (DECISIONS 0010). Never `pnpm run deploy`
+from this PC. Next: invite the PMs, then `brief/ROADMAP.md` item 1.
 
 ## The five commands
 

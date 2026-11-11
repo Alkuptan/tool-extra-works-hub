@@ -90,3 +90,18 @@
   sends chunks. Signed-in users, admins included, cannot call the functions.
 - **Forecloses:** Nothing. The functions skip rows that already exist, so the
   script can be re-run.
+
+## 0010 — Deploys are built on Linux by GitHub Actions
+
+- **What:** `.github/workflows/deploy.yml`, run by hand (`gh workflow run
+deploy`). It runs `pnpm verify`, builds, refuses a bundle that contains the
+  secret key, deploys, sets the `SUPABASE_SECRET_KEY` Worker secret and checks
+  that `/login` answers.
+- **Why:** On the newsletter tool a bundle built on Windows died at runtime
+  ("Dynamic require of .../middleware-manifest.json is not supported"): the
+  Cloudflare adapter matches forward-slash paths only. Building on Linux avoids
+  it.
+- **Forecloses:** Deploying from the PC. Six repository secrets carry the
+  config: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
+  `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+  `NEXT_PUBLIC_SITE_URL`, `SUPABASE_SECRET_KEY`.

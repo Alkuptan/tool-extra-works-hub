@@ -55,6 +55,21 @@ The newsletter tool's local stack runs on the same PC on the defaults.
 55423 (Studio) and 55424 (mail), so both can run at once. `.env.local` points
 at 55421.
 
+### `supabase config push` applies even when told no
+
+In a non-interactive session the CLI does not wait for its Y/n prompt: piping
+`n` still applied the change. It also pushes every section, filling gaps with
+defaults. Cloud auth settings were set from a separate config folder holding
+only the live values (site URL, redirect list, sign-up off). Treat any run as
+a real push.
+
+### `pnpm db:types` on Windows writes `database.types.ts'`
+
+The `sh -c '...'` quoting in the script leaves a quote in the file name, so
+the real types file is not updated. Generate with
+`supabase gen types typescript --linked > src/lib/supabase/database.types.ts`
+directly, or use `db:types:local`.
+
 ## Graduation triggers
 
 <!-- Requests the scope guard blocked (RULES.md). Each becomes an agenda item

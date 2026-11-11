@@ -89,3 +89,18 @@ the real data loaded.
 "1002"…) under project "Others"; they come from the source files.
 
 **Next:** START-HERE step 4 (fill the PM columns), then GitHub and /go-live.
+
+## 2026-11-11 — live
+
+- Code in the private repo Alkuptan/tool-extra-works-hub.
+- Cloud Supabase project `tool-extra-works-hub` (Town Team's Org, eu-central-1):
+  migrations pushed, the six data files loaded (12,160 cases, 15,785
+  agreements, 5,919 units — exact), `register_rules.test.sql` 50/50 against it.
+- Auth: site URL and redirect list point at the live address; public sign-up
+  refused (`signup_disabled`) while password sign-in stays on.
+- Admin: pmoteam@elgouna.com ("PMO Team").
+- Deployed by GitHub Actions (DECISIONS 0010) to
+  https://tool-extra-works-hub.pmoteam.workers.dev — `/login` answers 200.
+
+**Next:** the owner sets their password and walks the live app; then invite the
+PMs and link each login to their PM record.
