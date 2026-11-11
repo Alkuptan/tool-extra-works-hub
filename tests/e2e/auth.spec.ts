@@ -75,7 +75,7 @@ test("member cannot access /admin/users", async ({ page }) => {
     ).toBeVisible();
     await expect(page.getByRole("table")).toHaveCount(0);
   } else {
-    // Or the role guard bounced them home.
-    expect(path).toBe("/");
+    // Or the role guard bounced them home, which sends a viewer on to the register.
+    expect(["/", "/cases"]).toContain(path);
   }
 });

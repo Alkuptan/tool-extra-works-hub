@@ -32,10 +32,12 @@ export function AssignmentQueue({ cases, pms }: { cases: CaseListRow[]; pms: PmO
   const assignable = cases.filter((c) => c.stream);
 
   function toggle(id: string, on: boolean) {
-    const next = new Set(selected);
-    if (on) next.add(id);
-    else next.delete(id);
-    setSelected(next);
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
   }
 
   function assign() {

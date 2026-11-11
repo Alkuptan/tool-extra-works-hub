@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Internal Tool",
-  description: "Orascom internal tool",
+  title: "Extra Works Hub",
+  description: "Register of El Gouna extra-works cases",
 };
 
 export default function RootLayout({

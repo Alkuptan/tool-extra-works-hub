@@ -48,6 +48,13 @@ Margin must use the subtotal (`cases.agreement_subtotal_egp`).
 fonts.googleapis.com the build fails with a font error that has nothing to do
 with the code.
 
+### Local Supabase uses ports 5542x, not the default 5432x
+
+The newsletter tool's local stack runs on the same PC on the defaults.
+`supabase/config.toml` moves this project to 55421 (API), 55422 (database),
+55423 (Studio) and 55424 (mail), so both can run at once. `.env.local` points
+at 55421.
+
 ## Graduation triggers
 
 <!-- Requests the scope guard blocked (RULES.md). Each becomes an agenda item

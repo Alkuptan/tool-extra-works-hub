@@ -54,3 +54,38 @@ in a browser, and the PostgREST queries have only been type-checked.
 4. Fix what that finds before `/go-live`.
 
 **Next:** the first-run check above; then `brief/ROADMAP.md` item 1.
+
+## 2026-11-11 — first run on the home PC
+
+The NOT-checked list above is now done, against a real local Supabase with
+the real data loaded.
+
+**What was checked**
+
+- Database reset from the eight migrations; types regenerated (formatting
+  only — the code compiled against them unchanged); `pnpm verify` green;
+  `pnpm migration-lint` green; `pnpm e2e` 4/4.
+- `register_rules.test.sql`: 50/50 against the loaded data.
+- In the browser, as admin: every screen opens; set a new invoice's stream,
+  assigned it, bulk-assigned two cases, bulk handover (former PM kept as
+  "previous"); imported an Invoice Summary file (1 added, 1 changed), then the
+  same file again (0 changed); import history shows both.
+- As PM: sees only their own cases; recorded 30%; 20% afterwards was refused
+  ("Progress cannot go down"); every admin screen redirects; another PM's case
+  is "not found"; margin and dry cost are not in the page at all.
+- As viewer: reads all cases and units; no edit forms; no margin or dry cost;
+  admin screens redirect.
+
+**What was fixed**
+
+- Local ports moved to 5542x so this stack runs beside the newsletter tool's.
+- The rules test reused the seed's ids and failed on a seeded database; it now
+  has its own.
+- Ticking several cases in the assignment queue quickly could drop a tick.
+- Browser tab title said "Internal Tool".
+- The e2e test expected a viewer to land on "/", but "/" sends them to /cases.
+
+**Data to look at:** about 170 units have number-only codes ("0", "1",
+"1002"…) under project "Others"; they come from the source files.
+
+**Next:** START-HERE step 4 (fill the PM columns), then GitHub and /go-live.
