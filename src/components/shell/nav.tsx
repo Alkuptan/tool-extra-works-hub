@@ -14,7 +14,7 @@ import type { Enums } from "@/lib/supabase/database.types";
  */
 export function Nav({ role, counts = {} }: { role: Enums<"app_role">; counts?: NavCounts }) {
   const pathname = usePathname();
-  const items = navItemsFor(role);
+  const items = navItemsFor(role, counts);
 
   return (
     <nav className="flex flex-col gap-1 p-3">

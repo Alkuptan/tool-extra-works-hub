@@ -49,27 +49,30 @@ matches from both systems.
 
 Employees only. Three roles.
 
-| Capability                                             |       Admin        | Project manager | Viewer |
-| ------------------------------------------------------ | :----------------: | :-------------: | :----: |
-| Upload iGouna reports                                  |        yes         |       no        |   no   |
-| See cases                                              |        all         | own cases only¹ |  all   |
-| See invoice value and agreement value                  |        yes         |    own cases    |  yes   |
-| See margin and dry cost                                |        yes         |     **no**      |   no   |
-| Assign / reassign PMs, bulk handover                   |        yes         |       no        |   no   |
-| Enter current cumulative POC                           |        all         |    own cases    |   no   |
-| Enter a POC lower than the last one                    | yes, with a reason |       no        |   no   |
-| Edit status, notes, hold reason (not into/out of Hold) |        all         |    own cases    |   no   |
-| Change an imported figure (invoice value and similar)  | yes, note required |       no        |   no   |
-| Change a unit's dates by hand                          | yes, note required |       no        |   no   |
-| Manage users, the PM list and lookup lists             |        yes         |       no        |   no   |
-| See schedule fields (planned dates, targets, delays)   |        all         |    own cases    |  all   |
-| Manage the holiday list                                |        yes         |       no        |   no   |
-| Ask for a new finish date (date change request)        |         —          |    own cases    |   no   |
-| Ask for a hold, or to resume from one                  |         —          |    own cases    |   no   |
-| Withdraw a request still waiting                       |         —          |  own requests   |   no   |
-| Approve / reject a request; change a finish directly   | yes, note required |       no        |   no   |
-| Put on hold / resume directly                          | yes, note required |       no        |   no   |
-| See date change requests and their outcome             |        all         |    own cases    |  all   |
+| Capability                                             |       Admin        | Project manager |              Viewer              |
+| ------------------------------------------------------ | :----------------: | :-------------: | :------------------------------: |
+| Upload iGouna reports                                  |        yes         |       no        |                no                |
+| See cases                                              |        all         | own cases only¹ |               all                |
+| See invoice value and agreement value                  |        yes         |    own cases    |               yes                |
+| See margin and dry cost                                |        yes         |     **no**      |                no                |
+| Assign / reassign PMs, bulk handover                   |        yes         |       no        |                no                |
+| Enter current cumulative POC                           |        all         |    own cases    |                no                |
+| Enter a POC lower than the last one                    | yes, with a reason |       no        |                no                |
+| Edit status, notes, hold reason (not into/out of Hold) |        all         |    own cases    |                no                |
+| Change an imported figure (invoice value and similar)  | yes, note required |       no        |                no                |
+| Change a unit's dates by hand                          | yes, note required |       no        |                no                |
+| Manage users, the PM list and lookup lists             |        yes         |       no        |                no                |
+| See schedule fields (planned dates, targets, delays)   |        all         |    own cases    |               all                |
+| Manage the holiday list                                |        yes         |       no        |                no                |
+| Ask for a new finish date (date change request)        |         —          |    own cases    |                no                |
+| Ask for a hold, or to resume from one                  |         —          |    own cases    |                no                |
+| Withdraw a request still waiting                       |         —          |  own requests   |                no                |
+| Approve / reject a request; change a finish directly   | yes, note required |       no        |                no                |
+| Put on hold / resume directly                          | yes, note required |       no        |                no                |
+| Upload the monthly finance deferred files              |        yes         |       no        |                no                |
+| See finance deferred and the comparison                |        yes         |     **no**      | only if the admin switches it on |
+| Switch finance figures on / off for viewers            |        yes         |       no        |                no                |
+| See date change requests and their outcome             |        all         |    own cases    |               all                |
 
 ¹ "Own cases" = cases where the signed-in person has a **current** assignment.
 Enforced by RLS, not only on screen. Margin and dry cost must be unreadable to
@@ -299,6 +302,38 @@ into or out of Hold, for anyone.
 - Cases already on Hold before this feature have no start date: they show
   "on hold since before the tool", and resuming them moves no dates.
 
+### 10. Finance deferred (roadmap item 4)
+
+What finance still defers on each invoice, uploaded monthly after finance
+closes the month, compared with what the PM's progress implies.
+
+- **Gouna Services**: workbook "AD Deferred as of …", tab "GS Deferred" — per
+  invoice: invoice amount, amount remaining.
+- **OD Real Estate**: workbook "Extra Work Deferred revenue analysis as of …",
+  the tab whose name starts with "E.WORK" — per quotation: deferred value after
+  discount, finance POC per month (the latest month is used), balance =
+  (1 − finance POC) × deferred value.
+- Both are **VAT-inclusive**; the comparison is on VAT-inclusive amounts.
+- Each upload is kept (file, month, who, when, row count, total). The
+  comparison uses the latest upload of each system; older months stay for
+  reference.
+- **Per case** (GS by invoice, RE by quotation): finance deferred; **PM
+  deferred = (1 − the PM's current POC) × finance's amount**; difference =
+  finance − PM. Fees and Completed cases count as 100% done even when no
+  progress was typed. (Checked: on the 1 Nov 2026 GS file, the 568 invoices in
+  the AD sheet give finance EGP 751.3M and PM EGP 507.0M by the formula alone,
+  EGP 493.9M with fees and Completed counted as done.) An RE quotation with
+  several invoices is matched to its largest invoice.
+- **Ready lists**:
+  1. Completed by the PM (status Completed or 100%) but still deferred at
+     finance.
+  2. Finance ahead of the PM: finance's implied POC is more than 5 points above
+     the PM's.
+  3. In the finance file but not in the register.
+  4. VOID or Cancelled in the register but still deferred at finance.
+- **Who sees it**: admins. Viewers only when an admin switches it on (a setting
+  on the Finance screen); PMs never. Enforced in the database.
+
 ## Imports (v1)
 
 The admin drops a downloaded iGouna file on the Import screen, sees a preview
@@ -347,7 +382,11 @@ Matching rules:
 9. **Lookups**: scopes of work, fee types, zones, holidays. (Built so far:
    **Holidays** — admin adds and removes dates, everyone can read them.)
 10. **Users** (the template's built-in screen).
-11. **Requests** (admin): every finish-date, hold and resume request waiting
+11. **Finance** (admin; viewers when switched on): upload the two files with
+    a preview of rows and totals; totals per system for the latest month
+    (finance vs PM); the four ready lists; the viewer switch. The case page
+    shows a Finance block with the same three figures.
+12. **Requests** (admin): every finish-date, hold and resume request waiting
     for a decision, oldest first, with case, PM, which finish, current and
     asked date, reason; approve (choosing or switching which finish) or reject,
     each with a note. The menu
@@ -390,7 +429,6 @@ client names and money: **never commit them to git** (the folder is in
 
 Each of these is a later feature in `brief/ROADMAP.md` or a dev-team item.
 
-- Finance deferred import and the finance-versus-PM comparison
 - Monthly PM targets
 - Management dashboard and monthly figures
 - Welcome and handover emails; the newsletter module

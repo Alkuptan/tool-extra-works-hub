@@ -5,6 +5,7 @@ import {
   ClipboardList,
   HardHat,
   Inbox,
+  Landmark,
   Settings,
   Upload,
   UserPlus,
@@ -27,9 +28,14 @@ export type NavItem = {
   roles?: Role[];
   /** Key into the counts the layout passes in; shown as a small number when above 0. */
   countKey?: "waitingRequests";
+  /** Shown only when the layout says this person may see it (decided server-side). */
+  flag?: "finance";
 };
 
-export type NavCounts = Partial<Record<NonNullable<NavItem["countKey"]>, number>>;
+export type NavCounts = Partial<Record<NonNullable<NavItem["countKey"]>, number>> & {
+  /** Flags, not counts: e.g. finance figures are visible to this person. */
+  flags?: Partial<Record<NonNullable<NavItem["flag"]>, boolean>>;
+};
 
 // "member" is the read-only Viewer role (management team).
 export const NAV_ITEMS: NavItem[] = [
@@ -44,6 +50,13 @@ export const NAV_ITEMS: NavItem[] = [
     countKey: "waitingRequests",
   },
   { href: "/import", label: "Import", icon: Upload, roles: ["admin"] },
+  {
+    href: "/finance",
+    label: "Finance",
+    icon: Landmark,
+    roles: ["admin", "member"],
+    flag: "finance",
+  },
   { href: "/project-managers", label: "Project managers", icon: HardHat, roles: ["admin"] },
   { href: "/units", label: "Units", icon: Building2, roles: ["admin", "member"] },
   { href: "/holidays", label: "Holidays", icon: CalendarDays, roles: ["admin", "member"] },
@@ -51,6 +64,9 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
-export function navItemsFor(role: Role): NavItem[] {
-  return NAV_ITEMS.filter((item) => !item.roles || item.roles.includes(role));
+export function navItemsFor(role: Role, counts: NavCounts = {}): NavItem[] {
+  return NAV_ITEMS.filter(
+    (item) =>
+      (!item.roles || item.roles.includes(role)) && (!item.flag || counts.flags?.[item.flag]),
+  );
 }

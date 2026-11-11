@@ -50,6 +50,7 @@ import { ADMIN_FIELDS, type AdminField } from "@/features/cases/schema";
 import { listActivePmOptions } from "@/features/project-managers/queries";
 import { CaseRequestsCard } from "@/features/requests/components/case-requests-card";
 import { getHoldTotals, listCaseHolds, listCaseRequests } from "@/features/requests/queries";
+import { canSeeFinance, getCaseFinance } from "@/features/finance/queries";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -94,6 +95,12 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
     listCaseHolds(id),
     getHoldTotals(id),
   ]);
+
+  // Finance figures: admins, and viewers when switched on; never PMs (RLS too).
+  const finance =
+    user.role !== "project_manager" && (await canSeeFinance())
+      ? await getCaseFinance(c.finance_system ?? "", c.invoice_id, c.quotation_id)
+      : undefined;
 
   const isWorks = c.category === "works";
   const closed = c.record_class === "historic" || c.status === "cancelled" || c.status === "void";
@@ -312,6 +319,35 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
               </p>
             ) : null}
           </CardContent>
+        </Card>
+      ) : null}
+
+      {finance !== undefined ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Finance</CardTitle>
+            <CardDescription>
+              {finance
+                ? `Finance's file as of ${formatDate(finance.as_of)}, ${
+                    c.finance_system === "GS"
+                      ? "by invoice"
+                      : `by quotation${finance.case_count && finance.case_count > 1 ? ` (${finance.case_count} invoices on it)` : ""}`
+                  }. VAT included.`
+                : "Not in the latest finance file: nothing deferred at finance."}
+            </CardDescription>
+          </CardHeader>
+          {finance ? (
+            <CardContent>
+              <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
+                <Field label="Finance deferred">{formatEgp(finance.finance_deferred)}</Field>
+                <Field label="PM deferred">{formatEgp(finance.pm_deferred)}</Field>
+                <Field label="Difference (finance − PM)">{formatEgp(finance.difference)}</Field>
+                <Field label="Finance POC / PM POC">
+                  {formatPercent(finance.finance_poc)} / {formatPercent(finance.pm_poc)}
+                </Field>
+              </dl>
+            </CardContent>
+          ) : null}
         </Card>
       ) : null}
 

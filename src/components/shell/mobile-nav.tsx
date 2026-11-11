@@ -9,7 +9,7 @@ import type { Enums } from "@/lib/supabase/database.types";
 /** Mobile bottom tab bar — same items and role filtering as the sidebar. */
 export function MobileNav({ role, counts = {} }: { role: Enums<"app_role">; counts?: NavCounts }) {
   const pathname = usePathname();
-  const items = navItemsFor(role);
+  const items = navItemsFor(role, counts);
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 grid auto-cols-fr grid-flow-col border-t bg-background md:hidden">

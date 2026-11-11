@@ -164,3 +164,15 @@ cloud (105/105), deploy run green.
 cloud (126/126), deploy run green.
 
 **Next:** roadmap item 4, finance deferred and comparison.
+
+## 2026-11-12 — finance deferred and comparison (roadmap item 4)
+
+- Admins upload finance's two monthly workbooks on a new Finance screen; the
+  tool compares what finance still defers with what the PMs' progress implies,
+  per case and in total, with four ready lists. A switch lets viewers see it;
+  PMs never do. Case pages show a Finance block to those allowed.
+- Checked: the real 1 Nov GS and 31 Oct RE files reproduce finance's totals;
+  `finance.test.sql` 17/17 and 126/126 earlier; 67 unit tests; e2e; build;
+  browser as admin and viewer (switch on and off).
+
+**Next:** push 0012, publish, upload the two files live.

@@ -98,10 +98,46 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "agreements_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
+          },
+          {
             foreignKeyName: "agreements_last_batch_id_fkey";
             columns: ["last_batch_id"];
             isOneToOne: false;
             referencedRelation: "import_batches";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      app_settings: {
+        Row: {
+          key: string;
+          updated_at: string;
+          updated_by: string | null;
+          value: Json;
+        };
+        Insert: {
+          key: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          value: Json;
+        };
+        Update: {
+          key?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          value?: Json;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "app_settings_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -150,6 +186,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assignments_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
           },
           {
             foreignKeyName: "assignments_created_by_fkey";
@@ -204,6 +247,13 @@ export type Database = {
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "case_financials_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
+          },
         ];
       };
       case_holds: {
@@ -244,6 +294,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_holds_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
           },
           {
             foreignKeyName: "case_holds_end_request_id_fkey";
@@ -329,6 +386,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_requests_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
           },
           {
             foreignKeyName: "case_requests_decided_by_fkey";
@@ -620,6 +684,97 @@ export type Database = {
           },
         ];
       };
+      finance_rows: {
+        Row: {
+          amount: number;
+          client_name: string | null;
+          finance_poc: number | null;
+          finance_system: string;
+          id: string;
+          invoice_date: string | null;
+          key_id: number;
+          remaining: number;
+          unit_code: string | null;
+          upload_id: string;
+        };
+        Insert: {
+          amount: number;
+          client_name?: string | null;
+          finance_poc?: number | null;
+          finance_system: string;
+          id?: string;
+          invoice_date?: string | null;
+          key_id: number;
+          remaining: number;
+          unit_code?: string | null;
+          upload_id: string;
+        };
+        Update: {
+          amount?: number;
+          client_name?: string | null;
+          finance_poc?: number | null;
+          finance_system?: string;
+          id?: string;
+          invoice_date?: string | null;
+          key_id?: number;
+          remaining?: number;
+          unit_code?: string | null;
+          upload_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_rows_upload_id_fkey";
+            columns: ["upload_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_uploads";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      finance_uploads: {
+        Row: {
+          as_of: string;
+          file_name: string;
+          finance_system: string;
+          id: string;
+          row_count: number;
+          total_amount: number;
+          total_remaining: number;
+          uploaded_at: string;
+          uploaded_by: string | null;
+        };
+        Insert: {
+          as_of: string;
+          file_name: string;
+          finance_system: string;
+          id?: string;
+          row_count: number;
+          total_amount: number;
+          total_remaining: number;
+          uploaded_at?: string;
+          uploaded_by?: string | null;
+        };
+        Update: {
+          as_of?: string;
+          file_name?: string;
+          finance_system?: string;
+          id?: string;
+          row_count?: number;
+          total_amount?: number;
+          total_remaining?: number;
+          uploaded_at?: string;
+          uploaded_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_uploads_uploaded_by_fkey";
+            columns: ["uploaded_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       holidays: {
         Row: {
           created_at: string;
@@ -729,6 +884,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "poc_updates_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
           },
           {
             foreignKeyName: "poc_updates_entered_by_fkey";
@@ -915,6 +1077,13 @@ export type Database = {
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "agreements_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
+          },
         ];
       };
       case_current_pms: {
@@ -930,6 +1099,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assignments_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
           },
         ];
       };
@@ -949,6 +1125,13 @@ export type Database = {
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "case_holds_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
+          },
         ];
       };
       case_latest_poc: {
@@ -966,6 +1149,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "poc_updates_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
           },
         ];
       };
@@ -986,6 +1176,13 @@ export type Database = {
             isOneToOne: true;
             referencedRelation: "cases";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_financials_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
           },
         ];
       };
@@ -1106,6 +1303,58 @@ export type Database = {
           updates_by: string | null;
         };
         Relationships: [];
+      };
+      finance_comparison: {
+        Row: {
+          amount: number | null;
+          as_of: string | null;
+          case_count: number | null;
+          case_id: string | null;
+          case_ref: string | null;
+          client_name: string | null;
+          completed_but_deferred: boolean | null;
+          difference: number | null;
+          file_name: string | null;
+          finance_ahead: boolean | null;
+          finance_deferred: number | null;
+          finance_poc: number | null;
+          finance_system: string | null;
+          in_register: boolean | null;
+          key_id: number | null;
+          not_in_register: boolean | null;
+          pm_deferred: number | null;
+          pm_poc: number | null;
+          record_class: Database["public"]["Enums"]["record_class"] | null;
+          status: Database["public"]["Enums"]["case_status"] | null;
+          unit_code: string | null;
+          void_but_deferred: boolean | null;
+        };
+        Relationships: [];
+      };
+      finance_latest: {
+        Row: {
+          amount: number | null;
+          as_of: string | null;
+          client_name: string | null;
+          file_name: string | null;
+          finance_poc: number | null;
+          finance_system: string | null;
+          id: string | null;
+          invoice_date: string | null;
+          key_id: number | null;
+          remaining: number | null;
+          unit_code: string | null;
+          upload_id: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_rows_upload_id_fkey";
+            columns: ["upload_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_uploads";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       pm_overview: {
         Row: {
@@ -1258,6 +1507,15 @@ export type Database = {
         Args: { p_batch_id: string; p_rows: Json };
         Returns: Json;
       };
+      import_finance: {
+        Args: {
+          p_as_of: string;
+          p_file_name: string;
+          p_rows: Json;
+          p_system: string;
+        };
+        Returns: string;
+      };
       import_finish: { Args: { p_batch_id: string }; Returns: undefined };
       import_preview: {
         Args: { p_finance_system: string; p_keys: Json; p_report_type: string };
@@ -1324,6 +1582,8 @@ export type Database = {
       seed_schedule_overrides: { Args: { p_rows: Json }; Returns: number };
       seed_units: { Args: { p_rows: Json }; Returns: number };
       sees_all_cases: { Args: never; Returns: boolean };
+      sees_finance: { Args: never; Returns: boolean };
+      set_finance_for_viewers: { Args: { p_on: boolean }; Returns: undefined };
       units_over_1m: {
         Args: never;
         Returns: {

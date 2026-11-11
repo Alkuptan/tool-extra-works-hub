@@ -76,6 +76,13 @@ directly, or use `db:types:local`.
 the function takes NULL to mean "not given". `src/features/requests/actions.ts`
 passes those through `orNull()`; do the same rather than sending "".
 
+### The API returns at most 1,000 rows per request
+
+`supabase/config.toml` (and the cloud project) cap PostgREST at `max_rows =
+1000`. Asking for more silently returns the first 1,000 — the Finance screen
+first showed 504 of 602 invoices. Read in pages with `.range()` when a list
+can pass 1,000 (see `listFinanceComparison`).
+
 ## Graduation triggers
 
 <!-- Requests the scope guard blocked (RULES.md). Each becomes an agenda item

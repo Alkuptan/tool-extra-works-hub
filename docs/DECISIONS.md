@@ -140,3 +140,29 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
   without rewriting each function.
 - **Forecloses:** Setting Hold through `pm_update_case` or
   `admin_update_case_field`; both now get the message to use the requests.
+
+## 0014 — SheetJS reads the finance workbooks, in the browser
+
+- **What:** `xlsx` 0.20.3 from SheetJS's own distribution
+  (`https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`), loaded with a
+  dynamic import in `src/features/finance/components/upload-form.tsx` only.
+- **Why:** The finance deferred files are real Excel workbooks (roadmap item
+  4 named this library). The npm registry's `xlsx` is an old release with
+  known vulnerabilities; SheetJS publishes current versions on its own CDN.
+  Reading in the browser keeps the library out of the Worker (3 MiB budget);
+  the server receives plain rows and validates them with Zod.
+- **Forecloses:** Nothing. Parsing rules live in `parse.ts`, which takes plain
+  rows, so the reader could be swapped.
+
+## 0015 — Fees and Completed cases count as done in the finance comparison
+
+- **What:** In `finance_comparison`, the PM's POC is 100% for fees and for
+  Completed cases, whatever progress was typed.
+- **Why:** Fees never get progress and many old completed cases have none
+  recorded, so they read as 0% and showed as "finance ahead" (385 RE fees) or
+  inflated the PM deferred total. With this rule, the roadmap's GS test gives
+  EGP 493.9M PM deferred instead of 507.0M; the formula alone reproduces
+  507.0M exactly.
+- **Forecloses:** Seeing a completed case whose progress was never brought to
+  100% as a mismatch; the "Completed but still deferred" list covers the
+  finance side of those.
