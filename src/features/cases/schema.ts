@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { STATUS_ORDER } from "./labels";
+import { SCHEDULE_INDEX_LABELS, STATUS_ORDER } from "./labels";
 
 const caseStatus = z.enum(STATUS_ORDER as [string, ...string[]]);
 
@@ -39,6 +39,8 @@ export const ADMIN_FIELDS = {
   total_incl_vat_egp: { label: "Total incl. VAT (EGP)", kind: "number" },
   agreement_subtotal_egp: { label: "Agreement value before tax (EGP)", kind: "number" },
   dry_cost_egp: { label: "Dry cost (EGP)", kind: "number" },
+  planned_start_set: { label: "Planned start (set by hand)", kind: "date" },
+  planned_finish_set: { label: "Planned finish (set by hand)", kind: "date" },
   client_name: { label: "Client name", kind: "text" },
   unit_code: { label: "Unit", kind: "text" },
 } as const;
@@ -70,6 +72,19 @@ export const bulkHandoverSchema = z.object({
   note: z.string().trim().min(3, "A handover note is required.").max(1000),
 });
 
+const SCHEDULE_INDEXES = Object.keys(SCHEDULE_INDEX_LABELS) as [string, ...string[]];
+
+/** Columns of All cases that sort on the server. Default: newest invoice first. */
+export const SORT_KEYS = [
+  "invoice_date",
+  "status",
+  "contractual_index",
+  "delayed_days",
+  "max_planned",
+  "max_contractual",
+] as const;
+export type SortKey = (typeof SORT_KEYS)[number];
+
 /** URL filters of the All cases list. Unknown values are dropped, never trusted. */
 export const caseFiltersSchema = z.object({
   q: z.string().trim().max(100).optional(),
@@ -79,6 +94,12 @@ export const caseFiltersSchema = z.object({
   klass: z.enum(["active", "historic", "backlog"]).optional(),
   status: caseStatus.optional(),
   pm: z.guid().optional(),
+  // invoice date range, inclusive
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
+  sched: z.enum(SCHEDULE_INDEXES).optional(),
+  sort: z.enum(SORT_KEYS).optional(),
+  dir: z.enum(["asc", "desc"]).optional(),
   page: z.coerce.number().int().min(1).max(100000).optional(),
 });
 export type CaseFilters = z.infer<typeof caseFiltersSchema>;

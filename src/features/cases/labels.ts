@@ -52,6 +52,17 @@ export const RECORD_CLASS_LABELS: Record<RecordClass, string> = {
   backlog: "Backlog",
 };
 
+/** The workbook's schedule indexes (columns T and U), computed by the database. */
+export const SCHEDULE_INDEX_LABELS: Record<string, string> = {
+  on_schedule: "On schedule",
+  ahead: "Ahead of schedule",
+  behind: "Behind schedule",
+  delayed: "Delayed",
+  hold: "Hold",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
 export const ASSIGNMENT_TYPE_LABELS: Record<AssignmentType, string> = {
   current: "Current",
   previous: "Previous (handed over)",

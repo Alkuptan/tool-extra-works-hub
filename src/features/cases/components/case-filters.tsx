@@ -9,6 +9,7 @@ import {
   CATEGORY_LABELS,
   FINANCE_SYSTEM_LABELS,
   RECORD_CLASS_LABELS,
+  SCHEDULE_INDEX_LABELS,
   STATUS_LABELS,
   STREAM_LABELS,
 } from "../labels";
@@ -19,6 +20,7 @@ const FILTERS: { key: string; all: string; options: Record<string, string> }[] =
   { key: "category", all: "Works and fees", options: CATEGORY_LABELS },
   { key: "klass", all: "Every record class", options: RECORD_CLASS_LABELS },
   { key: "status", all: "Every status", options: STATUS_LABELS },
+  { key: "sched", all: "Every schedule", options: SCHEDULE_INDEX_LABELS },
 ];
 
 /** Filters live in the URL, so a filtered list can be bookmarked or sent on. */
@@ -88,6 +90,22 @@ export function CaseFilters({ pms }: { pms: { id: string; name: string }[] }) {
             </option>
           ))}
         </NativeSelect>
+        <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+          Invoiced from
+          <Input
+            type="date"
+            value={searchParams.get("from") ?? ""}
+            onChange={(event) => set("from", event.target.value)}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+          Invoiced to
+          <Input
+            type="date"
+            value={searchParams.get("to") ?? ""}
+            onChange={(event) => set("to", event.target.value)}
+          />
+        </label>
       </div>
     </div>
   );

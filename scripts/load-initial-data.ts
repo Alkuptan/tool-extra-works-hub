@@ -81,18 +81,24 @@ const STEPS = [
   { file: "agreements.csv", fn: "seed_agreements", chunk: 1000 },
   { file: "assignments.csv", fn: "seed_assignments", chunk: 1000 },
   { file: "poc_history_2026.csv", fn: "seed_poc", chunk: 1000 },
+  // Planned dates typed in the AD workbook (plan 002). Optional: skipped if absent.
+  { file: "schedule_overrides.csv", fn: "seed_schedule_overrides", chunk: 500, optional: true },
 ] as const;
 
 async function main() {
   for (const step of STEPS) {
     const path = join(dir, step.file);
-    if (!existsSync(path)) {
+    if (!existsSync(path) && !("optional" in step)) {
       console.error(`Missing ${path}. Copy the build package's data folder to brief/data first.`);
       process.exit(1);
     }
   }
   console.log(`Loading into ${url}`);
   for (const step of STEPS) {
+    if (!existsSync(join(dir, step.file))) {
+      console.log(`${step.file}: not present, skipped.`);
+      continue;
+    }
     const rows = parseCsv(readFileSync(join(dir, step.file), "utf8"));
     let inserted = 0;
     for (let start = 0; start < rows.length; start += step.chunk) {

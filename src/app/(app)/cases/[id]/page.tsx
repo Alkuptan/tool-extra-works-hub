@@ -24,6 +24,7 @@ import {
   FEE_TYPE_LABELS,
   FINANCE_SYSTEM_LABELS,
   RECORD_CLASS_LABELS,
+  SCHEDULE_INDEX_LABELS,
   STREAM_LABELS,
   isPmLocked,
 } from "@/features/cases/labels";
@@ -215,6 +216,53 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Schedule</CardTitle>
+          <CardDescription>
+            Worked out from today&apos;s date with the AD sheet&apos;s rules. Dates marked
+            &ldquo;set by hand&rdquo; replace the calculated one.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <Field label="Contractual schedule">
+              {c.contractual_index
+                ? (SCHEDULE_INDEX_LABELS[c.contractual_index] ?? c.contractual_index)
+                : "—"}
+            </Field>
+            <Field label="Project schedule">
+              {c.project_index ? (SCHEDULE_INDEX_LABELS[c.project_index] ?? c.project_index) : "—"}
+            </Field>
+            <Field label="Delayed days">
+              {c.delayed_days === null ? "—" : Math.round(c.delayed_days)}
+            </Field>
+            <Field label="Duration (days)">{c.schedule_duration_days ?? "—"}</Field>
+            <Field label="Planned start">
+              {formatDate(c.planned_start)}
+              {c.planned_start_set ? (
+                <span className="ml-2 text-xs text-muted-foreground">set by hand</span>
+              ) : null}
+            </Field>
+            <Field label="Planned finish">
+              {formatDate(c.planned_finish)}
+              {c.planned_finish_set ? (
+                <span className="ml-2 text-xs text-muted-foreground">set by hand</span>
+              ) : null}
+            </Field>
+            <Field label="Contract finish">{formatDate(c.contract_finish)}</Field>
+            <Field label="Revised finish">{formatDate(c.revised_finish)}</Field>
+            <Field label="Max planned">{formatDate(c.max_planned)}</Field>
+            <Field label="Max contractual">{formatDate(c.max_contractual)}</Field>
+            <Field label="Target as of today">{formatPercent(c.target_today)}</Field>
+            <Field label="PM target as of today">{formatPercent(c.pm_target_today)}</Field>
+            <Field label="Open agreement (working days)">{c.open_agreement_days ?? "—"}</Field>
+            <Field label="Project weight">{c.project_weight ?? "—"}</Field>
+            <Field label="Updates and photos by">{c.updates_by ?? "—"}</Field>
+          </dl>
+        </CardContent>
+      </Card>
 
       {mayRecord ? (
         <Card>

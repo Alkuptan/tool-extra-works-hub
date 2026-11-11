@@ -105,3 +105,25 @@ deploy`). It runs `pnpm verify`, builds, refuses a bundle that contains the
   config: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
   `NEXT_PUBLIC_SITE_URL`, `SUPABASE_SECRET_KEY`.
+
+## 0011 — Schedule fields are computed in case_overview, per case
+
+- **What:** `0009_schedule_fields.sql` re-creates `case_overview` with the
+  schedule columns, looking up each case's latest POC, agreement totals and
+  current PMs with lateral subqueries; `case_schedule` is a thin view over it.
+  The select policies on cases, assignments, agreements and poc_updates ask
+  `(select sees_all_cases())` once per query instead of per row.
+- **Why:** With the whole-table views of 0006, a PM's My cases re-checked access
+  on every POC and agreement row of every case; the schedule doubled that and
+  hit the 8 s statement timeout. After: PM list 0.3 s, admin list 0.05 s.
+  The rules themselves are unchanged (`register_rules.test.sql` 50/50).
+- **Forecloses:** Nothing. The 0006 summary views remain for `case_margins`.
+
+## 0012 — Where the tool's schedule differs from the AD workbook on purpose
+
+- **What:** Open agreement days count Friday + Saturday as the weekend and every
+  listed holiday. The workbook's `NETWORKDAYS.INTL(..., "0011000",
+Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
+- **Why:** The spec says Friday and Saturday; the sheet's mask is a slip.
+- **Forecloses:** Matching the sheet's open-days figure exactly (it differs by a
+  few days per case).

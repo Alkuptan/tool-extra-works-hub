@@ -21,7 +21,8 @@ https://tool-extra-works-hub.pmoteam.workers.dev — cloud Supabase project
 `wcfdnnkavbdtyklpadcm` (Town Team's Org), Cloudflare account pmoteam.
 **Deploys run from GitHub Actions only** (`gh workflow run deploy`): a
 Windows-built bundle fails at runtime (DECISIONS 0010). Never `pnpm run deploy`
-from this PC. Next: invite the PMs, then `brief/ROADMAP.md` item 1.
+from this PC. Roadmap item 1 (schedule fields, holidays, sortable All cases) is built on branch
+`feature/schedule-fields` (plan 002). Next: deploy it, then roadmap item 2.
 
 ## The five commands
 

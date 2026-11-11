@@ -104,3 +104,26 @@ the real data loaded.
 
 **Next:** the owner sets their password and walks the live app; then invite the
 PMs and link each login to their PM record.
+
+## 2026-11-11 — schedule fields (roadmap item 1)
+
+- Every case now shows its schedule, worked out each day: planned start and
+  finish, contract finish, Max Planned / Max Contractual, today's targets,
+  delayed days, the two schedule indexes, open agreement days, project weight
+  and who owes updates and photos. Admins can set a planned start or finish by
+  hand (with a note); the 85 dates typed in the AD workbook were carried over.
+- Holidays screen (admin edits, viewers read), pre-filled with the workbook's
+  19 dates for 2026.
+- All cases: columns for schedule, delayed days, Max Planned, Max Contractual;
+  sort by clicking those headings, status or invoice date; filter by invoice
+  date range and schedule.
+- Checked: `pnpm verify` (52 tests), migration-lint, `schedule.test.sql` 25/25,
+  `register_rules.test.sql` 50/50; compared with the AD workbook on its save
+  date (schedule index 98% equal, differences explained in plan 002); every
+  new screen exercised in the browser as admin, PM and viewer.
+- Found and fixed on the way: a PM's My cases timed out after the change; the
+  view now computes per case and the access check runs once per query
+  (DECISIONS 0011).
+
+**Next:** push migration 0009 to the cloud, load `schedule_overrides.csv`
+there, deploy.

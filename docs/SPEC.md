@@ -62,6 +62,8 @@ Employees only. Three roles.
 | Change an imported figure (invoice value and similar) | yes, note required |       no        |   no   |
 | Change a unit's dates by hand                         | yes, note required |       no        |   no   |
 | Manage users, the PM list and lookup lists            |        yes         |       no        |   no   |
+| See schedule fields (planned dates, targets, delays)  |        all         |    own cases    |  all   |
+| Manage the holiday list                               |        yes         |       no        |   no   |
 
 ¹ "Own cases" = cases where the signed-in person has a **current** assignment.
 Enforced by RLS, not only on screen. Margin and dry cost must be unreadable to
@@ -116,6 +118,32 @@ Unassigned ──assign PM──▶ Not Started ──POC > 0──▶ In Progre
                              Hold                      Hold
 any state ──admin──▶ Cancelled / VOID      (Fees cases: status "Fees", no POC)
 ```
+
+#### Schedule fields (computed, roadmap item 1)
+
+Worked out every time a case is read, so they always reflect today's date.
+Nobody types them. "Today" is Cairo time.
+
+| Field                      | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Planned start              | A date set by hand (admin, with a note) wins. Otherwise: base = invoice paid date + 30 days. Unit not in the unit list: base. Before Delivery: the later of base and 6 months before the unit's contractual delivery date. After Delivery, unit handed over: the later of base and handover date + 30. After Delivery, not yet handed over: handover date + 30, or today + 30 if that has passed                                                                                                                                                        |
+| Duration                   | The longest agreement period for the quotation; else the scope's default (Outdoor Room 60, Unit Extension / Roof Room / Landscape Works 70, Swimming Pool / Arch. Modifications 80, SOG 15, Shutters / Jetty 25); else contractual duration − 30, at least 30. Never above the contractual duration                                                                                                                                                                                                                                                     |
+| Planned finish             | A date set by hand wins. After Delivery: planned start + duration. Before Delivery: contract finish − 30 days                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Contract finish            | After Delivery: planned start + contractual duration. Before Delivery: contractual delivery date                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Max Planned                | Later of revised finish and planned finish                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Max Contractual            | Later of contractual revised finish and contract finish                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Target as of today         | Straight line from start to Max Contractual, 0–100%. Start = actual start if more than 30 days after planned start, else planned start. 0 for Not Started and Cancelled                                                                                                                                                                                                                                                                                                                                                                                 |
+| PM target as of today      | Same line, to Max Planned                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Delayed days               | 0 for Completed and Hold. Otherwise days past revised finish (else planned finish); if not yet past, (PM target − current POC) × duration                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Contractual schedule index | Cancelled, Hold, Completed pass through. Not Started: On Schedule until planned start, then Behind. Otherwise Delayed when target is 100%; Behind when target exceeds POC with more than 14 delayed days, or for short scopes (tent, SOG, shutters, electrical panel, pergola, tap, socket) within 15 days of Max Contractual and not ahead of target; Ahead when target is 0 and POC above 0, or POC is more than 1.15 × target; cases built by the Extra-Work Department are always On Schedule; else On Schedule. Blank for Before Delivery and Fees |
+| Project schedule index     | Same logic against PM target and Max Planned, and more than 14 delayed days is always Behind                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Open agreement days        | Working days since payment while the case has no agreement (Friday, Saturday and listed holidays off)                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Project weight             | 1–4 by agreement value: under 100k, under 500k, under 1M, 1M and above                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Updates and photos by      | "No need" for Hold, Cancelled, Completed, VOID and design fees; "PC Team" when the unit's invoices in the same finance system, VAT included, total over 1M EGP; otherwise the assigned PM                                                                                                                                                                                                                                                                                                                                                               |
+
+Acceptance: for 50 sampled cases the results equal the AD workbook on the same
+date (the owner provides the workbook in `brief/data`). Where they differ, the
+workbook's formula is checked and the rule above corrected with the owner.
 
 ### 2. Agreement
 
@@ -231,16 +259,20 @@ Matching rules:
 1. **My cases** (PM's first screen): own open cases, last POC, one box to type
    the current cumulative POC, "not updated this week" marker. Phone and laptop.
 2. **All cases** (admin/viewer first screen): searchable, filter by finance
-   system, stream, category, record class, status, PM, zone. 12,000+ rows, so
-   paginate and filter on the server.
-3. **Case page**: all fields, agreements, assignments history, POC history,
-   change history. Margin and dry cost only for admin.
+   system, stream, category, record class, status, PM, zone, **invoice date
+   range** and **schedule index**. Columns include invoice date, status,
+   schedule index, delayed days, Max Planned and Max Contractual; click a
+   heading to sort by it. 12,000+ rows, so paginate, filter and sort on the
+   server.
+3. **Case page**: all fields, a **Schedule** block with the computed fields,
+   agreements, assignments history, POC history, change history. Margin and dry cost only for admin.
 4. **Import**: drop file → preview → confirm.
 5. **Import history**: batches with counts and rejected rows.
 6. **Assignment queue**: Unassigned cases; assign one or many; bulk handover.
 7. **Project managers**: list, active/inactive, team, linked login, case counts.
 8. **Units**: list and unit page with manual date override and note.
-9. **Lookups**: scopes of work, fee types, zones, holidays.
+9. **Lookups**: scopes of work, fee types, zones, holidays. (Built so far:
+   **Holidays** — admin adds and removes dates, everyone can read them.)
 10. **Users** (the template's built-in screen).
 
 ## Initial data
@@ -277,8 +309,7 @@ client names and money: **never commit them to git** (the folder is in
 
 Each of these is a later feature in `brief/ROADMAP.md` or a dev-team item.
 
-- Calculated schedule fields (planned start, Max Planned, Max Contractual,
-  targets, delayed days, schedule indexes) and date change requests
+- Date change requests (the schedule fields themselves are built)
 - Before Delivery status measure
 - Finance deferred import and the finance-versus-PM comparison
 - Monthly PM targets

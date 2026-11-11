@@ -13,10 +13,16 @@ import {
 } from "@/components/ui/table";
 import { formatDate, formatEgp, formatPercent } from "@/lib/format";
 import { CaseFilters } from "@/features/cases/components/case-filters";
+import { SortHead } from "@/features/cases/components/sort-head";
 import { StatusBadge } from "@/features/cases/components/status-badge";
-import { FEE_TYPE_LABELS, RECORD_CLASS_LABELS, STREAM_LABELS } from "@/features/cases/labels";
+import {
+  FEE_TYPE_LABELS,
+  RECORD_CLASS_LABELS,
+  SCHEDULE_INDEX_LABELS,
+  STREAM_LABELS,
+} from "@/features/cases/labels";
 import { listCases } from "@/features/cases/queries";
-import { PAGE_SIZE, caseFiltersSchema } from "@/features/cases/schema";
+import { PAGE_SIZE, caseFiltersSchema, type SortKey } from "@/features/cases/schema";
 import { listAllPmOptions } from "@/features/project-managers/queries";
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -32,7 +38,20 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
 
   // Each filter is validated on its own, so one bad value never drops the rest.
   const picked: Record<string, unknown> = {};
-  for (const key of ["q", "system", "stream", "category", "status", "pm", "page"] as const) {
+  for (const key of [
+    "q",
+    "system",
+    "stream",
+    "category",
+    "status",
+    "pm",
+    "from",
+    "to",
+    "sched",
+    "sort",
+    "dir",
+    "page",
+  ] as const) {
     const one = caseFiltersSchema.shape[key].safeParse(first(raw[key]));
     if (one.success && one.data !== undefined && one.data !== "") picked[key] = one.data;
   }
@@ -49,15 +68,32 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
   const page = filters.page ?? 1;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
-  function pageHref(target: number): string {
+  function href(change: Record<string, string | undefined>): string {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(raw)) {
       const one = first(value);
       if (one && key !== "page") params.set(key, one);
     }
-    if (target > 1) params.set("page", String(target));
+    for (const [key, value] of Object.entries(change)) {
+      if (value) params.set(key, value);
+      else params.delete(key);
+    }
     const query = params.toString();
     return query ? `/cases?${query}` : "/cases";
+  }
+  const pageHref = (target: number) => href({ page: target > 1 ? String(target) : undefined });
+
+  // Clicking a heading sorts by it; clicking the sorted heading flips the direction.
+  const activeSort: SortKey = filters.sort ?? "invoice_date";
+  const activeDir = filters.dir ?? (filters.sort ? "asc" : "desc");
+  function sortProps(col: SortKey) {
+    const on = activeSort === col;
+    const flipped = activeDir === "asc" ? "desc" : "asc";
+    const dir = on ? flipped : col === "delayed_days" ? "desc" : "asc";
+    return {
+      href: href({ sort: col, dir, page: undefined }),
+      sorted: on ? activeDir : null,
+    } as const;
   }
 
   return (
@@ -76,18 +112,22 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
             <TableHead>Unit</TableHead>
             <TableHead>Client</TableHead>
             <TableHead>Scope</TableHead>
-            <TableHead>Status</TableHead>
+            <SortHead label="Status" {...sortProps("status")} />
+            <SortHead label="Schedule" {...sortProps("contractual_index")} />
             <TableHead>PM</TableHead>
             <TableHead className="text-right">Value</TableHead>
             <TableHead className="text-right">Progress</TableHead>
+            <SortHead label="Delayed days" {...sortProps("delayed_days")} right />
+            <SortHead label="Max planned" {...sortProps("max_planned")} />
+            <SortHead label="Max contractual" {...sortProps("max_contractual")} />
             <TableHead className="text-right">Backlog</TableHead>
-            <TableHead>Invoiced</TableHead>
+            <SortHead label="Invoiced" {...sortProps("invoice_date")} />
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={10} className="h-24 text-center text-muted-foreground">
+              <TableCell colSpan={14} className="h-24 text-center text-muted-foreground">
                 No cases match these filters.
               </TableCell>
             </TableRow>
@@ -122,6 +162,11 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
                     <div className="text-xs text-destructive">value changed in import</div>
                   ) : null}
                 </TableCell>
+                <TableCell className="whitespace-nowrap">
+                  {c.contractual_index
+                    ? (SCHEDULE_INDEX_LABELS[c.contractual_index] ?? c.contractual_index)
+                    : "—"}
+                </TableCell>
                 <TableCell className="max-w-40 truncate" title={c.pm_names ?? ""}>
                   {c.pm_names ?? "—"}
                 </TableCell>
@@ -131,6 +176,11 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
                 <TableCell className="text-right tabular-nums">
                   {c.category === "fees" ? "—" : formatPercent(c.poc_current)}
                 </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {c.delayed_days === null ? "—" : Math.round(c.delayed_days)}
+                </TableCell>
+                <TableCell className="whitespace-nowrap">{formatDate(c.max_planned)}</TableCell>
+                <TableCell className="whitespace-nowrap">{formatDate(c.max_contractual)}</TableCell>
                 <TableCell className="text-right tabular-nums">
                   {formatEgp(c.backlog_egp)}
                 </TableCell>

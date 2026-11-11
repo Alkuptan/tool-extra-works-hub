@@ -21,7 +21,8 @@ const LIST_COLUMNS =
   "id, case_ref, finance_system, invoice_id, quotation_id, unit_code, client_name, sector, zone, service, scope_of_work, " +
   "stream, category, fee_type, record_class, status, invoice_date, amount_before_vat_egp, agreement_value_egp, " +
   "contractor, poc_current, poc_previous, poc_week_start, poc_entered_at, backlog_egp, pm_names, pm_ids, " +
-  "value_changed_flag, hold_reason, action_required";
+  "value_changed_flag, hold_reason, action_required, contractual_index, project_index, delayed_days, " +
+  "max_planned, max_contractual";
 export type CaseListRow = Pick<
   CaseOverview,
   | "id"
@@ -54,6 +55,11 @@ export type CaseListRow = Pick<
   | "value_changed_flag"
   | "hold_reason"
   | "action_required"
+  | "contractual_index"
+  | "project_index"
+  | "delayed_days"
+  | "max_planned"
+  | "max_contractual"
 >;
 
 /** One page of the register. RLS decides which cases the caller can see at all. */
@@ -62,10 +68,13 @@ export async function listCases(
 ): Promise<{ rows: CaseListRow[]; total: number }> {
   const supabase = await createClient();
   const page = filters.page ?? 1;
+  const sort = filters.sort ?? "invoice_date";
+  const ascending = (filters.dir ?? (filters.sort ? "asc" : "desc")) === "asc";
   let query = supabase
     .from("case_overview")
     .select(LIST_COLUMNS, { count: "exact" })
-    .order("invoice_date", { ascending: false, nullsFirst: false })
+    // blanks last whichever way, so a sort always shows real values first
+    .order(sort, { ascending, nullsFirst: false })
     .order("invoice_id", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
 
@@ -75,6 +84,9 @@ export async function listCases(
   if (filters.klass) query = query.eq("record_class", filters.klass);
   if (filters.status) query = query.eq("status", filters.status as CaseOverview["status"] & string);
   if (filters.pm) query = query.contains("pm_ids", [filters.pm]);
+  if (filters.from) query = query.gte("invoice_date", filters.from);
+  if (filters.to) query = query.lte("invoice_date", filters.to);
+  if (filters.sched) query = query.eq("contractual_index", filters.sched);
   if (filters.q) {
     // Keep only characters that cannot break out of the PostgREST or-filter.
     const text = filters.q.replace(/[^\p{L}\p{N} \-_/]/gu, "").trim();

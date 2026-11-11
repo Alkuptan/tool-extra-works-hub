@@ -94,13 +94,6 @@ export type Database = {
             foreignKeyName: "agreements_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: false;
-            referencedRelation: "case_overview";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "agreements_case_id_fkey";
-            columns: ["case_id"];
-            isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -151,13 +144,6 @@ export type Database = {
           to_date?: string | null;
         };
         Relationships: [
-          {
-            foreignKeyName: "assignments_case_id_fkey";
-            columns: ["case_id"];
-            isOneToOne: false;
-            referencedRelation: "case_overview";
-            referencedColumns: ["id"];
-          },
           {
             foreignKeyName: "assignments_case_id_fkey";
             columns: ["case_id"];
@@ -215,13 +201,6 @@ export type Database = {
             foreignKeyName: "case_financials_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: true;
-            referencedRelation: "case_overview";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "case_financials_case_id_fkey";
-            columns: ["case_id"];
-            isOneToOne: true;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -263,6 +242,8 @@ export type Database = {
           notes: string | null;
           overridden_fields: string[];
           placeholder_invoice_number: boolean;
+          planned_finish_set: string | null;
+          planned_start_set: string | null;
           quotation_id: number | null;
           rate: number | null;
           record_class: Database["public"]["Enums"]["record_class"];
@@ -318,6 +299,8 @@ export type Database = {
           notes?: string | null;
           overridden_fields?: string[];
           placeholder_invoice_number?: boolean;
+          planned_finish_set?: string | null;
+          planned_start_set?: string | null;
           quotation_id?: number | null;
           rate?: number | null;
           record_class?: Database["public"]["Enums"]["record_class"];
@@ -373,6 +356,8 @@ export type Database = {
           notes?: string | null;
           overridden_fields?: string[];
           placeholder_invoice_number?: boolean;
+          planned_finish_set?: string | null;
+          planned_start_set?: string | null;
           quotation_id?: number | null;
           rate?: number | null;
           record_class?: Database["public"]["Enums"]["record_class"];
@@ -492,6 +477,24 @@ export type Database = {
           },
         ];
       };
+      holidays: {
+        Row: {
+          created_at: string;
+          day: string;
+          name: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          day: string;
+          name?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          day?: string;
+          name?: string | null;
+        };
+        Relationships: [];
+      };
       import_batches: {
         Row: {
           file_name: string;
@@ -577,13 +580,6 @@ export type Database = {
           week_start?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "poc_updates_case_id_fkey";
-            columns: ["case_id"];
-            isOneToOne: false;
-            referencedRelation: "case_overview";
-            referencedColumns: ["id"];
-          },
           {
             foreignKeyName: "poc_updates_case_id_fkey";
             columns: ["case_id"];
@@ -773,13 +769,6 @@ export type Database = {
             foreignKeyName: "agreements_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: false;
-            referencedRelation: "case_overview";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "agreements_case_id_fkey";
-            columns: ["case_id"];
-            isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -792,13 +781,6 @@ export type Database = {
           pm_names: string | null;
         };
         Relationships: [
-          {
-            foreignKeyName: "assignments_case_id_fkey";
-            columns: ["case_id"];
-            isOneToOne: false;
-            referencedRelation: "case_overview";
-            referencedColumns: ["id"];
-          },
           {
             foreignKeyName: "assignments_case_id_fkey";
             columns: ["case_id"];
@@ -821,13 +803,6 @@ export type Database = {
             foreignKeyName: "poc_updates_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: false;
-            referencedRelation: "case_overview";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "poc_updates_case_id_fkey";
-            columns: ["case_id"];
-            isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -844,13 +819,6 @@ export type Database = {
           target_margin: number | null;
         };
         Relationships: [
-          {
-            foreignKeyName: "case_financials_case_id_fkey";
-            columns: ["case_id"];
-            isOneToOne: true;
-            referencedRelation: "case_overview";
-            referencedColumns: ["id"];
-          },
           {
             foreignKeyName: "case_financials_case_id_fkey";
             columns: ["case_id"];
@@ -876,11 +844,14 @@ export type Database = {
           client_email: string | null;
           client_id: number | null;
           client_name: string | null;
+          contract_finish: string | null;
           contractor: string | null;
           contractor_serials: string | null;
           contractual_duration_days: number | null;
+          contractual_index: string | null;
           contractual_revised_finish: string | null;
           created_at: string | null;
+          delayed_days: number | null;
           discount: number | null;
           duration_days: number | null;
           ew_expected_finish: string | null;
@@ -898,19 +869,30 @@ export type Database = {
           invoice_id: number | null;
           invoice_paid_on: string | null;
           last_batch_id: string | null;
+          max_contractual: string | null;
+          max_planned: string | null;
           notes: string | null;
+          open_agreement_days: number | null;
           overridden_fields: string[] | null;
           placeholder_invoice_number: boolean | null;
+          planned_finish: string | null;
+          planned_finish_set: string | null;
+          planned_start: string | null;
+          planned_start_set: string | null;
           pm_ids: string[] | null;
           pm_names: string | null;
+          pm_target_today: number | null;
           poc_current: number | null;
           poc_entered_at: string | null;
           poc_previous: number | null;
           poc_week_start: string | null;
+          project_index: string | null;
+          project_weight: number | null;
           quotation_id: number | null;
           rate: number | null;
           record_class: Database["public"]["Enums"]["record_class"] | null;
           revised_finish: string | null;
+          schedule_duration_days: number | null;
           scope_of_work: string | null;
           sector: string | null;
           service: string | null;
@@ -918,31 +900,38 @@ export type Database = {
           status: Database["public"]["Enums"]["case_status"] | null;
           stream: Database["public"]["Enums"]["ew_stream"] | null;
           subtotal_currency: number | null;
+          target_today: number | null;
           total_currency: number | null;
           total_incl_vat_egp: number | null;
           unit_code: string | null;
           unit_type: string | null;
           updated_at: string | null;
+          updates_by: string | null;
           value_changed_flag: boolean | null;
           vat_currency: number | null;
           zone: string | null;
         };
-        Relationships: [
-          {
-            foreignKeyName: "cases_first_batch_id_fkey";
-            columns: ["first_batch_id"];
-            isOneToOne: false;
-            referencedRelation: "import_batches";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "cases_last_batch_id_fkey";
-            columns: ["last_batch_id"];
-            isOneToOne: false;
-            referencedRelation: "import_batches";
-            referencedColumns: ["id"];
-          },
-        ];
+        Relationships: [];
+      };
+      case_schedule: {
+        Row: {
+          case_id: string | null;
+          contract_finish: string | null;
+          contractual_index: string | null;
+          delayed_days: number | null;
+          max_contractual: string | null;
+          max_planned: string | null;
+          open_agreement_days: number | null;
+          planned_finish: string | null;
+          planned_start: string | null;
+          pm_target_today: number | null;
+          project_index: string | null;
+          project_weight: number | null;
+          schedule_duration_days: number | null;
+          target_today: number | null;
+          updates_by: string | null;
+        };
+        Relationships: [];
       };
       pm_overview: {
         Row: {
@@ -1071,14 +1060,41 @@ export type Database = {
         Args: { p_case_id: string; p_poc: number; p_reason?: string };
         Returns: number;
       };
+      schedule_index: {
+        Args: {
+          p_category: Database["public"]["Enums"]["case_category"];
+          p_contractor: string;
+          p_delayed: number;
+          p_finish: string;
+          p_planned_start: string;
+          p_poc: number;
+          p_project: boolean;
+          p_scope: string;
+          p_status: Database["public"]["Enums"]["case_status"];
+          p_stream: Database["public"]["Enums"]["ew_stream"];
+          p_target: number;
+          p_today: string;
+        };
+        Returns: string;
+      };
+      schedule_today: { Args: never; Returns: string };
       seed_agreements: { Args: { p_rows: Json }; Returns: number };
       seed_assignments: { Args: { p_rows: Json }; Returns: number };
       seed_cases: { Args: { p_rows: Json }; Returns: number };
       seed_poc: { Args: { p_rows: Json }; Returns: number };
       seed_project_managers: { Args: { p_rows: Json }; Returns: number };
+      seed_schedule_overrides: { Args: { p_rows: Json }; Returns: number };
       seed_units: { Args: { p_rows: Json }; Returns: number };
       sees_all_cases: { Args: never; Returns: boolean };
+      units_over_1m: {
+        Args: never;
+        Returns: {
+          finance_system: string;
+          unit_code: string;
+        }[];
+      };
       week_start_of: { Args: { p_day: string }; Returns: string };
+      working_days: { Args: { p_from: string; p_to: string }; Returns: number };
       write_change: {
         Args: {
           p_field: string;

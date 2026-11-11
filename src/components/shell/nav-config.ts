@@ -1,6 +1,7 @@
 import {
   Briefcase,
   Building2,
+  CalendarDays,
   ClipboardList,
   HardHat,
   Settings,
@@ -33,6 +34,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/import", label: "Import", icon: Upload, roles: ["admin"] },
   { href: "/project-managers", label: "Project managers", icon: HardHat, roles: ["admin"] },
   { href: "/units", label: "Units", icon: Building2, roles: ["admin", "member"] },
+  { href: "/holidays", label: "Holidays", icon: CalendarDays, roles: ["admin", "member"] },
   { href: "/admin/users", label: "Users", icon: Users, roles: ["admin"] },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
