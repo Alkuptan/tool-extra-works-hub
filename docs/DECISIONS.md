@@ -1,0 +1,92 @@
+# DECISIONS.md — ADR log
+
+> One entry per non-obvious choice: every added dependency, every deviation
+> from RULES.md, every "we picked A over B". Format: What / Why / Forecloses.
+
+## 0001 — Scaffolded from internal-tool-template v1
+
+- **What:** Project created from the org template (Next.js + Supabase RLS-first
+  - Cloudflare Workers, feature-slice architecture).
+- **Why:** Paved road — same stack and patterns as the org's flagship internal
+  tools, so the dev team can take over without a rewrite.
+- **Forecloses:** Swapping core stack pieces (ORM, deploy target, UI kit)
+  without a dev-team decision.
+
+## 0002 — Three roles from three enum values; Viewer is `member`
+
+- **What:** Added `project_manager` to `app_role` (migration 0005). `member`
+  is kept as the read-only role and labelled "Viewer" in the UI.
+- **Why:** The new-user trigger hands out `member`, so a freshly invited
+  colleague can look but not touch until an admin promotes them. No fourth
+  enum value is needed. Same choice the newsletter tool made.
+- **Forecloses:** A separate "no access yet" state for new users.
+
+## 0003 — The tool holds money and client contact details
+
+- **What:** Invoice values, agreement values, dry cost, margin, client names
+  and client emails are stored.
+- **Why:** They are the subject of the tool. RULES.md lists customer PII and
+  financial data as a graduation trigger; the owner confirmed on 2026-11-11
+  that this is agreed with the digital transformation team.
+- **Forecloses:** Nothing, but it makes backups and company accounts
+  (HANDOFF.md) a real need, not a nicety.
+
+## 0004 — Every write to the register goes through a database function
+
+- **What:** `cases`, `assignments`, `poc_updates`, `units` and `change_log`
+  have no insert/update policies. The only way to change them is the
+  security-definer functions in `0007_register_rules.sql`, each of which
+  re-checks the caller.
+- **Why:** The rules are field-level (a PM may change status and notes but not
+  the invoice value; progress cannot go down; an admin change needs a note).
+  RLS alone works on rows, not fields, so a policy that let a PM update "their"
+  case would let them rewrite its value from the browser.
+- **Forecloses:** Plain `.update()` calls on these tables from actions. New
+  write paths need a function and a line in
+  `supabase/tests/register_rules.test.sql`.
+
+## 0005 — Margin and dry cost live apart from the case
+
+- **What:** Dry cost is in `case_financials`; margin is the view
+  `case_margins`. Both are readable by admins only.
+- **Why:** PMs may see invoice and agreement values but not margin (SPEC role
+  table). Column-level hiding in the UI is not a control; a separate table
+  with its own RLS policy is.
+- **Forecloses:** Selecting dry cost in the same query as the case for
+  non-admins.
+
+## 0006 — Finance system is text + invoice number, shown as `GS-123` / `RE-123`
+
+- **What:** `cases` is unique on (`finance_system`, `invoice_id`) with a
+  generated `case_ref`. `finance_system` is `text` with a check, not an enum.
+- **Why:** The two systems' serials overlap. A generated column needs an
+  immutable expression, and casting an enum to text is not immutable.
+- **Forecloses:** Looking a case up by bare invoice number.
+
+## 0007 — iGouna reports are parsed as HTML, with no library
+
+- **What:** `src/features/imports/parse.ts` reads the last `<table>` of the
+  file with two regular expressions.
+- **Why:** The downloads are HTML saved as `.xls`. No dependency is added, the
+  Worker bundle stays small, and the same pure code runs in the browser and in
+  the unit tests. Checked against all seven real reports (10,300 / 1,756 /
+  13,571 / 2,214 / 673 / 154 / 262 rows).
+- **Forecloses:** Reading real Excel files (the finance deferred workbooks)
+  without adding a reader — that decision belongs to roadmap item 4.
+
+## 0008 — Amounts before VAT are the working figure
+
+- **What:** Sales, backlog and progress value use iGouna's "Base SubTotal".
+  The VAT-inclusive total ("Sub Amount") is stored beside it.
+- **Why:** Owner's decision, 2026-11-11. The old sheets held the VAT-inclusive
+  figure, and finance's deferred files are VAT-inclusive, so both are kept.
+- **Forecloses:** Comparing tool totals with the old sheets without converting.
+
+## 0009 — The initial load runs through seed functions, service key only
+
+- **What:** `0008_initial_load.sql` + `scripts/load-initial-data.ts`.
+- **Why:** The mapping from the sheets' words to the tool's values is in SQL
+  where it was tested against the real data; the script only reads CSV and
+  sends chunks. Signed-in users, admins included, cannot call the functions.
+- **Forecloses:** Nothing. The functions skip rows that already exist, so the
+  script can be re-run.

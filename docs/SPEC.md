@@ -1,0 +1,333 @@
+# SPEC.md — the business contract
+
+> The contract for **Extra Works Hub**, version 1. Agreed with the tool owner
+> (pmoteam@elgouna.com) on 2026-11-11. Nothing gets built that isn't in this
+> file. Version 1 is sized to the template's caps (7 things, 10 screens, 3
+> roles). Everything else is in `brief/ROADMAP.md` and arrives through
+> `/new-feature`, one feature at a time.
+>
+> **Built on 2026-11-11.** Differences from this contract as first written are
+> listed under "As built" at the end.
+
+## Purpose
+
+Keep one register of every **extra-works case** in El Gouna (one case = one paid
+invoice for extra works on a unit), assign each case to a project manager, and
+let each project manager record progress on their own cases only.
+
+Today this lives in two Excel workbooks that the owner updates by hand:
+`Planning Extra Worls (AD).xlsm` (table `AD_Main`) and
+`Planning Extra Works (BD).xlsx` (table `Table1`). New invoices are copied in
+from reports downloaded from **iGouna**, the system that links Sales, Finance
+and the projects team. Progress (POC, percentage of completion) is collected
+from each PM every week and typed into a Week 1–52 grid.
+
+### The pains v1 must remove
+
+1. Copying new invoices and agreements from iGouna downloads by hand.
+2. Two workbooks with two invoice serials that can collide.
+3. PMs cannot see or update their own cases; everything goes through the owner.
+4. Weekly POC is typed by the owner into a grid, and "previous" and "current"
+   are found by column position.
+5. PM turnover: cases typed as "A / B" with no record of who handed over to whom.
+6. Fees (admin, design, land utilization, storage, violation) mixed in with
+   construction works.
+
+## Two fields that must never be merged
+
+- **Finance system**: `GS` (Gouna Services) or `RE` (OD Real Estate). Each has
+  its own invoice, quotation and agreement serials.
+- **Stream**: `After Delivery` or `Before Delivery`. Set per case. It does
+  **not** follow the finance system: 203 GS cases are Before Delivery and 7 RE
+  cases are After Delivery.
+
+A case is unique by **finance system + invoice ID**. It is shown everywhere as
+a reference with a prefix: `GS-11396`, `RE-1839`. Searching a bare number lists
+matches from both systems.
+
+## Users & roles
+
+Employees only. Three roles.
+
+| Capability                                            |       Admin        | Project manager | Viewer |
+| ----------------------------------------------------- | :----------------: | :-------------: | :----: |
+| Upload iGouna reports                                 |        yes         |       no        |   no   |
+| See cases                                             |        all         | own cases only¹ |  all   |
+| See invoice value and agreement value                 |        yes         |    own cases    |  yes   |
+| See margin and dry cost                               |        yes         |     **no**      |   no   |
+| Assign / reassign PMs, bulk handover                  |        yes         |       no        |   no   |
+| Enter current cumulative POC                          |        all         |    own cases    |   no   |
+| Enter a POC lower than the last one                   | yes, with a reason |       no        |   no   |
+| Edit status, notes, hold reason                       |        all         |    own cases    |   no   |
+| Change an imported figure (invoice value and similar) | yes, note required |       no        |   no   |
+| Change a unit's dates by hand                         | yes, note required |       no        |   no   |
+| Manage users, the PM list and lookup lists            |        yes         |       no        |   no   |
+
+¹ "Own cases" = cases where the signed-in person has a **current** assignment.
+Enforced by RLS, not only on screen. Margin and dry cost must be unreadable to
+a PM at the database level (separate table or column-safe view), not merely
+hidden.
+
+Admins: the owner and whoever replaces them. Viewers: the management team. The
+viewer role is built and tested now and may stay unused.
+
+## Things (entities)
+
+### 1. Case
+
+One paid extra-works invoice.
+
+Imported from iGouna (never typed, except by an admin with a note):
+
+- Finance system, invoice ID, quotation ID, invoice date
+- Client ID, client name; unit ID, unit code, sector, unit type
+- Service (the iGouna description)
+- Amount before VAT in EGP; VAT; total including VAT in EGP; currency amounts
+  and rate; discount
+- Dry cost (EGP). If iGouna has none, dry cost = total agreement value.
+
+Typed in the tool:
+
+- **Stream**: After Delivery / Before Delivery (must-fill before a PM is assigned)
+- **Category**: Works / Fees. **Fee type** when Fees: Admin, Design, Land
+  utilization, Storage, Violation, Other. Proposed automatically from the
+  service text; admin can correct.
+- **Record class**: Active, Historic, Backlog. Historic = closed, read-only,
+  no PM, excluded from PM statistics.
+- Scope of work (choice from an admin-editable list), zone (from the unit's
+  project)
+- Status: Unassigned → Not Started → In Progress → Completed, with Hold,
+  Cancelled, VOID as side states. Fees cases use status "Fees".
+- Invoice paid date, actual start, contractual duration (days), actual finish
+- Notes, hold reason, action required, client email
+
+Rules:
+
+- **All money used for sales and progress is before VAT.** The VAT-inclusive
+  total is stored for reference and for the finance comparison (later feature).
+- Every admin change to an imported figure requires a note and is written to
+  the change history (who, when, old, new, note). A changed figure is marked
+  "overridden"; later imports report a difference instead of replacing it.
+
+```
+Unassigned ──assign PM──▶ Not Started ──POC > 0──▶ In Progress ──POC = 100%──▶ Completed
+                              │  ▲                      │  ▲
+                              ▼  │                      ▼  │
+                             Hold                      Hold
+any state ──admin──▶ Cancelled / VOID      (Fees cases: status "Fees", no POC)
+```
+
+### 2. Agreement
+
+A subcontract agreement against a case. Imported only.
+
+- Finance system, agreement ID (unique per system), invoice ID, quotation ID
+- Subcontract serial, subcontractor, engineer, period (days), date, currency,
+  rate, total
+
+Rules:
+
+- Linked to its case by **invoice ID** in both finance systems.
+- Case shows: value of agreement = sum of its agreements; contractor = the
+  subcontractor with the highest total agreement value on the case; contractor
+  serials = all of that subcontractor's subcontract serials, including zero and
+  credit-note lines.
+- Margin = (amount before VAT − agreement value) ÷ amount before VAT.
+  Target margin uses dry cost. Admin only.
+
+### 3. Unit
+
+- Unit code (unique), project, built-up area
+- Contract date, contractual delivery date, grace period
+- Readiness date, snag start date, handover notice date, handover date
+- Sales status, PM status, client-relations status
+
+Loaded once from the "RE Status" table (see `data/units.csv`). An admin can
+type or correct any date with a note; legacy units with no dates are handled
+this way.
+
+### 4. Project manager
+
+- Name (unique), active yes/no, team, work email, known name variants
+- Linked login when the person has an account
+
+The PM list is separate from logins. Former PMs stay as inactive records so
+history keeps their name. One built-in entry "Legacy (no record)" holds old
+completed cases with no PM history.
+
+### 5. Assignment
+
+Links a case to a PM.
+
+- Case, PM, type: **current** / **previous (handed over)** / **shared**
+- From date, to date, note
+
+Rules:
+
+- Reassigning closes the old assignment and opens a new one. Nothing is deleted.
+- Cases typed in the sheet as "A / B" are handovers: the first name is the
+  current holder and the second handed the case over. They are loaded with a
+  note "inferred from the sheet; date unknown" and show a "Handed over from …"
+  label. Cases typed as "A & B" are loaded as shared, for the admin to confirm.
+- **Locked PM** warning before reassigning a case that is Completed, Cancelled
+  or above 50% POC.
+- **Bulk handover**: move all open cases of one PM to one or more PMs, with a
+  preview and a handover note.
+
+### 6. POC update
+
+One entry each time progress is recorded. **Append-only** (enforce with a
+database trigger).
+
+- Case, week start (Saturday), cumulative POC (0–100%), entered by, entered at,
+  reason (only when lower than the last entry)
+
+Rules:
+
+- The PM types **one number: the current cumulative POC**. The tool works out
+  the week's increment, its value before VAT, and the previous figure.
+- A PM cannot enter a figure lower than the last one. An admin can, with a reason.
+- No entry this week = last figure carries forward; the case is listed as "not
+  updated" for the admin.
+- Corrections are new entries, never edits.
+- Backlog = (1 − current POC) × amount before VAT.
+
+### 7. Import batch
+
+One row per uploaded file.
+
+- File name, report type, finance system, uploaded by, uploaded at
+- Rows added, rows changed, rows rejected (with reasons)
+
+## Imports (v1)
+
+The admin drops a downloaded iGouna file on the Import screen, sees a preview
+of what will change, and confirms.
+
+| Report           | File name starts  | Updates              | Finance system                                                                               |
+| ---------------- | ----------------- | -------------------- | -------------------------------------------------------------------------------------------- |
+| Invoice Detail   | `MnInvDtlXrkRptN` | Cases                | Not stated in the file: admin chooses; refuse if invoice IDs do not fit that system's series |
+| Agreement Report | `MnAgrXrkRpt`     | Agreements           | Detected from the header ("El Gouna Services" / "Orascom Development Egypt")                 |
+| Invoice Summary  | `MnInvSmXrkRpt`   | Cases (fewer fields) | Detected from the header                                                                     |
+
+The files are **HTML tables saved with an `.xls` extension**. The data is the
+last table in the file. Parse them as HTML in the browser; no Excel library is
+needed for these three.
+
+Matching rules:
+
+1. New key → row added. A new case arrives as **Unassigned** and appears in the
+   assignment queue.
+2. Existing key → only imported fields are updated. Fields typed in the tool
+   are never touched. Overridden fields are reported, not replaced.
+3. A blank cell never wipes a stored value.
+4. A case missing from a later file is kept. Reports are downloaded for a date
+   range, so absence means nothing.
+5. A changed invoice value is flagged on the case for the admin.
+6. Uploading the same file twice changes nothing.
+
+## Screens (v1)
+
+1. **My cases** (PM's first screen): own open cases, last POC, one box to type
+   the current cumulative POC, "not updated this week" marker. Phone and laptop.
+2. **All cases** (admin/viewer first screen): searchable, filter by finance
+   system, stream, category, record class, status, PM, zone. 12,000+ rows, so
+   paginate and filter on the server.
+3. **Case page**: all fields, agreements, assignments history, POC history,
+   change history. Margin and dry cost only for admin.
+4. **Import**: drop file → preview → confirm.
+5. **Import history**: batches with counts and rejected rows.
+6. **Assignment queue**: Unassigned cases; assign one or many; bulk handover.
+7. **Project managers**: list, active/inactive, team, linked login, case counts.
+8. **Units**: list and unit page with manual date override and note.
+9. **Lookups**: scopes of work, fee types, zones, holidays.
+10. **Users** (the template's built-in screen).
+
+## Initial data
+
+Clean files go in `brief/data/` (see `brief/DATA-DICTIONARY.md`). They contain
+client names and money: **never commit them to git** (the folder is in
+`.gitignore`). Load them once with `pnpm load-data` (cloud) or
+`pnpm load-data:local`.
+
+| File                   | Rows                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| `cases.csv`            | 12,160 cases (10,346 GS, 1,814 RE)                                            |
+| `agreements.csv`       | 15,785 agreements                                                             |
+| `units.csv`            | 5,928 rows, 5,919 distinct units                                              |
+| `project_managers.csv` | 28 PMs                                                                        |
+| `assignments.csv`      | 3,522 assignments (117 cases with an inferred handover, 219 loaded as shared) |
+| `poc_history_2026.csv` | 6,049 POC change points for 2,396 cases, weeks 1–45 of 2026                   |
+
+## Acceptance checks for v1
+
+1. Loading `data/` gives the row counts above; the latest POC of every case in
+   `poc_history_2026.csv` equals `poc_current` in `cases.csv`.
+2. `GS-1800` and `RE-1800` exist side by side.
+3. A PM login sees only cases with a current assignment, including when
+   requesting another case by its address, and cannot read margin or dry cost.
+   One positive and one negative test per row of the role table.
+4. Uploading `MnInvDtlXrkRptN` for GS a second time changes nothing.
+5. An admin cannot save a changed invoice value without a note; the change
+   appears in the change history.
+6. A PM cannot save a POC below the last figure; an admin can, with a reason.
+7. Reassigning a PM keeps the former PM on the case with dates.
+
+## Explicitly OUT of scope for v1
+
+Each of these is a later feature in `brief/ROADMAP.md` or a dev-team item.
+
+- Calculated schedule fields (planned start, Max Planned, Max Contractual,
+  targets, delayed days, schedule indexes) and date change requests
+- Before Delivery status measure
+- Finance deferred import and the finance-versus-PM comparison
+- Monthly PM targets
+- Management dashboard and monthly figures
+- Welcome and handover emails; the newsletter module
+- Imports of the Sales, Client Relations and Readiness workbooks
+- Any connection to iGouna, SharePoint or other company systems
+- Sending email from the tool; notifications
+- Contractor, QC or client logins
+- O West extra works
+
+## Decisions already made (record in docs/DECISIONS.md)
+
+- The tool holds invoice values, margins, client names and client emails. The
+  owner confirmed on 2026-11-11 that this is agreed with the digital
+  transformation team.
+- Agreements link by invoice ID in both systems (the BD sheet used quotation ID).
+- Sales, targets and POC values are before VAT; finance deferred files are
+  VAT-inclusive.
+- Fees are a category with a fee type, not a status only.
+- GS invoices from 2018–2023 that the sheets never tracked load as Historic.
+- The iGouna "Completion Ratio" is stored but used in no rule (it is not the
+  finance figure).
+
+## Open questions
+
+1. Which PMs are active today, and what are their work emails and teams?
+   (`project_managers.csv` has blank `active`, `work_email`, `team` columns.)
+2. 14 quotations in Siba and on NB-073 have no PM on record: who takes them?
+3. 58 BD sheet cases are not in the RE iGouna report (36 VOID, 8 with
+   placeholder invoice numbers, 14 to check). Keep, or drop the VOID ones?
+
+## As built (2026-11-11)
+
+- **Viewer is the template's `member` role.** A newly invited user starts as
+  Viewer until an admin changes the role on the Users screen.
+- **Lookups screen not built.** Scope of work and zone are free text that an
+  admin edits on the case; fee types are a fixed list. A managed list is the
+  first candidate for `/new-feature`.
+- **Change history** is a shared table, shown on the case page and the unit
+  page to admins. It is not counted as a separate "thing".
+- **Agreement value** is shown including tax, as the Agreement Report gives
+  it. Margin uses iGouna's agreement subtotal (before tax) against the amount
+  before VAT, and falls back to the tax-inclusive total only when iGouna gave
+  no subtotal.
+- **"Not updated this week"** is shown to the PM on My cases. An admin view of
+  it across all PMs is not built.
+- **The assignment queue** lists open works cases with no current PM, whatever
+  their status, because many cases from the sheets are In Progress with no PM.
+- **Status mapping from the sheets**: "On Track" and "Grace" become In Progress
+  when progress is above zero and Not Started otherwise; the sheet's own word
+  is kept on the case as "Status in the old sheet".

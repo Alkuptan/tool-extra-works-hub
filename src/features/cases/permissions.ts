@@ -1,0 +1,46 @@
+import type { Profile } from "@/lib/supabase/dal"; // type-only: safe to import anywhere
+
+type Actor = Pick<Profile, "role" | "is_active">;
+
+// Mirrors the role table in docs/SPEC.md. The database enforces the same rules
+// (RLS + 0007_register_rules.sql); these helpers only decide what the UI offers.
+
+export function isAdmin(user: Actor): boolean {
+  return user.is_active && user.role === "admin";
+}
+
+export function isProjectManager(user: Actor): boolean {
+  return user.is_active && user.role === "project_manager";
+}
+
+/** Admins and viewers see every case; a PM sees only the cases they hold. */
+export function seesAllCases(user: Actor): boolean {
+  return user.is_active && (user.role === "admin" || user.role === "member");
+}
+
+/** Margin and dry cost are for admins only — not PMs, not viewers. */
+export function canSeeMargin(user: Actor): boolean {
+  return isAdmin(user);
+}
+
+/** A PM records progress on a case they hold; an admin on any case. */
+export function canRecordPoc(user: Actor, holdsCase: boolean): boolean {
+  return isAdmin(user) || (isProjectManager(user) && holdsCase);
+}
+
+/** Only an admin may enter a figure lower than the last one. */
+export function canLowerPoc(user: Actor): boolean {
+  return isAdmin(user);
+}
+
+export function canEditCase(user: Actor, holdsCase: boolean): boolean {
+  return isAdmin(user) || (isProjectManager(user) && holdsCase);
+}
+
+export function canAssign(user: Actor): boolean {
+  return isAdmin(user);
+}
+
+export function canImport(user: Actor): boolean {
+  return isAdmin(user);
+}

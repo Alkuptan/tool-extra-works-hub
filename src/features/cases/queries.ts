@@ -1,0 +1,206 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+import type { Tables } from "@/lib/supabase/database.types";
+import { OPEN_STATUSES } from "./labels";
+import { PAGE_SIZE, type CaseFilters } from "./schema";
+
+export type CaseOverview = Tables<"case_overview">;
+export type Agreement = Tables<"agreements">;
+export type PocUpdate = Tables<"poc_updates"> & {
+  entered_by_profile: Pick<Tables<"profiles">, "full_name"> | null;
+};
+export type AssignmentWithPm = Tables<"assignments"> & {
+  project_manager: Pick<Tables<"project_managers">, "id" | "name" | "is_active"> | null;
+};
+export type ChangeEntry = Tables<"change_log"> & {
+  changed_by_profile: Pick<Tables<"profiles">, "full_name"> | null;
+};
+export type CaseMargin = Tables<"case_margins">;
+
+const LIST_COLUMNS =
+  "id, case_ref, finance_system, invoice_id, quotation_id, unit_code, client_name, sector, zone, service, scope_of_work, " +
+  "stream, category, fee_type, record_class, status, invoice_date, amount_before_vat_egp, agreement_value_egp, " +
+  "contractor, poc_current, poc_previous, poc_week_start, poc_entered_at, backlog_egp, pm_names, pm_ids, " +
+  "value_changed_flag, hold_reason, action_required";
+export type CaseListRow = Pick<
+  CaseOverview,
+  | "id"
+  | "case_ref"
+  | "finance_system"
+  | "invoice_id"
+  | "quotation_id"
+  | "unit_code"
+  | "client_name"
+  | "sector"
+  | "zone"
+  | "service"
+  | "scope_of_work"
+  | "stream"
+  | "category"
+  | "fee_type"
+  | "record_class"
+  | "status"
+  | "invoice_date"
+  | "amount_before_vat_egp"
+  | "agreement_value_egp"
+  | "contractor"
+  | "poc_current"
+  | "poc_previous"
+  | "poc_week_start"
+  | "poc_entered_at"
+  | "backlog_egp"
+  | "pm_names"
+  | "pm_ids"
+  | "value_changed_flag"
+  | "hold_reason"
+  | "action_required"
+>;
+
+/** One page of the register. RLS decides which cases the caller can see at all. */
+export async function listCases(
+  filters: CaseFilters,
+): Promise<{ rows: CaseListRow[]; total: number }> {
+  const supabase = await createClient();
+  const page = filters.page ?? 1;
+  let query = supabase
+    .from("case_overview")
+    .select(LIST_COLUMNS, { count: "exact" })
+    .order("invoice_date", { ascending: false, nullsFirst: false })
+    .order("invoice_id", { ascending: false })
+    .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+
+  if (filters.system) query = query.eq("finance_system", filters.system);
+  if (filters.stream) query = query.eq("stream", filters.stream);
+  if (filters.category) query = query.eq("category", filters.category);
+  if (filters.klass) query = query.eq("record_class", filters.klass);
+  if (filters.status) query = query.eq("status", filters.status as CaseOverview["status"] & string);
+  if (filters.pm) query = query.contains("pm_ids", [filters.pm]);
+  if (filters.q) {
+    // Keep only characters that cannot break out of the PostgREST or-filter.
+    const text = filters.q.replace(/[^\p{L}\p{N} \-_/]/gu, "").trim();
+    if (text) {
+      const parts = [
+        `case_ref.ilike.*${text}*`,
+        `unit_code.ilike.*${text}*`,
+        `client_name.ilike.*${text}*`,
+      ];
+      if (/^\d{1,15}$/.test(text)) {
+        parts.push(`invoice_id.eq.${text}`, `quotation_id.eq.${text}`);
+      }
+      query = query.or(parts.join(","));
+    }
+  }
+
+  const { data, error, count } = await query;
+  if (error) throw error;
+  return { rows: (data ?? []) as unknown as CaseListRow[], total: count ?? 0 };
+}
+
+/** A project manager's open works cases — RLS limits the rows to their own. */
+export async function listMyCases(): Promise<CaseListRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("case_overview")
+    .select(LIST_COLUMNS)
+    .eq("category", "works")
+    .neq("record_class", "historic")
+    .in("status", OPEN_STATUSES)
+    .order("unit_code", { ascending: true })
+    .limit(500);
+  if (error) throw error;
+  return (data ?? []) as unknown as CaseListRow[];
+}
+
+/** Open works cases nobody holds: the assignment queue. */
+export async function listUnassignedCases(): Promise<CaseListRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("case_overview")
+    .select(LIST_COLUMNS)
+    .eq("category", "works")
+    .neq("record_class", "historic")
+    .in("status", OPEN_STATUSES)
+    .is("pm_names", null)
+    .order("invoice_date", { ascending: false, nullsFirst: false })
+    .limit(500);
+  if (error) throw error;
+  return (data ?? []) as unknown as CaseListRow[];
+}
+
+export async function getCase(id: string): Promise<CaseOverview | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("case_overview")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function listAgreements(caseId: string): Promise<Agreement[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("agreements")
+    .select("*")
+    .eq("case_id", caseId)
+    .order("agreement_date", { ascending: true });
+  if (error) throw error;
+  return data;
+}
+
+export async function listAssignments(caseId: string): Promise<AssignmentWithPm[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("assignments")
+    .select("*, project_manager:project_managers!assignments_pm_id_fkey(id, name, is_active)")
+    .eq("case_id", caseId)
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return data;
+}
+
+export async function listPocHistory(caseId: string): Promise<PocUpdate[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("poc_updates")
+    .select("*, entered_by_profile:profiles!poc_updates_entered_by_fkey(full_name)")
+    .eq("case_id", caseId)
+    .order("entered_at", { ascending: false })
+    .limit(200);
+  if (error) throw error;
+  return data;
+}
+
+/** Admin only — RLS returns nothing to anyone else. */
+export async function getCaseMargin(caseId: string): Promise<CaseMargin | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("case_margins")
+    .select("*")
+    .eq("case_id", caseId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+/** Admin only — RLS returns nothing to anyone else. */
+export async function listChanges(recordId: string): Promise<ChangeEntry[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("change_log")
+    .select("*, changed_by_profile:profiles!change_log_changed_by_fkey(full_name)")
+    .eq("record_id", recordId)
+    .order("changed_at", { ascending: false })
+    .limit(200);
+  if (error) throw error;
+  return data;
+}
+
+/** Does the signed-in person hold this case now? Asked of the database, not guessed. */
+export async function holdsCase(caseId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("holds_case", { p_case_id: caseId });
+  if (error) throw error;
+  return data === true;
+}

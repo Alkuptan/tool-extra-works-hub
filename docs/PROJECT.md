@@ -1,0 +1,63 @@
+# PROJECT.md — project-specific knowledge
+
+> The counterpart to `docs/template/RULES.md` (which is overwritten on
+> template updates). Everything THIS project learned the hard way goes here.
+> Claude: when you hit a gotcha that cost more than 30 minutes and isn't
+> project-specific, ALSO open an issue on the template repo quoting it.
+
+## Gotchas
+
+### `jsonb_populate_record` refuses `""` for numbers and dates
+
+The import functions receive every cell as text. A blank cell is `""`, and
+`jsonb_populate_record(null::cases, row)` raises "invalid input syntax for type
+numeric" on it — which the per-row exception handler turned into 10,299
+rejected rows on the first real run. `jsonb_drop_blanks()` now strips blanks
+before anything else, which is also what makes "a blank never wipes a stored
+value" true. Any new import function must do the same.
+
+### Two POC entries in one transaction need `clock_timestamp()`
+
+`poc_updates.entered_at` orders the history. With `default now()` two entries
+made in one transaction share a timestamp and "latest" becomes arbitrary. The
+column defaults to `clock_timestamp()`.
+
+### An RLS-refused UPDATE is silent
+
+With no update policy, `update cases ...` from a PM does not raise: it touches
+zero rows. Tests must assert that nothing changed, not that an error was
+thrown (`pg_temp.refused` in `supabase/tests/register_rules.test.sql` does
+both).
+
+### iGouna's Invoice Detail report does not name its finance system
+
+The Agreement and Invoice Summary reports carry the company block ("El Gouna
+Services" / "Orascom Development Egypt"); Invoice Detail does not. The admin
+chooses, and `import_preview` compares invoice + quotation pairs with both
+systems and refuses a file that matches the other one. Invoice numbers alone
+cannot tell: they overlap.
+
+### The Agreement Report's Total includes tax
+
+It equals iGouna's "Agr Total", usually 1.05× or 1.14× the "Agr SubTotal".
+Margin must use the subtotal (`cases.agreement_subtotal_egp`).
+
+### `next build` needs Google Fonts
+
+`src/app/layout.tsx` uses `next/font/google`. On a machine that cannot reach
+fonts.googleapis.com the build fails with a font error that has nothing to do
+with the code.
+
+## Graduation triggers
+
+<!-- Requests the scope guard blocked (RULES.md). Each becomes an agenda item
+when the dev team gets involved. -->
+
+- **Financial data and client contact details** are held (DECISIONS 0003).
+  Confirmed with the owner; needs company accounts and backups at handover.
+- **A direct iGouna feed** instead of file upload.
+- **Automatic refresh from SharePoint** of the Client Relations handover file
+  and the other unit sources (needs an app registration; blocked on the tenant).
+- **Sending the welcome, handover and newsletter emails from the tool.** The
+  tool will compose them (roadmap 7 and 9); a person sends.
+- **Contractor and QC logins** for the inspection workflow.

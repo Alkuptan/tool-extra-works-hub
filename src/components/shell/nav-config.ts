@@ -1,0 +1,42 @@
+import {
+  Briefcase,
+  Building2,
+  ClipboardList,
+  HardHat,
+  Settings,
+  Upload,
+  UserPlus,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+import type { Enums } from "@/lib/supabase/database.types";
+
+export const SHELL_CONFIG = {
+  toolName: "Extra Works Hub",
+} as const;
+
+type Role = Enums<"app_role">;
+
+export type NavItem = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  /** Who sees the entry. Omitted = everyone. The pages re-check on the server. */
+  roles?: Role[];
+};
+
+// "member" is the read-only Viewer role (management team).
+export const NAV_ITEMS: NavItem[] = [
+  { href: "/my-cases", label: "My cases", icon: ClipboardList, roles: ["project_manager"] },
+  { href: "/cases", label: "All cases", icon: Briefcase, roles: ["admin", "member"] },
+  { href: "/assignments", label: "Assignments", icon: UserPlus, roles: ["admin"] },
+  { href: "/import", label: "Import", icon: Upload, roles: ["admin"] },
+  { href: "/project-managers", label: "Project managers", icon: HardHat, roles: ["admin"] },
+  { href: "/units", label: "Units", icon: Building2, roles: ["admin", "member"] },
+  { href: "/admin/users", label: "Users", icon: Users, roles: ["admin"] },
+  { href: "/settings", label: "Settings", icon: Settings },
+];
+
+export function navItemsFor(role: Role): NavItem[] {
+  return NAV_ITEMS.filter((item) => !item.roles || item.roles.includes(role));
+}

@@ -1,0 +1,57 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+import type { Tables } from "@/lib/supabase/database.types";
+
+export type PmOverview = Tables<"pm_overview">;
+
+export async function listProjectManagers(): Promise<PmOverview[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("pm_overview")
+    .select("*")
+    .order("is_active", { ascending: false })
+    .order("name", { ascending: true });
+  if (error) throw error;
+  return data;
+}
+
+/** Active PMs, for the assign dropdowns. The "Legacy (no record)" entry is left out. */
+export async function listActivePmOptions(): Promise<{ id: string; name: string }[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("project_managers")
+    .select("id, name")
+    .eq("is_active", true)
+    .eq("is_legacy", false)
+    .order("name", { ascending: true });
+  if (error) throw error;
+  return data;
+}
+
+/** Every PM, active or not, for the handover "from" list and the case filter. */
+export async function listAllPmOptions(): Promise<
+  { id: string; name: string; is_active: boolean }[]
+> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("project_managers")
+    .select("id, name, is_active")
+    .order("name", { ascending: true });
+  if (error) throw error;
+  return data;
+}
+
+/** Logins with the project-manager role, to link to a PM record. */
+export async function listPmLogins(): Promise<
+  Pick<Tables<"profiles">, "id" | "full_name" | "email">[]
+> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, full_name, email")
+    .eq("role", "project_manager")
+    .eq("is_active", true)
+    .order("full_name", { ascending: true });
+  if (error) throw error;
+  return data;
+}

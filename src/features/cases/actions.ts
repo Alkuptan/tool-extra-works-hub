@@ -1,0 +1,173 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireRole, requireUser } from "@/lib/supabase/dal";
+import { createClient } from "@/lib/supabase/server";
+import { ValidationError, fromError, toResult, type Result } from "@/lib/errors";
+import { toRuleError } from "@/lib/rule-error";
+import type { Enums } from "@/lib/supabase/database.types";
+import {
+  adminUpdateFieldSchema,
+  assignCaseSchema,
+  assignManySchema,
+  bulkHandoverSchema,
+  pmUpdateCaseSchema,
+  recordPocSchema,
+} from "./schema";
+
+// Every write goes through a database function that re-checks who is calling
+// and applies the rule (0007_register_rules.sql). The actions validate the
+// shape, call the function, and turn its refusal into a Result.
+
+function revalidateCase(caseId: string) {
+  revalidatePath("/my-cases");
+  revalidatePath("/cases");
+  revalidatePath(`/cases/${caseId}`);
+  revalidatePath("/assignments");
+}
+
+export async function recordPoc(input: unknown): Promise<Result<{ increment: number }>> {
+  try {
+    await requireUser();
+    const parsed = recordPocSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("record_poc", {
+      p_case_id: parsed.data.caseId,
+      p_poc: Math.round(parsed.data.percent * 100) / 10000,
+      p_reason: parsed.data.reason || undefined,
+    });
+    if (error) throw toRuleError(error);
+    revalidateCase(parsed.data.caseId);
+    return toResult({ increment: Number(data ?? 0) });
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+export async function pmUpdateCase(input: unknown): Promise<Result<null>> {
+  try {
+    await requireUser();
+    const parsed = pmUpdateCaseSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("pm_update_case", {
+      p_case_id: parsed.data.caseId,
+      p_status: parsed.data.status as Enums<"case_status">,
+      p_notes: parsed.data.notes ?? "",
+      p_hold_reason: parsed.data.holdReason ?? "",
+      p_action_required: parsed.data.actionRequired ?? "",
+    });
+    if (error) throw toRuleError(error);
+    revalidateCase(parsed.data.caseId);
+    return toResult(null);
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+export async function adminUpdateCaseField(input: unknown): Promise<Result<null>> {
+  try {
+    await requireRole("admin");
+    const parsed = adminUpdateFieldSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("admin_update_case_field", {
+      p_case_id: parsed.data.caseId,
+      p_field: parsed.data.field,
+      p_value: parsed.data.value,
+      p_note: parsed.data.note,
+    });
+    if (error) throw toRuleError(error);
+    revalidateCase(parsed.data.caseId);
+    return toResult(null);
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+export async function assignCase(input: unknown): Promise<Result<null>> {
+  try {
+    await requireRole("admin");
+    const parsed = assignCaseSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("assign_case", {
+      p_case_id: parsed.data.caseId,
+      p_pm_id: parsed.data.pmId,
+      p_shared: parsed.data.shared,
+      p_note: parsed.data.note ?? "",
+    });
+    if (error) throw toRuleError(error);
+    revalidateCase(parsed.data.caseId);
+    return toResult(null);
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/** Assign several queue cases to one PM. Reports how many went through. */
+export async function assignMany(
+  input: unknown,
+): Promise<Result<{ assigned: number; failed: { caseId: string; reason: string }[] }>> {
+  try {
+    await requireRole("admin");
+    const parsed = assignManySchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const supabase = await createClient();
+    let assigned = 0;
+    const failed: { caseId: string; reason: string }[] = [];
+    for (const caseId of parsed.data.caseIds) {
+      const { error } = await supabase.rpc("assign_case", {
+        p_case_id: caseId,
+        p_pm_id: parsed.data.pmId,
+        p_shared: false,
+        p_note: parsed.data.note ?? "",
+      });
+      if (error) {
+        const result = fromError(toRuleError(error));
+        failed.push({ caseId, reason: result.ok ? "" : result.error });
+      } else {
+        assigned += 1;
+      }
+    }
+    revalidatePath("/assignments");
+    revalidatePath("/cases");
+    return toResult({ assigned, failed });
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+export async function bulkHandover(input: unknown): Promise<Result<{ moved: number }>> {
+  try {
+    await requireRole("admin");
+    const parsed = bulkHandoverSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("bulk_handover", {
+      p_from_pm: parsed.data.fromPmId,
+      p_to_pm: parsed.data.toPmId,
+      p_note: parsed.data.note,
+    });
+    if (error) throw toRuleError(error);
+    revalidatePath("/assignments");
+    revalidatePath("/cases");
+    revalidatePath("/project-managers");
+    return toResult({ moved: Number(data ?? 0) });
+  } catch (err) {
+    return fromError(err);
+  }
+}

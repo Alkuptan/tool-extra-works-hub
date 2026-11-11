@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import {
+  canAssign,
+  canEditCase,
+  canImport,
+  canLowerPoc,
+  canRecordPoc,
+  canSeeMargin,
+  seesAllCases,
+} from "@/features/cases/permissions";
+import { isPmLocked } from "@/features/cases/labels";
+
+// One positive and one negative case per row of the role table in docs/SPEC.md.
+// The database enforces the same rules: supabase/tests/register_rules.test.sql.
+const admin = { role: "admin", is_active: true } as const;
+const pm = { role: "project_manager", is_active: true } as const;
+const viewer = { role: "member", is_active: true } as const;
+const inactiveAdmin = { role: "admin", is_active: false } as const;
+
+describe("who sees what", () => {
+  it("admins and viewers see every case; a PM does not", () => {
+    expect(seesAllCases(admin)).toBe(true);
+    expect(seesAllCases(viewer)).toBe(true);
+    expect(seesAllCases(pm)).toBe(false);
+  });
+  it("margin and dry cost are for admins only", () => {
+    expect(canSeeMargin(admin)).toBe(true);
+    expect(canSeeMargin(pm)).toBe(false);
+    expect(canSeeMargin(viewer)).toBe(false);
+  });
+  it("a deactivated admin gets nothing", () => {
+    expect(seesAllCases(inactiveAdmin)).toBe(false);
+    expect(canSeeMargin(inactiveAdmin)).toBe(false);
+    expect(canAssign(inactiveAdmin)).toBe(false);
+  });
+});
+
+describe("progress", () => {
+  it("a PM records progress only on a case they hold", () => {
+    expect(canRecordPoc(pm, true)).toBe(true);
+    expect(canRecordPoc(pm, false)).toBe(false);
+  });
+  it("an admin records progress on any case; a viewer on none", () => {
+    expect(canRecordPoc(admin, false)).toBe(true);
+    expect(canRecordPoc(viewer, true)).toBe(false);
+  });
+  it("only an admin may lower a figure", () => {
+    expect(canLowerPoc(admin)).toBe(true);
+    expect(canLowerPoc(pm)).toBe(false);
+  });
+});
+
+describe("editing, assigning, importing", () => {
+  it("a PM edits their own case only", () => {
+    expect(canEditCase(pm, true)).toBe(true);
+    expect(canEditCase(pm, false)).toBe(false);
+    expect(canEditCase(viewer, true)).toBe(false);
+  });
+  it("only an admin assigns and imports", () => {
+    expect(canAssign(admin)).toBe(true);
+    expect(canAssign(pm)).toBe(false);
+    expect(canImport(admin)).toBe(true);
+    expect(canImport(viewer)).toBe(false);
+  });
+});
+
+describe("locked PM", () => {
+  it("warns for completed, cancelled, or more than half done", () => {
+    expect(isPmLocked("completed", 1)).toBe(true);
+    expect(isPmLocked("cancelled", 0)).toBe(true);
+    expect(isPmLocked("in_progress", 0.51)).toBe(true);
+  });
+  it("does not warn at exactly half or below", () => {
+    expect(isPmLocked("in_progress", 0.5)).toBe(false);
+    expect(isPmLocked("not_started", null)).toBe(false);
+  });
+});

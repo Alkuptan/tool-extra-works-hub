@@ -1,0 +1,109 @@
+import Link from "next/link";
+import { requireRolePage } from "@/lib/supabase/dal";
+import { PageHeader } from "@/components/shell/page-header";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { formatDate, formatEgp, formatPercent } from "@/lib/format";
+import { PocInput } from "@/features/cases/components/poc-input";
+import { StatusBadge } from "@/features/cases/components/status-badge";
+import { STREAM_LABELS } from "@/features/cases/labels";
+import { listMyCases } from "@/features/cases/queries";
+
+/** Saturday that starts the current week, as YYYY-MM-DD (Cairo). */
+function currentWeekStart(): string {
+  const cairo = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Cairo" }));
+  const sinceSaturday = (cairo.getDay() + 1) % 7;
+  cairo.setDate(cairo.getDate() - sinceSaturday);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${cairo.getFullYear()}-${pad(cairo.getMonth() + 1)}-${pad(cairo.getDate())}`;
+}
+
+export default async function MyCasesPage() {
+  await requireRolePage("project_manager", "admin");
+  const cases = await listMyCases();
+  const weekStart = currentWeekStart();
+  const notUpdated = cases.filter((c) => !c.poc_week_start || c.poc_week_start < weekStart).length;
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="My cases"
+        description="Your open cases. Type the current total progress of each one; the increment is worked out for you."
+      >
+        <Badge variant={notUpdated > 0 ? "destructive" : "secondary"}>
+          {notUpdated} not updated this week
+        </Badge>
+      </PageHeader>
+      {cases.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          No open cases are assigned to you. If that looks wrong, ask the admin to check that your
+          login is linked to your name in the project managers list.
+        </p>
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Case</TableHead>
+              <TableHead>Unit</TableHead>
+              <TableHead>Scope</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Value before VAT</TableHead>
+              <TableHead className="text-right">Last progress</TableHead>
+              <TableHead>Current progress</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {cases.map((c) => {
+              const stale = !c.poc_week_start || c.poc_week_start < weekStart;
+              return (
+                <TableRow key={c.id}>
+                  <TableCell>
+                    <Link href={`/cases/${c.id}`} className="font-medium hover:underline">
+                      {c.case_ref}
+                    </Link>
+                    <div className="text-xs text-muted-foreground">
+                      {c.stream ? STREAM_LABELS[c.stream] : "No stream"}
+                    </div>
+                  </TableCell>
+                  <TableCell>{c.unit_code ?? "—"}</TableCell>
+                  <TableCell
+                    className="max-w-56 truncate"
+                    title={c.scope_of_work ?? c.service ?? ""}
+                  >
+                    {c.scope_of_work ?? c.service ?? "—"}
+                  </TableCell>
+                  <TableCell>
+                    <StatusBadge status={c.status} />
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {formatEgp(c.amount_before_vat_egp)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {formatPercent(c.poc_current)}
+                    <div
+                      className={
+                        stale ? "text-xs text-destructive" : "text-xs text-muted-foreground"
+                      }
+                    >
+                      {c.poc_week_start ? `week of ${formatDate(c.poc_week_start)}` : "never"}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <PocInput caseId={c.id!} current={c.poc_current} canLower={false} />
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      )}
+    </div>
+  );
+}

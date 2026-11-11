@@ -1,0 +1,56 @@
+# PROGRESS.md — session log
+
+> Append one short entry per working session: date, what changed (business
+> terms), what's next. This is how a new session (or a new person) catches up.
+
+## 2026-11-11 — scaffolded
+
+Project created from internal-tool-template. Next: /kickoff (just describe
+the tool — the interview comes first).
+
+## 2026-11-11 — version 1 built (core register)
+
+Built from the written brief (now `docs/SPEC.md`), without the interview.
+
+**What exists**
+
+- The register: 12,160 cases across the two finance systems, each with a
+  prefixed reference; fees as their own category with a type; historic cases
+  closed and read-only.
+- Agreements, units, the project-manager list (separate from logins),
+  assignments with handover history, weekly progress with full history,
+  import batches, a change history for every manual change.
+- Screens: My cases, All cases, case page, Import, Import history,
+  Assignments (queue + bulk handover), Project managers, Units, unit page,
+  Users.
+- Import of the three iGouna reports by upload, with a preview and a check
+  that the file belongs to the chosen finance system.
+- One-time data load (`pnpm load-data`) from `brief/data`.
+
+**How it was checked**
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (45 unit tests) and `pnpm build`
+  pass. `pnpm migration-lint` passes.
+- All eight migrations applied to a plain PostgreSQL 16 with a small stand-in
+  for Supabase's `auth` schema and roles. The six data files loaded with the
+  expected counts. `supabase/tests/register_rules.test.sql` passes: 50 checks
+  covering every row of the role table, as admin, PM and viewer.
+- The real Gouna Services report (10,300 rows) was run through the import
+  rules twice: 0 added, 0 rejected, and the second run changed nothing.
+
+**NOT checked — do this first on a machine with Docker**
+
+The build machine could not download the Supabase images, so the app has
+never been run against a real Supabase: no sign-in, no screen has been opened
+in a browser, and the PostgREST queries have only been type-checked.
+
+1. `pnpm exec supabase start`, `pnpm db:reset`, `pnpm db:types:local`
+   (confirm `git diff` on `database.types.ts` is empty or trivial).
+2. `pnpm verify`, then
+   `psql "$(pnpm exec supabase status -o env | grep DB_URL | cut -d= -f2- | tr -d '"')" -v ON_ERROR_STOP=1 -f supabase/tests/register_rules.test.sql`
+   — note it expects the real data to be loaded (two checks count > 12,000 cases).
+3. `pnpm dev`, sign in as `admin@dev.local`, `pm@dev.local` and
+   `member@dev.local` (password `devpassword123`) and walk every screen.
+4. Fix what that finds before `/go-live`.
+
+**Next:** the first-run check above; then `brief/ROADMAP.md` item 1.

@@ -1,0 +1,46 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+import type { Tables } from "@/lib/supabase/database.types";
+import { UNIT_PAGE_SIZE } from "./schema";
+
+export type Unit = Tables<"units">;
+
+export async function listUnits(filters: {
+  q?: string;
+  page?: number;
+}): Promise<{ rows: Unit[]; total: number }> {
+  const supabase = await createClient();
+  const page = filters.page ?? 1;
+  let query = supabase
+    .from("units")
+    .select("*", { count: "exact" })
+    .order("unit_code", { ascending: true })
+    .range((page - 1) * UNIT_PAGE_SIZE, page * UNIT_PAGE_SIZE - 1);
+  const text = filters.q?.replace(/[^\p{L}\p{N} \-_/]/gu, "").trim();
+  if (text) query = query.or(`unit_code.ilike.*${text}*,project.ilike.*${text}*`);
+  const { data, error, count } = await query;
+  if (error) throw error;
+  return { rows: data, total: count ?? 0 };
+}
+
+export async function getUnit(id: string): Promise<Unit | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("units").select("*").eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+/** The unit's cases the caller is allowed to see. */
+export async function listUnitCases(unitCode: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("case_overview")
+    .select(
+      "id, case_ref, scope_of_work, service, status, category, amount_before_vat_egp, poc_current, pm_names",
+    )
+    .eq("unit_code", unitCode)
+    .order("invoice_date", { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  return data;
+}

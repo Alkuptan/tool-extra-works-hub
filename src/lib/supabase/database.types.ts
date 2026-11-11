@@ -1,0 +1,1251 @@
+// GENERATED FILE — do not hand-edit.
+// Regenerate after every migration:
+//   local dev:      pnpm db:types:local
+//   linked project: pnpm db:types
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type Database = {
+  public: {
+    Tables: {
+      agreements: {
+        Row: {
+          agreement_date: string | null;
+          agreement_id: number;
+          case_id: string | null;
+          created_at: string;
+          currency: string | null;
+          engineer: string | null;
+          finance_system: string;
+          id: string;
+          invoice_id: number | null;
+          job_number: string | null;
+          last_batch_id: string | null;
+          period_days: number | null;
+          quotation_id: number | null;
+          rate: number | null;
+          subcontract_serial: string | null;
+          subcontractor: string | null;
+          total: number | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          agreement_date?: string | null;
+          agreement_id: number;
+          case_id?: string | null;
+          created_at?: string;
+          currency?: string | null;
+          engineer?: string | null;
+          finance_system: string;
+          id?: string;
+          invoice_id?: number | null;
+          job_number?: string | null;
+          last_batch_id?: string | null;
+          period_days?: number | null;
+          quotation_id?: number | null;
+          rate?: number | null;
+          subcontract_serial?: string | null;
+          subcontractor?: string | null;
+          total?: number | null;
+          updated_at?: string;
+        };
+        Update: {
+          agreement_date?: string | null;
+          agreement_id?: number;
+          case_id?: string | null;
+          created_at?: string;
+          currency?: string | null;
+          engineer?: string | null;
+          finance_system?: string;
+          id?: string;
+          invoice_id?: number | null;
+          job_number?: string | null;
+          last_batch_id?: string | null;
+          period_days?: number | null;
+          quotation_id?: number | null;
+          rate?: number | null;
+          subcontract_serial?: string | null;
+          subcontractor?: string | null;
+          total?: number | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "agreements_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "agreements_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "agreements_last_batch_id_fkey";
+            columns: ["last_batch_id"];
+            isOneToOne: false;
+            referencedRelation: "import_batches";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      assignments: {
+        Row: {
+          assignment_type: Database["public"]["Enums"]["assignment_type"];
+          case_id: string;
+          created_at: string;
+          created_by: string | null;
+          from_date: string | null;
+          id: string;
+          inferred: boolean;
+          note: string | null;
+          pm_id: string;
+          to_date: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          assignment_type?: Database["public"]["Enums"]["assignment_type"];
+          case_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          from_date?: string | null;
+          id?: string;
+          inferred?: boolean;
+          note?: string | null;
+          pm_id: string;
+          to_date?: string | null;
+        };
+        Update: {
+          assignment_type?: Database["public"]["Enums"]["assignment_type"];
+          case_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          from_date?: string | null;
+          id?: string;
+          inferred?: boolean;
+          note?: string | null;
+          pm_id?: string;
+          to_date?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assignments_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assignments_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assignments_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assignments_pm_id_fkey";
+            columns: ["pm_id"];
+            isOneToOne: false;
+            referencedRelation: "pm_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assignments_pm_id_fkey";
+            columns: ["pm_id"];
+            isOneToOne: false;
+            referencedRelation: "project_managers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      case_financials: {
+        Row: {
+          case_id: string;
+          dry_cost_before_tax_egp: number | null;
+          dry_cost_egp: number | null;
+          dry_cost_source: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          case_id: string;
+          dry_cost_before_tax_egp?: number | null;
+          dry_cost_egp?: number | null;
+          dry_cost_source?: string;
+          updated_at?: string;
+        };
+        Update: {
+          case_id?: string;
+          dry_cost_before_tax_egp?: number | null;
+          dry_cost_egp?: number | null;
+          dry_cost_source?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "case_financials_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "case_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_financials_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      cases: {
+        Row: {
+          action_required: string | null;
+          actual_finish: string | null;
+          actual_start: string | null;
+          agreement_subtotal_egp: number | null;
+          agreement_total_egp: number | null;
+          amount_before_vat_egp: number | null;
+          case_ref: string | null;
+          category: Database["public"]["Enums"]["case_category"];
+          client_email: string | null;
+          client_id: number | null;
+          client_name: string | null;
+          contractual_duration_days: number | null;
+          contractual_revised_finish: string | null;
+          created_at: string;
+          discount: number | null;
+          duration_days: number | null;
+          ew_expected_finish: string | null;
+          fee_type: Database["public"]["Enums"]["fee_type"] | null;
+          finance_system: string;
+          first_batch_id: string | null;
+          handover_email_status: string | null;
+          hold_reason: string | null;
+          id: string;
+          igouna_completion_date: string | null;
+          igouna_completion_ratio: number | null;
+          igouna_unit_id: number | null;
+          in_igouna_report: boolean;
+          invoice_date: string | null;
+          invoice_id: number;
+          invoice_paid_on: string | null;
+          last_batch_id: string | null;
+          notes: string | null;
+          overridden_fields: string[];
+          placeholder_invoice_number: boolean;
+          quotation_id: number | null;
+          rate: number | null;
+          record_class: Database["public"]["Enums"]["record_class"];
+          revised_finish: string | null;
+          scope_of_work: string | null;
+          sector: string | null;
+          service: string | null;
+          sheet_status: string | null;
+          status: Database["public"]["Enums"]["case_status"];
+          stream: Database["public"]["Enums"]["ew_stream"] | null;
+          subtotal_currency: number | null;
+          total_currency: number | null;
+          total_incl_vat_egp: number | null;
+          unit_code: string | null;
+          unit_type: string | null;
+          updated_at: string;
+          value_changed_flag: boolean;
+          vat_currency: number | null;
+          zone: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          action_required?: string | null;
+          actual_finish?: string | null;
+          actual_start?: string | null;
+          agreement_subtotal_egp?: number | null;
+          agreement_total_egp?: number | null;
+          amount_before_vat_egp?: number | null;
+          case_ref?: never;
+          category?: Database["public"]["Enums"]["case_category"];
+          client_email?: string | null;
+          client_id?: number | null;
+          client_name?: string | null;
+          contractual_duration_days?: number | null;
+          contractual_revised_finish?: string | null;
+          created_at?: string;
+          discount?: number | null;
+          duration_days?: number | null;
+          ew_expected_finish?: string | null;
+          fee_type?: Database["public"]["Enums"]["fee_type"] | null;
+          finance_system: string;
+          first_batch_id?: string | null;
+          handover_email_status?: string | null;
+          hold_reason?: string | null;
+          id?: string;
+          igouna_completion_date?: string | null;
+          igouna_completion_ratio?: number | null;
+          igouna_unit_id?: number | null;
+          in_igouna_report?: boolean;
+          invoice_date?: string | null;
+          invoice_id: number;
+          invoice_paid_on?: string | null;
+          last_batch_id?: string | null;
+          notes?: string | null;
+          overridden_fields?: string[];
+          placeholder_invoice_number?: boolean;
+          quotation_id?: number | null;
+          rate?: number | null;
+          record_class?: Database["public"]["Enums"]["record_class"];
+          revised_finish?: string | null;
+          scope_of_work?: string | null;
+          sector?: string | null;
+          service?: string | null;
+          sheet_status?: string | null;
+          status?: Database["public"]["Enums"]["case_status"];
+          stream?: Database["public"]["Enums"]["ew_stream"] | null;
+          subtotal_currency?: number | null;
+          total_currency?: number | null;
+          total_incl_vat_egp?: number | null;
+          unit_code?: string | null;
+          unit_type?: string | null;
+          updated_at?: string;
+          value_changed_flag?: boolean;
+          vat_currency?: number | null;
+          zone?: string | null;
+        };
+        Update: {
+          action_required?: string | null;
+          actual_finish?: string | null;
+          actual_start?: string | null;
+          agreement_subtotal_egp?: number | null;
+          agreement_total_egp?: number | null;
+          amount_before_vat_egp?: number | null;
+          case_ref?: never;
+          category?: Database["public"]["Enums"]["case_category"];
+          client_email?: string | null;
+          client_id?: number | null;
+          client_name?: string | null;
+          contractual_duration_days?: number | null;
+          contractual_revised_finish?: string | null;
+          created_at?: string;
+          discount?: number | null;
+          duration_days?: number | null;
+          ew_expected_finish?: string | null;
+          fee_type?: Database["public"]["Enums"]["fee_type"] | null;
+          finance_system?: string;
+          first_batch_id?: string | null;
+          handover_email_status?: string | null;
+          hold_reason?: string | null;
+          id?: string;
+          igouna_completion_date?: string | null;
+          igouna_completion_ratio?: number | null;
+          igouna_unit_id?: number | null;
+          in_igouna_report?: boolean;
+          invoice_date?: string | null;
+          invoice_id?: number;
+          invoice_paid_on?: string | null;
+          last_batch_id?: string | null;
+          notes?: string | null;
+          overridden_fields?: string[];
+          placeholder_invoice_number?: boolean;
+          quotation_id?: number | null;
+          rate?: number | null;
+          record_class?: Database["public"]["Enums"]["record_class"];
+          revised_finish?: string | null;
+          scope_of_work?: string | null;
+          sector?: string | null;
+          service?: string | null;
+          sheet_status?: string | null;
+          status?: Database["public"]["Enums"]["case_status"];
+          stream?: Database["public"]["Enums"]["ew_stream"] | null;
+          subtotal_currency?: number | null;
+          total_currency?: number | null;
+          total_incl_vat_egp?: number | null;
+          unit_code?: string | null;
+          unit_type?: string | null;
+          updated_at?: string;
+          value_changed_flag?: boolean;
+          vat_currency?: number | null;
+          zone?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "cases_first_batch_id_fkey";
+            columns: ["first_batch_id"];
+            isOneToOne: false;
+            referencedRelation: "import_batches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "cases_last_batch_id_fkey";
+            columns: ["last_batch_id"];
+            isOneToOne: false;
+            referencedRelation: "import_batches";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      change_log: {
+        Row: {
+          changed_at: string;
+          changed_by: string | null;
+          field: string;
+          id: string;
+          new_value: string | null;
+          note: string;
+          old_value: string | null;
+          record_id: string;
+          table_name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          changed_at?: string;
+          changed_by?: string | null;
+          field: string;
+          id?: string;
+          new_value?: string | null;
+          note: string;
+          old_value?: string | null;
+          record_id: string;
+          table_name: string;
+        };
+        Update: {
+          changed_at?: string;
+          changed_by?: string | null;
+          field?: string;
+          id?: string;
+          new_value?: string | null;
+          note?: string;
+          old_value?: string | null;
+          record_id?: string;
+          table_name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "change_log_changed_by_fkey";
+            columns: ["changed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      example_items: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          details: string | null;
+          id: string;
+          status: Database["public"]["Enums"]["item_status"];
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          details?: string | null;
+          id?: string;
+          status?: Database["public"]["Enums"]["item_status"];
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          details?: string | null;
+          id?: string;
+          status?: Database["public"]["Enums"]["item_status"];
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "example_items_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      import_batches: {
+        Row: {
+          file_name: string;
+          finance_system: string;
+          finished_at: string | null;
+          id: string;
+          rejected: NonNullable<Json>;
+          report_type: string;
+          rows_added: number;
+          rows_changed: number;
+          rows_rejected: number;
+          rows_unchanged: number;
+          uploaded_at: string;
+          uploaded_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          file_name: string;
+          finance_system: string;
+          finished_at?: string | null;
+          id?: string;
+          rejected?: NonNullable<Json>;
+          report_type: string;
+          rows_added?: number;
+          rows_changed?: number;
+          rows_rejected?: number;
+          rows_unchanged?: number;
+          uploaded_at?: string;
+          uploaded_by?: string | null;
+        };
+        Update: {
+          file_name?: string;
+          finance_system?: string;
+          finished_at?: string | null;
+          id?: string;
+          rejected?: NonNullable<Json>;
+          report_type?: string;
+          rows_added?: number;
+          rows_changed?: number;
+          rows_rejected?: number;
+          rows_unchanged?: number;
+          uploaded_at?: string;
+          uploaded_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "import_batches_uploaded_by_fkey";
+            columns: ["uploaded_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      poc_updates: {
+        Row: {
+          case_id: string;
+          entered_at: string;
+          entered_by: string | null;
+          id: string;
+          poc: number;
+          reason: string | null;
+          source: string;
+          week_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          case_id: string;
+          entered_at?: string;
+          entered_by?: string | null;
+          id?: string;
+          poc: number;
+          reason?: string | null;
+          source?: string;
+          week_start: string;
+        };
+        Update: {
+          case_id?: string;
+          entered_at?: string;
+          entered_by?: string | null;
+          id?: string;
+          poc?: number;
+          reason?: string | null;
+          source?: string;
+          week_start?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "poc_updates_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "poc_updates_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "poc_updates_entered_by_fkey";
+            columns: ["entered_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      profiles: {
+        Row: {
+          created_at: string;
+          email: string;
+          full_name: string;
+          id: string;
+          is_active: boolean;
+          role: Database["public"]["Enums"]["app_role"];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          email: string;
+          full_name: string;
+          id: string;
+          is_active?: boolean;
+          role?: Database["public"]["Enums"]["app_role"];
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          email?: string;
+          full_name?: string;
+          id?: string;
+          is_active?: boolean;
+          role?: Database["public"]["Enums"]["app_role"];
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      project_managers: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          is_legacy: boolean;
+          name: string;
+          name_variants: string[];
+          profile_id: string | null;
+          team: string | null;
+          updated_at: string;
+          work_email: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          is_legacy?: boolean;
+          name: string;
+          name_variants?: string[];
+          profile_id?: string | null;
+          team?: string | null;
+          updated_at?: string;
+          work_email?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          is_legacy?: boolean;
+          name?: string;
+          name_variants?: string[];
+          profile_id?: string | null;
+          team?: string | null;
+          updated_at?: string;
+          work_email?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "project_managers_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      rate_limits: {
+        Row: {
+          count: number;
+          key: string;
+          window_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          count?: number;
+          key: string;
+          window_start?: string;
+        };
+        Update: {
+          count?: number;
+          key?: string;
+          window_start?: string;
+        };
+        Relationships: [];
+      };
+      units: {
+        Row: {
+          built_up_area: number | null;
+          contract_date: string | null;
+          cr_status: string | null;
+          created_at: string;
+          delivery_date: string | null;
+          grace_period: number | null;
+          handover_date: string | null;
+          handover_notice_date: string | null;
+          id: string;
+          manually_edited_fields: string[];
+          pm_status: string | null;
+          project: string | null;
+          readiness_date: string | null;
+          sales_status: string | null;
+          snag_start_date: string | null;
+          status: string | null;
+          unit_code: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          built_up_area?: number | null;
+          contract_date?: string | null;
+          cr_status?: string | null;
+          created_at?: string;
+          delivery_date?: string | null;
+          grace_period?: number | null;
+          handover_date?: string | null;
+          handover_notice_date?: string | null;
+          id?: string;
+          manually_edited_fields?: string[];
+          pm_status?: string | null;
+          project?: string | null;
+          readiness_date?: string | null;
+          sales_status?: string | null;
+          snag_start_date?: string | null;
+          status?: string | null;
+          unit_code: string;
+          updated_at?: string;
+        };
+        Update: {
+          built_up_area?: number | null;
+          contract_date?: string | null;
+          cr_status?: string | null;
+          created_at?: string;
+          delivery_date?: string | null;
+          grace_period?: number | null;
+          handover_date?: string | null;
+          handover_notice_date?: string | null;
+          id?: string;
+          manually_edited_fields?: string[];
+          pm_status?: string | null;
+          project?: string | null;
+          readiness_date?: string | null;
+          sales_status?: string | null;
+          snag_start_date?: string | null;
+          status?: string | null;
+          unit_code?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+    };
+    Views: {
+      case_agreement_totals: {
+        Row: {
+          agreement_count: number | null;
+          agreement_value_egp: number | null;
+          case_id: string | null;
+          contractor: string | null;
+          contractor_serials: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "agreements_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "agreements_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      case_current_pms: {
+        Row: {
+          case_id: string | null;
+          pm_ids: string[] | null;
+          pm_names: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "assignments_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assignments_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      case_latest_poc: {
+        Row: {
+          case_id: string | null;
+          poc_current: number | null;
+          poc_entered_at: string | null;
+          poc_previous: number | null;
+          poc_week_start: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "poc_updates_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "poc_updates_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      case_margins: {
+        Row: {
+          agreement_value_egp: number | null;
+          amount_before_vat_egp: number | null;
+          case_id: string | null;
+          dry_cost_egp: number | null;
+          dry_cost_source: string | null;
+          margin: number | null;
+          target_margin: number | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "case_financials_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "case_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_financials_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      case_overview: {
+        Row: {
+          action_required: string | null;
+          actual_finish: string | null;
+          actual_start: string | null;
+          agreement_count: number | null;
+          agreement_subtotal_egp: number | null;
+          agreement_total_egp: number | null;
+          agreement_value_egp: number | null;
+          amount_before_vat_egp: number | null;
+          backlog_egp: number | null;
+          case_ref: string | null;
+          category: Database["public"]["Enums"]["case_category"] | null;
+          client_email: string | null;
+          client_id: number | null;
+          client_name: string | null;
+          contractor: string | null;
+          contractor_serials: string | null;
+          contractual_duration_days: number | null;
+          contractual_revised_finish: string | null;
+          created_at: string | null;
+          discount: number | null;
+          duration_days: number | null;
+          ew_expected_finish: string | null;
+          fee_type: Database["public"]["Enums"]["fee_type"] | null;
+          finance_system: string | null;
+          first_batch_id: string | null;
+          handover_email_status: string | null;
+          hold_reason: string | null;
+          id: string | null;
+          igouna_completion_date: string | null;
+          igouna_completion_ratio: number | null;
+          igouna_unit_id: number | null;
+          in_igouna_report: boolean | null;
+          invoice_date: string | null;
+          invoice_id: number | null;
+          invoice_paid_on: string | null;
+          last_batch_id: string | null;
+          notes: string | null;
+          overridden_fields: string[] | null;
+          placeholder_invoice_number: boolean | null;
+          pm_ids: string[] | null;
+          pm_names: string | null;
+          poc_current: number | null;
+          poc_entered_at: string | null;
+          poc_previous: number | null;
+          poc_week_start: string | null;
+          quotation_id: number | null;
+          rate: number | null;
+          record_class: Database["public"]["Enums"]["record_class"] | null;
+          revised_finish: string | null;
+          scope_of_work: string | null;
+          sector: string | null;
+          service: string | null;
+          sheet_status: string | null;
+          status: Database["public"]["Enums"]["case_status"] | null;
+          stream: Database["public"]["Enums"]["ew_stream"] | null;
+          subtotal_currency: number | null;
+          total_currency: number | null;
+          total_incl_vat_egp: number | null;
+          unit_code: string | null;
+          unit_type: string | null;
+          updated_at: string | null;
+          value_changed_flag: boolean | null;
+          vat_currency: number | null;
+          zone: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "cases_first_batch_id_fkey";
+            columns: ["first_batch_id"];
+            isOneToOne: false;
+            referencedRelation: "import_batches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "cases_last_batch_id_fkey";
+            columns: ["last_batch_id"];
+            isOneToOne: false;
+            referencedRelation: "import_batches";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      pm_overview: {
+        Row: {
+          created_at: string | null;
+          held_cases: number | null;
+          id: string | null;
+          is_active: boolean | null;
+          is_legacy: boolean | null;
+          login_email: string | null;
+          login_name: string | null;
+          name: string | null;
+          name_variants: string[] | null;
+          open_cases: number | null;
+          previous_cases: number | null;
+          profile_id: string | null;
+          team: string | null;
+          updated_at: string | null;
+          work_email: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "project_managers_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Functions: {
+      admin_update_case_field: {
+        Args: {
+          p_case_id: string;
+          p_field: string;
+          p_note: string;
+          p_value: string;
+        };
+        Returns: undefined;
+      };
+      admin_update_unit_field: {
+        Args: {
+          p_field: string;
+          p_note: string;
+          p_unit_id: string;
+          p_value: string;
+        };
+        Returns: undefined;
+      };
+      assert_service_caller: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
+      assign_case: {
+        Args: {
+          p_case_id: string;
+          p_note?: string;
+          p_pm_id: string;
+          p_shared?: boolean;
+        };
+        Returns: undefined;
+      };
+      bulk_handover: {
+        Args: { p_from_pm: string; p_note: string; p_to_pm: string };
+        Returns: number;
+      };
+      can_see_case: { Args: { p_case_id: string }; Returns: boolean };
+      check_rate_limit: {
+        Args: { p_max: number; p_scope: string; p_window_seconds: number };
+        Returns: boolean;
+      };
+      csv_bool: { Args: { p: string }; Returns: boolean };
+      csv_date: { Args: { p: string }; Returns: string };
+      csv_num: { Args: { p: string }; Returns: number };
+      csv_text: { Args: { p: string }; Returns: string };
+      current_app_role: {
+        Args: Record<PropertyKey, never>;
+        Returns: Database["public"]["Enums"]["app_role"];
+      };
+      current_pm_id: { Args: Record<PropertyKey, never>; Returns: string };
+      guess_fee_type: {
+        Args: { p_scope: string; p_service: string };
+        Returns: Database["public"]["Enums"]["fee_type"];
+      };
+      holds_case: { Args: { p_case_id: string }; Returns: boolean };
+      import_agreements_chunk: {
+        Args: { p_batch_id: string; p_rows: Json };
+        Returns: Json;
+      };
+      import_begin: {
+        Args: {
+          p_file_name: string;
+          p_finance_system: string;
+          p_report_type: string;
+        };
+        Returns: string;
+      };
+      import_cases_chunk: {
+        Args: { p_batch_id: string; p_rows: Json };
+        Returns: Json;
+      };
+      import_finish: { Args: { p_batch_id: string }; Returns: undefined };
+      import_preview: {
+        Args: { p_finance_system: string; p_keys: Json; p_report_type: string };
+        Returns: Json;
+      };
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      jsonb_drop_blanks: { Args: { p: Json }; Returns: Json };
+      map_sheet_status: {
+        Args: {
+          p_class: string;
+          p_is_fee: boolean;
+          p_poc: number;
+          p_status: string;
+        };
+        Returns: Database["public"]["Enums"]["case_status"];
+      };
+      pm_update_case: {
+        Args: {
+          p_action_required: string;
+          p_case_id: string;
+          p_hold_reason: string;
+          p_notes: string;
+          p_status: Database["public"]["Enums"]["case_status"];
+        };
+        Returns: undefined;
+      };
+      record_poc: {
+        Args: { p_case_id: string; p_poc: number; p_reason?: string };
+        Returns: number;
+      };
+      seed_agreements: { Args: { p_rows: Json }; Returns: number };
+      seed_assignments: { Args: { p_rows: Json }; Returns: number };
+      seed_cases: { Args: { p_rows: Json }; Returns: number };
+      seed_poc: { Args: { p_rows: Json }; Returns: number };
+      seed_project_managers: { Args: { p_rows: Json }; Returns: number };
+      seed_units: { Args: { p_rows: Json }; Returns: number };
+      sees_all_cases: { Args: Record<PropertyKey, never>; Returns: boolean };
+      week_start_of: { Args: { p_day: string }; Returns: string };
+      write_change: {
+        Args: {
+          p_field: string;
+          p_new: string;
+          p_note: string;
+          p_old: string;
+          p_record: string;
+          p_table: string;
+        };
+        Returns: undefined;
+      };
+    };
+    Enums: {
+      app_role: "admin" | "member" | "project_manager";
+      assignment_type: "current" | "previous" | "shared";
+      case_category: "works" | "fees";
+      case_status:
+        | "unassigned"
+        | "not_started"
+        | "in_progress"
+        | "completed"
+        | "hold"
+        | "cancelled"
+        | "void"
+        | "fees";
+      ew_stream: "after_delivery" | "before_delivery";
+      fee_type: "admin" | "design" | "land_utilization" | "storage" | "violation" | "other";
+      item_status: "open" | "in_progress" | "done";
+      record_class: "active" | "historic" | "backlog";
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    keyof DefaultSchema["CompositeTypes"] | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {
+      app_role: ["admin", "member", "project_manager"],
+      assignment_type: ["current", "previous", "shared"],
+      case_category: ["works", "fees"],
+      case_status: [
+        "unassigned",
+        "not_started",
+        "in_progress",
+        "completed",
+        "hold",
+        "cancelled",
+        "void",
+        "fees",
+      ],
+      ew_stream: ["after_delivery", "before_delivery"],
+      fee_type: ["admin", "design", "land_utilization", "storage", "violation", "other"],
+      item_status: ["open", "in_progress", "done"],
+      record_class: ["active", "historic", "backlog"],
+    },
+  },
+} as const;
