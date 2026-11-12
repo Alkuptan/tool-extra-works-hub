@@ -107,6 +107,18 @@ the headings differ ("HON Date" in 2024–25, "HON" in 2026), so
 has a tab whose used range runs to row 1,048,552 — read only the tabs needed.
 Ready Units' table `Readiness6` starts at row 12 under summary rows.
 
+### A view over case_overview is slow until the table statistics exist
+
+Right after `pnpm load-data:local` the first read of `newsletter_quotations`
+took 2.5 minutes; after `analyze` it took 0.1 s. The cloud analyses on its
+own; locally, run `analyze` after a bulk load before timing anything.
+
+### Code copied from the newsletter tool arrived with Windows line endings
+
+Its clone checked out CRLF, which broke exact-text edits. Normalise with
+`sed -i "s/
+$//"` before editing copied files.
+
 ## Graduation triggers
 
 <!-- Requests the scope guard blocked (RULES.md). Each becomes an agenda item

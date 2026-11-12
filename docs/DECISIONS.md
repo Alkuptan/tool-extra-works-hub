@@ -203,3 +203,39 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
   preview show exactly what the apply will do.
 - **Forecloses:** Undoing an upload in one click (the change history shows
   every old value instead).
+
+## 0020 — Newsletters read the register; their own data hangs off units and cases
+
+- **What:** The newsletter tool's `units` and `quotations` are replaced by
+  the hub's units and cases (`newsletter_quotations` view); what the owner
+  sets lives in `newsletter_units` (by unit) and `newsletter_case_ticks`;
+  timelines hang off cases. A unit has a newsletter while it has an open
+  Works case (or one completed in the last 30 days).
+- **Why:** One source of figures; no follow-up sheet to refresh and upload.
+- **Forecloses:** A newsletter for a unit with no case in the register.
+
+## 0021 — Export libraries: pptxgenjs, jsPDF, modern-screenshot, fflate
+
+- **What:** Brought over with the newsletter code. pptxgenjs writes the
+  editable PowerPoint, modern-screenshot draws the page for JPG/PDF, jsPDF
+  writes the PDF, fflate zips a batch. All run in the browser only.
+- **Why:** The three export formats are the point of the newsletter.
+- **Forecloses:** Server-side export (the browser does the work).
+
+## 0022 — Photos are served by a route, not a public link
+
+- **What:** `src/app/photo/[id]/route.ts` returns a photo after the signed-in
+  person's own read of `unit_photos` (RLS), from a private bucket.
+- **Why:** The exporters read the pixels, which browsers allow only from the
+  page's own address; and editions keep `/photo/<id>`, so ids are kept when
+  data moves.
+- **Forecloses:** Sharing a photo link outside the tool.
+
+## 0023 — A PM's newsletter covers the cases that PM holds
+
+- **What:** Case visibility is unchanged: a PM sees their own cases only.
+  On a unit shared by two PMs, each PM's view of the newsletter includes
+  only their own cases; admins see all of them.
+- **Why:** The register's rule that a PM sees only their own cases' money.
+- **Forecloses:** A PM preparing a combined newsletter for a shared unit
+  (an admin does it).

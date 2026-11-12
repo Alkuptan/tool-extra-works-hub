@@ -242,3 +242,17 @@ nothing was due at go-live (every case at 100% was already Completed).
   list up to date.
 
 **Next:** roadmap item 9, newsletter module.
+
+## 2026-11-12 — Unit newsletters (roadmap item 9, plan 010)
+
+- Unit Newsletter Studio now lives in the hub (Newsletters): built from the
+  hub's cases, units, PMs and POC, so the follow-up sheet upload is gone.
+  Before Delivery units get the photos page with their Before Delivery dates
+  and status. PMs work on their own units; viewers read and export. New
+  Storage screen for admins.
+- 324 units have a newsletter on the real data (146 After Delivery, 160
+  Before Delivery, 18 both).
+- Checked: 10 SQL files (247 checks); 440 unit tests; e2e; build; the flows
+  in the browser as admin, PM and viewer.
+- Not yet done: the trial and the real move of the old tool's data
+  (`pnpm migrate-newsletters`), which needs read access to the old project.
