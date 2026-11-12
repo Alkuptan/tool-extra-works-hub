@@ -300,3 +300,12 @@ nothing was due at go-live (every case at 100% was already Completed).
   the contractor template and engineer Excel files checked in the browser.
 - **Live** 2026-11-12: deploy run 43194129028, 2,399.5 KiB gzipped. Live PDF
   and PowerPoint export checked on Ancient Hill 73A.
+
+## 2026-11-12 — Review fixes and speed (plan 012)
+
+- Whole-tool review: one security fix (inactive or re-roled PM logins), nine
+  business-rule fixes, and the cause of the slow and failing pages (the case
+  view working out every case's schedule; big pages over the free plan's
+  processing limit). Pages 3–10× faster locally; the two biggest pages 5–10×
+  smaller.
+- Checked: 12 SQL files after a rebuild from scratch; 446 unit tests; e2e.

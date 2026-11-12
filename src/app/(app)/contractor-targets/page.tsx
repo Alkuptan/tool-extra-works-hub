@@ -68,6 +68,7 @@ export default async function ContractorTargetsPage({
   const admin = user.role === "admin";
 
   const showAll = raw.all === "1";
+  const openKey = typeof raw.open === "string" ? raw.open : "";
   const [state, allRows, uploads] = await Promise.all([
     getContractorMonth(month),
     listContractorTargets(month),
@@ -239,108 +240,129 @@ export default async function ContractorTargetsPage({
             <Card key={contractor}>
               <CardHeader>
                 <CardTitle>{contractor}</CardTitle>
-                <CardDescription>By site engineer. Open one to see its agreements.</CardDescription>
+                <CardDescription>
+                  By site engineer. Click one to see its agreements.
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-2">
                 {groupBy(list, (r) => r.site_engineer ?? "No site engineer").map(
                   ([engineer, items]) => {
                     const t = totals(items);
+                    // Only the opened engineer's agreements are built: the whole
+                    // list at once made an 800 KB page (DECISIONS 0030).
+                    const key = `${contractor}::${engineer}`;
+                    const isOpen = openKey === key;
+                    const params = new URLSearchParams({ month: month.slice(0, 7) });
+                    if (showAll) params.set("all", "1");
+                    if (!isOpen) params.set("open", key);
                     return (
-                      <details key={engineer} className="rounded-md border">
-                        <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
-                          <span className="font-medium">{engineer}</span>
+                      <div
+                        key={engineer}
+                        className="rounded-md border"
+                        id={isOpen ? "open" : undefined}
+                      >
+                        <Link
+                          href={`/contractor-targets?${params}${isOpen ? "" : "#open"}`}
+                          scroll={false}
+                          className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm hover:bg-muted/50"
+                        >
+                          <span className="font-medium">
+                            {isOpen ? "▾" : "▸"} {engineer}
+                          </span>
                           <span className="text-muted-foreground tabular-nums">
                             {t.agreements} agreements · target EGP {formatEgp(t.target)} · achieved
                             EGP {formatEgp(t.achieved)}
                           </span>
-                        </summary>
-                        <div className="space-y-2 px-3 pb-3">
-                          <div className="flex justify-end">
-                            <EngineerExport
-                              contractor={contractor}
-                              engineer={engineer}
-                              monthLabel={label}
-                              rows={items.map((r) => ({
-                                unit: r.unit_code ?? "",
-                                caseRef: r.case_ref ?? "",
-                                scope: r.scope ?? "",
-                                agreement: r.agreement_ref ?? "",
-                                value: n(r.value_egp),
-                                current: n(r.current_poc),
-                                target: n(r.final_pct),
-                                targetEgp: n(r.target_egp),
-                              }))}
-                            />
-                          </div>
-                          <Table>
-                            <TableHeader>
-                              <TableRow>
-                                <TableHead>Unit</TableHead>
-                                <TableHead>Case · scope</TableHead>
-                                <TableHead>Agreement</TableHead>
-                                <TableHead className="text-right">Value</TableHead>
-                                <TableHead className="text-right">At start</TableHead>
-                                <TableHead className="text-right">Target</TableHead>
-                                <TableHead className="text-right">Invoiced now</TableHead>
-                                <TableHead className="text-right">Target EGP</TableHead>
-                                <TableHead>PM</TableHead>
-                                {admin && !issued ? <TableHead /> : null}
-                              </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                              {items.map((r) => (
-                                <TableRow key={r.agreement_id}>
-                                  <TableCell className="font-medium">{r.unit_code}</TableCell>
-                                  <TableCell>
-                                    {r.case_ref}
-                                    <span className="text-muted-foreground block text-xs">
-                                      {r.scope}
-                                    </span>
-                                  </TableCell>
-                                  <TableCell>{r.agreement_ref}</TableCell>
-                                  <TableCell className="text-right tabular-nums">
-                                    {formatEgp(n(r.value_egp))}
-                                  </TableCell>
-                                  <TableCell className="text-right tabular-nums">
-                                    {formatPercent(n(r.current_poc))}
-                                  </TableCell>
-                                  <TableCell className="text-right tabular-nums">
-                                    {formatPercent(n(r.final_pct))}
-                                    {r.override_pct !== null ? (
-                                      <span
-                                        className="text-muted-foreground block text-xs"
-                                        title={r.override_note ?? undefined}
-                                      >
-                                        changed
-                                      </span>
-                                    ) : null}
-                                  </TableCell>
-                                  <TableCell className="text-right tabular-nums">
-                                    {formatPercent(n(r.progress_now))}
-                                  </TableCell>
-                                  <TableCell className="text-right tabular-nums">
-                                    {formatEgp(n(r.target_egp))}
-                                  </TableCell>
-                                  <TableCell className="text-xs">{r.pm_names ?? "—"}</TableCell>
-                                  {admin && !issued ? (
-                                    <TableCell>
-                                      <ContractorOverrideCell
-                                        month={month}
-                                        agreementId={r.agreement_id!}
-                                        current={
-                                          r.override_pct === null
-                                            ? null
-                                            : Math.round(n(r.override_pct) * 1000) / 10
-                                        }
-                                      />
-                                    </TableCell>
-                                  ) : null}
+                        </Link>
+                        {isOpen ? (
+                          <div className="space-y-2 px-3 pb-3">
+                            <div className="flex justify-end">
+                              <EngineerExport
+                                contractor={contractor}
+                                engineer={engineer}
+                                monthLabel={label}
+                                rows={items.map((r) => ({
+                                  unit: r.unit_code ?? "",
+                                  caseRef: r.case_ref ?? "",
+                                  scope: r.scope ?? "",
+                                  agreement: r.agreement_ref ?? "",
+                                  value: n(r.value_egp),
+                                  current: n(r.current_poc),
+                                  target: n(r.final_pct),
+                                  targetEgp: n(r.target_egp),
+                                }))}
+                              />
+                            </div>
+                            <Table>
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHead>Unit</TableHead>
+                                  <TableHead>Case · scope</TableHead>
+                                  <TableHead>Agreement</TableHead>
+                                  <TableHead className="text-right">Value</TableHead>
+                                  <TableHead className="text-right">At start</TableHead>
+                                  <TableHead className="text-right">Target</TableHead>
+                                  <TableHead className="text-right">Invoiced now</TableHead>
+                                  <TableHead className="text-right">Target EGP</TableHead>
+                                  <TableHead>PM</TableHead>
+                                  {admin && !issued ? <TableHead /> : null}
                                 </TableRow>
-                              ))}
-                            </TableBody>
-                          </Table>
-                        </div>
-                      </details>
+                              </TableHeader>
+                              <TableBody>
+                                {items.map((r) => (
+                                  <TableRow key={r.agreement_id}>
+                                    <TableCell className="font-medium">{r.unit_code}</TableCell>
+                                    <TableCell>
+                                      {r.case_ref}
+                                      <span className="text-muted-foreground block text-xs">
+                                        {r.scope}
+                                      </span>
+                                    </TableCell>
+                                    <TableCell>{r.agreement_ref}</TableCell>
+                                    <TableCell className="text-right tabular-nums">
+                                      {formatEgp(n(r.value_egp))}
+                                    </TableCell>
+                                    <TableCell className="text-right tabular-nums">
+                                      {formatPercent(n(r.current_poc))}
+                                    </TableCell>
+                                    <TableCell className="text-right tabular-nums">
+                                      {formatPercent(n(r.final_pct))}
+                                      {r.override_pct !== null ? (
+                                        <span
+                                          className="text-muted-foreground block text-xs"
+                                          title={r.override_note ?? undefined}
+                                        >
+                                          changed
+                                        </span>
+                                      ) : null}
+                                    </TableCell>
+                                    <TableCell className="text-right tabular-nums">
+                                      {formatPercent(n(r.progress_now))}
+                                    </TableCell>
+                                    <TableCell className="text-right tabular-nums">
+                                      {formatEgp(n(r.target_egp))}
+                                    </TableCell>
+                                    <TableCell className="text-xs">{r.pm_names ?? "—"}</TableCell>
+                                    {admin && !issued ? (
+                                      <TableCell>
+                                        <ContractorOverrideCell
+                                          month={month}
+                                          agreementId={r.agreement_id!}
+                                          current={
+                                            r.override_pct === null
+                                              ? null
+                                              : Math.round(n(r.override_pct) * 1000) / 10
+                                          }
+                                        />
+                                      </TableCell>
+                                    ) : null}
+                                  </TableRow>
+                                ))}
+                              </TableBody>
+                            </Table>
+                          </div>
+                        ) : null}
+                      </div>
                     );
                   },
                 )}

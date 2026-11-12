@@ -63,15 +63,19 @@ export const TEMPLATE_COLUMNS = [
   "Invoice date",
 ] as const;
 
-/** "60%", 60, 0.6 → 0.6. Blank → null. */
-export function readPercent(cell: unknown): number | null {
+/**
+ * The template's columns are in percent: 60 → 0.6, and 1 → 0.01 (one percent,
+ * never "all of it"). A cell Excel formats as a percentage arrives as a
+ * fraction; the reader passes `formatted` = true for those. Blank → null.
+ */
+export function readPercent(cell: unknown, formatted = false): number | null {
   if (cell === null || cell === undefined) return null;
-  if (typeof cell === "number" && Number.isFinite(cell)) return cell > 1 ? cell / 100 : cell;
+  if (typeof cell === "number" && Number.isFinite(cell)) return formatted ? cell : cell / 100;
   const s = String(cell).trim();
   if (!s) return null;
   const n = Number.parseFloat(s.replace(/[%,]/g, ""));
   if (!Number.isFinite(n)) return null;
-  return s.includes("%") || n > 1 ? n / 100 : n;
+  return n / 100;
 }
 
 /** "eng. hany  anwar" → "Hany Anwar": one person, one spelling. */

@@ -146,6 +146,8 @@ export function emailDate(iso: string | null | undefined): string {
 /** Completion + 12 months (the defects liability period). */
 export function dlpEnd(completionIso: string): string {
   const [y, m, d] = completionIso.split("-").map(Number);
-  const end = new Date(Date.UTC(y! + 1, m! - 1, d!));
+  // 29 February + 12 months is 28 February, as the database works it out
+  const lastDay = new Date(Date.UTC(y! + 1, m!, 0)).getUTCDate();
+  const end = new Date(Date.UTC(y! + 1, m! - 1, Math.min(d!, lastDay)));
   return end.toISOString().slice(0, 10);
 }

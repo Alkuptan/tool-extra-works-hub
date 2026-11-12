@@ -43,6 +43,12 @@ export default async function ImportHistoryPage() {
           ) : (
             batches.map((batch) => {
               const rejected = (Array.isArray(batch.rejected) ? batch.rejected : []) as Rejected[];
+              const kept = (Array.isArray(batch.overrides_kept) ? batch.overrides_kept : []) as {
+                invoice_id?: number;
+                field?: string;
+                kept?: unknown;
+                file?: unknown;
+              }[];
               return (
                 <TableRow key={batch.id}>
                   <TableCell className="max-w-64">
@@ -62,6 +68,21 @@ export default async function ImportHistoryPage() {
                             <li key={index}>
                               {entry.invoice_id ?? entry.agreement_id ?? "no number"}:{" "}
                               {entry.reason}
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ) : null}
+                    {kept.length > 0 ? (
+                      <details className="text-xs text-amber-700 dark:text-amber-400">
+                        <summary>
+                          {kept.length} value{kept.length === 1 ? "" : "s"} kept (changed by hand)
+                        </summary>
+                        <ul className="mt-1 flex flex-col gap-0.5">
+                          {kept.slice(0, 100).map((entry, index) => (
+                            <li key={index}>
+                              {batch.finance_system}-{entry.invoice_id} · {entry.field}: kept{" "}
+                              {String(entry.kept ?? "—")}, the file says {String(entry.file ?? "—")}
                             </li>
                           ))}
                         </ul>
