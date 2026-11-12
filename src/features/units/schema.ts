@@ -31,3 +31,36 @@ export const unitFiltersSchema = z.object({
 });
 
 export const UNIT_PAGE_SIZE = 50;
+
+// ---------------------------------------------------------------- unit source imports (thing 16)
+
+export const unitSourceSchema = z.enum(["sales", "handovers", "readiness"]);
+
+/** Units sent per request; well inside the 1 MB action limit. */
+export const UNIT_IMPORT_CHUNK = 1000;
+
+const unitRow = z.object({ unit: z.string().trim().min(1).max(60) }).catchall(z.string().max(200));
+
+export const beginUnitImportSchema = z.object({
+  source: unitSourceSchema,
+  fileName: z.string().trim().min(1).max(200),
+});
+
+export const stageUnitImportSchema = z.object({
+  importId: z.guid(),
+  rows: z.array(unitRow).min(1).max(UNIT_IMPORT_CHUNK),
+});
+
+export const unitImportIdSchema = z.object({ importId: z.guid() });
+
+export type UnitImportPreview = {
+  rows: number;
+  units_added: number;
+  units_changed: number;
+  values_changed: number;
+  values_kept: number;
+  units_unknown: number;
+  changes: { unit: string; field: string; old: string | null; new: string; kept: boolean }[];
+  added: string[];
+  unknown: string[];
+};

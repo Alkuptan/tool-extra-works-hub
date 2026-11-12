@@ -47,7 +47,7 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
             <CardDescription>
               {unit.manually_edited_fields.length > 0
                 ? `Edited by hand: ${unit.manually_edited_fields.join(", ")}.`
-                : "Loaded from the RE Status table."}
+                : "From All Sales, the handovers file and Ready Units (Units → Update from source files). Values typed by hand are kept."}
             </CardDescription>
           </CardHeader>
           <CardContent>

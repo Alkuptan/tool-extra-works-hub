@@ -19,7 +19,7 @@ import { UNIT_PAGE_SIZE, unitFiltersSchema } from "@/features/units/schema";
 type SearchParams = Record<string, string | string[] | undefined>;
 
 export default async function UnitsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  await requireRolePage("admin", "member");
+  const user = await requireRolePage("admin", "member");
   const raw = await searchParams;
   const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
   const parsed = unitFiltersSchema.safeParse({ q: one(raw.q) || undefined, page: one(raw.page) });
@@ -34,6 +34,11 @@ export default async function UnitsPage({ searchParams }: { searchParams: Promis
     <div className="space-y-6">
       <PageHeader title="Units" description="Delivery, readiness and handover dates per unit.">
         <Badge variant="secondary">{total.toLocaleString("en-GB")} units</Badge>
+        {user.role === "admin" ? (
+          <Button asChild variant="outline">
+            <Link href="/units/import">Update from source files</Link>
+          </Button>
+        ) : null}
       </PageHeader>
       {/* A plain GET form: the search lives in the URL and needs no client code. */}
       <form className="flex gap-2" action="/units">

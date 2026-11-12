@@ -22,8 +22,9 @@ https://tool-extra-works-hub.pmoteam.workers.dev — cloud Supabase project
 **Deploys run from GitHub Actions only** (`gh workflow run deploy`): a
 Windows-built bundle fails at runtime (DECISIONS 0010). Never `pnpm run deploy`
 from this PC. Roadmap items 1–7 are live (plans 002–008). Monthly: the owner uploads the
-finance files, enters the monthly figures and issues targets. Next: roadmap
-item 8, unit source imports.
+finance files, enters the monthly figures and issues targets. Roadmap item 8 (unit
+source imports, plan 009) is built on `feature/unit-sources`, not yet live.
+Next: roadmap item 9, newsletter module.
 
 ## The five commands
 
