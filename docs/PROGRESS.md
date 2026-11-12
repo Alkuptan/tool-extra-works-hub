@@ -328,3 +328,14 @@ nothing was due at go-live (every case at 100% was already Completed).
   manual for now (owner).
 - Checked: admin download (5,050 cases, 286 PM / 283 contractor targets,
   5,921 units), PM refused (403), signed out sent to login; feed tests.
+
+## 2026-11-12 — Sign-in links for colleagues (fix)
+
+- A colleague invited by email could not set a password, and Forgot password
+  never reached them. The Users screen now gives the admin a one-time link to
+  send (invite, and "New sign-in link" per user), with a Continue page so
+  email scanners do not use it up; a used link explains itself on the login
+  page.
+- Checked: invite → Continue → set password → signed in → signed in again
+  with the password; new link for an existing user; a link used twice is
+  refused; a scanner fetch leaves the link usable. 446 unit tests, e2e.

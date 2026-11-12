@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { UserPlus } from "lucide-react";
 import { inviteUser } from "@/features/admin-users/actions";
+import { SignInLink } from "./sign-in-link";
 import { inviteUserSchema, type AppRole } from "@/features/admin-users/schema";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +34,8 @@ export function InviteUserDialog() {
   const [fullName, setFullName] = useState("");
   const [role, setRole] = useState<AppRole>("member");
   const [isPending, startTransition] = useTransition();
+  // the one-time link to send, once the invite is made
+  const [made, setMade] = useState<{ name: string; link: string } | null>(null);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -48,8 +51,8 @@ export function InviteUserDialog() {
         toast.error(result.error);
         return;
       }
-      toast.success(`Invite sent to ${parsed.data.email}.`);
-      setOpen(false);
+      toast.success(`${parsed.data.fullName} added. Copy the link and send it.`);
+      setMade({ name: parsed.data.fullName, link: result.data.link });
       setEmail("");
       setFullName("");
       setRole("member");
@@ -57,7 +60,13 @@ export function InviteUserDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setMade(null);
+      }}
+    >
       <DialogTrigger asChild>
         <Button>
           <UserPlus />
@@ -71,6 +80,7 @@ export function InviteUserDialog() {
             They will receive an email link to set their password.
           </DialogDescription>
         </DialogHeader>
+        {made ? <SignInLink name={made.name} link={made.link} /> : null}
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <Label htmlFor="invite-email">Email</Label>

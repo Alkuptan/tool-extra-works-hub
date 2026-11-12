@@ -339,3 +339,19 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
   tool replaces the sheet.
 - **Forecloses:** Per-person access to the feeds (a link is per team); anyone
   holding a link can read its tables until it is revoked.
+
+## 0034 — Invites and password resets are links the admin copies
+
+- **What:** The Users screen no longer sends Supabase's invite email: "Invite
+  user" and "New sign-in link" (per user) show a one-time link to copy and
+  send. It opens /auth/confirm, and only its Continue button uses the token
+  (/auth/callback → "Choose a new password"). A used or expired link lands on
+  the login page with a message.
+- **Why:** On the free plan Supabase's email reaches only the owner's own
+  address, so "Forgot password" cannot reach colleagues; and its emailed
+  invite signs people in with a token in the address fragment, which the
+  server never sees, so they landed on the login page with no password
+  (2026-11-12). The Continue step stops company email scanners, which open
+  links to check them, from using a one-time link up.
+- **Forecloses:** Self-service "Forgot password" for colleagues until custom
+  email (SMTP) is set up (dev-team item); the admin makes a new link instead.
