@@ -20,6 +20,25 @@ const TABLES: Record<string, string> = {
   "product-counts": "product_counts",
 };
 
+/**
+ * The Cases table, asked for 1,000 cases at a time (migration 0021): in one
+ * piece the cloud database needed longer than an unsigned call may take.
+ */
+async function casesInParts(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  key: string,
+): Promise<{ data: string | null; error: unknown }> {
+  const parts: string[] = [];
+  for (let part = 0; part <= 100; part++) {
+    const { data, error } = await supabase.rpc("feed_cases_part", { p_key: key, p_part: part });
+    if (error) return { data: null, error };
+    if (data === null) return { data: null, error: null }; // wrong or revoked key
+    if (data === "") break;
+    parts.push(data);
+  }
+  return { data: parts.join("\n"), error: null };
+}
+
 export async function GET(request: Request, { params }: { params: Promise<{ table: string }> }) {
   const { table } = await params;
   const name = TABLES[table.replace(/\.csv$/i, "").toLowerCase()];
@@ -30,7 +49,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ tabl
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("feed_csv", { p_key: key, p_table: name });
+  const { data, error } =
+    name === "cases"
+      ? await casesInParts(supabase, key)
+      : await supabase.rpc("feed_csv", { p_key: key, p_table: name });
   if (error) {
     log.error("data feed failed", error, { table: name });
     return new Response("The data could not be read just now. Try again in a minute.", {
