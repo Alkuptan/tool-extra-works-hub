@@ -3672,6 +3672,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      feed_cases_part: {
+        Args: { p_key: string; p_part: number };
+        Returns: string;
+      };
       feed_csv: { Args: { p_key: string; p_table: string }; Returns: string };
       generate_contractor_targets: {
         Args: { p_month: string };

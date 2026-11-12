@@ -59,6 +59,10 @@ set local role anon;
 select pg_temp.act_as(null);
 select pg_temp.ok((select public.feed_csv((select key from k where label = 'plain'), 'cases') like 'case_ref,%DF-U1%'),
   'a link reads the cases table');
+select pg_temp.ok((select public.feed_cases_part((select key from k where label = 'plain'), 0) like 'case_ref,%'
+                     and public.feed_cases_part((select key from k where label = 'plain'), 99) = ''
+                     and public.feed_cases_part('0000000000000000000000000000000000000000', 0) is null),
+  'the cases table in parts: a header first, nothing past the end, nothing for a wrong key');
 select pg_temp.ok((select position('Secret Client' in public.feed_csv((select key from k where label = 'plain'), 'cases')) = 0
                      and position('secret@example.com' in public.feed_csv((select key from k where label = 'plain'), 'cases')) = 0),
   'no client name or email is shared');
