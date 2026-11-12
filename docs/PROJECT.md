@@ -119,12 +119,13 @@ Its clone checked out CRLF, which broke exact-text edits. Normalise with
 `sed -i "s/
 $//"` before editing copied files.
 
-### The Worker bundle is almost at the free limit
+### The Worker bundle has a 3 MiB free limit
 
-After the newsletter module the deploy reported 3,024 KiB gzipped against a
-3,072 KiB limit. Before adding server-side code, check what the deploy
-prints; heavy libraries belong in client components only, loaded with
-`await import()` where the user clicks.
+Browser-only libraries are kept out of the server package (DECISIONS 0029):
+2,399 of 3,072 KiB gzipped after that. A Windows build measures much smaller
+than the real one: measure with a Linux build (Docker `node:22`, `pnpm
+build:cf`, `wrangler deploy --dry-run`) or read the CI deploy log. A new
+library used only in the browser goes on the list in `next.config.ts`.
 
 ## Graduation triggers
 
