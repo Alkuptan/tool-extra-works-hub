@@ -5,6 +5,7 @@
  * actions re-check with the same helpers, and RLS backstops both.
  */
 
+import { newsletterToday } from "@/lib/newsletter/dates";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { requireSessionPage } from "@/lib/supabase/dal";
@@ -37,7 +38,6 @@ import {
 } from "@/features/newsletter-photos/schema";
 import { NewsletterExport } from "@/features/newsletters/components/newsletter-export";
 import { unitToNewsletterView } from "@/features/newsletters/to-view";
-import { fromIsoDate } from "@/lib/newsletter/dates";
 import {
   hasOwnDesign,
   resolveTheme,
@@ -108,7 +108,7 @@ export default async function UnitPage({
 
   const view = unitToNewsletterView(unit, {
     footerLabel: edition?.footer_label ?? "Bi-Weekly Newsletter",
-    footerDate: edition ? fromIsoDate(edition.footer_date)! : new Date(),
+    footerDate: newsletterToday(),
     // Served from THIS origin, because both exporters read the pixels and a
     // browser will not let a canvas read a cross-origin image (DECISIONS 0007).
     photoUrl: (photo) => `/photo/${photo.id}`,
@@ -131,7 +131,7 @@ export default async function UnitPage({
         shown: unit.client_shown,
       }),
       unitName: unit.display_name,
-      editionDate: edition ? fromIsoDate(edition.footer_date)! : new Date(),
+      editionDate: newsletterToday(),
     },
     pmRouting,
   );

@@ -1,10 +1,11 @@
+import { newsletterToday } from "@/lib/newsletter/dates";
 import Link from "next/link";
 import { requireSessionPage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { latestEdition, listUnits } from "@/features/newsletter-units/queries";
 import { unitFigures } from "@/features/newsletters/to-view";
-import { formatFooterDate, fromIsoDate } from "@/lib/newsletter/dates";
+import { formatFooterDate } from "@/lib/newsletter/dates";
 
 // The newsletter module's first screen: where this cycle stands.
 export default async function NewslettersHomePage() {
@@ -17,7 +18,7 @@ export default async function NewslettersHomePage() {
     counting finished units among "ready" made this page disagree with every
     other screen, on more than half the programme.
   */
-  const asOf = edition ? (fromIsoDate(edition.footer_date) ?? new Date()) : new Date();
+  const asOf = newsletterToday();
   let ready = 0;
   let needsPhotos = 0;
   let nothingTicked = 0;
@@ -42,7 +43,7 @@ export default async function NewslettersHomePage() {
         title="Newsletters"
         description={
           edition
-            ? `${edition.footer_label} · ${formatFooterDate(fromIsoDate(edition.footer_date)!)}`
+            ? `${edition.footer_label} · ${formatFooterDate(newsletterToday())}`
             : "No cycle opened yet."
         }
       />

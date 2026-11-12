@@ -6,12 +6,13 @@
  * only their own units, because the query runs under RLS.
  */
 
+import { newsletterToday } from "@/lib/newsletter/dates";
 import { requireSessionPage } from "@/lib/supabase/dal";
 import { BatchExport } from "@/features/newsletters/components/batch-export";
 import { ExportFilterBar } from "@/features/newsletters/components/export-filters";
 import { listReadyNewsletters } from "@/features/newsletters/export-queries";
 import { latestEdition, listUnitFacets } from "@/features/newsletter-units/queries";
-import { formatFooterDate, fromIsoDate } from "@/lib/newsletter/dates";
+import { formatFooterDate } from "@/lib/newsletter/dates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = { title: "Export" };
@@ -52,7 +53,7 @@ export default async function ExportPage({
         <h1 className="text-2xl font-semibold">Export</h1>
         <p className="text-muted-foreground text-sm">
           {edition
-            ? `${edition.footer_label} · ${formatFooterDate(fromIsoDate(edition.footer_date)!)}`
+            ? `${edition.footer_label} · ${formatFooterDate(newsletterToday())}`
             : "No cycle opened yet — newsletters fall back to today's date."}
         </p>
       </div>

@@ -239,3 +239,34 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
 - **Why:** The register's rule that a PM sees only their own cases' money.
 - **Forecloses:** A PM preparing a combined newsletter for a shared unit
   (an admin does it).
+
+## 0024 — Live newsletters are dated today
+
+- **What:** A newsletter on screen or exported carries today's date (El
+  Gouna time) in its footer, and elapsed time is measured to today. A cycle
+  keeps its wording and groups what was sent; a frozen export keeps the date
+  it was made on.
+- **Why:** The owner's rule (2026-11-12): the cycle date should always be today.
+- **Forecloses:** Back-dating a live newsletter to a cycle's date.
+
+## 0025 — A case's unit: exact code, else one that differs only by punctuation
+
+- **What:** `unit_id_for_code()` takes the unit with the same code (case and
+  outer spaces ignored); failing that, the one unit whose code differs only by
+  dashes, dots or spaces ("UJ07" → "UJ-07"). Two or more such units → no
+  match. Used by the newsletters and the move script.
+- **Why:** 11 open cases carried codes typed differently from the unit list;
+  67 pairs of different units ("A-01", "A-0-1") rule out matching loosely
+  everywhere.
+- **Forecloses:** Matching codes that differ by more than punctuation (an
+  admin corrects the case's unit code).
+
+## 0026 — Targets already sent are loaded as the issued month
+
+- **What:** `scripts/load-sent-targets.ts` reads the "PM <Mon> Targets"
+  workbook and writes that month as issued: each case's increment
+  ("Traget Progress" − "Progress % Current") as an admin override noted
+  "As sent". It refuses a month that already has targets.
+- **Why:** November's targets went out before the tool did; PMs should see the
+  same figures they were given.
+- **Forecloses:** Nothing: later months are generated in the tool.

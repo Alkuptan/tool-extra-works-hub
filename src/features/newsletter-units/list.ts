@@ -1,4 +1,5 @@
 import "server-only";
+import { newsletterToday } from "@/lib/newsletter/dates";
 
 /**
  * The dashboard's list, scored and filtered.
@@ -10,7 +11,7 @@ import "server-only";
  */
 
 import { findScheduleDrift } from "@/lib/newsletter/changes";
-import { fromIsoDate, toIsoDate } from "@/lib/newsletter/dates";
+import { toIsoDate } from "@/lib/newsletter/dates";
 import {
   scheduleStateOf,
   type ScheduleState,
@@ -96,7 +97,7 @@ async function scoreUnits(filters: UnitListFilters) {
 
   // Elapsed time is measured to the cycle's footer date, never to "now", so the
   // dashboard and the newsletter always agree.
-  const asOf = edition ? (fromIsoDate(edition.footer_date) ?? new Date()) : new Date();
+  const asOf = newsletterToday();
 
   return matched.map((unit) => {
     const included = unit.quotations.filter((q) => q.include_in_newsletter);

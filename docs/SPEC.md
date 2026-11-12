@@ -537,6 +537,10 @@ client sees does not change basis.
 Which cases a newsletter includes is still ticked per unit; a new case on the
 unit starts ticked unless it is Completed.
 
+**The date**: a live newsletter is always dated today (El Gouna time), and
+elapsed time is measured to today; a cycle gives the footer wording and
+groups what was sent; an export, once made, keeps its date.
+
 **Before Delivery units** use the photos-only page (up to six photos, no
 Gantt). The date cards show **Start** (the Before Delivery window start),
 **Expected finish** and **Contractual delivery**; the status pill shows the

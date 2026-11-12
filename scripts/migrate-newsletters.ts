@@ -118,7 +118,21 @@ async function main() {
   );
 
   // ---------------------------------------------------------------- match
-  const hubUnitByCode = new Map(hubUnits.map((u) => [key(u.unit_code), String(u.id)]));
+  // Same rule as unit_id_for_code (0017): exact code, else a code that differs
+  // only by punctuation when it points to exactly one unit.
+  const exactCode = new Map(hubUnits.map((u) => [key(u.unit_code), String(u.id)]));
+  const loose = (code: unknown) =>
+    String(code ?? "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+  const looseCode = new Map<string, string[]>();
+  for (const u of hubUnits)
+    looseCode.set(loose(u.unit_code), [...(looseCode.get(loose(u.unit_code)) ?? []), String(u.id)]);
+  const hubUnitByCode = {
+    get: (code: string) =>
+      exactCode.get(code) ??
+      (looseCode.get(loose(code))?.length === 1 ? looseCode.get(loose(code))![0] : undefined),
+  };
   const casesByUnit = new Map<string, Row[]>();
   for (const c of hubCases) {
     const unitId = hubUnitByCode.get(key(c.unit_code));
@@ -130,10 +144,42 @@ async function main() {
 
   const unitMap = new Map<string, string>(); // old unit id -> hub unit id
   const unmatchedUnits: string[] = [];
+  // Second chance for a code typed differently in the old sheet ("JV-06
+  // Joubal 1"): its invoices, then its quotations, must all lead to one hub unit.
+  const unitOfInvoice = new Map<string, Set<string>>();
+  const unitOfQuote = new Map<string, Set<string>>();
+  for (const [unitId, cases] of casesByUnit) {
+    for (const c of cases) {
+      for (const [map, value] of [
+        [unitOfInvoice, c.invoice_id],
+        [unitOfQuote, c.quotation_id],
+      ] as const) {
+        if (!value) continue;
+        const set = map.get(key(value)) ?? new Set<string>();
+        set.add(unitId);
+        map.set(key(value), set);
+      }
+    }
+  }
+  const matchedByNumbers: string[] = [];
   for (const u of oldUnits) {
     const hubId = hubUnitByCode.get(key(u.unit_code));
-    if (hubId) unitMap.set(String(u.id), hubId);
-    else unmatchedUnits.push(String(u.unit_code));
+    if (hubId) {
+      unitMap.set(String(u.id), hubId);
+      continue;
+    }
+    const candidates = new Set<string>();
+    for (const q of oldQuotes.filter((x) => x.unit_id === u.id)) {
+      const byInvoice = q.invoice_number ? unitOfInvoice.get(key(q.invoice_number)) : undefined;
+      const found = byInvoice?.size === 1 ? byInvoice : unitOfQuote.get(key(q.quote_number));
+      if (found?.size === 1) candidates.add([...found][0]!);
+    }
+    if (candidates.size === 1) {
+      const id = [...candidates][0]!;
+      unitMap.set(String(u.id), id);
+      const code = hubUnits.find((h) => h.id === id)?.unit_code;
+      matchedByNumbers.push(`${u.unit_code} → ${code}`);
+    } else unmatchedUnits.push(String(u.unit_code));
   }
 
   const quoteMap = new Map<string, string>(); // old quotation id -> hub case id
@@ -242,13 +288,37 @@ async function main() {
       source_finish_date: s.source_finish_date ?? null,
     });
   }
-  // Re-running: a case may already have a schedule under the same id.
-  await upsert("gantt_schedules", scheduleRows, "id");
+  // One timeline per case: a case that already has one in the hub keeps its
+  // row, and the old bars replace its bars.
+  if (APPLY) {
+    for (const part of chunks(scheduleRows)) {
+      const { data, error } = await target
+        .from("gantt_schedules")
+        .upsert(
+          part.map((row) => ({
+            case_id: row.case_id,
+            row_label: row.row_label,
+            source_start_date: row.source_start_date,
+            source_finish_date: row.source_finish_date,
+          })),
+          { onConflict: "case_id" },
+        )
+        .select("id, case_id");
+      if (error) throw new Error(`gantt_schedules: ${error.message}`);
+      const idByCase = new Map((data ?? []).map((r) => [String(r.case_id), String(r.id)]));
+      for (const row of part) scheduleIdMap.set(String(row.id), idByCase.get(String(row.case_id))!);
+    }
+    const { error } = await target
+      .from("gantt_activities")
+      .delete()
+      .in("schedule_id", [...new Set(scheduleIdMap.values())]);
+    if (error) throw new Error(`gantt_activities: ${error.message}`);
+  }
   const activityRows = oldActivities
     .filter((a) => scheduleIdMap.has(String(a.schedule_id)))
     .map((a) => ({
       id: a.id,
-      schedule_id: a.schedule_id,
+      schedule_id: scheduleIdMap.get(String(a.schedule_id)),
       name: a.name,
       start_date: a.start_date,
       finish_date: a.finish_date,
@@ -383,6 +453,8 @@ async function main() {
   // ---------------------------------------------------------------- report
   console.log("");
   console.log(`Units matched: ${unitMap.size} of ${oldUnits.length}.`);
+  if (matchedByNumbers.length)
+    console.log(`  Matched by their invoice / quotation numbers: ${matchedByNumbers.join(", ")}`);
   if (unmatchedUnits.length)
     console.log(`  Not in the hub's unit list: ${unmatchedUnits.join(", ")}`);
   console.log(`Quotations matched to cases: ${quoteMap.size} of ${oldQuotes.length}.`);

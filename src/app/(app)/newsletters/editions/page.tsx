@@ -31,14 +31,13 @@ export default async function EditionsPage() {
       <div className="text-muted-foreground max-w-3xl space-y-2 rounded-md border p-4 text-sm">
         <p>
           <strong className="text-foreground">What a cycle is.&nbsp;</strong>Say you open one called
-          &ldquo;Bi-Weekly Newsletter&rdquo; dated 7 August. From then on every newsletter carries
-          that wording and that date in its footer, and elapsed time on every unit is measured to 7
-          August — not to whatever day you happen to open the tool. So a page you build on Sunday
-          and a page a colleague builds on Tuesday still agree.
+          &ldquo;Bi-Weekly Newsletter&rdquo; on 7 August. Every newsletter then carries that wording
+          in its footer, with today&apos;s date: the date and the elapsed time always follow the
+          calendar.
         </p>
         <p>
           <strong className="text-foreground">What it remembers.&nbsp;</strong>Ticking a unit as
-          sent on the Quick screen records it against the open cycle. Open the next one on 21 August
+          sent on the Units list records it against the open cycle. Open the next one on 21 August
           and every unit starts as not-yet-sent again, so &ldquo;what do I still owe this
           week?&rdquo; answers itself.
         </p>

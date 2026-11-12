@@ -1,4 +1,5 @@
 import "server-only";
+import { newsletterToday } from "@/lib/newsletter/dates";
 
 /**
  * Everything needed to export a whole cycle in one go.
@@ -9,7 +10,6 @@ import "server-only";
  * newsletters actually render rather than the whole programme.
  */
 
-import { fromIsoDate } from "@/lib/newsletter/dates";
 import {
   resolveTheme,
   templateKindFor,
@@ -108,7 +108,7 @@ export async function listReadyNewsletters(filters: ExportFilters = {}): Promise
   );
 
   const footerLabel = edition?.footer_label ?? "Bi-Weekly Newsletter";
-  const footerDate = edition ? fromIsoDate(edition.footer_date)! : new Date();
+  const footerDate = newsletterToday();
 
   // Already sent this cycle? Dropped before the cap is applied, so filtering
   // never costs the batch a unit that still needs sending.

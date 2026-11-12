@@ -134,3 +134,20 @@ export function formatBarRange(from: Date, to: Date): string {
 export function monthShortName(month: number): string {
   return MONTHS_SHORT[((month % 12) + 12) % 12];
 }
+
+/**
+ * Today's calendar date in El Gouna (Cairo time), as local midnight.
+ *
+ * Live newsletters are always dated today (the owner's rule, 2026-11-12):
+ * the footer date and elapsed time follow the calendar, not the cycle's date.
+ * A frozen export keeps the date it was made on.
+ */
+export function newsletterToday(now: Date = new Date()): Date {
+  const iso = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Cairo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+  return fromIsoDate(iso)!;
+}

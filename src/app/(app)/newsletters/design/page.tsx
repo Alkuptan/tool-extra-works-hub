@@ -5,6 +5,7 @@
  * single unit's design is changed on that unit's own page instead.
  */
 
+import { newsletterToday } from "@/lib/newsletter/dates";
 import Link from "next/link";
 import { requireRolePage } from "@/lib/supabase/dal";
 import {
@@ -15,7 +16,6 @@ import {
 import { MasterDesignEditor } from "@/features/newsletter-design/components/master-design-editor";
 import { getUnit, latestEdition } from "@/features/newsletter-units/queries";
 import { unitToNewsletterView } from "@/features/newsletters/to-view";
-import { fromIsoDate } from "@/lib/newsletter/dates";
 import type { TemplateKind } from "@/lib/newsletter/theme";
 import type { NewsletterView } from "@/lib/newsletter/view-model";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,7 +33,7 @@ export default async function DesignPage() {
   ]);
 
   const footerLabel = edition?.footer_label ?? "Bi-Weekly Newsletter";
-  const footerDate = edition ? fromIsoDate(edition.footer_date)! : new Date();
+  const footerDate = newsletterToday();
 
   /** Build a preview from a real unit, so the design is judged against real data. */
   async function previewFor(unitId: string | null): Promise<NewsletterView | undefined> {

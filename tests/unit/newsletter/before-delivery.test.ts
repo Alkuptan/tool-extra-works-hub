@@ -101,3 +101,12 @@ describe("Before Delivery newsletters (docs/SPEC.md thing 17)", () => {
     expect(thirdPanel(view)).toEqual({ heading: "Duration", value: "59", unit: "Calendar Days" });
   });
 });
+
+describe("live newsletters are dated today in El Gouna", () => {
+  it("uses the Cairo calendar day, not the server's", async () => {
+    const { newsletterToday } = await import("@/lib/newsletter/dates");
+    // 23:30 UTC on 11 Nov is already 12 Nov in Cairo (UTC+2).
+    const d = newsletterToday(new Date(Date.UTC(2026, 10, 11, 23, 30)));
+    expect([d.getFullYear(), d.getMonth(), d.getDate()]).toEqual([2026, 10, 12]);
+  });
+});

@@ -11,6 +11,7 @@
  * has no filtering of its own to forget.
  */
 
+import { newsletterToday } from "@/lib/newsletter/dates";
 import { requireSessionPage } from "@/lib/supabase/dal";
 import { latestEdition, listUnitFacets } from "@/features/newsletter-units/queries";
 import { listFilteredUnits, type UnitListFilters } from "@/features/newsletter-units/list";
@@ -24,7 +25,7 @@ import { UnitCards } from "@/features/newsletter-units/components/unit-cards";
 import { PatchAdder } from "@/features/newsletter-units/components/patch-adder";
 import { tidyZone } from "@/lib/newsletter/display-name";
 import { clientLine } from "@/lib/newsletter/clients";
-import { formatFooterDate, fromIsoDate } from "@/lib/newsletter/dates";
+import { formatFooterDate } from "@/lib/newsletter/dates";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -132,7 +133,7 @@ export default async function UnitsPage({
           <h1 className="text-2xl font-semibold">Units</h1>
           <p className="text-muted-foreground text-sm">
             {edition
-              ? `${edition.footer_label} · ${formatFooterDate(fromIsoDate(edition.footer_date)!)}`
+              ? `${edition.footer_label} · ${formatFooterDate(newsletterToday())}`
               : "No cycle opened yet — open one before recording anything as sent."}
           </p>
         </div>

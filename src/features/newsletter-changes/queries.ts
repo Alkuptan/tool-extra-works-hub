@@ -1,4 +1,5 @@
 import "server-only";
+import { newsletterToday } from "@/lib/newsletter/dates";
 
 /**
  * What moved since the last cycle.
@@ -17,7 +18,7 @@ import {
   type ComparableFigures,
   type UnitChange,
 } from "@/lib/newsletter/changes";
-import { fromIsoDate, toIsoDate } from "@/lib/newsletter/dates";
+import { toIsoDate } from "@/lib/newsletter/dates";
 import { deserialiseNewsletter } from "@/lib/newsletter/snapshot";
 import { unitFigures } from "@/features/newsletters/to-view";
 import { listEditions } from "@/features/newsletter-editions/queries";
@@ -82,7 +83,7 @@ export async function loadChanges(
   }
 
   // Elapsed time is measured to the cycle's date, exactly as the newsletter does.
-  const asOf = current ? (fromIsoDate(current.footer_date) ?? new Date()) : new Date();
+  const asOf = newsletterToday();
 
   const units: ChangedUnit[] = [];
 

@@ -31,7 +31,9 @@
     "load-dashboard": "dotenv -e .env.production.local -- tsx scripts/load-dashboard-history.ts",
     "load-dashboard:local": "dotenv -e .env.local -- tsx scripts/load-dashboard-history.ts",
     "migrate-newsletters": "dotenv -e .env.production.local -e .env.newsletter-source -- tsx scripts/migrate-newsletters.ts",
-    "migrate-newsletters:local": "dotenv -e .env.local -e .env.newsletter-source -- tsx scripts/migrate-newsletters.ts"
+    "migrate-newsletters:local": "dotenv -e .env.local -e .env.newsletter-source -- tsx scripts/migrate-newsletters.ts",
+    "load-sent-targets": "dotenv -e .env.production.local -- tsx scripts/load-sent-targets.ts",
+    "load-sent-targets:local": "dotenv -e .env.local -- tsx scripts/load-sent-targets.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

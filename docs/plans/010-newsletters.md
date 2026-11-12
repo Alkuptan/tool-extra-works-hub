@@ -32,6 +32,8 @@ Roadmap item 9. Spec: `docs/SPEC.md` → thing 17, screens 18–21.
   page), What changed, Export (one unit at a time), Cycles, Email, Design
   (admin, a real preview per master), Storage (admin). The old Quick screen
   had already been folded into Units.
+- Live newsletters are dated today (DECISIONS 0024); cases find their unit
+  by `unit_id_for_code()` (DECISIONS 0025).
 - `scripts/migrate-newsletters.ts` (`pnpm migrate-newsletters[:local]`):
   dry run by default, `--apply` to write; units by code, cases by invoice
   then quotation on the same unit, people by email; photo ids kept so past

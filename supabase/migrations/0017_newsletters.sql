@@ -22,9 +22,34 @@ create type public.gantt_tone as enum ('normal', 'attention');
 create type public.edition_status as enum ('draft', 'exported', 'archived');
 create type public.template_kind as enum ('timeline', 'photos', 'before_delivery');
 
--- Cases are matched to units by code, ignoring case and outer spaces (as the
--- unit imports do).
-create index if not exists cases_unit_key on public.cases (lower(btrim(unit_code)));
+-- A case belongs to the unit with the same code, ignoring case and outer
+-- spaces (as the unit imports do). When no unit has that code exactly, a code
+-- that differs only by dashes, dots or spaces ("UJ07" for "UJ-07") is used,
+-- but only when it points to exactly one unit: "A-01" and "A-0-1" are
+-- different units.
+create or replace function public.unit_loose_key(p_code text)
+returns text
+language sql immutable
+set search_path = public
+as $$ select regexp_replace(lower(coalesce(p_code, '')), '[^a-z0-9]', '', 'g') $$;
+
+create index if not exists units_loose_key on public.units (public.unit_loose_key(unit_code));
+
+-- security definer: a plain lookup of a unit id, run once per case; checking
+-- RLS inside it on every call made the newsletter reads 80 times slower.
+create or replace function public.unit_id_for_code(p_code text)
+returns uuid
+language sql security definer stable
+set search_path = public
+as $$
+  select coalesce(
+    (select id from units where lower(btrim(unit_code)) = lower(btrim(p_code)) limit 1),
+    (select min(id::text)::uuid from units where unit_loose_key(unit_code) = unit_loose_key(p_code)
+     having count(*) = 1)
+  )
+$$;
+revoke execute on function public.unit_id_for_code(text) from public, anon;
+grant execute on function public.unit_id_for_code(text) to authenticated, service_role;
 
 -- ---------------------------------------------------------------- access
 -- Does the signed-in PM hold a current case on this unit?
@@ -35,10 +60,9 @@ set search_path = public
 as $$
   select exists (
     select 1
-    from units u
-    join cases c on lower(btrim(c.unit_code)) = lower(btrim(u.unit_code))
-    join assignments a on a.case_id = c.id
-    where u.id = p_unit_id
+    from assignments a
+    join cases c on c.id = a.case_id
+    where public.unit_id_for_code(c.unit_code) = p_unit_id
       and a.pm_id = public.current_pm_id()
       and a.assignment_type in ('current', 'shared')
       and a.to_date is null
@@ -240,7 +264,7 @@ create policy unit_photos_delete on public.unit_photos
 -- Files live under "<unit id>/…" in a private bucket, 10 MB each at most
 -- (photos are shrunk in the browser to ~1–2 MB before upload).
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('unit-photos', 'unit-photos', false, 10485760, array['image/jpeg', 'image/png', 'image/webp'])
+values ('unit-photos', 'unit-photos', false, 10485760, array['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'])
 on conflict (id) do nothing;
 
 create or replace function public.storage_object_unit_id(object_name text)
@@ -431,7 +455,9 @@ select c.id,
        c.actual_finish,
        c.updated_at
 from public.cases c
-join public.units u on lower(btrim(u.unit_code)) = lower(btrim(c.unit_code))
+-- matched once per case (a join on the function would test every unit)
+cross join lateral (select public.unit_id_for_code(c.unit_code) as unit_id) m
+join public.units u on u.id = m.unit_id
 join public.case_overview o on o.id = c.id
 left join public.newsletter_case_ticks t on t.case_id = c.id
 where c.category = 'works'
