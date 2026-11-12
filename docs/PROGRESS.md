@@ -227,3 +227,12 @@ cloud (347/347), deploy run green. Welcome emails tracked from 2026-11-12;
 nothing was due at go-live (every case at 100% was already Completed).
 
 **Next:** roadmap item 8, unit source imports.
+
+## 2026-11-12 — Unit source imports (roadmap item 8, plan 009)
+
+- The admin updates the unit list by uploading All Sales, the Client
+  Relations handovers file or Ready Units (Units → Update from source files):
+  a preview of every change, then apply. Typed-by-hand values are kept,
+  blanks never wipe, status is worked out as the planning workbook does.
+- Checked: 9 SQL files (383 checks); 92 unit tests; e2e; build; the three
+  real files in the browser against a local copy of the real data.

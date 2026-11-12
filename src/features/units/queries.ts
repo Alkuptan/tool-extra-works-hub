@@ -44,3 +44,21 @@ export async function listUnitCases(unitCode: string) {
   if (error) throw error;
   return data;
 }
+
+export type UnitImport = Tables<"unit_imports"> & { uploader: string | null };
+
+/** The latest applied unit-file uploads (admin only, by RLS). */
+export async function listUnitImports(limit = 15): Promise<UnitImport[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("unit_imports")
+    .select("*, profiles(full_name)")
+    .not("applied_at", "is", null)
+    .order("applied_at", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return data.map(({ profiles, ...rest }) => ({
+    ...rest,
+    uploader: (profiles as { full_name: string | null } | null)?.full_name ?? null,
+  }));
+}

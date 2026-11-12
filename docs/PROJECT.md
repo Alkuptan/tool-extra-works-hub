@@ -98,6 +98,15 @@ the running storage container stays old, and uploads return 500 ("no unique
 constraint matching ON CONFLICT"). `pnpm exec supabase stop` then `start`
 (this project's folder only) brings the container up to date; data is kept.
 
+### The unit source workbooks differ tab by tab
+
+The planning workbook's Power Query (stored inside the .xlsm, readable by
+unzipping `customXml`) appended the handover year tabs by column position;
+the headings differ ("HON Date" in 2024–25, "HON" in 2026), so
+`src/features/units/parse.ts` finds columns by heading per tab. "2025 HOs"
+has a tab whose used range runs to row 1,048,552 — read only the tabs needed.
+Ready Units' table `Readiness6` starts at row 12 under summary rows.
+
 ## Graduation triggers
 
 <!-- Requests the scope guard blocked (RULES.md). Each becomes an agenda item

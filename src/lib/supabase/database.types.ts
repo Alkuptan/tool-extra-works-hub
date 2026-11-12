@@ -1531,6 +1531,88 @@ export type Database = {
           },
         ];
       };
+      unit_import_rows: {
+        Row: {
+          data: Json;
+          import_id: string;
+          unit_code: string;
+          unit_key: string;
+        };
+        Insert: {
+          data: Json;
+          import_id: string;
+          unit_code: string;
+          unit_key: string;
+        };
+        Update: {
+          data?: Json;
+          import_id?: string;
+          unit_code?: string;
+          unit_key?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "unit_import_rows_import_id_fkey";
+            columns: ["import_id"];
+            isOneToOne: false;
+            referencedRelation: "unit_imports";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      unit_imports: {
+        Row: {
+          applied_at: string | null;
+          file_name: string;
+          id: string;
+          rows_in_file: number;
+          source: string;
+          units_added: number;
+          units_changed: number;
+          units_unknown: number;
+          uploaded_at: string;
+          uploaded_by: string | null;
+          values_changed: number;
+          values_kept: number;
+        };
+        Insert: {
+          applied_at?: string | null;
+          file_name: string;
+          id?: string;
+          rows_in_file?: number;
+          source: string;
+          units_added?: number;
+          units_changed?: number;
+          units_unknown?: number;
+          uploaded_at?: string;
+          uploaded_by?: string | null;
+          values_changed?: number;
+          values_kept?: number;
+        };
+        Update: {
+          applied_at?: string | null;
+          file_name?: string;
+          id?: string;
+          rows_in_file?: number;
+          source?: string;
+          units_added?: number;
+          units_changed?: number;
+          units_unknown?: number;
+          uploaded_at?: string;
+          uploaded_by?: string | null;
+          values_changed?: number;
+          values_kept?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "unit_imports_uploaded_by_fkey";
+            columns: ["uploaded_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       units: {
         Row: {
           built_up_area: number | null;
@@ -2366,6 +2448,37 @@ export type Database = {
         Args: { p_id: string; p_note: string };
         Returns: undefined;
       };
+      unit_import_apply: { Args: { p_import_id: string }; Returns: Json };
+      unit_import_begin: {
+        Args: { p_file_name: string; p_source: string };
+        Returns: string;
+      };
+      unit_import_diff: {
+        Args: { p_import_id: string };
+        Returns: Database["public"]["CompositeTypes"]["unit_diff_row"][];
+        SetofOptions: {
+          from: "*";
+          to: "unit_diff_row";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      unit_import_preview: { Args: { p_import_id: string }; Returns: Json };
+      unit_import_stage: {
+        Args: { p_import_id: string; p_rows: Json };
+        Returns: number;
+      };
+      unit_source_fields: {
+        Args: { p_source: string };
+        Returns: {
+          field: string;
+          kind: string;
+        }[];
+      };
+      unit_status: {
+        Args: { p_cr: string; p_pm: string; p_sales: string };
+        Returns: string;
+      };
       units_over_1m: {
         Args: never;
         Returns: {
@@ -2410,7 +2523,14 @@ export type Database = {
       record_class: "active" | "historic" | "backlog";
     };
     CompositeTypes: {
-      [_ in never]: never;
+      unit_diff_row: {
+        unit_id: string | null;
+        unit_code: string | null;
+        field: string | null;
+        old_value: string | null;
+        new_value: string | null;
+        kind: string | null;
+      };
     };
   };
 };

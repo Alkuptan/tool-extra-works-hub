@@ -192,3 +192,14 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
   assignment starts on or after `app_settings.emails_tracked_from`.
 - **Why:** 253 cases were already waiting; all would have been due at once.
 - **Forecloses:** Tracking welcome emails for cases assigned before go-live.
+
+## 0019 — Unit files are staged, previewed, then applied in one step
+
+- **What:** The browser reads the workbook and sends units in chunks of
+  1,000 to `unit_import_rows`; the preview and the apply compare those rows
+  with `units` in the database. Uploads and their rows are kept.
+- **Why:** All Sales holds ~6,000 units, above the 1 MB action limit in one
+  request; applying from the stored rows keeps the apply atomic and lets the
+  preview show exactly what the apply will do.
+- **Forecloses:** Undoing an upload in one click (the change history shows
+  every old value instead).

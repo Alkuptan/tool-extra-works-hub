@@ -52,6 +52,7 @@ Employees only. Three roles.
 | Capability                                                                  |       Admin        |    Project manager     |              Viewer              |
 | --------------------------------------------------------------------------- | :----------------: | :--------------------: | :------------------------------: |
 | Upload iGouna reports                                                       |        yes         |           no           |                no                |
+| Upload the unit source workbooks (All Sales, handovers, Ready Units)        |        yes         |           no           |                no                |
 | See cases                                                                   |        all         |    own cases only¹     |               all                |
 | See invoice value and agreement value                                       |        yes         |       own cases        |               yes                |
 | See margin and dry cost                                                     |        yes         |         **no**         |                no                |
@@ -215,7 +216,8 @@ Rules:
 - Readiness date, snag start date, handover notice date, handover date
 - Sales status, PM status, client-relations status
 
-Loaded once from the "RE Status" table (see `data/units.csv`). An admin can
+Loaded first from the "RE Status" table (see `data/units.csv`), then kept up
+to date by uploading its three source workbooks (thing 16). An admin can
 type or correct any date with a note; legacy units with no dates are handled
 this way.
 
@@ -464,6 +466,38 @@ registration — a dev-team item (PROJECT.md → graduation triggers).
   per scope, CC list per email, the survey link (starts as
   https://api.whatsapp.com/send/?phone=20216650&text=PM).
 
+### 16. Unit source imports (roadmap item 8)
+
+The admin refreshes the unit list by uploading the three workbooks behind the
+"RE Status" table, each on its own, whenever one has changed. It works the
+way the planning workbook's query does:
+
+| File                                                            | Read from                                                                                             | Fills                                                                                                       |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **All Sales** (`00 All Sales - Update Rev 00.xlsx`)             | tabs "2020 and Below", "2021 and above", "Reserved"                                                   | project, built-up area, grace period, contract date, contractual delivery date, sales status ("Sub Status") |
+| **Client Relations handovers** (`2025 HOs.xlsx`)                | every year tab (2024, 2025, 2026, and new years as they are added), matched on "Unit Code (adjusted)" | handover notice date, handover date, CR status                                                              |
+| **Ready Units** (`Ready Units Actual Notification Rev 01.xlsx`) | table `Readiness6`                                                                                    | readiness date, QC snag list start date, PM status                                                          |
+
+- **Preview, then confirm**: units added, units changed (with each change
+  shown), unchanged, values kept because an admin typed them, and units the
+  file names that are not in the unit list.
+- **New units** come only from All Sales. A unit that appears in the
+  handover or readiness file but not in All Sales is listed, not added (as
+  in the workbook).
+- **A value typed by an admin is never replaced** by an import.
+- **A blank cell never wipes a stored date or status** (as with iGouna
+  imports); an admin clears a value by hand on the unit page.
+- **A unit in several handover tabs**: the row with the latest handover
+  date wins, then the latest notice date, then the latest year tab.
+- **Status** is worked out again after each import, as in the workbook: CR
+  status, else PM status, else "Handover" when the sales status is
+  Contracted, else "No Status" (unless an admin typed it).
+- Unit codes are matched ignoring spaces at either end and letter case.
+- Every changed value is written to the change history as "Unit import".
+  Each upload is kept in Import history with its counts.
+- The schedule fields (planned start, "at risk for handover") use the new
+  dates at once.
+
 ## Imports (v1)
 
 The admin drops a downloaded iGouna file on the Import screen, sees a preview
@@ -508,7 +542,8 @@ Matching rules:
 5. **Import history**: batches with counts and rejected rows.
 6. **Assignment queue**: Unassigned cases; assign one or many; bulk handover.
 7. **Project managers**: list, active/inactive, team, linked login, case counts.
-8. **Units**: list and unit page with manual date override and note.
+8. **Units**: list and unit page with manual date override and note; the
+   admin uploads the three unit source workbooks here (thing 16).
 9. **Lookups**: scopes of work, fee types, zones, holidays. (Built so far:
    **Holidays** — admin adds and removes dates, everyone can read them.)
 10. **Users** (the template's built-in screen).
