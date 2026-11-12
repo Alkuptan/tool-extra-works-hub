@@ -7,6 +7,7 @@ import {
   Target,
   ClipboardList,
   HardHat,
+  Share2,
   Handshake,
   Inbox,
   Mail,
@@ -80,6 +81,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/units", label: "Units", icon: Building2, roles: ["admin", "member"] },
   { href: "/email-templates", label: "Email templates", icon: Mail, roles: ["admin"] },
   { href: "/holidays", label: "Holidays", icon: CalendarDays, roles: ["admin", "member"] },
+  { href: "/data-feeds", label: "Data feeds", icon: Share2, roles: ["admin"] },
   { href: "/admin/users", label: "Users", icon: Users, roles: ["admin"] },
   { href: "/settings", label: "Settings", icon: Settings },
 ];

@@ -1342,6 +1342,60 @@ export type Database = {
           },
         ];
       };
+      data_feed_keys: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          include_finance: boolean;
+          key_hash: string;
+          label: string;
+          last_used_at: string | null;
+          revoked_at: string | null;
+          revoked_by: string | null;
+          uses: number;
+        };
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          include_finance?: boolean;
+          key_hash: string;
+          label: string;
+          last_used_at?: string | null;
+          revoked_at?: string | null;
+          revoked_by?: string | null;
+          uses?: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          include_finance?: boolean;
+          key_hash?: string;
+          label?: string;
+          last_used_at?: string | null;
+          revoked_at?: string | null;
+          revoked_by?: string | null;
+          uses?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "data_feed_keys_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "data_feed_keys_revoked_by_fkey";
+            columns: ["revoked_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       edition_units: {
         Row: {
           created_at: string;
@@ -3583,7 +3637,12 @@ export type Database = {
         Returns: Json;
       };
       contractor_progress_preview: { Args: { p_rows: Json }; Returns: Json };
+      create_feed_key: {
+        Args: { p_include_finance: boolean; p_label: string };
+        Returns: Json;
+      };
       csv_bool: { Args: { p: string }; Returns: boolean };
+      csv_cell: { Args: { p_value: string }; Returns: string };
       csv_date: { Args: { p: string }; Returns: string };
       csv_num: { Args: { p: string }; Returns: number };
       csv_text: { Args: { p: string }; Returns: string };
@@ -3613,6 +3672,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      feed_csv: { Args: { p_key: string; p_table: string }; Returns: string };
       generate_contractor_targets: {
         Args: { p_month: string };
         Returns: number;
@@ -3737,6 +3797,7 @@ export type Database = {
         };
         Returns: string;
       };
+      revoke_feed_key: { Args: { p_id: string }; Returns: undefined };
       schedule_index: {
         Args: {
           p_category: Database["public"]["Enums"]["case_category"];

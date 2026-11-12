@@ -91,6 +91,7 @@ Employees only. Three roles.
 | See the storage used                                                        |        yes         |           no           |                no                |
 | Upload contractor progress; generate, edit and issue contractor targets     |        yes         |           no           |                no                |
 | See contractor targets and progress                                         |        all         |       own cases        |               all                |
+| Create and revoke data feed links for other teams                           |        yes         |           no           |                no                |
 
 ¹ "Own cases" = cases where the signed-in person has a **current** assignment.
 Enforced by RLS, not only on screen. Margin and dry cost must be unreadable to
@@ -617,6 +618,35 @@ Monthly targets for the contractors (RSC Golf, RSC Marina and others), per
   "Progress % Current" becomes each agreement's starting progress.
 - **Who**: admins do everything; viewers read; a PM reads the contractor
   targets on their own cases. Contractors do not log in (dev-team item).
+
+### 19. Data feeds for other teams (owner's request, 2026-11-12)
+
+Teams that read the old planning sheet into Excel (Power Query) or Power BI
+get the tool's data instead, two ways:
+
+- **Live data link** — the admin creates a link per team (Data feeds
+  screen) and can revoke it. In Excel: Data → Get Data → From Web; in Power
+  BI: Get Data → Web. Each table is its own link and returns CSV, always
+  current. A link is a key: anyone holding it can read the tables, so it is
+  shown once, stored only as a fingerprint, and revoked when a team no longer
+  needs it. Every use is dated.
+- **Daily file** — every morning an Excel workbook with the same tables is
+  written to a shared folder (OneDrive / SharePoint, synced on the PC that
+  runs the task). It updates only when that PC is on.
+
+Tables (no client names or emails; never margin or dry cost):
+
+| Table              | One row per                                                                                                                                                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Cases              | case (AD and BD): references, unit, zone, stream, category, status, scope, PM, contractor, values before VAT and incl. VAT, agreement value, POC, backlog, schedule dates, targets, delays, schedule indexes, Before Delivery status |
+| PM targets         | case and issued month: current POC, target points, target EGP                                                                                                                                                                        |
+| Contractor targets | agreement and issued month: contractor, site engineer, value, progress at start, target, progress now, target and achieved EGP                                                                                                       |
+| Units              | unit: dates (contract, delivery, readiness, snag, handover notice, handover), statuses                                                                                                                                               |
+| Monthly figures    | month and stream: sales target, revenue, revenue target, deferred; revenue and COGS; studied / paid per product                                                                                                                      |
+
+Only issued months appear in the target tables. Monthly figures are finance
+figures: a link shows them only if the admin ticks "include finance figures"
+when creating it.
 
 ## Imports (v1)
 

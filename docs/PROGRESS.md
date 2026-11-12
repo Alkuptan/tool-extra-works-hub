@@ -311,3 +311,10 @@ nothing was due at go-live (every case at 100% was already Completed).
 - Checked: 12 SQL files after a rebuild from scratch; 446 unit tests; e2e.
 - **Live** 2026-11-12: migration 0019 pushed, all 12 SQL files pass against
   the cloud, deploy run 43206858479 (2,400 KiB gzipped).
+
+## 2026-11-12 — Data feeds for other teams (plan 013)
+
+- Live links per team for Excel and Power BI (cases, PM and contractor
+  targets, units, monthly figures), created and revoked on the Data feeds
+  screen; a daily workbook for a shared folder (`pnpm export-feeds`).
+- Checked: 12 rule checks; every row aligned; screen and export exercised.

@@ -35,7 +35,8 @@
     "load-sent-targets": "dotenv -e .env.production.local -- tsx scripts/load-sent-targets.ts",
     "load-sent-targets:local": "dotenv -e .env.local -- tsx scripts/load-sent-targets.ts",
     "load-contractor-targets": "dotenv -e .env.production.local -- tsx scripts/load-contractor-targets.ts",
-    "load-contractor-targets:local": "dotenv -e .env.local -- tsx scripts/load-contractor-targets.ts"
+    "load-contractor-targets:local": "dotenv -e .env.local -- tsx scripts/load-contractor-targets.ts",
+    "export-feeds": "dotenv -e .env.feeds -- tsx scripts/export-feeds.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
