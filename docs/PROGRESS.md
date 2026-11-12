@@ -318,3 +318,4 @@ nothing was due at go-live (every case at 100% was already Completed).
   targets, units, monthly figures), created and revoked on the Data feeds
   screen; a daily workbook for a shared folder (`pnpm export-feeds`).
 - Checked: 12 rule checks; every row aligned; screen and export exercised.
+- **Live** 2026-11-12: migrations 0020-0022 pushed, data_feeds.test.sql passes on the cloud, deploys 43209211779 / 43210235087 / 43211451624. Live check with a temporary link (removed): all tables 200, 5,046 cases aligned in 6-7 s, wrong key 404. No link exists yet; the daily file waits for its folder.
