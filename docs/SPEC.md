@@ -84,6 +84,11 @@ Employees only. Three roles.
 | Edit the email templates, CC lists, survey link                             |        yes         |           no           |                no                |
 | See which emails are due, overdue and sent                                  |        all         |       own cases        |               all                |
 | See date change requests and their outcome                                  |        all         |       own cases        |               all                |
+| Edit a unit's newsletter (ticks, timeline, photos, texts, overrides)        |        all         |       own units        |                no                |
+| Export newsletters (JPG, PDF, PowerPoint) and prepare the covering email    |        all         |       own units        |     export only (all units)      |
+| See newsletters, editions and What changed                                  |        all         |       own units        |               all                |
+| Create editions; edit newsletter designs, email wording and Cc rules        |        yes         |           no           |                no                |
+| See the storage used                                                        |        yes         |           no           |                no                |
 
 ¹ "Own cases" = cases where the signed-in person has a **current** assignment.
 Enforced by RLS, not only on screen. Margin and dry cost must be unreadable to
@@ -498,6 +503,92 @@ way the planning workbook's query does:
 - The schedule fields (planned start, "at risk for handover") use the new
   dates at once.
 
+### 17. Unit newsletters (roadmap item 9)
+
+Unit Newsletter Studio (the separate newsletter tool) moves into the hub. Every
+unit's one-page progress newsletter is built from the hub's own cases, units,
+assignments and POC, so the follow-up sheet upload goes away. Exports stay as
+before (JPG, PDF, editable PowerPoint, a whole cycle at once); the covering
+email is still prepared, not sent.
+
+**Which units have a newsletter**: every unit with at least one Works case
+that is Active and not VOID or Cancelled, and not yet Completed (or Completed
+within the last 30 days, so the final newsletter can go). Fees and Historic
+cases never appear.
+
+**Where each figure comes from now** (the rules themselves do not change):
+
+| On the newsletter           | Before (follow-up sheet)          | Now (the hub)                                                                                                                              |
+| --------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Quotation references        | Quote #                           | the ticked cases' quotation IDs                                                                                                            |
+| Quotation amount            | Value Of Invoice                  | the same invoice figure, summed over the ticked cases¹                                                                                     |
+| Project summary             | Scope of work                     | the ticked cases' scopes                                                                                                                   |
+| Project manager             | Assigned PM                       | the current PM (the one covering most money, if several)                                                                                   |
+| Client name / email         | Client Name / Client Email column | the cases' client name and client email; per-unit edits kept                                                                               |
+| Start / finish (After Del.) | Planned Start, Max Contractual    | the hub's planned start (earliest) and Max Contractual (latest)                                                                            |
+| Actual progress             | Progress % Current                | the PMs' current POC, money-weighted; the owner's override stays                                                                           |
+| Status (After Delivery)     | 5 points ahead / behind elapsed   | unchanged                                                                                                                                  |
+| Area of Concern seed        | Notes                             | the cases' notes; the owner's text still carries forward                                                                                   |
+| Stage lit up                | Project Status                    | the cases' status (Not Started → Quotation, In Progress / Hold → Construction, Completed or awaiting handover → Hand Over); override stays |
+
+¹ Checked against the old tool's figures during the move, so the amount a
+client sees does not change basis.
+
+Which cases a newsletter includes is still ticked per unit; a new case on the
+unit starts ticked unless it is Completed.
+
+**The date**: a live newsletter is always dated today (El Gouna time), and
+elapsed time is measured to today; a cycle gives the footer wording and
+groups what was sent; an export, once made, keeps its date.
+
+**Before Delivery units** use the photos-only page (up to six photos, no
+Gantt). The date cards show **Start** (the Before Delivery window start),
+**Expected finish** and **Contractual delivery**; the status pill shows the
+hub's Before Delivery status (On track / Ahead / Behind / At risk for handover
+/ Completed / Not due). It has its own master design ("Before Delivery").
+
+**Kept from the old tool, unchanged**: per-case Gantt timelines (built once,
+recalled every cycle, flagged when the case dates have moved under them);
+"photos only" units; photos picked, ordered and shrunk in the browser; bulk
+photo import from a parent folder; display names, client titles and who is
+named; Area of Concern; stage and progress overrides; the three master designs
+and per-unit design changes; editions with frozen snapshots and re-export;
+What changed; patches, the per-cycle sent tick and pausing (on the Units list); the covering email
+(templates, Cc rules per PM, thread continuation, signature). Patches,
+the per-cycle sent tick and pausing stay on the Units list.
+
+**Removed**: the follow-up sheet upload, its upload history, the PM name
+mapping (the hub's PM list does it) and "missing from sheet" marks.
+
+**Storage rules**: photos are shrunk in the browser before upload (longest
+edge 2000 px) and stored once as files; an edition keeps references to them,
+never copies; lists load a page at a time; batch exports render one unit at a
+time; an admin screen shows the storage used (photos, handover files) against
+the free allowance.
+
+**Moving the old tool's data (one-off, at go-live)**: everything — units'
+names, clients, folder links, overrides, designs, timelines, ticks, photos,
+patches, email settings and past editions — matched by **unit code** and
+**quotation ID**. Anything that cannot be matched is listed, not dropped
+silently. People are matched by email. The old tool is left running as it is;
+after the move, newsletter work happens in the hub only.
+
+Who does what: see the role table (newsletter rows). "Own units" = units where
+the PM has a current assignment on at least one of the unit's cases.
+
+Screens:
+
+18. **Newsletters** — this cycle's units as cards (progress, status, photos
+    and timeline ready, what is missing), filters by zone, PM, stream and
+    readiness, a page at a time.
+19. **Newsletter unit page** — the live preview, case ticks, Gantt editor,
+    photos, Area of Concern, names and clients, overrides, the covering
+    email, exports. Reached also from the Units list and the case page.
+20. **What changed**, **Cycles** (editions), **Export** (batch), **Design**,
+    **Email** (covering email settings) — as in the old tool. The old Quick
+    screen (patch, sent tick) is part of the Units list, as it already was.
+21. **Storage** (admin) — space used by photos and handover files.
+
 ## Imports (v1)
 
 The admin drops a downloaded iGouna file on the Import screen, sees a preview
@@ -594,7 +685,6 @@ client names and money: **never commit them to git** (the folder is in
 
 Each of these is a later feature in `brief/ROADMAP.md` or a dev-team item.
 
-- The newsletter module
 - Imports of the Sales, Client Relations and Readiness workbooks
 - Any connection to iGouna, SharePoint or other company systems
 - Sending email from the tool; notifications

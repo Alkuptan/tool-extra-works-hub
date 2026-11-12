@@ -29,7 +29,11 @@
     "load-data": "dotenv -e .env.production.local -- tsx scripts/load-initial-data.ts",
     "load-data:local": "dotenv -e .env.local -- tsx scripts/load-initial-data.ts",
     "load-dashboard": "dotenv -e .env.production.local -- tsx scripts/load-dashboard-history.ts",
-    "load-dashboard:local": "dotenv -e .env.local -- tsx scripts/load-dashboard-history.ts"
+    "load-dashboard:local": "dotenv -e .env.local -- tsx scripts/load-dashboard-history.ts",
+    "migrate-newsletters": "dotenv -e .env.production.local -e .env.newsletter-source -- tsx scripts/migrate-newsletters.ts",
+    "migrate-newsletters:local": "dotenv -e .env.local -e .env.newsletter-source -- tsx scripts/migrate-newsletters.ts",
+    "load-sent-targets": "dotenv -e .env.production.local -- tsx scripts/load-sent-targets.ts",
+    "load-sent-targets:local": "dotenv -e .env.local -- tsx scripts/load-sent-targets.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -39,8 +43,12 @@
     "@tanstack/react-table": "^8.21.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "fflate": "^0.8.3",
+    "jspdf": "^4.2.1",
     "lucide-react": "^0.545.0",
+    "modern-screenshot": "^4.7.0",
     "next": "16.2.10",
+    "pptxgenjs": "^4.0.1",
     "radix-ui": "^1.6.4",
     "react": "19.2.4",
     "react-dom": "19.2.4",

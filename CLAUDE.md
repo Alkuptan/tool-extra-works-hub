@@ -24,7 +24,10 @@ Windows-built bundle fails at runtime (DECISIONS 0010). Never `pnpm run deploy`
 from this PC. Roadmap items 1–8 are live (plans 002–009). Monthly: the owner uploads the
 finance files, enters the monthly figures and issues targets; the unit source
 workbooks are uploaded whenever they change (Units → Update from source files).
-Next: roadmap item 9, newsletter module.
+Roadmap item 9 (newsletter module, plan 010) is built on `feature/newsletter`,
+not yet live; the old tool's data moves with `pnpm migrate-newsletters`
+(needs `.env.newsletter-source`, read access to the old project). The roadmap
+is then complete.
 
 ## The five commands
 

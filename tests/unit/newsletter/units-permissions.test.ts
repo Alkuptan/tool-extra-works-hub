@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import {
+  canCreateEdition,
+  canExportUnit,
+  canManageNewsletters,
+  canReadUnit,
+  canWriteUnit,
+} from "@/features/newsletter-units/permissions";
+
+const admin = { role: "admin" as const, is_active: true };
+const pm = { role: "project_manager" as const, is_active: true };
+const viewer = { role: "member" as const, is_active: true };
+const inactive = { role: "admin" as const, is_active: false };
+const mine = { mine: true };
+const theirs = { mine: false };
+
+describe("newsletter permissions (docs/SPEC.md role table, migration 0017)", () => {
+  it("admins read, change and export every unit", () => {
+    expect(canReadUnit(admin, theirs)).toBe(true);
+    expect(canWriteUnit(admin, theirs)).toBe(true);
+    expect(canExportUnit(admin, theirs)).toBe(true);
+  });
+  it("a PM reads, changes and exports their own units only", () => {
+    expect(canWriteUnit(pm, mine)).toBe(true);
+    expect(canExportUnit(pm, mine)).toBe(true);
+    expect(canReadUnit(pm, theirs)).toBe(false);
+    expect(canWriteUnit(pm, theirs)).toBe(false);
+  });
+  it("a viewer reads and exports everything and changes nothing", () => {
+    expect(canReadUnit(viewer, theirs)).toBe(true);
+    expect(canExportUnit(viewer, theirs)).toBe(true);
+    expect(canWriteUnit(viewer, theirs)).toBe(false);
+  });
+  it("cycles, designs, email wording and storage are admin only", () => {
+    expect(canCreateEdition(admin)).toBe(true);
+    expect(canManageNewsletters(admin)).toBe(true);
+    for (const user of [pm, viewer, inactive]) {
+      expect(canCreateEdition(user)).toBe(false);
+      expect(canManageNewsletters(user)).toBe(false);
+    }
+  });
+  it("an inactive account can do nothing", () => {
+    expect(canReadUnit(inactive, mine)).toBe(false);
+    expect(canWriteUnit(inactive, mine)).toBe(false);
+  });
+});
