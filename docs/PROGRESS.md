@@ -287,3 +287,7 @@ nothing was due at go-live (every case at 100% was already Completed).
   engineer with an Excel per engineer. November loaded as sent: 283 targets,
   EGP 88.9M (same as the four workbooks).
 - Checked: 11 SQL files; unit tests; browser as admin.
+- **Live** 2026-11-12: migration 0018 pushed, all 11 SQL files pass against
+  the cloud, deploy run 43189162556 succeeded; November contractor targets
+  loaded (283, EGP 88.9M). **Worker bundle now 3,058 of 3,072 KiB gzipped**:
+  the next server-side addition will not fit without trimming.

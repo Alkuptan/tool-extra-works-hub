@@ -26,9 +26,9 @@ finance files, enters the monthly figures and issues targets; the unit source
 workbooks are uploaded whenever they change (Units → Update from source files).
 The newsletter module is live; the old tool's data was moved once
 (`pnpm migrate-newsletters`). Sent targets for a month load with
-`pnpm load-sent-targets`. The Worker bundle is at 3,024 of 3,072 KiB gzipped.
-Contractor targets (plan 011) are built on `feature/contractor-targets`, not yet
-live; November loads with `pnpm load-contractor-targets -- --month 2026-11 <files>`.
+`pnpm load-sent-targets`. The Worker bundle is at 3,058 of 3,072 KiB gzipped: trim before adding server code.
+Contractor targets (plan 011) are live; November was loaded from the RSC files.
+Monthly: upload the contractor progress template, generate after the PM targets.
 
 ## The five commands
 
