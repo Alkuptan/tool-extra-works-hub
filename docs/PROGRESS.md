@@ -298,3 +298,5 @@ nothing was due at go-live (every case at 100% was already Completed).
   are no longer packed into the server: 3,058 → 2,399 KiB of 3,072 (Linux
   build). Nothing changes for users: newsletter JPG/PDF/PowerPoint exports,
   the contractor template and engineer Excel files checked in the browser.
+- **Live** 2026-11-12: deploy run 43194129028, 2,399.5 KiB gzipped. Live PDF
+  and PowerPoint export checked on Ancient Hill 73A.
