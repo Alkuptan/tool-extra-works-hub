@@ -221,3 +221,9 @@ deploy run green.
   sent. Emails screen, templates screen, a count in the menu.
 - Checked: `emails.test.sql` and the seven earlier SQL files (347 checks); 85
   unit tests; e2e; build; the browser as PM and admin.
+
+**Live** the same day: 0015 pushed, all eight SQL test files pass against the
+cloud (347/347), deploy run green. Welcome emails tracked from 2026-11-12;
+nothing was due at go-live (every case at 100% was already Completed).
+
+**Next:** roadmap item 8, unit source imports.
