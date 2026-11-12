@@ -319,3 +319,12 @@ nothing was due at go-live (every case at 100% was already Completed).
   screen; a daily workbook for a shared folder (`pnpm export-feeds`).
 - Checked: 12 rule checks; every row aligned; screen and export exercised.
 - **Live** 2026-11-12: migrations 0020-0022 pushed, data_feeds.test.sql passes on the cloud, deploys 43209211779 / 43210235087 / 43211451624. Live check with a temporary link (removed): all tables 200, 5,046 cases aligned in 6-7 s, wrong key 404. No link exists yet; the daily file waits for its folder.
+
+## 2026-11-12 — Download workbook now
+
+- Data feeds screen: one button builds the workbook (every table, finance
+  included) from the admin's own sign-in (`0023`, `/api/workbook/<table>`),
+  the same file as the daily script (shared `workbook.ts`). Scheduling stays
+  manual for now (owner).
+- Checked: admin download (5,050 cases, 286 PM / 283 contractor targets,
+  5,921 units), PM refused (403), signed out sent to login; feed tests.

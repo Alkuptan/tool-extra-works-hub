@@ -78,6 +78,13 @@ select pg_temp.ok((select public.feed_csv('0000000000000000000000000000000000000
 select pg_temp.ok(pg_temp.sees_none('select count(*) from public.data_feed_keys'), 'an anonymous caller sees no links');
 select pg_temp.refused($$select public.create_feed_key('Hacker', true)$$, 'nor make one');
 
+-- ================= the admin's workbook (0023)
+set local role authenticated;
+select pg_temp.act_as('b4111111-0000-4000-8000-000000000001');
+select pg_temp.ok((select public.admin_feed_csv_raw('monthly_figures')::text like 'month,stream,%'), 'the admin downloads every table, finance included');
+select pg_temp.act_as('b4111111-0000-4000-8000-000000000002');
+select pg_temp.refused($q$select public.admin_feed_csv_raw('cases')$q$, 'a viewer cannot download the workbook');
+
 -- ================= revoking
 set local role authenticated;
 select pg_temp.act_as('b4111111-0000-4000-8000-000000000001');
