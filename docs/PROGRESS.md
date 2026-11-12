@@ -291,3 +291,10 @@ nothing was due at go-live (every case at 100% was already Completed).
   the cloud, deploy run 43189162556 succeeded; November contractor targets
   loaded (283, EGP 88.9M). **Worker bundle now 3,058 of 3,072 KiB gzipped**:
   the next server-side addition will not fit without trimming.
+
+## 2026-11-12 — Smaller Worker package (free plan kept)
+
+- Browser-only libraries (spreadsheet, PDF, PowerPoint, page capture, zip)
+  are no longer packed into the server: 3,058 → 2,399 KiB of 3,072 (Linux
+  build). Nothing changes for users: newsletter JPG/PDF/PowerPoint exports,
+  the contractor template and engineer Excel files checked in the browser.

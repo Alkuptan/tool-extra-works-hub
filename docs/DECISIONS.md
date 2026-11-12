@@ -289,3 +289,16 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
 - **Why:** The workbooks set the contractor's target from the PM's.
 - **Forecloses:** A contractor target before the month's PM targets exist
   (it proposes no increment).
+
+## 0029 — Browser-only libraries are left out of the server package
+
+- **What:** `next.config.ts` aliases xlsx, jsPDF, pptxgenjs,
+  modern-screenshot, fflate and html2canvas to a stub
+  (`src/lib/browser-only.ts`) for server code only; the browser gets the real
+  libraries. They are loaded only on a click (export, import, download).
+- **Why:** They were bundled into the Worker for server rendering although
+  the server never runs them: 3,058 of the free plan's 3,072 KiB. After: 2,399
+  KiB (measured with a Linux build, as CI builds).
+- **Forecloses:** Using these libraries in server code (a server action or
+  page). Doing so would hit the stub's error; move the work to the browser or
+  remove the library from the list.
