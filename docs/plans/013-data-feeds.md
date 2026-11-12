@@ -36,3 +36,5 @@ driven by a browser (create, use, revoke → 404); the daily export written.
 
 Writing to SharePoint without a synced PC (needs a Microsoft 365 app
 registration, a dev-team item).
+
+- Feeds are returned by the database as plain CSV (0022, a "text/csv" domain) and streamed through, so the web server does not unpack about 1.6 MB per refresh (it used 0.2-0.5 s of processing). Cases come in parts of 1,000 (0021): one piece took about 3 s on the cloud, the limit for calls without a sign-in.
