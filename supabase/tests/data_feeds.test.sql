@@ -24,6 +24,16 @@ begin
   raise exception 'FAILED: % was allowed', p_what;
 end $$;
 
+-- true when the query is refused or counts nothing
+create or replace function pg_temp.sees_none(p_sql text) returns boolean language plpgsql as $$
+declare n bigint;
+begin
+  execute p_sql into n;
+  return n = 0;
+exception when insufficient_privilege then
+  return true;
+end $$;
+
 insert into auth.users (id, email, raw_user_meta_data) values
   ('b4111111-0000-4000-8000-000000000001', 'df-admin@test.local', '{"full_name":"DF Admin"}'),
   ('b4111111-0000-4000-8000-000000000002', 'df-viewer@test.local', '{"full_name":"DF Viewer"}');
@@ -60,7 +70,8 @@ select pg_temp.ok((select public.feed_csv((select key from k where label = 'plai
 select pg_temp.ok((select public.feed_csv((select key from k where label = 'finance'), 'monthly_figures') like 'month,stream,%'),
   'a link made with finance figures does');
 select pg_temp.ok((select public.feed_csv('0000000000000000000000000000000000000000', 'cases') is null), 'a wrong key reads nothing');
-select pg_temp.refused($$select * from public.data_feed_keys$$, 'an anonymous caller cannot list the links');
+-- refused locally, zero rows on the cloud (its anon role has table grants; RLS hides every row)
+select pg_temp.ok(pg_temp.sees_none('select count(*) from public.data_feed_keys'), 'an anonymous caller sees no links');
 select pg_temp.refused($$select public.create_feed_key('Hacker', true)$$, 'nor make one');
 
 -- ================= revoking
