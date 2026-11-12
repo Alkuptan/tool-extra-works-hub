@@ -98,6 +98,12 @@ export function ProgressUpload() {
         raw: true,
         defval: null,
       });
+      // the same cells as Excel shows them, to tell "60%" (a fraction underneath) from 60
+      const shown = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
+        header: 1,
+        raw: false,
+        defval: null,
+      });
       const hi = all.findIndex((r) => String(r[0] ?? "").startsWith("Agreement ID"));
       if (hi < 0) throw new Error("This is not the progress template: no “Agreement ID” column.");
       const head = all[hi]!.map((c) => String(c ?? "").trim());
@@ -111,10 +117,11 @@ export function ProgressUpload() {
       };
       if (c.invoiced < 0) throw new Error("The “Invoiced % to date” column is missing.");
       const out: ProgressRow[] = [];
-      for (const r of all.slice(hi + 1)) {
+      for (let i = hi + 1; i < all.length; i++) {
+        const r = all[i]!;
         const id = String(r[c.id] ?? "").trim();
         if (!/^[0-9a-f-]{36}$/i.test(id)) continue;
-        const poc = readPercent(r[c.invoiced]);
+        const poc = readPercent(r[c.invoiced], String(shown[i]?.[c.invoiced] ?? "").includes("%"));
         if (poc !== null && (poc < 0 || poc > 1)) {
           throw new Error(`An invoiced figure is out of range (${String(r[c.invoiced])}).`);
         }

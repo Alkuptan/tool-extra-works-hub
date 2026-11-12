@@ -8,11 +8,13 @@ import {
 } from "@/features/contractor-targets/schema";
 
 describe("contractor progress template (docs/SPEC.md thing 18)", () => {
-  it("reads progress as typed: 60%, 60 or 0.6", () => {
+  it("reads the template in percent: 60 and 60% are 60%, 1 is 1%", () => {
     expect(readPercent("60%")).toBe(0.6);
     expect(readPercent(60)).toBe(0.6);
-    expect(readPercent(0.6)).toBe(0.6);
-    expect(readPercent(1)).toBe(1);
+    expect(readPercent(1)).toBe(0.01);
+    expect(readPercent(0.5)).toBe(0.005);
+    // a cell Excel formats as a percentage arrives as a fraction
+    expect(readPercent(0.6, true)).toBe(0.6);
     expect(readPercent("")).toBeNull();
     expect(readPercent(null)).toBeNull();
     expect(readPercent("n/a")).toBeNull();

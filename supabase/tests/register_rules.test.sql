@@ -156,7 +156,7 @@ select pg_temp.ok((select (public.import_cases_chunk((select id from t_batch),
   '[{"invoice_id":"990000001","amount_before_vat_egp":"1234","client_name":"New Name","service":""},
     {"invoice_id":"990000777","amount_before_vat_egp":"5000","service":"Administrative fees","dry_cost_egp":"100"},
     {"invoice_id":"990000778","amount_before_vat_egp":"8000","service":"Swimming Pool"},
-    {"invoice_id":"","amount_before_vat_egp":"1"}]'::jsonb)) = '{"added":2,"changed":1,"unchanged":0,"rejected":1}'::jsonb),
+    {"invoice_id":"","amount_before_vat_egp":"1"}]'::jsonb)) - 'kept' = '{"added":2,"changed":1,"unchanged":0,"rejected":1}'::jsonb),
   'import: 2 added, 1 changed, 1 rejected');
 select pg_temp.ok((select amount_before_vat_egp = 1100000 and client_name = 'New Name' and notes = 'Waiting for tiles' from public.cases where id = 'a3333333-0000-4000-8000-000000000001'),
   'import leaves the overridden value and typed notes alone, and updates other imported fields');
@@ -166,7 +166,7 @@ select pg_temp.ok((select category = 'works' and status = 'unassigned' from publ
   'a works invoice arrives Unassigned');
 select pg_temp.ok((select (public.import_cases_chunk((select id from t_batch),
   '[{"invoice_id":"990000777","amount_before_vat_egp":"5000","service":"Administrative fees","dry_cost_egp":"100"},
-    {"invoice_id":"990000778","amount_before_vat_egp":"8000","service":"Swimming Pool"}]'::jsonb)) = '{"added":0,"changed":0,"unchanged":2,"rejected":0}'::jsonb),
+    {"invoice_id":"990000778","amount_before_vat_egp":"8000","service":"Swimming Pool"}]'::jsonb)) - 'kept' = '{"added":0,"changed":0,"unchanged":2,"rejected":0}'::jsonb),
   'importing the same rows again changes nothing');
 select pg_temp.ok((select (public.import_cases_chunk((select id from t_batch),
   '[{"invoice_id":"990000778","amount_before_vat_egp":"9000","service":""}]'::jsonb)) ->> 'changed' = '1'),

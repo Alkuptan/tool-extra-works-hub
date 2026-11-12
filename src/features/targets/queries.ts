@@ -61,6 +61,9 @@ export async function getActuals(
       .from("case_actuals")
       .select("case_id, stream, actual_before_vat")
       .eq("month", month)
+      // a fixed, unique order: pages of an unordered read can repeat or skip rows
+      .order("finance_system")
+      .order("key_id")
       .range(from, from + 999);
     if (error) throw error;
     for (const r of data) {

@@ -34,7 +34,14 @@ export const importChunkSchema = z.object({
 
 export const finishImportSchema = z.object({ batchId: z.guid() });
 
-export type ImportCounts = { added: number; changed: number; unchanged: number; rejected: number };
+export type ImportCounts = {
+  added: number;
+  changed: number;
+  unchanged: number;
+  rejected: number;
+  /** Values the file would change but an admin had changed by hand (kept, reported). */
+  kept?: number;
+};
 export type ImportPreview = {
   total: number;
   existing: number;

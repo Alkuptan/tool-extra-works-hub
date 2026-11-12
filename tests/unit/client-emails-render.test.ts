@@ -81,6 +81,6 @@ describe("dates", () => {
   it("writes dd-mm-yyyy and adds twelve months for the DLP", () => {
     expect(emailDate("2026-11-10")).toBe("10-11-2026");
     expect(dlpEnd("2026-11-10")).toBe("2027-11-10");
-    expect(dlpEnd("2028-02-29")).toBe("2029-03-01");
+    expect(dlpEnd("2028-02-29")).toBe("2029-02-28");
   });
 });

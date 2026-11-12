@@ -60,6 +60,9 @@ export async function listEmailStatus(filters: {
       .select("*")
       .order("days_waiting", { ascending: false, nullsFirst: false })
       .order("sent_on", { ascending: false, nullsFirst: false })
+      // unique tie-breakers, so pages never repeat or skip a row
+      .order("case_id")
+      .order("kind")
       .range(from, from + 999);
     if (filters.state) query = query.eq("email_state", filters.state);
     if (filters.kind) query = query.eq("kind", filters.kind);

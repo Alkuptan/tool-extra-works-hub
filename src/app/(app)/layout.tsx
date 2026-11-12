@@ -20,12 +20,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const user = await currentUser();
   if (!user) redirect("/login");
   // The admin's menu shows how many requests wait for a decision.
-  const counts = {
-    ...(user.role === "admin"
-      ? { waitingRequests: await countWaitingRequests(), dueEmails: await countDueEmails() }
-      : {}),
+  // Asked together, not one after another: every page waits for these.
+  const admin = user.role === "admin";
+  const [waitingRequests, dueEmails, finance] = await Promise.all([
+    admin ? countWaitingRequests() : Promise.resolve(undefined),
+    admin ? countDueEmails() : Promise.resolve(undefined),
     // Finance shows for admins, and for viewers only when an admin has switched it on.
-    flags: { finance: user.role !== "project_manager" && (await canSeeFinance()) },
+    user.role !== "project_manager" ? canSeeFinance() : Promise.resolve(false),
+  ]);
+  const counts = {
+    ...(admin ? { waitingRequests, dueEmails } : {}),
+    flags: { finance },
   };
 
   return (

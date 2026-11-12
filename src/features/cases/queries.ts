@@ -71,34 +71,27 @@ export type CaseListRow = Pick<
   | "max_contractual"
 >;
 
-/** One page of the register. RLS decides which cases the caller can see at all. */
-export async function listCases(
-  filters: CaseFilters,
-): Promise<{ rows: CaseListRow[]; total: number }> {
-  const supabase = await createClient();
-  const page = filters.page ?? 1;
-  const sort = filters.sort ?? "invoice_date";
-  const ascending = (filters.dir ?? (filters.sort ? "asc" : "desc")) === "asc";
-  let query = supabase
-    .from("case_overview")
-    .select(LIST_COLUMNS, { count: "exact" })
-    // blanks last whichever way, so a sort always shows real values first
-    .order(sort, { ascending, nullsFirst: false })
-    .order("invoice_id", { ascending: false })
-    .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+/** Sorts and filters that are plain case fields: the page can be picked from `cases` first. */
+const PLAIN_SORTS = new Set(["invoice_date", "status"]);
 
-  if (filters.system) query = query.eq("finance_system", filters.system);
-  if (filters.stream) query = query.eq("stream", filters.stream);
-  if (filters.category) query = query.eq("category", filters.category);
-  if (filters.klass) query = query.eq("record_class", filters.klass);
-  if (filters.status) query = query.eq("status", filters.status as CaseOverview["status"] & string);
-  if (filters.pm) query = query.contains("pm_ids", [filters.pm]);
-  if (filters.from) query = query.gte("invoice_date", filters.from);
-  if (filters.to) query = query.lte("invoice_date", filters.to);
-  // After Delivery: the contractual index; Before Delivery: its own status (0011).
-  if (filters.sched) query = query.eq("schedule_status", filters.sched);
+type Filterable = {
+  eq: (column: string, value: string) => Filterable;
+  gte: (column: string, value: string) => Filterable;
+  lte: (column: string, value: string) => Filterable;
+  or: (filters: string) => Filterable;
+};
+
+/** The filters that live on the case itself, applied to either source. */
+function plainFilters<Q>(query: Q, filters: CaseFilters): Q {
+  let q = query as unknown as Filterable;
+  if (filters.system) q = q.eq("finance_system", filters.system);
+  if (filters.stream) q = q.eq("stream", filters.stream);
+  if (filters.category) q = q.eq("category", filters.category);
+  if (filters.klass) q = q.eq("record_class", filters.klass);
+  if (filters.status) q = q.eq("status", filters.status);
+  if (filters.from) q = q.gte("invoice_date", filters.from);
+  if (filters.to) q = q.lte("invoice_date", filters.to);
   if (filters.q) {
-    // Keep only characters that cannot break out of the PostgREST or-filter.
     const text = filters.q.replace(/[^\p{L}\p{N} \-_/]/gu, "").trim();
     if (text) {
       const parts = [
@@ -109,9 +102,71 @@ export async function listCases(
       if (/^\d{1,15}$/.test(text)) {
         parts.push(`invoice_id.eq.${text}`, `quotation_id.eq.${text}`);
       }
-      query = query.or(parts.join(","));
+      q = q.or(parts.join(","));
     }
   }
+  return q as unknown as Q;
+}
+
+/**
+ * One page of the register. RLS decides which cases the caller can see at all.
+ *
+ * Sorted and filtered by plain case fields (the usual case), the page's ids
+ * are picked from `cases` and only those 50 get their schedule figures
+ * worked out: asking `case_overview` to sort works out all 12,000 first
+ * (1.9 s against 0.06 s). Sorting or filtering by a computed figure (schedule
+ * index, delays, a PM) still reads `case_overview` directly.
+ */
+export async function listCases(
+  filters: CaseFilters,
+): Promise<{ rows: CaseListRow[]; total: number }> {
+  const supabase = await createClient();
+  const page = filters.page ?? 1;
+  const sort = filters.sort ?? "invoice_date";
+  const ascending = (filters.dir ?? (filters.sort ? "asc" : "desc")) === "asc";
+  const from = (page - 1) * PAGE_SIZE;
+  const to = page * PAGE_SIZE - 1;
+
+  if (PLAIN_SORTS.has(sort) && !filters.pm && !filters.sched) {
+    const {
+      data: ids,
+      error,
+      count,
+    } = await plainFilters(
+      supabase
+        .from("cases")
+        .select("id", { count: "exact" })
+        .order(sort, { ascending, nullsFirst: false })
+        .order("invoice_id", { ascending: false })
+        .range(from, to),
+      filters,
+    );
+    if (error) throw error;
+    const order = (ids ?? []).map((r) => r.id);
+    if (order.length === 0) return { rows: [], total: count ?? 0 };
+    const { data, error: rowsError } = await supabase
+      .from("case_overview")
+      .select(LIST_COLUMNS)
+      .in("id", order);
+    if (rowsError) throw rowsError;
+    const byId = new Map(((data ?? []) as unknown as CaseListRow[]).map((r) => [r.id, r]));
+    return {
+      rows: order.map((id) => byId.get(id)).filter((r): r is CaseListRow => Boolean(r)),
+      total: count ?? 0,
+    };
+  }
+
+  let query = plainFilters(
+    supabase
+      .from("case_overview")
+      .select(LIST_COLUMNS, { count: "exact" })
+      .order(sort, { ascending, nullsFirst: false })
+      .order("invoice_id", { ascending: false })
+      .range(from, to),
+    filters,
+  );
+  if (filters.pm) query = query.contains("pm_ids", [filters.pm]);
+  if (filters.sched) query = query.eq("schedule_status", filters.sched);
 
   const { data, error, count } = await query;
   if (error) throw error;

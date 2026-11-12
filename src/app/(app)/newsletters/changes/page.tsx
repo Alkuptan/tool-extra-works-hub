@@ -25,13 +25,28 @@ const ACTION_LABELS: Record<string, string> = {
   concerns: "New concern",
 };
 
+const PAGE_SIZE = 50;
+
 export default async function ChangesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sort?: string; dir?: string }>;
+  searchParams: Promise<{ sort?: string; dir?: string; page?: string }>;
 }) {
   await requireSessionPage();
-  const board = await loadChanges(await searchParams);
+  const params = await searchParams;
+  const board = await loadChanges(params);
+
+  // A page at a time (the whole list was an 850 KB page).
+  const pages = Math.max(1, Math.ceil(board.units.length / PAGE_SIZE));
+  const page = Math.min(pages, Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1));
+  const shown = board.units.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pageHref = (n: number) => {
+    const q = new URLSearchParams();
+    if (params.sort) q.set("sort", params.sort);
+    if (params.dir) q.set("dir", params.dir);
+    if (n > 1) q.set("page", String(n));
+    return q.size > 0 ? `/newsletters/changes?${q}` : "/newsletters/changes";
+  };
 
   const needing = board.units.filter((unit) => unit.needsAction);
   const dateOf = (iso: string) => formatFooterDate(fromIsoDate(iso)!);
@@ -82,7 +97,7 @@ export default async function ChangesPage({
           </div>
 
           <ul className="space-y-2">
-            {board.units.map((unit) => (
+            {shown.map((unit) => (
               <li key={unit.id}>
                 <Card className={unit.needsAction ? "border-amber-300 dark:border-amber-800" : ""}>
                   <CardContent className="space-y-2 py-3">
@@ -120,6 +135,27 @@ export default async function ChangesPage({
               </li>
             ))}
           </ul>
+          {pages > 1 ? (
+            <nav className="flex items-center justify-between text-sm" aria-label="Pages">
+              {page > 1 ? (
+                <Link href={pageHref(page - 1)} className="underline underline-offset-4">
+                  Previous
+                </Link>
+              ) : (
+                <span />
+              )}
+              <span className="text-muted-foreground">
+                Page {page} of {pages}
+              </span>
+              {page < pages ? (
+                <Link href={pageHref(page + 1)} className="underline underline-offset-4">
+                  Next
+                </Link>
+              ) : (
+                <span />
+              )}
+            </nav>
+          ) : null}
         </>
       )}
     </div>

@@ -93,7 +93,7 @@ export function ImportForm() {
       toast.error(begun.error);
       return;
     }
-    const counts: ImportCounts = { added: 0, changed: 0, unchanged: 0, rejected: 0 };
+    const counts: ImportCounts = { added: 0, changed: 0, unchanged: 0, rejected: 0, kept: 0 };
     for (let start = 0; start < report.rows.length; start += IMPORT_CHUNK_ROWS) {
       setStage({ name: "running", done: start, total: report.rows.length });
       const result = await importChunk({
@@ -115,6 +115,7 @@ export function ImportForm() {
       counts.changed += result.data.changed;
       counts.unchanged += result.data.unchanged;
       counts.rejected += result.data.rejected;
+      counts.kept = (counts.kept ?? 0) + (result.data.kept ?? 0);
     }
     await finishImport({ batchId: begun.data.batchId });
     setBusy(false);
@@ -242,6 +243,16 @@ export function ImportForm() {
                 New works invoices are waiting in{" "}
                 <Link href="/assignments" className="underline underline-offset-4">
                   Assignments
+                </Link>
+                .{" "}
+              </>
+            ) : null}
+            {(stage.counts.kept ?? 0) > 0 ? (
+              <>
+                {stage.counts.kept} value{stage.counts.kept === 1 ? "" : "s"} changed by hand were
+                kept although the file differs: see the{" "}
+                <Link href="/import/history" className="underline underline-offset-4">
+                  import history
                 </Link>
                 .{" "}
               </>

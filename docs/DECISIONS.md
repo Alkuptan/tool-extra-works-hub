@@ -302,3 +302,29 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
 - **Forecloses:** Using these libraries in server code (a server action or
   page). Doing so would hit the stub's error; move the work to the browser or
   remove the library from the list.
+
+## 0030 — Heavy pages read only what they show
+
+- **What:** Newsletter cases are read case by case; All cases picks its page
+  of ids from `cases` before reading `case_overview`; the email status view
+  skips the schedule figures; Contractor targets builds one engineer at a
+  time; What changed is paged.
+- **Why:** `case_overview` computes every case's schedule when joined or
+  sorted (0.5–1.9 s), and big pages cost the Worker CPU the free plan limits
+  (Cloudflare reported "exceeded resources" errors).
+- **Forecloses:** Nothing; a computed sort or filter still reads the view.
+
+## 0031 — Margin may be worked out from visible values (owner's decision)
+
+- **What:** PMs and viewers see invoice and agreement values; margin itself
+  stays admin-only, but it can be estimated from those.
+- **Why:** PMs need the agreement value with contractors and the invoice
+  value with clients (owner, 2026-11-12).
+- **Forecloses:** Treating margin as secret from anyone who sees the values.
+
+## 0032 — A PM's case access needs an active PM login
+
+- **What:** `current_pm_id()` requires the linked login to be active and to
+  have the PM role. Sessions are not ended on deactivation (owner: PMs who
+  leave lose their Microsoft account).
+- **Forecloses:** Nothing.
