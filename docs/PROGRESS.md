@@ -309,3 +309,5 @@ nothing was due at go-live (every case at 100% was already Completed).
   processing limit). Pages 3–10× faster locally; the two biggest pages 5–10×
   smaller.
 - Checked: 12 SQL files after a rebuild from scratch; 446 unit tests; e2e.
+- **Live** 2026-11-12: migration 0019 pushed, all 12 SQL files pass against
+  the cloud, deploy run 43206858479 (2,400 KiB gzipped).
