@@ -339,3 +339,10 @@ nothing was due at go-live (every case at 100% was already Completed).
 - Checked: invite → Continue → set password → signed in → signed in again
   with the password; new link for an existing user; a link used twice is
   refused; a scanner fetch leaves the link usable. 446 unit tests, e2e.
+
+## 2026-11-12 — Live: sign-in links and the workbook download
+
+- Migration 0023 applied to the cloud; data feed checks (15) pass there.
+- Deployed from GitHub Actions (bundle 2,442 of 3,072 KiB gzipped). Live
+  site checked: the Continue page, the incomplete-link page, a bad link
+  lands on the login page with its message, the workbook needs sign-in.
