@@ -28,6 +28,71 @@ export type Database = {
   };
   public: {
     Tables: {
+      agreement_progress: {
+        Row: {
+          agreement_id: string;
+          entered_at: string;
+          entered_by: string | null;
+          id: string;
+          invoice_date: string | null;
+          invoice_no: string | null;
+          note: string | null;
+          poc: number;
+          upload_id: string | null;
+        };
+        Insert: {
+          agreement_id: string;
+          entered_at?: string;
+          entered_by?: string | null;
+          id?: string;
+          invoice_date?: string | null;
+          invoice_no?: string | null;
+          note?: string | null;
+          poc: number;
+          upload_id?: string | null;
+        };
+        Update: {
+          agreement_id?: string;
+          entered_at?: string;
+          entered_by?: string | null;
+          id?: string;
+          invoice_date?: string | null;
+          invoice_no?: string | null;
+          note?: string | null;
+          poc?: number;
+          upload_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "agreement_progress_agreement_id_fkey";
+            columns: ["agreement_id"];
+            isOneToOne: false;
+            referencedRelation: "agreements";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "agreement_progress_agreement_id_fkey";
+            columns: ["agreement_id"];
+            isOneToOne: false;
+            referencedRelation: "contractor_agreements";
+            referencedColumns: ["agreement_id"];
+          },
+          {
+            foreignKeyName: "agreement_progress_entered_by_fkey";
+            columns: ["entered_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "agreement_progress_upload_id_fkey";
+            columns: ["upload_id"];
+            isOneToOne: false;
+            referencedRelation: "contractor_progress_uploads";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       agreements: {
         Row: {
           agreement_date: string | null;
@@ -44,6 +109,7 @@ export type Database = {
           period_days: number | null;
           quotation_id: number | null;
           rate: number | null;
+          site_engineer: string | null;
           subcontract_serial: string | null;
           subcontractor: string | null;
           total: number | null;
@@ -64,6 +130,7 @@ export type Database = {
           period_days?: number | null;
           quotation_id?: number | null;
           rate?: number | null;
+          site_engineer?: string | null;
           subcontract_serial?: string | null;
           subcontractor?: string | null;
           total?: number | null;
@@ -84,6 +151,7 @@ export type Database = {
           period_days?: number | null;
           quotation_id?: number | null;
           rate?: number | null;
+          site_engineer?: string | null;
           subcontract_serial?: string | null;
           subcontractor?: string | null;
           total?: number | null;
@@ -968,6 +1036,194 @@ export type Database = {
           {
             foreignKeyName: "client_emails_undone_by_fkey";
             columns: ["undone_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      contractor_progress_uploads: {
+        Row: {
+          agreements_changed: number;
+          engineers_changed: number;
+          file_name: string;
+          id: string;
+          rows_in_file: number;
+          uploaded_at: string;
+          uploaded_by: string | null;
+        };
+        Insert: {
+          agreements_changed?: number;
+          engineers_changed?: number;
+          file_name: string;
+          id?: string;
+          rows_in_file?: number;
+          uploaded_at?: string;
+          uploaded_by?: string | null;
+        };
+        Update: {
+          agreements_changed?: number;
+          engineers_changed?: number;
+          file_name?: string;
+          id?: string;
+          rows_in_file?: number;
+          uploaded_at?: string;
+          uploaded_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "contractor_progress_uploads_uploaded_by_fkey";
+            columns: ["uploaded_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      contractor_target_months: {
+        Row: {
+          generated_at: string | null;
+          generated_by: string | null;
+          generation: number;
+          issued_at: string | null;
+          issued_by: string | null;
+          month: string;
+          status: string;
+        };
+        Insert: {
+          generated_at?: string | null;
+          generated_by?: string | null;
+          generation?: number;
+          issued_at?: string | null;
+          issued_by?: string | null;
+          month: string;
+          status?: string;
+        };
+        Update: {
+          generated_at?: string | null;
+          generated_by?: string | null;
+          generation?: number;
+          issued_at?: string | null;
+          issued_by?: string | null;
+          month?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "contractor_target_months_generated_by_fkey";
+            columns: ["generated_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contractor_target_months_issued_by_fkey";
+            columns: ["issued_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      contractor_targets: {
+        Row: {
+          agreement_id: string;
+          case_id: string;
+          contractor: string | null;
+          current_poc: number;
+          final_pct: number | null;
+          generation: number;
+          month: string;
+          override_by: string | null;
+          override_note: string | null;
+          override_pct: number | null;
+          proposal_pct: number;
+          site_engineer: string | null;
+          value_egp: number;
+        };
+        Insert: {
+          agreement_id: string;
+          case_id: string;
+          contractor?: string | null;
+          current_poc: number;
+          final_pct?: number | null;
+          generation: number;
+          month: string;
+          override_by?: string | null;
+          override_note?: string | null;
+          override_pct?: number | null;
+          proposal_pct: number;
+          site_engineer?: string | null;
+          value_egp: number;
+        };
+        Update: {
+          agreement_id?: string;
+          case_id?: string;
+          contractor?: string | null;
+          current_poc?: number;
+          final_pct?: number | null;
+          generation?: number;
+          month?: string;
+          override_by?: string | null;
+          override_note?: string | null;
+          override_pct?: number | null;
+          proposal_pct?: number;
+          site_engineer?: string | null;
+          value_egp?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "contractor_targets_agreement_id_fkey";
+            columns: ["agreement_id"];
+            isOneToOne: false;
+            referencedRelation: "agreements";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contractor_targets_agreement_id_fkey";
+            columns: ["agreement_id"];
+            isOneToOne: false;
+            referencedRelation: "contractor_agreements";
+            referencedColumns: ["agreement_id"];
+          },
+          {
+            foreignKeyName: "contractor_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "contractor_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contractor_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "contractor_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contractor_targets_month_fkey";
+            columns: ["month"];
+            isOneToOne: false;
+            referencedRelation: "contractor_target_months";
+            referencedColumns: ["month"];
+          },
+          {
+            foreignKeyName: "contractor_targets_override_by_fkey";
+            columns: ["override_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
@@ -2283,6 +2539,31 @@ export type Database = {
       };
     };
     Views: {
+      agreement_latest_progress: {
+        Row: {
+          agreement_id: string | null;
+          entered_at: string | null;
+          invoice_date: string | null;
+          invoice_no: string | null;
+          poc: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "agreement_progress_agreement_id_fkey";
+            columns: ["agreement_id"];
+            isOneToOne: false;
+            referencedRelation: "agreements";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "agreement_progress_agreement_id_fkey";
+            columns: ["agreement_id"];
+            isOneToOne: false;
+            referencedRelation: "contractor_agreements";
+            referencedColumns: ["agreement_id"];
+          },
+        ];
+      };
       case_actuals: {
         Row: {
           actual_before_vat: number | null;
@@ -2641,6 +2922,132 @@ export type Database = {
         };
         Relationships: [];
       };
+      contractor_agreements: {
+        Row: {
+          agreement_id: string | null;
+          agreement_ref: string | null;
+          case_id: string | null;
+          case_ref: string | null;
+          case_status: Database["public"]["Enums"]["case_status"] | null;
+          contractor: string | null;
+          finance_system: string | null;
+          invoice_date: string | null;
+          invoice_no: string | null;
+          progress: number | null;
+          progress_at: string | null;
+          scope: string | null;
+          site_engineer: string | null;
+          stream: Database["public"]["Enums"]["ew_stream"] | null;
+          unit_code: string | null;
+          value_egp: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "agreements_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "agreements_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "agreements_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "agreements_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      contractor_month_targets: {
+        Row: {
+          achieved_egp: number | null;
+          agreement_id: string | null;
+          agreement_ref: string | null;
+          case_id: string | null;
+          case_ref: string | null;
+          contractor: string | null;
+          current_poc: number | null;
+          final_pct: number | null;
+          finance_system: string | null;
+          month: string | null;
+          month_status: string | null;
+          override_note: string | null;
+          override_pct: number | null;
+          pm_names: string | null;
+          progress_now: number | null;
+          proposal_pct: number | null;
+          scope: string | null;
+          site_engineer: string | null;
+          target_egp: number | null;
+          unit_code: string | null;
+          value_egp: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "contractor_targets_agreement_id_fkey";
+            columns: ["agreement_id"];
+            isOneToOne: false;
+            referencedRelation: "agreements";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contractor_targets_agreement_id_fkey";
+            columns: ["agreement_id"];
+            isOneToOne: false;
+            referencedRelation: "contractor_agreements";
+            referencedColumns: ["agreement_id"];
+          },
+          {
+            foreignKeyName: "contractor_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "contractor_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contractor_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "contractor_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contractor_targets_month_fkey";
+            columns: ["month"];
+            isOneToOne: false;
+            referencedRelation: "contractor_target_months";
+            referencedColumns: ["month"];
+          },
+        ];
+      };
       finance_actuals: {
         Row: {
           actual_incl_vat: number | null;
@@ -2875,6 +3282,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      agreement_value_egp: {
+        Args: { p_currency: string; p_rate: number; p_total: number };
+        Returns: number;
+      };
       apply_finish: {
         Args: {
           p_case: string;
@@ -2894,6 +3305,10 @@ export type Database = {
           p_note: string;
           p_request: string;
         };
+        Returns: undefined;
+      };
+      assert_contractor_month_open: {
+        Args: { p_month: string };
         Returns: undefined;
       };
       assert_service_caller: { Args: never; Returns: undefined };
@@ -2937,6 +3352,11 @@ export type Database = {
         Args: { p_max: number; p_scope: string; p_window_seconds: number };
         Returns: boolean;
       };
+      contractor_progress_apply: {
+        Args: { p_file_name: string; p_rows: Json };
+        Returns: Json;
+      };
+      contractor_progress_preview: { Args: { p_rows: Json }; Returns: Json };
       csv_bool: { Args: { p: string }; Returns: boolean };
       csv_date: { Args: { p: string }; Returns: string };
       csv_num: { Args: { p: string }; Returns: number };
@@ -2966,6 +3386,10 @@ export type Database = {
           p_request_id: string;
         };
         Returns: undefined;
+      };
+      generate_contractor_targets: {
+        Args: { p_month: string };
+        Returns: number;
       };
       generate_targets: { Args: { p_month: string }; Returns: number };
       guess_fee_type: {
@@ -3004,6 +3428,10 @@ export type Database = {
         Returns: Json;
       };
       is_admin: { Args: never; Returns: boolean };
+      issue_contractor_targets: {
+        Args: { p_month: string };
+        Returns: undefined;
+      };
       issue_targets: { Args: { p_month: string }; Returns: undefined };
       jsonb_drop_blanks: { Args: { p: Json }; Returns: Json };
       log_case_entry: {
@@ -3035,6 +3463,15 @@ export type Database = {
           p_sent_to: string;
         };
         Returns: string;
+      };
+      override_contractor_target: {
+        Args: {
+          p_agreement_id: string;
+          p_month: string;
+          p_note: string;
+          p_pct: number;
+        };
+        Returns: undefined;
       };
       override_target: {
         Args: {
@@ -3125,6 +3562,7 @@ export type Database = {
         Args: { p_id: string; p_note: string };
         Returns: undefined;
       };
+      unit_id_for_code: { Args: { p_code: string }; Returns: string };
       unit_import_apply: { Args: { p_import_id: string }; Returns: Json };
       unit_import_begin: {
         Args: { p_file_name: string; p_source: string };
@@ -3145,6 +3583,7 @@ export type Database = {
         Args: { p_import_id: string; p_rows: Json };
         Returns: number;
       };
+      unit_loose_key: { Args: { p_code: string }; Returns: string };
       unit_source_fields: {
         Args: { p_source: string };
         Returns: {

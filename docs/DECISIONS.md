@@ -270,3 +270,22 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
 - **Why:** November's targets went out before the tool did; PMs should see the
   same figures they were given.
 - **Forecloses:** Nothing: later months are generated in the tool.
+
+## 0027 — Contractor progress comes in through a template the tool writes
+
+- **What:** The admin downloads an Excel template (one row per open
+  agreement, keyed by the agreement's id), fills "Invoiced % to date" from
+  the contractors' invoices, and uploads it: preview, then apply. Progress is
+  append-only per agreement; a blank row changes nothing.
+- **Why:** Contractors invoice outside the tool; the id column makes every
+  row match exactly, whatever is typed elsewhere.
+- **Forecloses:** Contractors entering their own progress (no logins).
+
+## 0028 — A contractor target follows the PM's target on the same case
+
+- **What:** The proposal is the case's month-end target (PM progress now +
+  the month's PM target), never below what the contractor has invoiced;
+  editable per agreement with a note; issued like PM targets.
+- **Why:** The workbooks set the contractor's target from the PM's.
+- **Forecloses:** A contractor target before the month's PM targets exist
+  (it proposes no increment).

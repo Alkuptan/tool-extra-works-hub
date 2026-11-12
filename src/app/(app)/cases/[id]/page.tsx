@@ -631,12 +631,13 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                   <TableHead>Serial</TableHead>
                   <TableHead>Date</TableHead>
                   <TableHead className="text-right">Total</TableHead>
+                  <TableHead className="text-right">Invoiced</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {agreements.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-muted-foreground">
+                    <TableCell colSpan={6} className="text-muted-foreground">
                       No agreement yet.
                     </TableCell>
                   </TableRow>
@@ -646,6 +647,11 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                       <TableCell>{a.agreement_id}</TableCell>
                       <TableCell className="max-w-56 truncate" title={a.subcontractor ?? ""}>
                         {a.subcontractor ?? "—"}
+                        {a.site_engineer ? (
+                          <span className="text-muted-foreground block text-xs">
+                            {a.site_engineer}
+                          </span>
+                        ) : null}
                       </TableCell>
                       <TableCell>{a.subcontract_serial ?? "—"}</TableCell>
                       <TableCell className="whitespace-nowrap">
@@ -653,6 +659,24 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
                         {formatEgp(a.total === null ? null : a.total * (a.rate ?? 1))}
+                      </TableCell>
+                      <TableCell
+                        className="text-right tabular-nums"
+                        title={a.agreement_progress
+                          .map(
+                            (p) =>
+                              `${formatDate(p.entered_at)}: ${formatPercent(Number(p.poc))}${p.invoice_no ? ` (invoice ${p.invoice_no})` : ""}`,
+                          )
+                          .join("\n")}
+                      >
+                        {a.agreement_progress[0]
+                          ? formatPercent(Number(a.agreement_progress[0].poc))
+                          : "—"}
+                        {a.agreement_progress.length > 1 ? (
+                          <span className="text-muted-foreground block text-xs">
+                            {a.agreement_progress.length} entries
+                          </span>
+                        ) : null}
                       </TableCell>
                     </TableRow>
                   ))

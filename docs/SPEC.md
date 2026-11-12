@@ -89,6 +89,8 @@ Employees only. Three roles.
 | See newsletters, editions and What changed                                  |        all         |       own units        |               all                |
 | Create editions; edit newsletter designs, email wording and Cc rules        |        yes         |           no           |                no                |
 | See the storage used                                                        |        yes         |           no           |                no                |
+| Upload contractor progress; generate, edit and issue contractor targets     |        yes         |           no           |                no                |
+| See contractor targets and progress                                         |        all         |       own cases        |               all                |
 
 ¹ "Own cases" = cases where the signed-in person has a **current** assignment.
 Enforced by RLS, not only on screen. Margin and dry cost must be unreadable to
@@ -588,6 +590,33 @@ Screens:
     **Email** (covering email settings) — as in the old tool. The old Quick
     screen (patch, sent tick) is part of the Units list, as it already was.
 21. **Storage** (admin) — space used by photos and handover files.
+
+### 18. Contractor targets (owner's request, 2026-11-12)
+
+Monthly targets for the contractors (RSC Golf, RSC Marina and others), per
+**contractor agreement**, as the "RSC … Targets" workbooks do today.
+
+- **Contractor progress comes from the contractor's invoices.** Each month the
+  admin downloads a **progress template** (Excel) from the tool: one row per
+  open agreement — contractor, site engineer, unit, quotation, agreement
+  serial, agreement value, the last progress recorded — and fills in
+  "Invoiced % to date" (cumulative, from the contractor's latest invoice),
+  with the invoice number and date if known. Uploading it shows a preview
+  (agreements changed, unknown serials, a lower % than before) and applies on
+  confirm. Every change is kept in the agreement's history.
+- **Targets each month**: for every open agreement, a target % for month end.
+  Proposed from the PM's target on the same case (the case's progress by
+  month end), and editable per agreement before issuing. Target amount =
+  (target % − contractor progress) × agreement value.
+- **Site engineer** (the contractor's PM: Emad Farouk, Eng. Amgad Anwer…) is
+  stored per agreement, set from the files and editable in the template.
+- **Screens**: Contractor targets — by contractor and by site engineer, with
+  totals, target against invoiced after the month's upload, and an Excel
+  export per site engineer to send. The agreement shows its progress history.
+- **November** is loaded from the four RSC files as issued, and their
+  "Progress % Current" becomes each agreement's starting progress.
+- **Who**: admins do everything; viewers read; a PM reads the contractor
+  targets on their own cases. Contractors do not log in (dev-team item).
 
 ## Imports (v1)
 
