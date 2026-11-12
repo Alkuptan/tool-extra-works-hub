@@ -29,6 +29,8 @@ The newsletter module is live; the old tool's data was moved once
 `pnpm load-sent-targets`. The Worker bundle is 2,399 of 3,072 KiB gzipped (DECISIONS 0029).
 Contractor targets (plan 011) are live; November was loaded from the RSC files.
 Monthly: upload the contractor progress template, generate after the PM targets.
+Other teams read the data through links made on Data feeds (plan 013); a daily
+workbook for a shared folder comes from `pnpm export-feeds` (scheduled task).
 
 ## The five commands
 

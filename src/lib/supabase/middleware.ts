@@ -1,7 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/auth", "/forgot-password", "/reset-password"];
+// /api/feeds: data feed links carry their own key, checked by the database
+// (docs/SPEC.md thing 19); other teams' Excel and Power BI have no sign-in.
+const PUBLIC_PATHS = ["/login", "/auth", "/forgot-password", "/reset-password", "/api/feeds/"];
 
 /**
  * Session refresh, called from src/middleware.ts on every request. Auth

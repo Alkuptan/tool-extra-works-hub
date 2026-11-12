@@ -328,3 +328,14 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
   have the PM role. Sessions are not ended on deactivation (owner: PMs who
   leave lose their Microsoft account).
 - **Forecloses:** Nothing.
+
+## 0033 — Data feeds are a public route guarded by a key
+
+- **What:** `/api/feeds/<table>.csv?key=…` (a route handler, the one
+  exception to "no API routes"): other teams' Excel and Power BI cannot sign
+  in. The key is random (48 hex), stored as a SHA-256 fingerprint, shown once,
+  revocable per team; the database checks it and builds the CSV.
+- **Why:** Teams read the planning sheet into Power Query / Power BI; the
+  tool replaces the sheet.
+- **Forecloses:** Per-person access to the feeds (a link is per team); anyone
+  holding a link can read its tables until it is revoked.
