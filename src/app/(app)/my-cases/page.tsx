@@ -16,6 +16,8 @@ import { StatusBadge } from "@/features/cases/components/status-badge";
 import { STREAM_LABELS } from "@/features/cases/labels";
 import { listMyCases } from "@/features/cases/queries";
 import { listMonthTargets } from "@/features/targets/queries";
+import { listEmailStatus } from "@/features/client-emails/queries";
+import { EMAIL_KINDS } from "@/features/client-emails/schema";
 import { currentMonthInCairo } from "@/features/targets/schema";
 
 /** Saturday that starts the current week, as YYYY-MM-DD (Cairo). */
@@ -30,7 +32,11 @@ function currentWeekStart(): string {
 export default async function MyCasesPage() {
   await requireRolePage("project_manager", "admin");
   const month = currentMonthInCairo();
-  const [cases, targets] = await Promise.all([listMyCases(), listMonthTargets(month)]);
+  const [cases, targets, dueEmails] = await Promise.all([
+    listMyCases(),
+    listMonthTargets(month),
+    listEmailStatus({ state: "due" }),
+  ]);
   // Only an issued month counts here (RLS already hides drafts from PMs).
   const targetByCase = new Map(
     targets.filter((t) => t.month_status === "issued").map((t) => [t.case_id, t]),
@@ -55,6 +61,22 @@ export default async function MyCasesPage() {
           <Badge variant="secondary">Target this month: EGP {formatEgp(monthTotal)}</Badge>
         ) : null}
       </PageHeader>
+      {dueEmails.length > 0 ? (
+        <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-4">
+          <p className="text-sm font-medium">Emails to send ({dueEmails.length})</p>
+          <ul className="mt-2 flex flex-col gap-1 text-sm">
+            {dueEmails.map((e) => (
+              <li key={`${e.case_id}-${e.kind}`}>
+                <Link href={`/cases/${e.case_id}`} className="font-medium hover:underline">
+                  {e.case_ref}
+                </Link>{" "}
+                · {EMAIL_KINDS[e.kind as keyof typeof EMAIL_KINDS] ?? e.kind} email · waiting{" "}
+                {e.days_waiting ?? 0} day{e.days_waiting === 1 ? "" : "s"}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {cases.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           No open cases are assigned to you. If that looks wrong, ask the admin to check that your

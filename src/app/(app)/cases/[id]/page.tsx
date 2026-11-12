@@ -54,6 +54,15 @@ import { canSeeFinance, getCaseFinance } from "@/features/finance/queries";
 import { LogForm, RemoveLogEntry } from "@/features/case-log/components/log-form";
 import { listUnitLog } from "@/features/case-log/queries";
 import { LOG_KINDS } from "@/features/case-log/schema";
+import { EmailPanel } from "@/features/client-emails/components/email-panel";
+import {
+  getKeyPoints,
+  getSurveyLink,
+  getTemplates,
+  listCaseEmails,
+  listEmailStatus,
+  listHandoverCompanions,
+} from "@/features/client-emails/queries";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -111,6 +120,22 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   );
 
   const isWorks = c.category === "works";
+
+  // Client emails (0015): what is due or sent on this case, and what to build them from.
+  const [emailStatus, templates, keyPointsByScope, surveyLink, sentEmails] = await Promise.all([
+    isWorks ? listEmailStatus({ caseId: id }) : Promise.resolve([]),
+    isWorks ? getTemplates() : Promise.resolve({} as Awaited<ReturnType<typeof getTemplates>>),
+    isWorks ? getKeyPoints() : Promise.resolve({} as Record<string, string[]>),
+    isWorks ? getSurveyLink() : Promise.resolve(""),
+    isWorks ? listCaseEmails(id) : Promise.resolve([]),
+  ]);
+  const welcomeRow = emailStatus.find((e) => e.kind === "welcome");
+  const handoverRow = emailStatus.find((e) => e.kind === "handover");
+  const companions =
+    handoverRow?.email_state === "due" && c.unit_code
+      ? await listHandoverCompanions(id, c.unit_code)
+      : [];
+  const scopeKey = (c.scope_of_work ?? c.service ?? "").toLowerCase();
   const closed = c.record_class === "historic" || c.status === "cancelled" || c.status === "void";
   const mayRecord = isWorks && !closed && canRecordPoc(user, holds);
   const mayEdit = canEditCase(user, holds);
@@ -356,6 +381,70 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
               </dl>
             </CardContent>
           ) : null}
+        </Card>
+      ) : null}
+
+      {isWorks ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Client emails</CardTitle>
+            <CardDescription>
+              The welcome email when the PM is assigned; the work handover confirmation at 100%.
+              Marking the handover sent completes the case.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <EmailPanel
+              c={{
+                id,
+                caseRef: c.case_ref ?? "",
+                unit: c.unit_code ?? "",
+                clientName: c.client_name ?? "",
+                clientEmail: c.client_email ?? "",
+                quotation: String(c.quotation_id ?? ""),
+                scope: c.scope_of_work ?? c.service ?? "",
+                pmName: c.pm_names ?? "",
+              }}
+              today={cairoToday}
+              canAct={admin || holds}
+              isAdmin={admin}
+              welcome={{
+                state: (welcomeRow?.email_state as "due" | "sent" | undefined) ?? "none",
+                days: welcomeRow?.days_waiting ?? null,
+              }}
+              handover={{
+                state: (handoverRow?.email_state as "due" | "sent" | undefined) ?? "none",
+                days: handoverRow?.days_waiting ?? null,
+                reachedOn: handoverRow?.reached_on ?? null,
+              }}
+              templates={{
+                welcome: templates.welcome,
+                handover: templates.handover,
+              }}
+              defaultKeyPoints={keyPointsByScope[scopeKey] ?? keyPointsByScope["*"] ?? []}
+              surveyLink={surveyLink}
+              companions={companions.map((x) => ({
+                id: x.case_id ?? "",
+                caseRef: x.case_ref ?? "",
+                unit: x.unit_code ?? "",
+                clientName: x.client_name ?? "",
+                clientEmail: x.client_email ?? "",
+                quotation: String(x.quotation_id ?? ""),
+                scope: x.scope ?? "",
+                pmName: x.pm_names ?? "",
+              }))}
+              sent={sentEmails.map((e) => ({
+                id: e.id,
+                kind: e.kind,
+                sentOn: e.sent_on,
+                by: e.marker?.full_name ?? null,
+                undone: e.undone_at !== null,
+                completion: e.completion_date,
+                dlpEnd: e.dlp_end,
+                caseCount: e.case_ids.length,
+              }))}
+            />
+          </CardContent>
         </Card>
       ) : null}
 

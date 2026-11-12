@@ -90,6 +90,14 @@ column, so on a tab that starts at column B, index 0 is B. The Planning
 Dashboard loader read every block one column off until it forced `range` to
 start at A (`rows()` in `scripts/load-dashboard-history.ts`).
 
+### Local file uploads fail with 42P10 after `supabase link`
+
+Linking pins the cloud's storage version in `supabase/.temp/storage-version`;
+the next migration run moves the local storage schema to that version while
+the running storage container stays old, and uploads return 500 ("no unique
+constraint matching ON CONFLICT"). `pnpm exec supabase stop` then `start`
+(this project's folder only) brings the container up to date; data is kept.
+
 ## Graduation triggers
 
 <!-- Requests the scope guard blocked (RULES.md). Each becomes an agenda item
@@ -103,3 +111,6 @@ when the dev team gets involved. -->
 - **Sending the welcome, handover and newsletter emails from the tool.** The
   tool will compose them (roadmap 7 and 9); a person sends.
 - **Contractor and QC logins** for the inspection workflow.
+- **Sending client emails automatically from the PM's own mailbox**
+  (Microsoft 365 app registration with tenant admin consent). Until then the
+  tool prepares an Outlook draft and the PM sends it (roadmap item 7).

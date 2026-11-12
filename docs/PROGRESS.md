@@ -212,3 +212,12 @@ added nothing), all seven SQL test files pass against the cloud (182/182),
 deploy run green.
 
 **Next:** roadmap item 7, welcome and handover emails.
+
+## 2026-11-12 — Welcome and handover emails (roadmap item 7, plan 008)
+
+- A case completes when its handover email is marked sent (100% alone no
+  longer does). The tool prepares each email as an Outlook draft from the PM's
+  own mailbox, with the handover file attached; the PM sends it and marks it
+  sent. Emails screen, templates screen, a count in the menu.
+- Checked: `emails.test.sql` and the seven earlier SQL files (347 checks); 85
+  unit tests; e2e; build; the browser as PM and admin.

@@ -145,8 +145,9 @@ select pg_temp.ok((select count(*) = 0 from public.cases), 'after the handover t
 select pg_temp.act_as('a1111111-0000-4000-8000-000000000004');
 select pg_temp.ok((select count(*) = 1 from public.cases), 'the new PM sees it');
 select public.record_poc('a3333333-0000-4000-8000-000000000001', 1);
-select pg_temp.ok((select status = 'completed' and actual_finish = current_date from public.cases where id = 'a3333333-0000-4000-8000-000000000001'),
-  '100% completes the case and sets the actual finish');
+-- Since 0015 a case completes when its handover email is marked sent (emails.test.sql).
+select pg_temp.ok((select status = 'in_progress' and actual_finish is null from public.cases where id = 'a3333333-0000-4000-8000-000000000001'),
+  '100% leaves the case awaiting its handover email');
 
 -- ================= import rules
 select pg_temp.act_as('a1111111-0000-4000-8000-000000000001');
