@@ -278,3 +278,12 @@ nothing was due at go-live (every case at 100% was already Completed).
   loaded as issued (286 cases). The old tool is left running.
 - **Worker bundle is 3,024 KiB gzipped of the 3,072 KiB limit.** The next
   feature that adds server code may not fit; see PROJECT.md.
+
+## 2026-11-12 — Contractor targets (plan 011)
+
+- Contractor targets per agreement: progress from the contractors' invoices
+  through a template (download, fill, upload), targets proposed from the PMs'
+  targets, changed with a note, issued; views by contractor and site
+  engineer with an Excel per engineer. November loaded as sent: 283 targets,
+  EGP 88.9M (same as the four workbooks).
+- Checked: 11 SQL files; unit tests; browser as admin.

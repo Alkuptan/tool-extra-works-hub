@@ -5,7 +5,13 @@ import { OPEN_STATUSES } from "./labels";
 import { PAGE_SIZE, type CaseFilters } from "./schema";
 
 export type CaseOverview = Tables<"case_overview">;
-export type Agreement = Tables<"agreements">;
+export type Agreement = Tables<"agreements"> & {
+  /** The contractor's invoiced progress, newest first (contractor targets, 0018). */
+  agreement_progress: Pick<
+    Tables<"agreement_progress">,
+    "poc" | "invoice_no" | "invoice_date" | "entered_at" | "note"
+  >[];
+};
 export type PocUpdate = Tables<"poc_updates"> & {
   entered_by_profile: Pick<Tables<"profiles">, "full_name"> | null;
 };
@@ -158,9 +164,10 @@ export async function listAgreements(caseId: string): Promise<Agreement[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("agreements")
-    .select("*")
+    .select("*, agreement_progress(poc, invoice_no, invoice_date, entered_at, note)")
     .eq("case_id", caseId)
-    .order("agreement_date", { ascending: true });
+    .order("agreement_date", { ascending: true })
+    .order("entered_at", { referencedTable: "agreement_progress", ascending: false });
   if (error) throw error;
   return data;
 }
