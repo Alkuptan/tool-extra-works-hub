@@ -236,3 +236,9 @@ nothing was due at go-live (every case at 100% was already Completed).
   blanks never wipe, status is worked out as the planning workbook does.
 - Checked: 9 SQL files (383 checks); 92 unit tests; e2e; build; the three
   real files in the browser against a local copy of the real data.
+- **Live** 2026-11-12: migration 0016 pushed, all 9 SQL files pass against
+  the cloud, deploy run 43172481895 succeeded, the upload page loads on the
+  live site. The admin uploads the three files once to bring the live unit
+  list up to date.
+
+**Next:** roadmap item 9, newsletter module.
