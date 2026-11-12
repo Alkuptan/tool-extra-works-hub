@@ -7,6 +7,7 @@ import { MobileNav } from "@/components/shell/mobile-nav";
 import { UserMenu } from "@/components/shell/user-menu";
 import { countWaitingRequests } from "@/features/requests/queries";
 import { canSeeFinance } from "@/features/finance/queries";
+import { countDueEmails } from "@/features/client-emails/queries";
 
 /**
  * THE auth gate. Every route in the (app) group renders inside this layout,
@@ -20,7 +21,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!user) redirect("/login");
   // The admin's menu shows how many requests wait for a decision.
   const counts = {
-    ...(user.role === "admin" ? { waitingRequests: await countWaitingRequests() } : {}),
+    ...(user.role === "admin"
+      ? { waitingRequests: await countWaitingRequests(), dueEmails: await countDueEmails() }
+      : {}),
     // Finance shows for admins, and for viewers only when an admin has switched it on.
     flags: { finance: user.role !== "project_manager" && (await canSeeFinance()) },
   };

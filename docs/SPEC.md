@@ -79,6 +79,9 @@ Employees only. Three roles.
 | See dashboard finance tiles (revenue, deferred, COGS, gross profit)         |        yes         |           no           |  only if finance is switched on  |
 | Enter the monthly figures                                                   |        yes         |           no           |                no                |
 | Record an update sent, appreciation or escalation                           |        all         |       own cases        |                no                |
+| Prepare a welcome / handover email; mark it sent                            |        all         |       own cases        |                no                |
+| Edit the email templates, CC lists, survey link                             |        yes         |           no           |                no                |
+| See which emails are due, overdue and sent                                  |        all         |       own cases        |               all                |
 | See date change requests and their outcome                                  |        all         |       own cases        |               all                |
 
 ¹ "Own cases" = cases where the signed-in person has a **current** assignment.
@@ -421,6 +424,46 @@ viewers, replacing the two extra-works pages of `EW Dashboard.pbix`.
   switch; everything else is visible to viewers.
 - Charts are drawn by the tool itself (no chart library).
 
+### 15. Client emails (roadmap item 7, with the owner's additions)
+
+The tool **prepares** each email; the PM **sends it from their own Outlook**.
+Sending automatically from the PM's mailbox needs a Microsoft 365 app
+registration — a dev-team item (PROJECT.md → graduation triggers).
+
+- **Prepare**: "Open in Outlook" downloads a ready draft (.eml) that opens as
+  a new message in the PM's Outlook: To = the client's email, CC = the
+  template's CC list, subject, the formatted body, and for a handover the
+  attached file. The PM's own Outlook signature (with the logo) is added by the
+  PM (Insert → Signature); the tool adds no signature. "Copy" gives the text
+  too.
+- **Mark as sent**: a separate button, for the PM (own cases) or an admin,
+  whether the email went from the draft or another way. It records who and
+  when. Never edited afterwards; an admin can undo a mistaken "sent" with a
+  note.
+- **Welcome email** — due once a PM is assigned and the case is Not started,
+  for assignments made from the day this feature goes live (the 253 cases
+  already waiting with a PM were welcomed outside the tool).
+  Body as the current welcome mail; the **key points** start from the
+  template's defaults for the case's scope and the PM edits them for this
+  quotation before preparing.
+- **Work handover confirmation** — due when a case reaches 100%. Completion
+  date (default: the day it reached 100%), DLP end = completion + 12 months,
+  the survey link. Several cases on the same unit with the same client can be
+  combined in one email. The PM uploads the handover file (PDF or ZIP of the
+  final photos, up to 25 MB), which is attached to the draft.
+- **Marking the handover sent** completes the case(s): status Completed,
+  actual finish = the completion date, DLP end stored. **Reaching 100% no
+  longer completes a case by itself**; it waits as "Awaiting handover". (The
+  PM's status box no longer offers Completed; an admin still can.)
+- **Tracking and notices (in the tool, no outgoing email)**: My cases shows
+  each PM the emails due on their cases; an Emails screen shows admins and
+  viewers every email due, how many days overdue, and sent, with filters; the
+  menu shows the admin how many are due.
+- **Templates** (admin): subject and body for each email with fields (client
+  name, unit, quotation, scope, PM, dates, survey link), default key points
+  per scope, CC list per email, the survey link (starts as
+  https://api.whatsapp.com/send/?phone=20216650&text=PM).
+
 ## Imports (v1)
 
 The admin drops a downloaded iGouna file on the Import screen, sees a preview
@@ -516,7 +559,7 @@ client names and money: **never commit them to git** (the folder is in
 
 Each of these is a later feature in `brief/ROADMAP.md` or a dev-team item.
 
-- Welcome and handover emails; the newsletter module
+- The newsletter module
 - Imports of the Sales, Client Relations and Readiness workbooks
 - Any connection to iGouna, SharePoint or other company systems
 - Sending email from the tool; notifications

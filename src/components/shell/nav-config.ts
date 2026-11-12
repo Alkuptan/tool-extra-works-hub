@@ -8,6 +8,8 @@ import {
   ClipboardList,
   HardHat,
   Inbox,
+  Mail,
+  MailCheck,
   Landmark,
   Settings,
   Upload,
@@ -30,7 +32,7 @@ export type NavItem = {
   /** Who sees the entry. Omitted = everyone. The pages re-check on the server. */
   roles?: Role[];
   /** Key into the counts the layout passes in; shown as a small number when above 0. */
-  countKey?: "waitingRequests";
+  countKey?: "waitingRequests" | "dueEmails";
   /** Shown only when the layout says this person may see it (decided server-side). */
   flag?: "finance";
 };
@@ -53,6 +55,13 @@ export const NAV_ITEMS: NavItem[] = [
     roles: ["admin"],
     countKey: "waitingRequests",
   },
+  {
+    href: "/emails",
+    label: "Emails",
+    icon: MailCheck,
+    roles: ["admin", "member"],
+    countKey: "dueEmails",
+  },
   { href: "/targets", label: "Targets", icon: Target, roles: ["admin", "member"] },
   { href: "/monthly-figures", label: "Monthly figures", icon: CalendarRange, roles: ["admin"] },
   { href: "/import", label: "Import", icon: Upload, roles: ["admin"] },
@@ -65,6 +74,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
   { href: "/project-managers", label: "Project managers", icon: HardHat, roles: ["admin"] },
   { href: "/units", label: "Units", icon: Building2, roles: ["admin", "member"] },
+  { href: "/email-templates", label: "Email templates", icon: Mail, roles: ["admin"] },
   { href: "/holidays", label: "Holidays", icon: CalendarDays, roles: ["admin", "member"] },
   { href: "/admin/users", label: "Users", icon: Users, roles: ["admin"] },
   { href: "/settings", label: "Settings", icon: Settings },

@@ -635,6 +635,7 @@ export type Database = {
           contractual_revised_finish: string | null;
           created_at: string;
           discount: number | null;
+          dlp_end: string | null;
           duration_days: number | null;
           ew_expected_finish: string | null;
           fee_type: Database["public"]["Enums"]["fee_type"] | null;
@@ -693,6 +694,7 @@ export type Database = {
           contractual_revised_finish?: string | null;
           created_at?: string;
           discount?: number | null;
+          dlp_end?: string | null;
           duration_days?: number | null;
           ew_expected_finish?: string | null;
           fee_type?: Database["public"]["Enums"]["fee_type"] | null;
@@ -751,6 +753,7 @@ export type Database = {
           contractual_revised_finish?: string | null;
           created_at?: string;
           discount?: number | null;
+          dlp_end?: string | null;
           duration_days?: number | null;
           ew_expected_finish?: string | null;
           fee_type?: Database["public"]["Enums"]["fee_type"] | null;
@@ -847,6 +850,110 @@ export type Database = {
           {
             foreignKeyName: "change_log_changed_by_fkey";
             columns: ["changed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      client_emails: {
+        Row: {
+          attachment_path: string | null;
+          case_ids: string[];
+          completion_date: string | null;
+          dlp_end: string | null;
+          id: string;
+          key_points: string[] | null;
+          kind: string;
+          marked_at: string;
+          marked_by: string | null;
+          sent_on: string;
+          sent_to: string | null;
+          undo_note: string | null;
+          undone_at: string | null;
+          undone_by: string | null;
+          unit_code: string | null;
+        };
+        Insert: {
+          attachment_path?: string | null;
+          case_ids: string[];
+          completion_date?: string | null;
+          dlp_end?: string | null;
+          id?: string;
+          key_points?: string[] | null;
+          kind: string;
+          marked_at?: string;
+          marked_by?: string | null;
+          sent_on: string;
+          sent_to?: string | null;
+          undo_note?: string | null;
+          undone_at?: string | null;
+          undone_by?: string | null;
+          unit_code?: string | null;
+        };
+        Update: {
+          attachment_path?: string | null;
+          case_ids?: string[];
+          completion_date?: string | null;
+          dlp_end?: string | null;
+          id?: string;
+          key_points?: string[] | null;
+          kind?: string;
+          marked_at?: string;
+          marked_by?: string | null;
+          sent_on?: string;
+          sent_to?: string | null;
+          undo_note?: string | null;
+          undone_at?: string | null;
+          undone_by?: string | null;
+          unit_code?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "client_emails_marked_by_fkey";
+            columns: ["marked_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "client_emails_undone_by_fkey";
+            columns: ["undone_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      email_templates: {
+        Row: {
+          body: string;
+          cc: string;
+          kind: string;
+          subject: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          body: string;
+          cc?: string;
+          kind: string;
+          subject: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          body?: string;
+          cc?: string;
+          kind?: string;
+          subject?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "email_templates_updated_by_fkey";
+            columns: ["updated_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
@@ -1487,6 +1594,35 @@ export type Database = {
         };
         Relationships: [];
       };
+      welcome_key_points: {
+        Row: {
+          points: string[];
+          scope: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          points: string[];
+          scope: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          points?: string[];
+          scope?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "welcome_key_points_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       case_actuals: {
@@ -1560,6 +1696,39 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "finance_comparison";
             referencedColumns: ["case_id"];
+          },
+        ];
+      };
+      case_email_status: {
+        Row: {
+          assigned_on: string | null;
+          case_id: string | null;
+          case_ref: string | null;
+          client_email: string | null;
+          client_name: string | null;
+          days_waiting: number | null;
+          email_id: string | null;
+          email_state: string | null;
+          kind: string | null;
+          marked_by: string | null;
+          pm_ids: string[] | null;
+          pm_names: string | null;
+          poc_current: number | null;
+          quotation_id: number | null;
+          reached_on: string | null;
+          scope: string | null;
+          sent_on: string | null;
+          status: Database["public"]["Enums"]["case_status"] | null;
+          stream: Database["public"]["Enums"]["ew_stream"] | null;
+          unit_code: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "client_emails_marked_by_fkey";
+            columns: ["marked_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -2106,6 +2275,18 @@ export type Database = {
         };
         Returns: Database["public"]["Enums"]["case_status"];
       };
+      mark_email_sent: {
+        Args: {
+          p_attachment: string;
+          p_case_ids: string[];
+          p_completion: string;
+          p_key_points: string[];
+          p_kind: string;
+          p_sent_on: string;
+          p_sent_to: string;
+        };
+        Returns: string;
+      };
       override_target: {
         Args: {
           p_case_id: string;
@@ -2172,12 +2353,17 @@ export type Database = {
       sees_all_cases: { Args: never; Returns: boolean };
       sees_finance: { Args: never; Returns: boolean };
       set_finance_for_viewers: { Args: { p_on: boolean }; Returns: undefined };
+      set_survey_link: { Args: { p_link: string }; Returns: undefined };
       set_target_requirement: {
         Args: {
           p_amount: number;
           p_month: string;
           p_stream: Database["public"]["Enums"]["ew_stream"];
         };
+        Returns: undefined;
+      };
+      undo_email_sent: {
+        Args: { p_id: string; p_note: string };
         Returns: undefined;
       };
       units_over_1m: {

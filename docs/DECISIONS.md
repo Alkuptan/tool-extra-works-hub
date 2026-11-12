@@ -166,3 +166,29 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
 - **Forecloses:** Seeing a completed case whose progress was never brought to
   100% as a mismatch; the "Completed but still deferred" list covers the
   finance side of those.
+
+## 0016 — A case completes when its handover email is marked sent
+
+- **What:** 100% progress leaves a case In progress with its handover email
+  due; `mark_email_sent('handover', …)` sets Completed, the actual finish and
+  the DLP end. PMs can no longer choose Completed. An admin can undo.
+- **Why:** The owner's rule: the work is handed over when the client is told.
+- **Forecloses:** Completing a case without a recorded handover email.
+
+## 0017 — Emails are drafts the PM sends from Outlook (.eml), then marks sent
+
+- **What:** The tool builds an unsent `.eml` (X-Unsent: 1) in the browser,
+  with the handover file attached; Outlook opens it as a new message from the
+  PM's own mailbox. The PM marks it sent, with the date. Files go to the
+  `handover-files` storage bucket (per-case folders, 25 MB).
+- **Why:** Sending from the PM's mailbox needs a Microsoft 365 app
+  registration with tenant consent, and email pipelines are dev-team scope.
+  This needs nothing installed and keeps the PM's signature.
+- **Forecloses:** Knowing that an email really went; it is recorded on trust.
+
+## 0018 — Welcome emails are tracked from the go-live date
+
+- **What:** A welcome is due only for a not-started case whose current
+  assignment starts on or after `app_settings.emails_tracked_from`.
+- **Why:** 253 cases were already waiting; all would have been due at once.
+- **Forecloses:** Tracking welcome emails for cases assigned before go-live.

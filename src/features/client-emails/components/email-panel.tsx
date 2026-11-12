@@ -1,0 +1,365 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { createClient } from "@/lib/supabase/client";
+import { formatDate } from "@/lib/format";
+import { markEmailSent, undoEmailSent } from "../actions";
+import {
+  buildEml,
+  bytesBase64,
+  dlpEnd,
+  emailDate,
+  renderBody,
+  renderSubject,
+  type EmailFields,
+} from "../render";
+
+export type PanelCase = {
+  id: string;
+  caseRef: string;
+  unit: string;
+  clientName: string;
+  clientEmail: string;
+  quotation: string;
+  scope: string;
+  pmName: string;
+};
+export type PanelTemplate = { subject: string; body: string; cc: string };
+export type PanelSent = {
+  id: string;
+  kind: string;
+  sentOn: string;
+  by: string | null;
+  undone: boolean;
+  completion: string | null;
+  dlpEnd: string | null;
+  caseCount: number;
+};
+
+function download(name: string, content: string) {
+  const url = URL.createObjectURL(new Blob([content], { type: "message/rfc822" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function safeName(s: string) {
+  return s.replace(/[^\w.-]+/g, "_").slice(0, 80);
+}
+
+/**
+ * Welcome and handover emails on the case page. The email is built here in
+ * the browser and opened in the user's Outlook; "Mark as sent" records it.
+ */
+export function EmailPanel({
+  c,
+  today,
+  canAct,
+  isAdmin,
+  welcome,
+  handover,
+  templates,
+  defaultKeyPoints,
+  surveyLink,
+  companions,
+  sent,
+}: {
+  c: PanelCase;
+  today: string;
+  canAct: boolean;
+  isAdmin: boolean;
+  welcome: { state: "due" | "sent" | "none"; days: number | null };
+  handover: { state: "due" | "sent" | "none"; days: number | null; reachedOn: string | null };
+  templates: { welcome?: PanelTemplate; handover?: PanelTemplate };
+  defaultKeyPoints: string[];
+  surveyLink: string;
+  companions: PanelCase[];
+  sent: PanelSent[];
+}) {
+  const [to, setTo] = useState(c.clientEmail);
+  const [keyPoints, setKeyPoints] = useState(defaultKeyPoints.join("\n"));
+  const [completion, setCompletion] = useState(handover.reachedOn ?? today);
+  const [withCases, setWithCases] = useState<string[]>([]);
+  const [file, setFile] = useState<{ path: string; name: string; type: string } | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [sentOn, setSentOn] = useState(today);
+  const [isPending, startTransition] = useTransition();
+
+  const included = [c, ...companions.filter((x) => withCases.includes(x.id))];
+
+  function fields(kind: "welcome" | "handover"): EmailFields {
+    const list = kind === "handover" ? included : [c];
+    return {
+      client_name: c.clientName,
+      unit: c.unit,
+      quotation: list.map((x) => x.quotation).join(", "),
+      scope: list.map((x) => x.scope).join(" + "),
+      pm_name: c.pmName,
+      key_points: keyPoints.split("\n"),
+      completion_date: emailDate(completion),
+      dlp_end: completion ? emailDate(dlpEnd(completion)) : "",
+      survey_link: surveyLink,
+    };
+  }
+
+  async function prepare(kind: "welcome" | "handover", mode: "outlook" | "copy") {
+    const template = templates[kind];
+    if (!template) return;
+    const f = fields(kind);
+    const subject = renderSubject(template.subject, f);
+    const body = renderBody(template.body, f);
+    if (mode === "copy") {
+      await navigator.clipboard.writeText(`${subject}\n\n${body.text}`);
+      toast.success("Subject and text copied.");
+      return;
+    }
+    let attachment: { name: string; type: string; base64: string } | undefined;
+    if (kind === "handover" && file) {
+      const { data, error } = await createClient()
+        .storage.from("handover-files")
+        .download(file.path);
+      if (error || !data) {
+        toast.error("The handover file could not be read back. Upload it again.");
+        return;
+      }
+      attachment = {
+        name: file.name,
+        type: file.type,
+        base64: bytesBase64(new Uint8Array(await data.arrayBuffer())),
+      };
+    }
+    download(
+      `${safeName(subject) || "email"}.eml`,
+      buildEml({ to, cc: template.cc, subject, html: body.html, text: body.text, attachment }),
+    );
+    toast.success("Draft downloaded. Open it to send from your Outlook.");
+  }
+
+  async function upload(chosen: File) {
+    if (chosen.size > 25 * 1024 * 1024) {
+      toast.error("The file is over 25 MB.");
+      return;
+    }
+    setUploading(true);
+    const path = `${c.id}/${Date.now()}-${safeName(chosen.name)}`;
+    const { error } = await createClient()
+      .storage.from("handover-files")
+      .upload(path, chosen, { contentType: chosen.type || undefined });
+    setUploading(false);
+    if (error) {
+      toast.error("The file could not be uploaded.");
+      return;
+    }
+    setFile({ path, name: chosen.name, type: chosen.type });
+    toast.success(`${chosen.name} attached.`);
+  }
+
+  function mark(kind: "welcome" | "handover") {
+    startTransition(async () => {
+      const result = await markEmailSent({
+        kind,
+        caseIds: kind === "handover" ? included.map((x) => x.id) : [c.id],
+        sentTo: to,
+        keyPoints: kind === "welcome" ? keyPoints.split("\n") : undefined,
+        completion: kind === "handover" ? completion : undefined,
+        attachmentPath: kind === "handover" ? file?.path : undefined,
+        sentOn,
+      });
+      if (!result.ok) toast.error(result.error);
+      else
+        toast.success(kind === "handover" ? "Marked sent. The case is Completed." : "Marked sent.");
+    });
+  }
+
+  function undo(id: string) {
+    const note = window.prompt("Why undo this 'sent'?");
+    if (!note) return;
+    startTransition(async () => {
+      const result = await undoEmailSent({ id, note });
+      if (!result.ok) toast.error(result.error);
+      else toast.success("Undone.");
+    });
+  }
+
+  const stateBadge = (s: { state: string; days: number | null }) =>
+    s.state === "sent" ? (
+      <Badge variant="secondary">Sent</Badge>
+    ) : s.state === "due" ? (
+      <Badge variant={s.days !== null && s.days > 3 ? "destructive" : "default"}>
+        Due{s.days !== null ? ` · ${s.days} day${s.days === 1 ? "" : "s"}` : ""}
+      </Badge>
+    ) : (
+      <Badge variant="outline">Not due</Badge>
+    );
+
+  const actions = (kind: "welcome" | "handover") => (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" onClick={() => void prepare(kind, "outlook")} disabled={!to}>
+          Open in Outlook
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => void prepare(kind, "copy")}>
+          Copy text
+        </Button>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Outlook does not add your signature to a downloaded draft: click Insert → Signature before
+        sending.
+      </p>
+      <div className="flex flex-wrap items-end gap-2">
+        <div className="flex flex-col gap-1">
+          <Label htmlFor={`${kind}-sent-on`} className="text-xs text-muted-foreground">
+            Sent on
+          </Label>
+          <Input
+            id={`${kind}-sent-on`}
+            type="date"
+            value={sentOn}
+            max={today}
+            onChange={(e) => setSentOn(e.target.value)}
+            className="w-40"
+          />
+        </div>
+        <Button size="sm" variant="secondary" disabled={isPending} onClick={() => mark(kind)}>
+          Mark as sent
+        </Button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="email-to">Client email (To)</Label>
+        <Input
+          id="email-to"
+          value={to}
+          onChange={(e) => setTo(e.target.value)}
+          placeholder="client@example.com"
+          className="max-w-md"
+          disabled={!canAct}
+        />
+      </div>
+
+      <section className="flex flex-col gap-3 rounded-lg border p-4">
+        <div className="flex items-center gap-2">
+          <h3 className="text-sm font-medium">Welcome email</h3>
+          {stateBadge(welcome)}
+        </div>
+        {canAct && welcome.state !== "sent" ? (
+          <>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="key-points">
+                Key points for this quotation (one per line; start from the defaults)
+              </Label>
+              <Textarea
+                id="key-points"
+                rows={5}
+                value={keyPoints}
+                onChange={(e) => setKeyPoints(e.target.value)}
+              />
+            </div>
+            {actions("welcome")}
+          </>
+        ) : null}
+      </section>
+
+      <section className="flex flex-col gap-3 rounded-lg border p-4">
+        <div className="flex items-center gap-2">
+          <h3 className="text-sm font-medium">Work handover confirmation</h3>
+          {stateBadge(handover)}
+        </div>
+        {handover.state === "none" ? (
+          <p className="text-sm text-muted-foreground">Offered once the case reaches 100%.</p>
+        ) : null}
+        {canAct && handover.state === "due" ? (
+          <>
+            <div className="flex flex-wrap items-end gap-4">
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="completion">Completion date</Label>
+                <Input
+                  id="completion"
+                  type="date"
+                  value={completion}
+                  max={today}
+                  onChange={(e) => setCompletion(e.target.value)}
+                  className="w-40"
+                />
+              </div>
+              <p className="pb-2 text-sm text-muted-foreground">
+                DLP until {completion ? formatDate(dlpEnd(completion)) : "—"}
+              </p>
+            </div>
+            {companions.length > 0 ? (
+              <div className="flex flex-col gap-2">
+                <p className="text-sm">Also hand over in the same email (same unit, at 100%):</p>
+                {companions.map((x) => (
+                  <label key={x.id} className="flex items-center gap-2 text-sm">
+                    <Checkbox
+                      checked={withCases.includes(x.id)}
+                      onCheckedChange={(on) =>
+                        setWithCases(
+                          on === true
+                            ? [...withCases, x.id]
+                            : withCases.filter((id) => id !== x.id),
+                        )
+                      }
+                    />
+                    {x.caseRef} · {x.quotation} · {x.scope}
+                  </label>
+                ))}
+              </div>
+            ) : null}
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="handover-file">Handover file (PDF or ZIP of the final photos)</Label>
+              <Input
+                id="handover-file"
+                type="file"
+                accept=".pdf,.zip,application/pdf,application/zip"
+                disabled={uploading}
+                onChange={(e) => {
+                  const chosen = e.target.files?.[0];
+                  if (chosen) void upload(chosen);
+                }}
+                className="max-w-md"
+              />
+              {file ? <p className="text-xs text-muted-foreground">Attached: {file.name}</p> : null}
+            </div>
+            {actions("handover")}
+          </>
+        ) : null}
+      </section>
+
+      {sent.length > 0 ? (
+        <div className="flex flex-col gap-1 text-sm">
+          {sent.map((s) => (
+            <div key={s.id} className="flex flex-wrap items-center gap-2">
+              <span className={s.undone ? "text-muted-foreground line-through" : undefined}>
+                {s.kind === "welcome" ? "Welcome" : "Handover"} sent {formatDate(s.sentOn)}
+                {s.by ? ` · marked by ${s.by}` : ""}
+                {s.kind === "handover" && s.completion
+                  ? ` · completed ${formatDate(s.completion)}, DLP until ${formatDate(s.dlpEnd)}`
+                  : ""}
+                {s.caseCount > 1 ? ` · ${s.caseCount} cases` : ""}
+              </span>
+              {isAdmin && !s.undone ? (
+                <Button size="sm" variant="ghost" disabled={isPending} onClick={() => undo(s.id)}>
+                  Undo
+                </Button>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}

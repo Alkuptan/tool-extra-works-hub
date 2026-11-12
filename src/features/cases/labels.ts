@@ -25,7 +25,8 @@ export const STATUS_LABELS: Record<CaseStatus, string> = {
 export const STATUS_ORDER = Object.keys(STATUS_LABELS) as CaseStatus[];
 
 /** Statuses a project manager may set on their own case. */
-export const PM_STATUSES: CaseStatus[] = ["not_started", "in_progress", "completed"];
+// Completed is reached by marking the handover email sent (0015), not set here.
+export const PM_STATUSES: CaseStatus[] = ["not_started", "in_progress"];
 
 /** A case that still needs work or a decision. */
 export const OPEN_STATUSES: CaseStatus[] = ["unassigned", "not_started", "in_progress", "hold"];
