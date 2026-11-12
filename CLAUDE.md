@@ -21,13 +21,13 @@ https://tool-extra-works-hub.pmoteam.workers.dev — cloud Supabase project
 `wcfdnnkavbdtyklpadcm` (Town Team's Org), Cloudflare account pmoteam.
 **Deploys run from GitHub Actions only** (`gh workflow run deploy`): a
 Windows-built bundle fails at runtime (DECISIONS 0010). Never `pnpm run deploy`
-from this PC. Roadmap items 1–8 are live (plans 002–009). Monthly: the owner uploads the
+from this PC. Roadmap items 1–9 are live (plans 002–010). Monthly: the owner uploads the
 finance files, enters the monthly figures and issues targets; the unit source
 workbooks are uploaded whenever they change (Units → Update from source files).
-Roadmap item 9 (newsletter module, plan 010) is built on `feature/newsletter`,
-not yet live; the old tool's data moves with `pnpm migrate-newsletters`
-(needs `.env.newsletter-source`, read access to the old project). The roadmap
-is then complete.
+The newsletter module is live; the old tool's data was moved once
+(`pnpm migrate-newsletters`). Sent targets for a month load with
+`pnpm load-sent-targets`. The Worker bundle is at 3,024 of 3,072 KiB gzipped.
+Next: contractor targets (spec pending the owner's OK).
 
 ## The five commands
 

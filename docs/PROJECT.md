@@ -119,6 +119,13 @@ Its clone checked out CRLF, which broke exact-text edits. Normalise with
 `sed -i "s/
 $//"` before editing copied files.
 
+### The Worker bundle is almost at the free limit
+
+After the newsletter module the deploy reported 3,024 KiB gzipped against a
+3,072 KiB limit. Before adding server-side code, check what the deploy
+prints; heavy libraries belong in client components only, loaded with
+`await import()` where the user clicks.
+
 ## Graduation triggers
 
 <!-- Requests the scope guard blocked (RULES.md). Each becomes an agenda item

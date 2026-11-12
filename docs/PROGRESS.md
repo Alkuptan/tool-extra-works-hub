@@ -271,3 +271,10 @@ nothing was due at go-live (every case at 100% was already Completed).
   286 cases, EGP 101.1M After Delivery and 98.0M Before Delivery before VAT.
 - Contractor targets reviewed (four RSC files): 430 of 446 rows match an
   agreement by its serial and quotation. Proposal sent to the owner.
+- **Live** 2026-11-12: migration 0017 pushed, all 10 SQL files pass against
+  the cloud, deploy run 43184986768 succeeded. The old tool's data moved
+  (381 units, 789 ticks, 91 timelines, 264 photos / 94.8 MB, 13 cycles); the
+  six odd-code units stay as they are (owner's choice). November PM targets
+  loaded as issued (286 cases). The old tool is left running.
+- **Worker bundle is 3,024 KiB gzipped of the 3,072 KiB limit.** The next
+  feature that adds server code may not fit; see PROJECT.md.
