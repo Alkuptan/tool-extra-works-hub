@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/table";
 import { formatDateTime } from "@/lib/format";
 import { CreateFeed } from "@/features/data-feeds/components/create-feed";
+import { DownloadWorkbook } from "@/features/data-feeds/components/download-workbook";
 import { RevokeFeed } from "@/features/data-feeds/components/revoke-feed";
 import { FEED_TABLES, listFeedKeys } from "@/features/data-feeds/queries";
 
@@ -27,6 +28,18 @@ export default async function DataFeedsPage() {
         title="Data feeds"
         description="Links other teams use to read the tool's data into Excel or Power BI. No client names or emails; never margin or dry cost."
       />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Workbook</CardTitle>
+          <CardDescription>
+            The same data as one Excel file, for anyone who wants a copy rather than a link.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <DownloadWorkbook />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

@@ -52,5 +52,6 @@ export async function GET(request: NextRequest) {
   }
 
   // Expired/reused/malformed links land here — send them back to start over.
-  return NextResponse.redirect(new URL("/login", url.origin));
+  // a used or expired link: say so on the login page
+  return NextResponse.redirect(new URL("/login?link=expired", url.origin));
 }

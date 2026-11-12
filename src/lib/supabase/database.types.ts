@@ -3544,6 +3544,7 @@ export type Database = {
         };
         Returns: string;
       };
+      admin_feed_csv_raw: { Args: { p_table: string }; Returns: unknown };
       admin_update_case_field: {
         Args: {
           p_case_id: string;

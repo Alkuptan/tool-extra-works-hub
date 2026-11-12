@@ -630,6 +630,8 @@ get the tool's data instead, two ways:
   current. A link is a key: anyone holding it can read the tables, so it is
   shown once, stored only as a fingerprint, and revoked when a team no longer
   needs it. Every use is dated.
+- **Download workbook now** (admin, Data feeds screen) — every table as of
+  that moment in one Excel workbook, finance figures included.
 - **Daily file** — every morning an Excel workbook with the same tables is
   written to a shared folder (OneDrive / SharePoint, synced on the PC that
   runs the task). It updates only when that PC is on.

@@ -127,6 +127,13 @@ than the real one: measure with a Linux build (Docker `node:22`, `pnpm
 build:cf`, `wrangler deploy --dry-run`) or read the CI deploy log. A new
 library used only in the browser goes on the list in `next.config.ts`.
 
+### Supabase's emailed invite lands on the login page
+
+Its link signs the person in with the token after a "#" in the address,
+which the server never receives; they land on /login with no password set.
+And on the free plan "Forgot password" emails reach only the owner. Use the
+Users screen's copy-a-link invite / "New sign-in link" (DECISIONS 0034).
+
 ## Graduation triggers
 
 <!-- Requests the scope guard blocked (RULES.md). Each becomes an agenda item

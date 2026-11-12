@@ -30,3 +30,7 @@ export const setUserActiveSchema = z.object({
   isActive: z.boolean(),
 });
 export type SetUserActiveInput = z.infer<typeof setUserActiveSchema>;
+
+/** A fresh one-time sign-in link for an existing user (set a new password). */
+export const signInLinkSchema = z.object({ userId: z.guid() });
+export type SignInLinkInput = z.infer<typeof signInLinkSchema>;
