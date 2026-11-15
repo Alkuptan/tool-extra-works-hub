@@ -1,6 +1,38 @@
 import { z } from "zod";
 import { SCHEDULE_INDEX_LABELS, STATUS_ORDER } from "./labels";
 
+/** Every column All cases can show (kept in step with columns.ts by a unit test). */
+export const COLUMN_KEYS = [
+  "unit",
+  "stream",
+  "quotation",
+  "paid_on",
+  "amount",
+  "scope",
+  "status",
+  "pm",
+  "contractor",
+  "progress",
+  "max_contractual",
+  "case_ref",
+  "client",
+  "zone",
+  "schedule",
+  "delayed_days",
+  "max_planned",
+  "backlog",
+  "invoice_date",
+] as const;
+
+/** A person's own columns for All cases: at least one, each once. */
+export const saveColumnsSchema = z.object({
+  columns: z
+    .array(z.enum(COLUMN_KEYS))
+    .min(1, "Keep at least one column.")
+    .max(COLUMN_KEYS.length)
+    .refine((keys) => new Set(keys).size === keys.length, "A column can be shown once."),
+});
+
 const caseStatus = z.enum(STATUS_ORDER as [string, ...string[]]);
 
 export const recordPocSchema = z.object({
@@ -78,6 +110,7 @@ const SCHEDULE_INDEXES = Object.keys(SCHEDULE_INDEX_LABELS) as [string, ...strin
 /** Columns of All cases that sort on the server. Default: newest invoice first. */
 export const SORT_KEYS = [
   "invoice_date",
+  "invoice_paid_on",
   "status",
   "schedule_status",
   "delayed_days",
@@ -86,14 +119,22 @@ export const SORT_KEYS = [
 ] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
 
+/** Statuses offered on All cases: the list holds works cases, so no "Fees". */
+export const LIST_STATUSES = [
+  "unassigned",
+  "not_started",
+  "in_progress",
+  "completed",
+  "hold",
+  "cancelled",
+  "void",
+] as const;
+
 /** URL filters of the All cases list. Unknown values are dropped, never trusted. */
 export const caseFiltersSchema = z.object({
   q: z.string().trim().max(100).optional(),
-  system: z.enum(["GS", "RE"]).optional(),
   stream: z.enum(["after_delivery", "before_delivery"]).optional(),
-  category: z.enum(["works", "fees"]).optional(),
-  klass: z.enum(["active", "historic", "backlog"]).optional(),
-  status: caseStatus.optional(),
+  status: z.enum(LIST_STATUSES).optional(),
   pm: z.guid().optional(),
   // invoice date range, inclusive
   from: z.iso.date().optional(),

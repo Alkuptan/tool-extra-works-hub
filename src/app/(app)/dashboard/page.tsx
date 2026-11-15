@@ -134,7 +134,6 @@ export default async function DashboardPage({
   const before = data.period.previous;
   const marginNow = grossMargin(now);
   const marginBefore = grossMargin(before);
-  const successRate = ratio(data.quotes.paid, data.quotes.studied);
   const lastPage = Math.max(1, Math.ceil(table.total / DASHBOARD_PAGE_SIZE));
   const firstRow = table.total === 0 ? 0 : (filters.page - 1) * DASHBOARD_PAGE_SIZE + 1;
   const lastYear = Math.max(data.year, new Date().getFullYear());
@@ -200,11 +199,6 @@ export default async function DashboardPage({
           label="Average quotation value"
           value={data.cases > 0 ? `EGP ${formatEgp(Number(data.invoice_value) / data.cases)}` : "—"}
           hint="invoice value per case"
-        />
-        <Stat
-          label={`Overall success rate, ${span}`}
-          value={formatPercent(successRate, 2)}
-          hint={`${Math.round(Number(data.quotes.paid)).toLocaleString("en-GB")} paid of ${Math.round(Number(data.quotes.studied)).toLocaleString("en-GB")} studied quotes`}
         />
         <Stat
           label={`Newsletters sent, ${span}`}

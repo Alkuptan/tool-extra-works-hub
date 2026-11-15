@@ -36,6 +36,8 @@ Colleagues sign in through links the admin copies from the Users screen
 (invite, or "New sign-in link"); Supabase email reaches only the owner (DECISIONS 0034).
 The dashboard is being brought in line with the management Power BI pages,
 one change at a time (plan 014; awarded = agreements ≥ 10% of the invoice).
+All cases has one standard column set, each person's own columns (a cookie),
+and lists works cases only, historic left out (plan 015).
 
 ## The five commands
 

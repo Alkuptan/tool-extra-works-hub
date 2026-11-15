@@ -31,7 +31,8 @@ screenshots of `EW Dashboard.pbix` (After Delivery, Before Delivery).
   `dashboard()` with two more arguments (status, unit) and the new figures —
   the 7-argument one stays for the running site; `dashboard_cases()` for the
   table. No new table, no permission change: both read through RLS.
-- Screen: two filters, eight more tiles, two cards, the case table.
+- Screen: two filters, seven more tiles, two cards, the case table. The
+  overall success rate tile was removed the same day (owner).
 
 ## Tests
 

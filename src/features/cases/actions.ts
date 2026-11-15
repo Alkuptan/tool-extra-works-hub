@@ -1,11 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { requireRole, requireUser } from "@/lib/supabase/dal";
 import { createClient } from "@/lib/supabase/server";
 import { ValidationError, fromError, toResult, type Result } from "@/lib/errors";
 import { toRuleError } from "@/lib/rule-error";
 import type { Enums } from "@/lib/supabase/database.types";
+import { COLUMNS_COOKIE, STANDARD_COLUMNS } from "./columns";
 import {
   adminUpdateFieldSchema,
   assignCaseSchema,
@@ -13,6 +15,7 @@ import {
   bulkHandoverSchema,
   pmUpdateCaseSchema,
   recordPocSchema,
+  saveColumnsSchema,
 } from "./schema";
 
 // Every write goes through a database function that re-checks who is calling
@@ -167,6 +170,35 @@ export async function bulkHandover(input: unknown): Promise<Result<{ moved: numb
     revalidatePath("/cases");
     revalidatePath("/project-managers");
     return toResult({ moved: Number(data ?? 0) });
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/**
+ * A person's own columns for All cases. A preference, not data: it is kept in
+ * a cookie in their browser, and the standard view clears it.
+ */
+export async function saveCaseColumns(input: unknown): Promise<Result<null>> {
+  try {
+    await requireRole("admin", "member");
+    const parsed = saveColumnsSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const value = parsed.data.columns.join(".");
+    const store = await cookies();
+    if (value === STANDARD_COLUMNS.join(".")) store.delete(COLUMNS_COOKIE);
+    else {
+      store.set(COLUMNS_COOKIE, value, {
+        path: "/",
+        maxAge: 60 * 60 * 24 * 365,
+        sameSite: "lax",
+        httpOnly: true,
+      });
+    }
+    revalidatePath("/cases");
+    return toResult(null);
   } catch (err) {
     return fromError(err);
   }

@@ -440,9 +440,10 @@ Destinations page and no baselines tile — owner):
 - **Two more filters**: status, and a unit search (part of a unit code, any
   letter case). They narrow every tile, chart and the case table.
 - **Tiles**: number of units; average quotation value (invoice value ÷
-  cases); overall success rate (paid ÷ studied quotes) and newsletters sent
-  (updates sent, without baselines) with appreciations and escalations — for
-  the chosen year or month, or all years when none is chosen.
+  cases); newsletters sent (updates sent, without baselines) with
+  appreciations and escalations — for the chosen year or month, or all years
+  when none is chosen. (An overall success rate tile was removed the same
+  day — owner.)
 - **The year's money tiles** (the chosen year, or this year; one month of it
   when a month is chosen): sales with % of target, revenue with % of target,
   gross profit margin, unrecognised revenue — each with the same period a
@@ -710,13 +711,24 @@ Matching rules:
 
 1. **My cases** (PM's first screen): own open cases, last POC, one box to type
    the current cumulative POC, "not updated this week" marker. Phone and laptop.
-2. **All cases** (admin/viewer first screen): searchable, filter by finance
-   system, stream, category, record class, status, PM, zone, **invoice date
-   range** and **schedule index** (for Before Delivery cases this is the
-   Before Delivery status). Columns include invoice date, status,
-   schedule index, delayed days, Max Planned and Max Contractual; click a
-   heading to sort by it. 12,000+ rows, so paginate, filter and sort on the
-   server.
+2. **All cases** (admin/viewer first screen; changed 2026-11-15, plan 015):
+   the working list of **works cases** — fees and the historic invoices are
+   left out here and stay in the data, the case page, the dashboard and the
+   feeds. No finance system, category or record class filter.
+   - **Standard columns, the same under every filter, in this order**: Unit,
+     Stream (After / Before Delivery), Quotation, Invoice paid on, Invoice
+     amount, Scope, Status, PM, Contractor, Progress, Max contractual. The
+     first column opens the case.
+   - **Own view**: each person can show, hide and reorder columns (also
+     Case, Client, Zone, Schedule, Delayed days, Max planned, Backlog,
+     Invoiced) and go back to the standard view. Kept in their browser.
+   - **Buttons on top**: stream (both / After Delivery / Before Delivery) and
+     status (every status and each one, without Fees).
+   - Search; filter by schedule index, PM and invoice date range. The PM
+     filter lists only PMs who hold an open case; the PM column still names
+     whoever holds each case, active or not.
+   - Click a heading to sort (invoice paid on, status, Max contractual, and
+     the optional schedule columns). Paginate, filter and sort on the server.
 3. **Case page**: all fields, a **Schedule** block with the computed fields,
    agreements, assignments history, POC history, change history. Margin and dry cost only for admin.
 4. **Import**: drop file → preview → confirm.

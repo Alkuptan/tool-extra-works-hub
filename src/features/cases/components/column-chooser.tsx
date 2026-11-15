@@ -1,0 +1,123 @@
+"use client";
+
+import { useTransition } from "react";
+import { toast } from "sonner";
+import { ArrowDown, ArrowUp, Columns3 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { saveCaseColumns } from "../actions";
+import { CASE_COLUMNS, STANDARD_COLUMNS, type CaseColumnKey } from "../columns";
+
+/**
+ * Each person's own columns for All cases: tick to show, arrows to reorder,
+ * "Standard view" to go back. Saved in this browser only.
+ */
+export function ColumnChooser({ current }: { current: CaseColumnKey[] }) {
+  const [isPending, startTransition] = useTransition();
+
+  function save(next: CaseColumnKey[]) {
+    startTransition(async () => {
+      const result = await saveCaseColumns({ columns: next });
+      if (!result.ok) toast.error(result.error);
+    });
+  }
+
+  function toggle(key: CaseColumnKey) {
+    if (current.includes(key)) {
+      if (current.length > 1) save(current.filter((k) => k !== key));
+    } else {
+      save([...current, key]);
+    }
+  }
+
+  function move(key: CaseColumnKey, by: -1 | 1) {
+    const from = current.indexOf(key);
+    const to = from + by;
+    if (from < 0 || to < 0 || to >= current.length) return;
+    const next = [...current];
+    [next[from], next[to]] = [next[to], next[from]];
+    save(next);
+  }
+
+  const label = (key: CaseColumnKey) => CASE_COLUMNS.find((c) => c.key === key)?.label ?? key;
+  const hidden = CASE_COLUMNS.map((c) => c.key).filter((k) => !current.includes(k));
+  const isStandard = current.join(".") === STANDARD_COLUMNS.join(".");
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="sm" disabled={isPending}>
+          <Columns3 className="mr-1 h-4 w-4" />
+          Columns{isStandard ? "" : " (my view)"}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="max-h-[70vh] w-72 overflow-y-auto p-2">
+        <DropdownMenuLabel>Shown, in this order</DropdownMenuLabel>
+        {current.map((key, index) => (
+          <div key={key} className="flex items-center gap-2 px-2 py-1 text-sm">
+            <Checkbox
+              id={`col-${key}`}
+              checked
+              disabled={current.length === 1}
+              onCheckedChange={() => toggle(key)}
+            />
+            <label htmlFor={`col-${key}`} className="flex-1">
+              {label(key)}
+            </label>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6"
+              disabled={index === 0}
+              aria-label={`Move ${label(key)} earlier`}
+              onClick={() => move(key, -1)}
+            >
+              <ArrowUp className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6"
+              disabled={index === current.length - 1}
+              aria-label={`Move ${label(key)} later`}
+              onClick={() => move(key, 1)}
+            >
+              <ArrowDown className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        ))}
+        {hidden.length > 0 ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>Not shown</DropdownMenuLabel>
+            {hidden.map((key) => (
+              <div key={key} className="flex items-center gap-2 px-2 py-1 text-sm">
+                <Checkbox id={`col-${key}`} checked={false} onCheckedChange={() => toggle(key)} />
+                <label htmlFor={`col-${key}`} className="flex-1">
+                  {label(key)}
+                </label>
+              </div>
+            ))}
+          </>
+        ) : null}
+        <DropdownMenuSeparator />
+        <Button
+          variant="ghost"
+          size="sm"
+          className="w-full justify-start"
+          disabled={isStandard}
+          onClick={() => save(STANDARD_COLUMNS)}
+        >
+          Standard view
+        </Button>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

@@ -369,3 +369,16 @@ nothing was due at go-live (every case at 100% was already Completed).
   quote link), viewer (no finance tiles), PM (sent to My cases). Success rate
   40.14% and margin 51% equal the Power BI page.
 - Not live yet: goes out with the next deploy (migration 0024 applies itself).
+
+## 2026-11-15 — All cases: standard view, own columns, buttons (plan 015)
+
+- One column set under every filter (Unit, Stream, Quotation, Invoice paid
+  on, Invoice amount, Scope, Status, PM, Contractor, Progress, Max
+  contractual); each person can change their own columns; stream and status
+  as buttons; works cases only, no finance system / category / record class
+  filter; the PM filter lists PMs with open cases. The dashboard's success
+  rate tile is removed.
+- Checked: 457 unit tests; browser as admin (same columns under each filter,
+  buttons, PM filter 90 cases all naming the PM, own view kept and reset),
+  viewer, PM sent to My cases. No database change.
+- Not live yet: goes out with the next deploy.

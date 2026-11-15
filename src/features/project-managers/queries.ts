@@ -41,6 +41,22 @@ export async function listAllPmOptions(): Promise<
   return data;
 }
 
+/**
+ * PMs who hold at least one open case, for the All cases filter. A PM named
+ * in `keep` (the one already chosen) stays even with none.
+ */
+export async function listPmsWithOpenCases(keep?: string): Promise<{ id: string; name: string }[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("pm_overview")
+    .select("id, name, open_cases")
+    .order("name", { ascending: true });
+  if (error) throw error;
+  return (data ?? [])
+    .filter((pm) => (pm.open_cases ?? 0) > 0 || (keep !== undefined && pm.id === keep))
+    .map((pm) => ({ id: pm.id as string, name: pm.name as string }));
+}
+
 /** Logins with the project-manager role, to link to a PM record. */
 export async function listPmLogins(): Promise<
   Pick<Tables<"profiles">, "id" | "full_name" | "email">[]
