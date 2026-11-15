@@ -61,6 +61,8 @@ Employees only. Three roles.
 | Enter a POC lower than the last one                                         | yes, with a reason |           no           |                no                |
 | Edit status, notes, hold reason (not into/out of Hold)                      |        all         |       own cases        |                no                |
 | Change an imported figure (invoice value and similar)                       | yes, note required |           no           |                no                |
+| Add a case by hand (not from an iGouna report)                              | yes, note required |           no           |                no                |
+| Change a case's durations (contractual and planned)                         | yes, note required |           no           |                no                |
 | Change a unit's dates by hand                                               | yes, note required |           no           |                no                |
 | Manage users, the PM list and lookup lists                                  |        yes         |           no           |                no                |
 | See schedule fields (planned dates, targets, delays)                        |        all         |       own cases        |               all                |
@@ -106,6 +108,19 @@ viewer role is built and tested now and may stay unused.
 ### 1. Case
 
 One paid extra-works invoice.
+
+**Added by hand** (2026-11-15, plan 016): an admin can add a case that is not
+in an iGouna report — finance system, unit, works (with its stream) or fees,
+amount before VAT and a note are required; quotation, scope, zone, client,
+dates and both durations are optional. With no invoice number the case gets a
+placeholder (from 900,000,001, marked "Placeholder number"); it is marked "Not
+in iGouna report". If an import later brings the same invoice number, it fills
+the imported figures as for any case. An invoice number already in the
+register is refused.
+
+**Durations**: iGouna gives none. The admin sets the contractual duration (the
+period agreed with the client) and the planned duration on the case page, each
+with a note.
 
 Imported from iGouna (never typed, except by an admin with a note):
 
@@ -412,6 +427,10 @@ a type, a date, the PM, and an optional note:
   Never edited; an admin may remove a wrong entry (it stays in the change
   history).
 - The history from the Planning Dashboard workbook is loaded once.
+- **Newsletters** (2026-11-15, plan 016): marking a unit's newsletter sent on
+  the Newsletters screen records one "Update sent" for that unit by itself, on
+  the day it was sent, filed on a works case of the unit (the sender's own
+  first, then an open one, then the newest). Un-marking it removes that entry.
 
 ### 14. Management dashboard (roadmap item 6)
 
@@ -729,8 +748,20 @@ Matching rules:
      whoever holds each case, active or not.
    - Click a heading to sort (invoice paid on, status, Max contractual, and
      the optional schedule columns). Paginate, filter and sort on the server.
-3. **Case page**: all fields, a **Schedule** block with the computed fields,
-   agreements, assignments history, POC history, change history. Margin and dry cost only for admin.
+3. **Case page** (rearranged 2026-11-15, plan 016):
+   - **At a glance**, on top: the same figures as the All cases columns, as
+     cards, plus the durations. An admin clicks a card to change it (one
+     field, note required); calculated ones are read only.
+   - **Record progress** straight under the cards (PM on own case, admin).
+   - Then four tabs: **Details** (case, money, schedule, Before Delivery
+     status and finance as boxes an admin can click to change; status and
+     notes; assign; requests and holds; agreements), **Client emails**,
+     **Updates and newsletter**, **History** (progress history, assignments,
+     and for an admin every change made by hand).
+   - Margin and dry cost only for admin.
+   - **Status colour** (also on All cases): Completed green; Hold, Cancelled
+     and VOID black; a running case takes its schedule's colour and names it
+     — Ahead blue, On schedule cyan, Behind orange, Delayed red.
 4. **Import**: drop file → preview → confirm.
 5. **Import history**: batches with counts and rejected rows.
 6. **Assignment queue**: Unassigned cases; assign one or many; bulk handover.

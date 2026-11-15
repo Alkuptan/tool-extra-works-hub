@@ -41,6 +41,11 @@ export function canAssign(user: Actor): boolean {
   return isAdmin(user);
 }
 
+/** Adding a case by hand, like changing any of its fields, is for admins. */
+export function canCreateCase(user: Actor): boolean {
+  return isAdmin(user);
+}
+
 export function canImport(user: Actor): boolean {
   return isAdmin(user);
 }

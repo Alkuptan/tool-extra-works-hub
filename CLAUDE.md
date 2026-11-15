@@ -38,6 +38,8 @@ The dashboard is being brought in line with the management Power BI pages,
 one change at a time (plan 014; awarded = agreements ≥ 10% of the invoice).
 All cases has one standard column set, each person's own columns (a cookie),
 and lists works cases only, historic left out (plan 015).
+The case page is glance cards + tabs; admins add cases by hand and click a
+box to change it; a newsletter marked sent logs an update (plan 016).
 
 ## The five commands
 

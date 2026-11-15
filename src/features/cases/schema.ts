@@ -67,6 +67,9 @@ export const ADMIN_FIELDS = {
   actual_start: { label: "Actual start", kind: "date" },
   actual_finish: { label: "Actual finish", kind: "date" },
   contractual_duration_days: { label: "Contractual duration (days)", kind: "number" },
+  duration_days: { label: "Planned duration (days)", kind: "number" },
+  quotation_id: { label: "Quotation number", kind: "number" },
+  invoice_date: { label: "Invoice date", kind: "date" },
   amount_before_vat_egp: { label: "Amount before VAT (EGP)", kind: "number" },
   total_incl_vat_egp: { label: "Total incl. VAT (EGP)", kind: "number" },
   agreement_subtotal_egp: { label: "Agreement value before tax (EGP)", kind: "number" },
@@ -85,6 +88,44 @@ export const adminUpdateFieldSchema = z.object({
   value: z.string().trim().max(2000),
   note: z.string().trim().min(3, "A note is required for this change.").max(1000),
 });
+
+const optionalText = (max: number) => z.string().trim().max(max).optional();
+const optionalDate = z.union([z.iso.date(), z.literal("")]).optional();
+const optionalDays = z
+  .union([z.coerce.number().int().min(1, "Days must be above zero.").max(5000), z.literal("")])
+  .optional();
+
+/** A case an admin adds by hand (0025 admin_create_case). */
+export const createCaseSchema = z
+  .object({
+    financeSystem: z.enum(["GS", "RE"], { message: "Choose the finance system." }),
+    // blank = not invoiced in iGouna yet: the case gets a placeholder number
+    invoiceId: z.union([z.coerce.number().int().min(1).max(899_999_999), z.literal("")]).optional(),
+    quotationId: z.union([z.coerce.number().int().min(1), z.literal("")]).optional(),
+    unitCode: z.string().trim().min(1, "A case needs a unit.").max(60),
+    category: z.enum(["works", "fees"]),
+    feeType: z.string().trim().max(40).optional(),
+    stream: z.union([z.enum(["after_delivery", "before_delivery"]), z.literal("")]).optional(),
+    scopeOfWork: optionalText(200),
+    zone: optionalText(120),
+    clientName: optionalText(200),
+    clientEmail: z.union([z.email("That is not an email address."), z.literal("")]).optional(),
+    invoiceDate: optionalDate,
+    invoicePaidOn: optionalDate,
+    amountBeforeVat: z.coerce
+      .number({ message: "Enter the invoice amount before VAT." })
+      .min(0, "The amount cannot be negative."),
+    totalInclVat: z.union([z.coerce.number().min(0), z.literal("")]).optional(),
+    contractualDurationDays: optionalDays,
+    durationDays: optionalDays,
+    notes: optionalText(5000),
+    note: z.string().trim().min(3, "Say why this case is added by hand.").max(1000),
+  })
+  .refine((v) => v.category === "fees" || Boolean(v.stream), {
+    message: "Choose After Delivery or Before Delivery.",
+    path: ["stream"],
+  });
+export type CreateCaseInput = z.infer<typeof createCaseSchema>;
 
 export const assignCaseSchema = z.object({
   caseId: z.guid(),

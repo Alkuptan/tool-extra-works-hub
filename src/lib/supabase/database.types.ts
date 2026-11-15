@@ -503,6 +503,7 @@ export type Database = {
           case_id: string | null;
           created_at: string;
           created_by: string | null;
+          edition_unit_id: string | null;
           id: string;
           kind: string;
           logged_on: string;
@@ -516,6 +517,7 @@ export type Database = {
           case_id?: string | null;
           created_at?: string;
           created_by?: string | null;
+          edition_unit_id?: string | null;
           id?: string;
           kind: string;
           logged_on: string;
@@ -529,6 +531,7 @@ export type Database = {
           case_id?: string | null;
           created_at?: string;
           created_by?: string | null;
+          edition_unit_id?: string | null;
           id?: string;
           kind?: string;
           logged_on?: string;
@@ -586,6 +589,13 @@ export type Database = {
             columns: ["created_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_log_edition_unit_id_fkey";
+            columns: ["edition_unit_id"];
+            isOneToOne: false;
+            referencedRelation: "edition_units";
             referencedColumns: ["id"];
           },
           {
@@ -3644,6 +3654,7 @@ export type Database = {
         };
         Returns: string;
       };
+      admin_create_case: { Args: { p: Json; p_note: string }; Returns: string };
       admin_feed_csv_raw: { Args: { p_table: string }; Returns: unknown };
       admin_update_case_field: {
         Args: {

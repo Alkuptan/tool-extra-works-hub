@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { CASE_COLUMNS, STANDARD_COLUMNS, parseColumns } from "@/features/cases/columns";
+import { statusTone } from "@/features/cases/labels";
 import {
+  ADMIN_FIELDS,
   COLUMN_KEYS,
   adminUpdateFieldSchema,
+  createCaseSchema,
   bulkHandoverSchema,
   caseFiltersSchema,
   recordPocSchema,
@@ -177,5 +180,58 @@ describe("All cases filters", () => {
   });
   it("sort by the invoice paid date", () => {
     expect(caseFiltersSchema.safeParse({ sort: "invoice_paid_on" }).success).toBe(true);
+  });
+});
+
+describe("a case added by hand", () => {
+  const ok = {
+    financeSystem: "GS",
+    invoiceId: "",
+    unitCode: "CY-1",
+    category: "works",
+    stream: "after_delivery",
+    amountBeforeVat: "250000",
+    contractualDurationDays: "90",
+    durationDays: "",
+    note: "Paid outside iGouna",
+  };
+  it("needs a unit, an amount, a stream for works, and a note", () => {
+    expect(createCaseSchema.safeParse(ok).success).toBe(true);
+    expect(createCaseSchema.safeParse({ ...ok, unitCode: " " }).success).toBe(false);
+    expect(createCaseSchema.safeParse({ ...ok, amountBeforeVat: "abc" }).success).toBe(false);
+    expect(createCaseSchema.safeParse({ ...ok, stream: "" }).success).toBe(false);
+    expect(createCaseSchema.safeParse({ ...ok, note: "" }).success).toBe(false);
+  });
+  it("lets fees go without a stream, and refuses zero days or a bad email", () => {
+    expect(createCaseSchema.safeParse({ ...ok, category: "fees", stream: "" }).success).toBe(true);
+    expect(createCaseSchema.safeParse({ ...ok, contractualDurationDays: "0" }).success).toBe(false);
+    expect(createCaseSchema.safeParse({ ...ok, clientEmail: "not-an-email" }).success).toBe(false);
+  });
+  it("keeps typed invoice numbers below the placeholder range", () => {
+    expect(createCaseSchema.safeParse({ ...ok, invoiceId: "12345" }).success).toBe(true);
+    expect(createCaseSchema.safeParse({ ...ok, invoiceId: "900000001" }).success).toBe(false);
+  });
+});
+
+describe("status colours", () => {
+  it("a finished or stopped case takes its own colour", () => {
+    expect(statusTone("completed", "behind").tone).toContain("bg-green-600");
+    expect(statusTone("hold", null).tone).toContain("bg-black");
+    expect(statusTone("cancelled", null).tone).toContain("bg-black");
+  });
+  it("a running case takes its schedule's colour and names it", () => {
+    expect(statusTone("in_progress", "ahead")).toEqual({
+      tone: expect.stringContaining("bg-blue-600 text-white"),
+      label: "In progress · Ahead",
+    });
+    expect(statusTone("in_progress", "on_schedule").tone).toContain("bg-cyan-400");
+    expect(statusTone("in_progress", "behind").tone).toContain("bg-orange-500");
+    expect(statusTone("not_started", "delayed").tone).toContain("bg-red-600");
+    expect(statusTone("in_progress", null)).toEqual({ tone: null, label: "In progress" });
+  });
+  it("admins can change both durations", () => {
+    expect(Object.keys(ADMIN_FIELDS)).toEqual(
+      expect.arrayContaining(["contractual_duration_days", "duration_days"]),
+    );
   });
 });

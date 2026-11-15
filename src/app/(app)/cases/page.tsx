@@ -22,9 +22,10 @@ import {
 } from "@/features/cases/columns";
 import { CaseFilters } from "@/features/cases/components/case-filters";
 import { ColumnChooser } from "@/features/cases/components/column-chooser";
+import { canCreateCase } from "@/features/cases/permissions";
 import { SortHead } from "@/features/cases/components/sort-head";
-import { StatusBadge } from "@/features/cases/components/status-badge";
-import { SCHEDULE_INDEX_LABELS, STATUS_LABELS, STREAM_LABELS } from "@/features/cases/labels";
+import { ScheduleBadge, StatusBadge } from "@/features/cases/components/status-badge";
+import { STATUS_LABELS, STREAM_LABELS } from "@/features/cases/labels";
 import { listCases, type CaseListRow } from "@/features/cases/queries";
 import { LIST_STATUSES, PAGE_SIZE, caseFiltersSchema, type SortKey } from "@/features/cases/schema";
 import { listPmsWithOpenCases } from "@/features/project-managers/queries";
@@ -53,7 +54,7 @@ function cell(key: CaseColumnKey, c: CaseListRow): { text: React.ReactNode; titl
       return {
         text: (
           <>
-            <StatusBadge status={c.status} />
+            <StatusBadge status={c.status} schedule={c.schedule_status} />
             {c.value_changed_flag ? (
               <div className="truncate text-xs text-destructive" title="value changed in import">
                 value changed in import
@@ -77,11 +78,7 @@ function cell(key: CaseColumnKey, c: CaseListRow): { text: React.ReactNode; titl
     case "zone":
       return { text: c.zone ?? c.sector ?? "—", title: c.zone ?? c.sector ?? "" };
     case "schedule":
-      return {
-        text: c.schedule_status
-          ? (SCHEDULE_INDEX_LABELS[c.schedule_status] ?? c.schedule_status)
-          : "—",
-      };
+      return { text: <ScheduleBadge schedule={c.schedule_status} /> };
     case "delayed_days":
       return { text: c.delayed_days === null ? "—" : Math.round(c.delayed_days) };
     case "max_planned":
@@ -115,7 +112,7 @@ function first(value: string | string[] | undefined): string | undefined {
 
 export default async function CasesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   // PMs have their own list; the register is for admins and viewers.
-  await requireRolePage("admin", "member");
+  const user = await requireRolePage("admin", "member");
   const raw = await searchParams;
 
   // Each filter is validated on its own, so one bad value never drops the rest.
@@ -185,6 +182,11 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
       >
         <Badge variant="secondary">{total.toLocaleString("en-GB")} cases</Badge>
         <ColumnChooser current={columnKeys} />
+        {canCreateCase(user) ? (
+          <Button asChild size="sm">
+            <Link href="/cases/new">Add a case</Link>
+          </Button>
+        ) : null}
       </PageHeader>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Stream">
         <Choice href={href({ stream: undefined })} on={!filters.stream}>

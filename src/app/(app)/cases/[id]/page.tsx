@@ -4,6 +4,7 @@ import { requireSessionPage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import {
   Table,
   TableBody,
@@ -13,11 +14,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatDate, formatDateTime, formatEgp, formatPercent } from "@/lib/format";
-import { AdminFieldForm } from "@/features/cases/components/admin-field-form";
 import { AssignForm } from "@/features/cases/components/assign-form";
 import { CaseEditForm } from "@/features/cases/components/case-edit-form";
 import { PocInput } from "@/features/cases/components/poc-input";
-import { StatusBadge } from "@/features/cases/components/status-badge";
+import { EditableField } from "@/features/cases/components/editable-field";
+import { ScheduleBadge, StatusBadge } from "@/features/cases/components/status-badge";
 import {
   ASSIGNMENT_TYPE_LABELS,
   CATEGORY_LABELS,
@@ -25,7 +26,6 @@ import {
   FINANCE_SYSTEM_LABELS,
   RECORD_CLASS_LABELS,
   BD_GROUP_LABELS,
-  SCHEDULE_INDEX_LABELS,
   STREAM_LABELS,
   isPmLocked,
 } from "@/features/cases/labels";
@@ -46,7 +46,7 @@ import {
   listChanges,
   listPocHistory,
 } from "@/features/cases/queries";
-import { ADMIN_FIELDS, type AdminField } from "@/features/cases/schema";
+import type { AdminField } from "@/features/cases/schema";
 import { listActivePmOptions } from "@/features/project-managers/queries";
 import { CaseRequestsCard } from "@/features/requests/components/case-requests-card";
 import { getHoldTotals, listCaseHolds, listCaseRequests } from "@/features/requests/queries";
@@ -64,19 +64,49 @@ import {
   listHandoverCompanions,
 } from "@/features/client-emails/queries";
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+const TABS = [
+  { key: "details", label: "Details" },
+  { key: "emails", label: "Client emails" },
+  { key: "updates", label: "Updates and newsletter" },
+  { key: "history", label: "History" },
+] as const;
+type TabKey = (typeof TABS)[number]["key"];
+
+/** A group of boxes under a small heading, inside one card. */
+function Section({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-sm">{children}</dd>
-    </div>
+    <section className="flex flex-col gap-2">
+      <h3 className="text-sm font-medium">
+        {title}
+        {hint ? (
+          <span className="ml-2 text-xs font-normal text-muted-foreground">{hint}</span>
+        ) : null}
+      </h3>
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-6">{children}</div>
+    </section>
   );
 }
 
-export default async function CasePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function CasePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const user = await requireSessionPage();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  const rawTab = (await searchParams).tab;
+  const tabParam = Array.isArray(rawTab) ? rawTab[0] : rawTab;
 
   // RLS answers "not found" for a case this person may not see — the same
   // answer as a case that does not exist.
@@ -84,50 +114,51 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   if (!c || !c.id || !c.status) notFound();
 
   const admin = isAdmin(user);
-  const [
-    holds,
-    agreements,
-    assignments,
-    pocHistory,
-    margin,
-    changes,
-    pms,
-    requests,
-    holdRecords,
-    holdTotals,
-  ] = await Promise.all([
+  const isWorks = c.category === "works";
+  // Fees have no client emails; a case without a unit has no log.
+  const tabs = TABS.filter(
+    (t) => (t.key !== "emails" || isWorks) && (t.key !== "updates" || Boolean(c.unit_code)),
+  );
+  const tab: TabKey = tabs.find((t) => t.key === tabParam)?.key ?? "details";
+
+  // Each tab reads only what it shows.
+  const none = Promise.resolve([]);
+  const [holds, assignments, margin, pms] = await Promise.all([
     holdsCase(id),
-    listAgreements(id),
     listAssignments(id),
-    listPocHistory(id),
     canSeeMargin(user) ? getCaseMargin(id) : Promise.resolve(null),
-    admin ? listChanges(id) : Promise.resolve([]),
-    canAssign(user) ? listActivePmOptions() : Promise.resolve([]),
-    listCaseRequests(id),
-    listCaseHolds(id),
-    getHoldTotals(id),
+    tab === "details" && canAssign(user) ? listActivePmOptions() : none,
+  ]);
+  const [agreements, requests, holdRecords, holdTotals] = await Promise.all([
+    tab === "details" ? listAgreements(id) : none,
+    tab === "details" && isWorks ? listCaseRequests(id) : none,
+    tab === "details" && isWorks ? listCaseHolds(id) : none,
+    tab === "details" && isWorks ? getHoldTotals(id) : Promise.resolve(null),
+  ]);
+  const [pocHistory, changes] = await Promise.all([
+    tab === "history" && isWorks ? listPocHistory(id) : none,
+    tab === "history" && admin ? listChanges(id) : none,
   ]);
 
   // Finance figures: admins, and viewers when switched on; never PMs (RLS too).
   const finance =
-    user.role !== "project_manager" && (await canSeeFinance())
+    tab === "details" && user.role !== "project_manager" && (await canSeeFinance())
       ? await getCaseFinance(c.finance_system ?? "", c.invoice_id, c.quotation_id)
       : undefined;
 
-  const unitLog = c.unit_code ? await listUnitLog(c.unit_code) : [];
+  const unitLog = tab === "updates" && c.unit_code ? await listUnitLog(c.unit_code) : [];
   const cairoToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(
     new Date(),
   );
 
-  const isWorks = c.category === "works";
-
   // Client emails (0015): what is due or sent on this case, and what to build them from.
+  const onEmails = tab === "emails" && isWorks;
   const [emailStatus, templates, keyPointsByScope, surveyLink, sentEmails] = await Promise.all([
-    isWorks ? listEmailStatus({ caseId: id }) : Promise.resolve([]),
-    isWorks ? getTemplates() : Promise.resolve({} as Awaited<ReturnType<typeof getTemplates>>),
-    isWorks ? getKeyPoints() : Promise.resolve({} as Record<string, string[]>),
-    isWorks ? getSurveyLink() : Promise.resolve(""),
-    isWorks ? listCaseEmails(id) : Promise.resolve([]),
+    onEmails ? listEmailStatus({ caseId: id }) : Promise.resolve([]),
+    onEmails ? getTemplates() : Promise.resolve({} as Awaited<ReturnType<typeof getTemplates>>),
+    onEmails ? getKeyPoints() : Promise.resolve({} as Record<string, string[]>),
+    onEmails ? getSurveyLink() : Promise.resolve(""),
+    onEmails ? listCaseEmails(id) : Promise.resolve([]),
   ]);
   const welcomeRow = emailStatus.find((e) => e.kind === "welcome");
   const handoverRow = emailStatus.find((e) => e.kind === "handover");
@@ -141,19 +172,22 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   const mayEdit = canEditCase(user, holds);
   const handedOverFrom = assignments.filter((a) => a.assignment_type === "previous");
 
-  const adminValues: Partial<Record<AdminField, string | null>> = {};
-  for (const key of Object.keys(ADMIN_FIELDS) as AdminField[]) {
-    const value = key === "dry_cost_egp" ? margin?.dry_cost_egp : c[key as keyof typeof c];
-    adminValues[key] = value === null || value === undefined ? null : String(value);
-  }
+  /** A box an admin can click to change its field; the stored value starts the dialog. */
+  const stored = (field: AdminField): string | null => {
+    const value = field === "dry_cost_egp" ? margin?.dry_cost_egp : c[field as keyof typeof c];
+    return value === null || value === undefined ? null : String(value);
+  };
+  const edit = (field: AdminField) => ({ caseId: id, field, value: stored(field), canEdit: admin });
+  const read = { caseId: id };
+  const days = (value: number | null) => (value ? `${value} days` : "—");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
         title={c.case_ref ?? "Case"}
         description={`${FINANCE_SYSTEM_LABELS[c.finance_system ?? ""] ?? ""} · invoice ${c.invoice_id} · quotation ${c.quotation_id ?? "—"}`}
       >
-        <StatusBadge status={c.status} />
+        <StatusBadge status={c.status} schedule={c.schedule_status} />
         {c.record_class && c.record_class !== "active" ? (
           <Badge variant="outline">{RECORD_CLASS_LABELS[c.record_class]}</Badge>
         ) : null}
@@ -163,228 +197,453 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
         {!c.in_igouna_report ? <Badge variant="outline">Not in iGouna report</Badge> : null}
       </PageHeader>
 
-      {handedOverFrom.length > 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Handed over from{" "}
-          {handedOverFrom.map((a) => a.project_manager?.name ?? "unknown").join(", ")}.
-        </p>
-      ) : null}
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Case</CardTitle>
-            <CardDescription>
-              {c.overridden_fields && c.overridden_fields.length > 0
-                ? `Changed by an admin: ${c.overridden_fields.join(", ")}. Imports no longer replace these.`
-                : "Imported from iGouna."}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <dl className="grid grid-cols-2 gap-4">
-              <Field label="Unit">{c.unit_code ?? "—"}</Field>
-              <Field label="Sector / zone">{c.zone ?? c.sector ?? "—"}</Field>
-              <Field label="Client">{c.client_name ?? "—"}</Field>
-              <Field label="Client email">{c.client_email ?? "—"}</Field>
-              <Field label="Stream">{c.stream ? STREAM_LABELS[c.stream] : "Not set"}</Field>
-              <Field label="Category">
-                {c.category ? CATEGORY_LABELS[c.category] : "—"}
-                {c.fee_type ? ` · ${FEE_TYPE_LABELS[c.fee_type]}` : ""}
-              </Field>
-              <Field label="Scope of work">{c.scope_of_work ?? "—"}</Field>
-              <Field label="Project manager">{c.pm_names ?? "Unassigned"}</Field>
-              <div className="col-span-2">
-                <Field label="Service (iGouna)">{c.service ?? "—"}</Field>
-              </div>
-              <Field label="Invoice date">{formatDate(c.invoice_date)}</Field>
-              <Field label="Invoice paid on">{formatDate(c.invoice_paid_on)}</Field>
-              <Field label="Actual start">{formatDate(c.actual_start)}</Field>
-              <Field label="Actual finish">{formatDate(c.actual_finish)}</Field>
-              <Field label="Contractual duration">
-                {c.contractual_duration_days ? `${c.contractual_duration_days} days` : "—"}
-              </Field>
-              <Field label="Status in the old sheet">{c.sheet_status ?? "—"}</Field>
-            </dl>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Money</CardTitle>
-            <CardDescription>EGP. Sales and progress are measured before VAT.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <dl className="grid grid-cols-2 gap-4">
-              <Field label="Amount before VAT">
-                <span className="font-medium tabular-nums">
-                  {formatEgp(c.amount_before_vat_egp)}
-                </span>
-                {c.value_changed_flag ? (
-                  <span className="ml-2 text-xs text-destructive">changed in the last import</span>
-                ) : null}
-              </Field>
-              <Field label="Total incl. VAT">
-                <span className="tabular-nums">{formatEgp(c.total_incl_vat_egp)}</span>
-              </Field>
-              <Field label="Agreements (incl. tax)">
-                <span className="tabular-nums">{formatEgp(c.agreement_value_egp)}</span>
-              </Field>
-              <Field label="Contractor">
-                {c.contractor ?? "Pending agreement"}
-                {c.contractor_serials ? (
-                  <span className="text-xs text-muted-foreground"> · {c.contractor_serials}</span>
-                ) : null}
-              </Field>
-              {isWorks ? (
-                <>
-                  <Field label="Progress">
-                    <span className="font-medium tabular-nums">
-                      {formatPercent(c.poc_current, 1)}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {" "}
-                      (previous {formatPercent(c.poc_previous, 1)})
-                    </span>
-                  </Field>
-                  <Field label="Backlog">
-                    <span className="tabular-nums">{formatEgp(c.backlog_egp)}</span>
-                  </Field>
-                </>
-              ) : null}
-              {canSeeMargin(user) ? (
-                <>
-                  <Field label="Dry cost (admin only)">
-                    <span className="tabular-nums">{formatEgp(margin?.dry_cost_egp)}</span>
-                    {margin?.dry_cost_source ? (
-                      <span className="text-xs text-muted-foreground">
-                        {" "}
-                        · {margin.dry_cost_source.replace("_", " ")}
-                      </span>
-                    ) : null}
-                  </Field>
-                  <Field label="Margin / target (admin only)">
-                    <span className="tabular-nums">
-                      {formatPercent(margin?.margin, 1)} / {formatPercent(margin?.target_margin, 1)}
-                    </span>
-                  </Field>
-                </>
-              ) : null}
-            </dl>
-          </CardContent>
-        </Card>
+      {/* At a glance: the same figures as the columns of All cases, in the same order. */}
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-6">
+        <EditableField big label="Unit" {...edit("unit_code")}>
+          {c.unit_code ?? "—"}
+        </EditableField>
+        <EditableField big label="Stream" {...edit("stream")}>
+          {c.stream ? STREAM_LABELS[c.stream] : "Not set"}
+        </EditableField>
+        <EditableField big label="Quotation" {...edit("quotation_id")}>
+          {c.quotation_id ?? "—"}
+        </EditableField>
+        <EditableField big label="Invoice paid on" {...edit("invoice_paid_on")}>
+          {formatDate(c.invoice_paid_on)}
+        </EditableField>
+        <EditableField big label="Invoice amount" {...edit("amount_before_vat_egp")}>
+          <span className="tabular-nums">{formatEgp(c.amount_before_vat_egp)}</span>
+          {c.value_changed_flag ? (
+            <span className="block text-xs font-normal text-destructive">
+              changed in the last import
+            </span>
+          ) : null}
+        </EditableField>
+        <EditableField big label="Scope" {...edit("scope_of_work")}>
+          {c.scope_of_work ?? c.service ?? "—"}
+        </EditableField>
+        <EditableField big label="Status" {...edit("status")}>
+          <StatusBadge status={c.status} schedule={c.schedule_status} />
+        </EditableField>
+        <EditableField big label="PM" {...read}>
+          {c.pm_names ?? "Unassigned"}
+          {handedOverFrom.length > 0 ? (
+            <span className="block text-xs font-normal text-muted-foreground">
+              from {handedOverFrom.map((a) => a.project_manager?.name ?? "unknown").join(", ")}
+            </span>
+          ) : null}
+        </EditableField>
+        <EditableField big label="Contractor" {...read}>
+          {c.contractor ?? "Pending agreement"}
+        </EditableField>
+        <EditableField big label="Progress" {...read}>
+          {isWorks ? (
+            <>
+              <span className="tabular-nums">{formatPercent(c.poc_current, 1)}</span>
+              <span className="block text-xs font-normal text-muted-foreground">
+                previous {formatPercent(c.poc_previous, 1)}
+              </span>
+            </>
+          ) : (
+            "—"
+          )}
+        </EditableField>
+        <EditableField big label="Max contractual" {...read}>
+          {formatDate(c.max_contractual)}
+        </EditableField>
+        <EditableField
+          big
+          label="Durations (contractual / planned)"
+          {...edit("contractual_duration_days")}
+        >
+          {days(c.contractual_duration_days)} / {days(c.duration_days)}
+        </EditableField>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Schedule</CardTitle>
-          <CardDescription>
-            Worked out from today&apos;s date with the AD sheet&apos;s rules. Dates marked
-            &ldquo;set by hand&rdquo; replace the calculated one.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            <Field label="Contractual schedule">
-              {c.contractual_index
-                ? (SCHEDULE_INDEX_LABELS[c.contractual_index] ?? c.contractual_index)
-                : "—"}
-            </Field>
-            <Field label="Project schedule">
-              {c.project_index ? (SCHEDULE_INDEX_LABELS[c.project_index] ?? c.project_index) : "—"}
-            </Field>
-            <Field label="Delayed days">
-              {c.delayed_days === null ? "—" : Math.round(c.delayed_days)}
-            </Field>
-            <Field label="Duration (days)">{c.schedule_duration_days ?? "—"}</Field>
-            <Field label="Planned start">
-              {formatDate(c.planned_start)}
-              {c.planned_start_set ? (
-                <span className="ml-2 text-xs text-muted-foreground">set by hand</span>
-              ) : null}
-            </Field>
-            <Field label="Planned finish">
-              {formatDate(c.planned_finish)}
-              {c.planned_finish_set ? (
-                <span className="ml-2 text-xs text-muted-foreground">set by hand</span>
-              ) : null}
-            </Field>
-            <Field label="Contract finish">{formatDate(c.contract_finish)}</Field>
-            <Field label="Revised finish">{formatDate(c.revised_finish)}</Field>
-            <Field label="Max planned">{formatDate(c.max_planned)}</Field>
-            <Field label="Max contractual">{formatDate(c.max_contractual)}</Field>
-            <Field label="Target as of today">{formatPercent(c.target_today)}</Field>
-            <Field label="PM target as of today">{formatPercent(c.pm_target_today)}</Field>
-            <Field label="Open agreement (working days)">{c.open_agreement_days ?? "—"}</Field>
-            <Field label="Project weight">{c.project_weight ?? "—"}</Field>
-            <Field label="Updates and photos by">{c.updates_by ?? "—"}</Field>
-          </dl>
-        </CardContent>
-      </Card>
-
-      {isWorks && c.stream === "before_delivery" ? (
+      {mayRecord ? (
         <Card>
           <CardHeader>
-            <CardTitle>Before Delivery status</CardTitle>
+            <CardTitle>Record progress</CardTitle>
             <CardDescription>
-              Where the work should be today on the way to 30 days before the unit&apos;s
-              contractual delivery. Straight line; weight curves come later.
+              Type the current total progress. The increment since the last figure is worked out for
+              you.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
-              <Field label="Status">
-                {c.bd_status ? (SCHEDULE_INDEX_LABELS[c.bd_status] ?? c.bd_status) : "—"}
-              </Field>
-              <Field label="Target today">{formatPercent(c.bd_target_today)}</Field>
-              <Field label="Progress">{formatPercent(c.poc_current ?? 0)}</Field>
-              <Field label="Group">
-                {c.bd_group ? BD_GROUP_LABELS[c.bd_group] : "—"}
-                {c.bd_product_group ? (
-                  <span className="ml-2 text-xs text-muted-foreground">set by hand</span>
-                ) : null}
-              </Field>
-              <Field label="Window starts">{formatDate(c.bd_window_start)}</Field>
-              <Field label="Window ends">{formatDate(c.bd_window_end)}</Field>
-            </dl>
-            {c.bd_window_start === null ? (
-              <p className="mt-4 text-sm text-muted-foreground">
-                No window: the unit has no contractual delivery date.
-              </p>
-            ) : null}
+            <PocInput caseId={c.id} current={c.poc_current} canLower={canLowerPoc(user)} />
           </CardContent>
         </Card>
       ) : null}
 
-      {finance !== undefined ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Finance</CardTitle>
-            <CardDescription>
-              {finance
-                ? `Finance's file as of ${formatDate(finance.as_of)}, ${
-                    c.finance_system === "GS"
-                      ? "by invoice"
-                      : `by quotation${finance.case_count && finance.case_count > 1 ? ` (${finance.case_count} invoices on it)` : ""}`
-                  }. VAT included.`
-                : "Not in the latest finance file: nothing deferred at finance."}
-            </CardDescription>
-          </CardHeader>
-          {finance ? (
-            <CardContent>
-              <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
-                <Field label="Finance deferred">{formatEgp(finance.finance_deferred)}</Field>
-                <Field label="PM deferred">{formatEgp(finance.pm_deferred)}</Field>
-                <Field label="Difference (finance − PM)">{formatEgp(finance.difference)}</Field>
-                <Field label="Finance POC / PM POC">
-                  {formatPercent(finance.finance_poc)} / {formatPercent(finance.pm_poc)}
-                </Field>
-              </dl>
+      <nav className="flex flex-wrap gap-2 border-b pb-2" aria-label="Case sections">
+        {tabs.map((t) => (
+          <Link
+            key={t.key}
+            href={t.key === "details" ? `/cases/${id}` : `/cases/${id}?tab=${t.key}`}
+            aria-current={tab === t.key ? "page" : undefined}
+            scroll={false}
+            className={cn(
+              "rounded-lg border px-3 py-1.5 text-sm",
+              tab === t.key ? "bg-muted font-medium" : "text-muted-foreground hover:bg-muted/50",
+            )}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </nav>
+
+      {tab === "details" ? (
+        <>
+          <Card>
+            <CardHeader>
+              <CardTitle>Details</CardTitle>
+              <CardDescription>
+                {admin ? "Click a box with a pencil to change it; every change needs a note. " : ""}
+                {c.overridden_fields && c.overridden_fields.length > 0
+                  ? `Changed by an admin: ${c.overridden_fields.join(", ")}. Imports no longer replace these.`
+                  : c.in_igouna_report
+                    ? "Imported from iGouna."
+                    : "Added by hand."}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-5">
+              <Section title="Case">
+                <EditableField label="Client" {...edit("client_name")}>
+                  {c.client_name ?? "—"}
+                </EditableField>
+                <EditableField label="Client email" {...edit("client_email")}>
+                  {c.client_email ?? "—"}
+                </EditableField>
+                <EditableField label="Zone" {...edit("zone")}>
+                  {c.zone ?? c.sector ?? "—"}
+                </EditableField>
+                <EditableField label="Category" {...edit("category")}>
+                  {c.category ? CATEGORY_LABELS[c.category] : "—"}
+                </EditableField>
+                {c.category === "fees" ? (
+                  <EditableField label="Fee type" {...edit("fee_type")}>
+                    {c.fee_type ? FEE_TYPE_LABELS[c.fee_type] : "—"}
+                  </EditableField>
+                ) : null}
+                <EditableField label="Record class" {...edit("record_class")}>
+                  {c.record_class ? RECORD_CLASS_LABELS[c.record_class] : "—"}
+                </EditableField>
+                <EditableField label="Invoice date" {...edit("invoice_date")}>
+                  {formatDate(c.invoice_date)}
+                </EditableField>
+                <EditableField label="Actual start" {...edit("actual_start")}>
+                  {formatDate(c.actual_start)}
+                </EditableField>
+                <EditableField label="Actual finish" {...edit("actual_finish")}>
+                  {formatDate(c.actual_finish)}
+                </EditableField>
+                <EditableField label="Service (iGouna)" {...read} className="col-span-2">
+                  {c.service ?? "—"}
+                </EditableField>
+                {c.sheet_status ? (
+                  <EditableField label="Status in the old sheet" {...read}>
+                    {c.sheet_status}
+                  </EditableField>
+                ) : null}
+              </Section>
+
+              <Section title="Money" hint="EGP. Sales and progress are measured before VAT.">
+                <EditableField label="Total incl. VAT" {...edit("total_incl_vat_egp")}>
+                  <span className="tabular-nums">{formatEgp(c.total_incl_vat_egp)}</span>
+                </EditableField>
+                <EditableField label="Agreements (incl. tax)" {...read}>
+                  <span className="tabular-nums">{formatEgp(c.agreement_value_egp)}</span>
+                  {c.contractor_serials ? (
+                    <span className="block text-xs text-muted-foreground">
+                      {c.contractor_serials}
+                    </span>
+                  ) : null}
+                </EditableField>
+                <EditableField label="Agreement before tax" {...edit("agreement_subtotal_egp")}>
+                  <span className="tabular-nums">{formatEgp(c.agreement_subtotal_egp)}</span>
+                </EditableField>
+                {isWorks ? (
+                  <EditableField label="Backlog" {...read}>
+                    <span className="tabular-nums">{formatEgp(c.backlog_egp)}</span>
+                  </EditableField>
+                ) : null}
+                {canSeeMargin(user) ? (
+                  <>
+                    <EditableField label="Dry cost (admin only)" {...edit("dry_cost_egp")}>
+                      <span className="tabular-nums">{formatEgp(margin?.dry_cost_egp)}</span>
+                      {margin?.dry_cost_source ? (
+                        <span className="block text-xs text-muted-foreground">
+                          {margin.dry_cost_source.replace("_", " ")}
+                        </span>
+                      ) : null}
+                    </EditableField>
+                    <EditableField label="Margin / target (admin only)" {...read}>
+                      <span className="tabular-nums">
+                        {formatPercent(margin?.margin, 1)} /{" "}
+                        {formatPercent(margin?.target_margin, 1)}
+                      </span>
+                    </EditableField>
+                  </>
+                ) : null}
+              </Section>
+
+              <Section
+                title="Schedule"
+                hint="Worked out from today's date; a date set by hand replaces the calculated one."
+              >
+                <EditableField label="Contractual schedule" {...read}>
+                  <ScheduleBadge schedule={c.contractual_index} />
+                </EditableField>
+                <EditableField label="Project schedule" {...read}>
+                  <ScheduleBadge schedule={c.project_index} />
+                </EditableField>
+                <EditableField label="Delayed days" {...read}>
+                  {c.delayed_days === null ? "—" : Math.round(c.delayed_days)}
+                </EditableField>
+                <EditableField label="Contractual duration" {...edit("contractual_duration_days")}>
+                  {days(c.contractual_duration_days)}
+                </EditableField>
+                <EditableField label="Planned duration" {...edit("duration_days")}>
+                  {days(c.duration_days)}
+                </EditableField>
+                <EditableField label="Duration used" {...read}>
+                  {days(c.schedule_duration_days)}
+                </EditableField>
+                <EditableField label="Planned start" {...edit("planned_start_set")}>
+                  {formatDate(c.planned_start)}
+                  {c.planned_start_set ? (
+                    <span className="block text-xs text-muted-foreground">set by hand</span>
+                  ) : null}
+                </EditableField>
+                <EditableField label="Planned finish" {...edit("planned_finish_set")}>
+                  {formatDate(c.planned_finish)}
+                  {c.planned_finish_set ? (
+                    <span className="block text-xs text-muted-foreground">set by hand</span>
+                  ) : null}
+                </EditableField>
+                <EditableField label="Contract finish" {...read}>
+                  {formatDate(c.contract_finish)}
+                </EditableField>
+                <EditableField label="Revised finish" {...read}>
+                  {formatDate(c.revised_finish)}
+                </EditableField>
+                <EditableField label="Max planned" {...read}>
+                  {formatDate(c.max_planned)}
+                </EditableField>
+                <EditableField label="Target as of today" {...read}>
+                  {formatPercent(c.target_today)}
+                </EditableField>
+                <EditableField label="PM target as of today" {...read}>
+                  {formatPercent(c.pm_target_today)}
+                </EditableField>
+                <EditableField label="Open agreement (working days)" {...read}>
+                  {c.open_agreement_days ?? "—"}
+                </EditableField>
+                <EditableField label="Project weight" {...read}>
+                  {c.project_weight ?? "—"}
+                </EditableField>
+                <EditableField label="Updates and photos by" {...read}>
+                  {c.updates_by ?? "—"}
+                </EditableField>
+              </Section>
+
+              {isWorks && c.stream === "before_delivery" ? (
+                <Section
+                  title="Before Delivery status"
+                  hint={
+                    c.bd_window_start === null
+                      ? "No window: the unit has no contractual delivery date."
+                      : "Where the work should be on the way to 30 days before contractual delivery."
+                  }
+                >
+                  <EditableField label="Status" {...read}>
+                    <ScheduleBadge schedule={c.bd_status} />
+                  </EditableField>
+                  <EditableField label="Target today" {...read}>
+                    {formatPercent(c.bd_target_today)}
+                  </EditableField>
+                  <EditableField label="Group" {...edit("bd_product_group")}>
+                    {c.bd_group ? BD_GROUP_LABELS[c.bd_group] : "—"}
+                    {c.bd_product_group ? (
+                      <span className="block text-xs text-muted-foreground">set by hand</span>
+                    ) : null}
+                  </EditableField>
+                  <EditableField label="Window starts" {...read}>
+                    {formatDate(c.bd_window_start)}
+                  </EditableField>
+                  <EditableField label="Window ends" {...read}>
+                    {formatDate(c.bd_window_end)}
+                  </EditableField>
+                </Section>
+              ) : null}
+
+              {finance !== undefined ? (
+                <Section
+                  title="Finance"
+                  hint={
+                    finance
+                      ? `Finance's file as of ${formatDate(finance.as_of)}, ${
+                          c.finance_system === "GS"
+                            ? "by invoice"
+                            : `by quotation${finance.case_count && finance.case_count > 1 ? ` (${finance.case_count} invoices on it)` : ""}`
+                        }. VAT included.`
+                      : "Not in the latest finance file: nothing deferred at finance."
+                  }
+                >
+                  {finance ? (
+                    <>
+                      <EditableField label="Finance deferred" {...read}>
+                        {formatEgp(finance.finance_deferred)}
+                      </EditableField>
+                      <EditableField label="PM deferred" {...read}>
+                        {formatEgp(finance.pm_deferred)}
+                      </EditableField>
+                      <EditableField label="Difference (finance − PM)" {...read}>
+                        {formatEgp(finance.difference)}
+                      </EditableField>
+                      <EditableField label="Finance POC / PM POC" {...read}>
+                        {formatPercent(finance.finance_poc)} / {formatPercent(finance.pm_poc)}
+                      </EditableField>
+                    </>
+                  ) : null}
+                </Section>
+              ) : null}
             </CardContent>
+          </Card>
+
+          <div className="grid gap-5 lg:grid-cols-2">
+            {mayEdit && !closed ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Status and notes</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CaseEditForm
+                    caseId={c.id}
+                    status={c.status}
+                    notes={c.notes}
+                    holdReason={c.hold_reason}
+                    actionRequired={c.action_required}
+                    isAdmin={admin}
+                  />
+                </CardContent>
+              </Card>
+            ) : (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Notes</CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-3 text-sm">
+                  <p>{c.notes ?? "No notes."}</p>
+                  {c.hold_reason ? <p>Hold reason: {c.hold_reason}</p> : null}
+                  {c.action_required ? <p>Action required: {c.action_required}</p> : null}
+                </CardContent>
+              </Card>
+            )}
+
+            {canAssign(user) ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Assign</CardTitle>
+                  <CardDescription>The former PM stays on the case history.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <AssignForm
+                    caseId={c.id}
+                    pms={pms}
+                    locked={isPmLocked(c.status, c.poc_current)}
+                    hasHolder={Boolean(c.pm_names)}
+                  />
+                </CardContent>
+              </Card>
+            ) : null}
+          </div>
+
+          {isWorks && holdTotals !== null ? (
+            <CaseRequestsCard
+              caseId={id}
+              status={c.status}
+              requests={requests}
+              holds={holdRecords}
+              totals={holdTotals}
+              userId={user.id}
+              canAsk={!admin && holds && !closed && c.status !== "completed" && c.status !== "fees"}
+              isAdmin={admin}
+            />
           ) : null}
-        </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Agreements</CardTitle>
+              <CardDescription>Imported from the iGouna Agreement Report.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Agreement</TableHead>
+                    <TableHead>Subcontractor</TableHead>
+                    <TableHead>Serial</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead className="text-right">Total</TableHead>
+                    <TableHead className="text-right">Invoiced</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {agreements.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-muted-foreground">
+                        No agreement yet.
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    agreements.map((a) => (
+                      <TableRow key={a.id}>
+                        <TableCell>{a.agreement_id}</TableCell>
+                        <TableCell className="max-w-56 truncate" title={a.subcontractor ?? ""}>
+                          {a.subcontractor ?? "—"}
+                          {a.site_engineer ? (
+                            <span className="text-muted-foreground block text-xs">
+                              {a.site_engineer}
+                            </span>
+                          ) : null}
+                        </TableCell>
+                        <TableCell>{a.subcontract_serial ?? "—"}</TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {formatDate(a.agreement_date)}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {formatEgp(a.total === null ? null : a.total * (a.rate ?? 1))}
+                        </TableCell>
+                        <TableCell
+                          className="text-right tabular-nums"
+                          title={a.agreement_progress
+                            .map(
+                              (p) =>
+                                `${formatDate(p.entered_at)}: ${formatPercent(Number(p.poc))}${p.invoice_no ? ` (invoice ${p.invoice_no})` : ""}`,
+                            )
+                            .join("\n")}
+                        >
+                          {a.agreement_progress[0]
+                            ? formatPercent(Number(a.agreement_progress[0].poc))
+                            : "—"}
+                          {a.agreement_progress.length > 1 ? (
+                            <span className="text-muted-foreground block text-xs">
+                              {a.agreement_progress.length} entries
+                            </span>
+                          ) : null}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </>
       ) : null}
 
-      {isWorks ? (
+      {tab === "emails" ? (
         <Card>
           <CardHeader>
             <CardTitle>Client emails</CardTitle>
@@ -448,13 +707,14 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
         </Card>
       ) : null}
 
-      {c.unit_code ? (
+      {tab === "updates" ? (
         <Card>
           <CardHeader>
-            <CardTitle>Updates and feedback</CardTitle>
+            <CardTitle>Updates and newsletter</CardTitle>
             <CardDescription>
-              Schedule updates sent to the client, baselines, appreciations and escalations for unit{" "}
-              {c.unit_code}. They feed the dashboard.
+              Updates sent to the client, baselines, appreciations and escalations for unit{" "}
+              {c.unit_code}. A newsletter marked sent on the Newsletters screen is added here by
+              itself. They feed the dashboard.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
@@ -495,235 +755,92 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
         </Card>
       ) : null}
 
-      {isWorks ? (
-        <CaseRequestsCard
-          caseId={id}
-          status={c.status}
-          requests={requests}
-          holds={holdRecords}
-          totals={holdTotals}
-          userId={user.id}
-          canAsk={!admin && holds && !closed && c.status !== "completed" && c.status !== "fees"}
-          isAdmin={admin}
-        />
-      ) : null}
-
-      {mayRecord ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Record progress</CardTitle>
-            <CardDescription>
-              Type the current total progress. The increment since the last figure is worked out for
-              you.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <PocInput caseId={c.id} current={c.poc_current} canLower={canLowerPoc(user)} />
-          </CardContent>
-        </Card>
-      ) : null}
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        {mayEdit && !closed ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>Status and notes</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <CaseEditForm
-                caseId={c.id}
-                status={c.status}
-                notes={c.notes}
-                holdReason={c.hold_reason}
-                actionRequired={c.action_required}
-                isAdmin={admin}
-              />
-            </CardContent>
-          </Card>
-        ) : (
-          <Card>
-            <CardHeader>
-              <CardTitle>Notes</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3 text-sm">
-              <p>{c.notes ?? "No notes."}</p>
-              {c.hold_reason ? <p>Hold reason: {c.hold_reason}</p> : null}
-              {c.action_required ? <p>Action required: {c.action_required}</p> : null}
-            </CardContent>
-          </Card>
-        )}
-
-        {canAssign(user) ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>Assign</CardTitle>
-              <CardDescription>The former PM stays on the case history.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <AssignForm
-                caseId={c.id}
-                pms={pms}
-                locked={isPmLocked(c.status, c.poc_current)}
-                hasHolder={Boolean(c.pm_names)}
-              />
-            </CardContent>
-          </Card>
-        ) : null}
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Assignments</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Project manager</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>From</TableHead>
-                <TableHead>To</TableHead>
-                <TableHead>Note</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {assignments.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-muted-foreground">
-                    Nobody has held this case.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                assignments.map((a) => (
-                  <TableRow key={a.id}>
-                    <TableCell>{a.project_manager?.name ?? "—"}</TableCell>
-                    <TableCell>
-                      {ASSIGNMENT_TYPE_LABELS[a.assignment_type]}
-                      {a.inferred ? (
-                        <span className="text-xs text-muted-foreground"> · inferred</span>
-                      ) : null}
-                    </TableCell>
-                    <TableCell>{formatDate(a.from_date)}</TableCell>
-                    <TableCell>{formatDate(a.to_date)}</TableCell>
-                    <TableCell className="max-w-96 text-xs text-muted-foreground">
-                      {a.note ?? ""}
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Agreements</CardTitle>
-            <CardDescription>Imported from the iGouna Agreement Report.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Agreement</TableHead>
-                  <TableHead>Subcontractor</TableHead>
-                  <TableHead>Serial</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead className="text-right">Total</TableHead>
-                  <TableHead className="text-right">Invoiced</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {agreements.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={6} className="text-muted-foreground">
-                      No agreement yet.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  agreements.map((a) => (
-                    <TableRow key={a.id}>
-                      <TableCell>{a.agreement_id}</TableCell>
-                      <TableCell className="max-w-56 truncate" title={a.subcontractor ?? ""}>
-                        {a.subcontractor ?? "—"}
-                        {a.site_engineer ? (
-                          <span className="text-muted-foreground block text-xs">
-                            {a.site_engineer}
-                          </span>
-                        ) : null}
-                      </TableCell>
-                      <TableCell>{a.subcontract_serial ?? "—"}</TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        {formatDate(a.agreement_date)}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {formatEgp(a.total === null ? null : a.total * (a.rate ?? 1))}
-                      </TableCell>
-                      <TableCell
-                        className="text-right tabular-nums"
-                        title={a.agreement_progress
-                          .map(
-                            (p) =>
-                              `${formatDate(p.entered_at)}: ${formatPercent(Number(p.poc))}${p.invoice_no ? ` (invoice ${p.invoice_no})` : ""}`,
-                          )
-                          .join("\n")}
-                      >
-                        {a.agreement_progress[0]
-                          ? formatPercent(Number(a.agreement_progress[0].poc))
-                          : "—"}
-                        {a.agreement_progress.length > 1 ? (
-                          <span className="text-muted-foreground block text-xs">
-                            {a.agreement_progress.length} entries
-                          </span>
-                        ) : null}
-                      </TableCell>
+      {tab === "history" ? (
+        <>
+          {isWorks ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Progress history</CardTitle>
+                <CardDescription>Newest first. Entries are never edited.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Week of</TableHead>
+                      <TableHead className="text-right">Progress</TableHead>
+                      <TableHead>Entered</TableHead>
+                      <TableHead>Reason</TableHead>
                     </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+                  </TableHeader>
+                  <TableBody>
+                    {pocHistory.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={4} className="text-muted-foreground">
+                          Nothing recorded yet.
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      pocHistory.map((p) => (
+                        <TableRow key={p.id}>
+                          <TableCell className="whitespace-nowrap">
+                            {formatDate(p.week_start)}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">
+                            {formatPercent(p.poc, 1)}
+                          </TableCell>
+                          <TableCell className="text-xs text-muted-foreground">
+                            {p.source === "migration"
+                              ? "from the weekly sheet"
+                              : `${p.entered_by_profile?.full_name ?? "—"} · ${formatDateTime(p.entered_at)}`}
+                          </TableCell>
+                          <TableCell className="text-xs">{p.reason ?? ""}</TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          ) : null}
 
-        {isWorks ? (
           <Card>
             <CardHeader>
-              <CardTitle>Progress history</CardTitle>
-              <CardDescription>Newest first. Entries are never edited.</CardDescription>
+              <CardTitle>Assignments</CardTitle>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Week of</TableHead>
-                    <TableHead className="text-right">Progress</TableHead>
-                    <TableHead>Entered</TableHead>
-                    <TableHead>Reason</TableHead>
+                    <TableHead>Project manager</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>From</TableHead>
+                    <TableHead>To</TableHead>
+                    <TableHead>Note</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {pocHistory.length === 0 ? (
+                  {assignments.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={4} className="text-muted-foreground">
-                        Nothing recorded yet.
+                      <TableCell colSpan={5} className="text-muted-foreground">
+                        Nobody has held this case.
                       </TableCell>
                     </TableRow>
                   ) : (
-                    pocHistory.map((p) => (
-                      <TableRow key={p.id}>
-                        <TableCell className="whitespace-nowrap">
-                          {formatDate(p.week_start)}
+                    assignments.map((a) => (
+                      <TableRow key={a.id}>
+                        <TableCell>{a.project_manager?.name ?? "—"}</TableCell>
+                        <TableCell>
+                          {ASSIGNMENT_TYPE_LABELS[a.assignment_type]}
+                          {a.inferred ? (
+                            <span className="text-xs text-muted-foreground"> · inferred</span>
+                          ) : null}
                         </TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {formatPercent(p.poc, 1)}
+                        <TableCell>{formatDate(a.from_date)}</TableCell>
+                        <TableCell>{formatDate(a.to_date)}</TableCell>
+                        <TableCell className="max-w-96 text-xs text-muted-foreground">
+                          {a.note ?? ""}
                         </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
-                          {p.source === "migration"
-                            ? "from the weekly sheet"
-                            : `${p.entered_by_profile?.full_name ?? "—"} · ${formatDateTime(p.entered_at)}`}
-                        </TableCell>
-                        <TableCell className="text-xs">{p.reason ?? ""}</TableCell>
                       </TableRow>
                     ))
                   )}
@@ -731,49 +848,39 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
               </Table>
             </CardContent>
           </Card>
-        ) : null}
-      </div>
 
-      {admin ? (
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Change a field (admin)</CardTitle>
-              <CardDescription>
-                Every change needs a note and is kept in the history.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <AdminFieldForm caseId={c.id} currentValues={adminValues} />
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Change history (admin)</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {changes.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No manual changes.</p>
-              ) : (
-                <ul className="flex flex-col gap-3 text-sm">
-                  {changes.map((change) => (
-                    <li key={change.id} className="border-b pb-3 last:border-0">
-                      <div>
-                        <span className="font-medium">{change.field}</span>:{" "}
-                        {change.old_value ?? "empty"} → {change.new_value ?? "empty"}
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        {change.changed_by_profile?.full_name ?? "—"} ·{" "}
-                        {formatDateTime(change.changed_at)}
-                      </div>
-                      <div className="text-xs">{change.note}</div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+          {admin ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Changes (admin)</CardTitle>
+                <CardDescription>
+                  Every field changed by hand, with who, when and why.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {changes.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No manual changes.</p>
+                ) : (
+                  <ul className="flex flex-col gap-3 text-sm">
+                    {changes.map((change) => (
+                      <li key={change.id} className="border-b pb-3 last:border-0">
+                        <div>
+                          <span className="font-medium">{change.field}</span>:{" "}
+                          {change.old_value ?? "empty"} → {change.new_value ?? "empty"}
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          {change.changed_by_profile?.full_name ?? "—"} ·{" "}
+                          {formatDateTime(change.changed_at)}
+                        </div>
+                        <div className="text-xs">{change.note}</div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+          ) : null}
+        </>
       ) : null}
 
       <p className="text-sm">

@@ -382,3 +382,14 @@ nothing was due at go-live (every case at 100% was already Completed).
   buttons, PM filter 90 cases all naming the PM, own view kept and reset),
   viewer, PM sent to My cases. No database change.
 - Not live yet: goes out with the next deploy.
+
+## 2026-11-15 — Case page, cases by hand, newsletters into updates (plan 016)
+
+- An admin can add a case by hand and change both durations. The case page
+  opens with glance cards (click to change, for an admin), the progress box,
+  then tabs: Details, Client emails, Updates and newsletter, History. A
+  newsletter marked sent is added to the unit's updates by itself. Status
+  badges are coloured by schedule.
+- Checked: 20 new rule checks and the other 313; 464 unit tests; browser as
+  admin, viewer and PM.
+- Not live yet: goes out with the next deploy (migrations 0024 and 0025).

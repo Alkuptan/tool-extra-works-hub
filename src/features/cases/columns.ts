@@ -22,7 +22,7 @@ export const CASE_COLUMNS = [
   { key: "paid_on", label: "Invoice paid on", width: 136, sort: "invoice_paid_on" },
   { key: "amount", label: "Invoice amount", width: 128, right: true },
   { key: "scope", label: "Scope", width: 180 },
-  { key: "status", label: "Status", width: 120, sort: "status" },
+  { key: "status", label: "Status", width: 200, sort: "status" },
   { key: "pm", label: "PM", width: 160 },
   { key: "contractor", label: "Contractor", width: 180 },
   { key: "progress", label: "Progress", width: 96, right: true },

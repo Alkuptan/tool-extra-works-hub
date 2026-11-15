@@ -13,6 +13,7 @@ import {
   assignCaseSchema,
   assignManySchema,
   bulkHandoverSchema,
+  createCaseSchema,
   pmUpdateCaseSchema,
   recordPocSchema,
   saveColumnsSchema,
@@ -199,6 +200,51 @@ export async function saveCaseColumns(input: unknown): Promise<Result<null>> {
     }
     revalidatePath("/cases");
     return toResult(null);
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/** An admin adds a case that did not come from an iGouna report. */
+export async function createCase(input: unknown): Promise<Result<{ id: string }>> {
+  try {
+    await requireRole("admin");
+    const parsed = createCaseSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const v = parsed.data;
+    const text = (value: string | number | undefined) =>
+      value === undefined || value === "" ? "" : String(value);
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("admin_create_case", {
+      p: {
+        finance_system: v.financeSystem,
+        invoice_id: text(v.invoiceId),
+        quotation_id: text(v.quotationId),
+        unit_code: v.unitCode,
+        category: v.category,
+        fee_type: v.category === "fees" ? text(v.feeType) : "",
+        stream: text(v.stream),
+        scope_of_work: text(v.scopeOfWork),
+        zone: text(v.zone),
+        client_name: text(v.clientName),
+        client_email: text(v.clientEmail),
+        invoice_date: text(v.invoiceDate),
+        invoice_paid_on: text(v.invoicePaidOn),
+        amount_before_vat_egp: String(v.amountBeforeVat),
+        total_incl_vat_egp: text(v.totalInclVat),
+        contractual_duration_days: text(v.contractualDurationDays),
+        duration_days: text(v.durationDays),
+        notes: text(v.notes),
+      },
+      p_note: v.note,
+    });
+    if (error) throw toRuleError(error);
+    const id = String(data);
+    revalidateCase(id);
+    revalidatePath("/dashboard");
+    return toResult({ id });
   } catch (err) {
     return fromError(err);
   }
