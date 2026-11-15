@@ -4,16 +4,9 @@ import { requireRolePage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { STICKY_HEAD, ScrollTable } from "@/components/scroll-table";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import { formatDate, formatEgp, formatPercent } from "@/lib/format";
 import {
   COLUMNS_COOKIE,
   columnByKey,
@@ -21,74 +14,16 @@ import {
   type CaseColumnKey,
 } from "@/features/cases/columns";
 import { CaseFilters } from "@/features/cases/components/case-filters";
+import { caseCell } from "@/features/cases/components/case-cell";
 import { ColumnChooser } from "@/features/cases/components/column-chooser";
 import { canCreateCase } from "@/features/cases/permissions";
 import { SortHead } from "@/features/cases/components/sort-head";
-import { ScheduleBadge, StatusBadge } from "@/features/cases/components/status-badge";
 import { STATUS_LABELS, STREAM_LABELS } from "@/features/cases/labels";
-import { listCases, type CaseListRow } from "@/features/cases/queries";
+import { listCases } from "@/features/cases/queries";
 import { LIST_STATUSES, PAGE_SIZE, caseFiltersSchema, type SortKey } from "@/features/cases/schema";
 import { listPmsWithOpenCases } from "@/features/project-managers/queries";
 
 type SearchParams = Record<string, string | string[] | undefined>;
-
-/** What one column shows for one case. Text that may be long is cut and shown whole on hover. */
-function cell(key: CaseColumnKey, c: CaseListRow): { text: React.ReactNode; title?: string } {
-  switch (key) {
-    case "unit":
-      return { text: c.unit_code ?? "—", title: c.unit_code ?? "" };
-    case "stream":
-      return { text: c.stream ? STREAM_LABELS[c.stream] : "—" };
-    case "quotation":
-      return { text: c.quotation_id ?? "—" };
-    case "paid_on":
-      return { text: formatDate(c.invoice_paid_on) };
-    case "amount":
-      return { text: formatEgp(c.amount_before_vat_egp) };
-    case "scope":
-      return {
-        text: c.scope_of_work ?? c.service ?? "—",
-        title: c.scope_of_work ?? c.service ?? "",
-      };
-    case "status":
-      return {
-        text: (
-          <>
-            <StatusBadge status={c.status} schedule={c.schedule_status} />
-            {c.value_changed_flag ? (
-              <div className="truncate text-xs text-destructive" title="value changed in import">
-                value changed in import
-              </div>
-            ) : null}
-          </>
-        ),
-      };
-    case "pm":
-      return { text: c.pm_names ?? "—", title: c.pm_names ?? "" };
-    case "contractor":
-      return { text: c.contractor ?? "—", title: c.contractor ?? "" };
-    case "progress":
-      return { text: formatPercent(c.poc_current) };
-    case "max_contractual":
-      return { text: formatDate(c.max_contractual) };
-    case "case_ref":
-      return { text: c.case_ref ?? "—" };
-    case "client":
-      return { text: c.client_name ?? "—", title: c.client_name ?? "" };
-    case "zone":
-      return { text: c.zone ?? c.sector ?? "—", title: c.zone ?? c.sector ?? "" };
-    case "schedule":
-      return { text: <ScheduleBadge schedule={c.schedule_status} /> };
-    case "delayed_days":
-      return { text: c.delayed_days === null ? "—" : Math.round(c.delayed_days) };
-    case "max_planned":
-      return { text: formatDate(c.max_planned) };
-    case "backlog":
-      return { text: formatEgp(c.backlog_egp) };
-    case "invoice_date":
-      return { text: formatDate(c.invoice_date) };
-  }
-}
 
 /** A row of filter buttons: the chosen one is filled. */
 function Choice({ href, on, children }: { href: string; on: boolean; children: React.ReactNode }) {
@@ -183,9 +118,14 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
         <Badge variant="secondary">{total.toLocaleString("en-GB")} cases</Badge>
         <ColumnChooser current={columnKeys} />
         {canCreateCase(user) ? (
-          <Button asChild size="sm">
-            <Link href="/cases/new">Add a case</Link>
-          </Button>
+          <>
+            <Button asChild size="sm" variant="outline">
+              <Link href={href({}).replace("/cases", "/cases/bulk")}>Edit in bulk</Link>
+            </Button>
+            <Button asChild size="sm">
+              <Link href="/cases/new">Add a case</Link>
+            </Button>
+          </>
         ) : null}
       </PageHeader>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Stream">
@@ -209,16 +149,17 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
         ))}
       </div>
       <CaseFilters pms={pms} />
-      {/* Fixed column widths: the layout does not jump with each page's data.
-          The first column opens the case and stays in view while the table
-          scrolls sideways. */}
-      <Table className="table-fixed" style={{ minWidth: `${totalWidth}px` }}>
+      {/* The list scrolls inside its own frame under a heading row that stays
+          put; fixed column widths keep the layout from jumping with each
+          page's data. The first column opens the case and stays in view while
+          the table scrolls sideways. */}
+      <ScrollTable minWidth={totalWidth}>
         <colgroup>
           {columns.map((column) => (
             <col key={column.key} style={{ width: `${column.width}px` }} />
           ))}
         </colgroup>
-        <TableHeader>
+        <TableHeader className={STICKY_HEAD}>
           <TableRow>
             {columns.map((column, index) =>
               column.sort ? (
@@ -234,7 +175,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
                   key={column.key}
                   className={cn(
                     column.right && "text-right",
-                    index === 0 && "sticky left-0 z-10 bg-background",
+                    index === 0 && "sticky left-0 z-30 bg-background",
                   )}
                 >
                   {column.label}
@@ -257,7 +198,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
             rows.map((c) => (
               <TableRow key={c.id}>
                 {columns.map((column, index) => {
-                  const { text, title } = cell(column.key as CaseColumnKey, c);
+                  const { text, title } = caseCell(column.key as CaseColumnKey, c);
                   return (
                     <TableCell
                       key={column.key}
@@ -282,8 +223,8 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
             ))
           )}
         </TableBody>
-      </Table>
-      <div className="flex items-center justify-between">
+      </ScrollTable>
+      <div className="flex items-center justify-between pb-10">
         <p className="text-sm text-muted-foreground">
           Page {page} of {pages}
         </p>

@@ -1,0 +1,73 @@
+/**
+ * Reading one row of the planning workbook's Main tab (used by
+ * load-sheet-update.ts; no side effects, so it can be unit-tested).
+ */
+const text = (v: unknown) => (v === null || v === undefined ? "" : String(v).trim());
+
+/** A real date cell as YYYY-MM-DD; text, zero dates and times-only are not dates. */
+export function isoDate(v: unknown): string {
+  if (!(v instanceof Date) || Number.isNaN(v.getTime())) return "";
+  // SheetJS gives local-midnight dates; shift so the calendar day survives.
+  const day = new Date(v.getTime() - v.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  return day >= "2000-01-01" ? day : "";
+}
+
+/** A whole number of days above zero, else nothing. */
+export function days(v: unknown): string {
+  const n = typeof v === "number" ? v : Number.parseFloat(text(v));
+  return Number.isFinite(n) && n > 0 && n < 5000 ? String(Math.round(n)) : "";
+}
+
+/** The sheet's project status as the tool's; Hold and Fees are left alone. */
+export function sheetStatus(status: unknown, poc: number | null): string {
+  const s = text(status).toLowerCase();
+  if (s === "void") return "void";
+  if (s === "cancelled") return "cancelled";
+  if (s === "completed") return "completed";
+  if (s === "not started") return "not_started";
+  if (s === "in progress" || s === "on track" || s === "grace") {
+    return (poc ?? 0) >= 1 ? "completed" : (poc ?? 0) > 0 ? "in_progress" : "not_started";
+  }
+  return "";
+}
+
+export function sheetStream(v: unknown): string {
+  const s = text(v).toLowerCase();
+  return s === "after delivery"
+    ? "after_delivery"
+    : s === "before delivery"
+      ? "before_delivery"
+      : "";
+}
+
+export type SheetRow = {
+  invoice_id: string;
+  pm_name: string;
+  poc: string;
+  fields: Record<string, string>;
+};
+
+export function toRow(r: Record<string, unknown>): SheetRow | null {
+  const invoice = text(r["Invoice #"]).replace(/[^0-9]/g, "");
+  if (!invoice) return null;
+  const pocRaw = r["Progress % Current"];
+  const poc = typeof pocRaw === "number" && pocRaw >= 0 && pocRaw <= 1 ? pocRaw : null;
+  return {
+    invoice_id: invoice,
+    // "current / former": the first name holds the case
+    pm_name: text(r["Assigned PM"]).split("/")[0]?.trim() ?? "",
+    poc: poc === null ? "" : String(Math.round(poc * 10000) / 10000),
+    fields: {
+      stream: sheetStream(r["EW"]),
+      scope_of_work: text(r["Scope of work"]),
+      zone: text(r["Zone"]),
+      invoice_paid_on: isoDate(r["Invoice Paid on"]),
+      actual_start: isoDate(r["Actual Start"]),
+      actual_finish: isoDate(r["Actual Finish Date"]),
+      contractual_duration_days: days(r["Contractual Duration"]),
+      duration_days: days(r["Duration"]),
+      handover_email_status: text(r["Handover Email Status"]),
+      status: sheetStatus(r["Project Status"], poc),
+    },
+  };
+}

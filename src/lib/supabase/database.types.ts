@@ -3644,6 +3644,7 @@ export type Database = {
       };
     };
     Functions: {
+      admin_bulk_save: { Args: { p: Json; p_note: string }; Returns: Json };
       admin_case_change: {
         Args: {
           p_case_id: string;
@@ -3698,6 +3699,10 @@ export type Database = {
           p_request: string;
         };
         Returns: undefined;
+      };
+      apply_sheet_update: {
+        Args: { p_apply: boolean; p_note: string; p_rows: Json };
+        Returns: Json;
       };
       assert_contractor_month_open: {
         Args: { p_month: string };

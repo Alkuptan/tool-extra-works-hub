@@ -1,19 +1,21 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { requireRolePage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { STICKY_HEAD, ScrollTable } from "@/components/scroll-table";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import { formatDate, formatEgp, formatPercent } from "@/lib/format";
+import {
+  COLUMNS_COOKIE,
+  columnByKey,
+  parseColumns,
+  type CaseColumnKey,
+} from "@/features/cases/columns";
+import { caseCell } from "@/features/cases/components/case-cell";
+import { ColumnChooser } from "@/features/cases/components/column-chooser";
 import { PocInput } from "@/features/cases/components/poc-input";
-import { StatusBadge } from "@/features/cases/components/status-badge";
-import { STREAM_LABELS } from "@/features/cases/labels";
 import { listMyCases } from "@/features/cases/queries";
 import { listMonthTargets } from "@/features/targets/queries";
 import { listEmailStatus } from "@/features/client-emails/queries";
@@ -32,11 +34,17 @@ function currentWeekStart(): string {
 export default async function MyCasesPage() {
   await requireRolePage("project_manager", "admin");
   const month = currentMonthInCairo();
-  const [cases, targets, dueEmails] = await Promise.all([
+  const [cases, targets, dueEmails, cookieStore] = await Promise.all([
     listMyCases(),
     listMonthTargets(month),
     listEmailStatus({ state: "due" }),
+    cookies(),
   ]);
+  // The same standard columns as All cases (or this person's own choice),
+  // then the three that make this the PM's working page.
+  const columnKeys = parseColumns(cookieStore.get(COLUMNS_COOKIE)?.value);
+  const columns = columnKeys.map(columnByKey);
+  const totalWidth = columns.reduce((sum, c) => sum + c.width, 0) + 150 + 150 + 230;
   // Only an issued month counts here (RLS already hides drafts from PMs).
   const targetByCase = new Map(
     targets.filter((t) => t.month_status === "issued").map((t) => [t.case_id, t]),
@@ -49,7 +57,7 @@ export default async function MyCasesPage() {
   const notUpdated = cases.filter((c) => !c.poc_week_start || c.poc_week_start < weekStart).length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-10">
       <PageHeader
         title="My cases"
         description="Your open cases. Type the current total progress of each one; the increment is worked out for you."
@@ -60,6 +68,7 @@ export default async function MyCasesPage() {
         {targetByCase.size > 0 ? (
           <Badge variant="secondary">Target this month: EGP {formatEgp(monthTotal)}</Badge>
         ) : null}
+        <ColumnChooser current={columnKeys} />
       </PageHeader>
       {dueEmails.length > 0 ? (
         <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-4">
@@ -83,14 +92,28 @@ export default async function MyCasesPage() {
           login is linked to your name in the project managers list.
         </p>
       ) : (
-        <Table>
-          <TableHeader>
+        <ScrollTable minWidth={totalWidth}>
+          <colgroup>
+            {columns.map((column) => (
+              <col key={column.key} style={{ width: `${column.width}px` }} />
+            ))}
+            <col style={{ width: "150px" }} />
+            <col style={{ width: "150px" }} />
+            <col style={{ width: "230px" }} />
+          </colgroup>
+          <TableHeader className={STICKY_HEAD}>
             <TableRow>
-              <TableHead>Case</TableHead>
-              <TableHead>Unit</TableHead>
-              <TableHead>Scope</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Value before VAT</TableHead>
+              {columns.map((column, index) => (
+                <TableHead
+                  key={column.key}
+                  className={cn(
+                    column.right && "text-right",
+                    index === 0 && "sticky left-0 z-30 bg-background",
+                  )}
+                >
+                  {column.label}
+                </TableHead>
+              ))}
               <TableHead className="text-right">Last progress</TableHead>
               <TableHead className="text-right">Target this month</TableHead>
               <TableHead>Current progress</TableHead>
@@ -101,27 +124,28 @@ export default async function MyCasesPage() {
               const stale = !c.poc_week_start || c.poc_week_start < weekStart;
               return (
                 <TableRow key={c.id}>
-                  <TableCell>
-                    <Link href={`/cases/${c.id}`} className="font-medium hover:underline">
-                      {c.case_ref}
-                    </Link>
-                    <div className="text-xs text-muted-foreground">
-                      {c.stream ? STREAM_LABELS[c.stream] : "No stream"}
-                    </div>
-                  </TableCell>
-                  <TableCell>{c.unit_code ?? "—"}</TableCell>
-                  <TableCell
-                    className="max-w-56 truncate"
-                    title={c.scope_of_work ?? c.service ?? ""}
-                  >
-                    {c.scope_of_work ?? c.service ?? "—"}
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge status={c.status} />
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {formatEgp(c.amount_before_vat_egp)}
-                  </TableCell>
+                  {columns.map((column, index) => {
+                    const { text, title } = caseCell(column.key as CaseColumnKey, c);
+                    return (
+                      <TableCell
+                        key={column.key}
+                        title={title}
+                        className={cn(
+                          "truncate",
+                          column.right && "text-right tabular-nums",
+                          index === 0 && "sticky left-0 z-10 bg-background",
+                        )}
+                      >
+                        {index === 0 ? (
+                          <Link href={`/cases/${c.id}`} className="font-medium hover:underline">
+                            {text}
+                          </Link>
+                        ) : (
+                          text
+                        )}
+                      </TableCell>
+                    );
+                  })}
                   <TableCell className="text-right tabular-nums">
                     {formatPercent(c.poc_current)}
                     <div
@@ -151,7 +175,7 @@ export default async function MyCasesPage() {
               );
             })}
           </TableBody>
-        </Table>
+        </ScrollTable>
       )}
     </div>
   );
