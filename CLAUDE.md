@@ -34,6 +34,8 @@ Other teams read the data through links made on Data feeds (plan 013); a daily
 workbook for a shared folder comes from `pnpm export-feeds` (scheduled task).
 Colleagues sign in through links the admin copies from the Users screen
 (invite, or "New sign-in link"); Supabase email reaches only the owner (DECISIONS 0034).
+The dashboard is being brought in line with the management Power BI pages,
+one change at a time (plan 014; awarded = agreements ≥ 10% of the invoice).
 
 ## The five commands
 

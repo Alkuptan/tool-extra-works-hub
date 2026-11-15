@@ -3314,6 +3314,106 @@ export type Database = {
           },
         ];
       };
+      dashboard_case_rows: {
+        Row: {
+          action_required: string | null;
+          actual_finish: string | null;
+          actual_start: string | null;
+          agreement_count: number | null;
+          agreement_subtotal_egp: number | null;
+          agreement_total_egp: number | null;
+          agreement_value_egp: number | null;
+          amount_before_vat_egp: number | null;
+          backlog_egp: number | null;
+          bd_group: string | null;
+          bd_product_group: string | null;
+          bd_status: string | null;
+          bd_target_today: number | null;
+          bd_window_end: string | null;
+          bd_window_start: string | null;
+          case_ref: string | null;
+          category: Database["public"]["Enums"]["case_category"] | null;
+          client_email: string | null;
+          client_id: number | null;
+          client_name: string | null;
+          contract_finish: string | null;
+          contractor: string | null;
+          contractor_serials: string | null;
+          contractual_duration_days: number | null;
+          contractual_index: string | null;
+          contractual_revised_finish: string | null;
+          created_at: string | null;
+          d_awardable: boolean | null;
+          d_awarded: boolean | null;
+          d_contractor: string | null;
+          d_finished: string | null;
+          d_pm: string | null;
+          d_product: string | null;
+          d_schedule: string | null;
+          d_zone: string | null;
+          delayed_days: number | null;
+          discount: number | null;
+          duration_days: number | null;
+          ew_expected_finish: string | null;
+          fee_type: Database["public"]["Enums"]["fee_type"] | null;
+          finance_system: string | null;
+          first_batch_id: string | null;
+          handover_email_status: string | null;
+          hold_reason: string | null;
+          id: string | null;
+          igouna_completion_date: string | null;
+          igouna_completion_ratio: number | null;
+          igouna_unit_id: number | null;
+          in_igouna_report: boolean | null;
+          invoice_date: string | null;
+          invoice_id: number | null;
+          invoice_paid_on: string | null;
+          last_batch_id: string | null;
+          max_contractual: string | null;
+          max_planned: string | null;
+          notes: string | null;
+          open_agreement_days: number | null;
+          overridden_fields: string[] | null;
+          placeholder_invoice_number: boolean | null;
+          planned_finish: string | null;
+          planned_finish_set: string | null;
+          planned_start: string | null;
+          planned_start_set: string | null;
+          pm_ids: string[] | null;
+          pm_names: string | null;
+          pm_target_today: number | null;
+          poc_current: number | null;
+          poc_entered_at: string | null;
+          poc_previous: number | null;
+          poc_week_start: string | null;
+          project_index: string | null;
+          project_weight: number | null;
+          quotation_id: number | null;
+          rate: number | null;
+          record_class: Database["public"]["Enums"]["record_class"] | null;
+          revised_finish: string | null;
+          schedule_duration_days: number | null;
+          schedule_status: string | null;
+          scope_of_work: string | null;
+          sector: string | null;
+          service: string | null;
+          sheet_status: string | null;
+          status: Database["public"]["Enums"]["case_status"] | null;
+          stream: Database["public"]["Enums"]["ew_stream"] | null;
+          subtotal_currency: number | null;
+          target_today: number | null;
+          total_currency: number | null;
+          total_incl_vat_egp: number | null;
+          unit_code: string | null;
+          unit_type: string | null;
+          updated_at: string | null;
+          updates_by: string | null;
+          value_changed_flag: boolean | null;
+          vat_currency: number | null;
+          zone: string | null;
+        };
+        Relationships: [];
+      };
       finance_actuals: {
         Row: {
           actual_incl_vat: number | null;
@@ -3652,13 +3752,44 @@ export type Database = {
         Returns: Database["public"]["Enums"]["app_role"];
       };
       current_pm_id: { Args: never; Returns: string };
-      dashboard: {
+      dashboard:
+        | {
+            Args: {
+              p_contractor: string;
+              p_month: number;
+              p_pm: string;
+              p_product: string;
+              p_stream: Database["public"]["Enums"]["ew_stream"];
+              p_year: number;
+              p_zone: string;
+            };
+            Returns: Json;
+          }
+        | {
+            Args: {
+              p_contractor: string;
+              p_month: number;
+              p_pm: string;
+              p_product: string;
+              p_status: string;
+              p_stream: Database["public"]["Enums"]["ew_stream"];
+              p_unit: string;
+              p_year: number;
+              p_zone: string;
+            };
+            Returns: Json;
+          };
+      dashboard_cases: {
         Args: {
           p_contractor: string;
+          p_limit: number;
           p_month: number;
+          p_offset: number;
           p_pm: string;
           p_product: string;
+          p_status: string;
           p_stream: Database["public"]["Enums"]["ew_stream"];
+          p_unit: string;
           p_year: number;
           p_zone: string;
         };

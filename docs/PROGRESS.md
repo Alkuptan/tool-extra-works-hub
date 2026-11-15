@@ -353,4 +353,19 @@ nothing was due at go-live (every case at 100% was already Completed).
   replacing the live site, and stops if it cannot (DECISIONS 0035). Needs the
   `SUPABASE_DB_PASSWORD` repository secret.
 - Checked: workflow file parses; the address-building lines run locally.
-  Not yet run on GitHub — the first deploy after the secret is added proves it.
+  First run on GitHub 2026-11-15 (run 43694555733): connected, "Remote
+  database is up to date", deployed, login page 200.
+
+## 2026-11-15 — Dashboard: what the management Power BI pages show (plan 014)
+
+- Two more filters (status, unit search); tiles for units, average quotation
+  value, overall success rate, newsletters sent; the year's sales, revenue,
+  gross profit margin and unrecognised revenue against target and the year
+  before; Contractor status (awarded = agreements worth at least 10% of the
+  invoice value); Completed cases against schedule; the case table, 25 a
+  page. No Destinations, no baselines, look unchanged (owner).
+- Checked on a local copy of the live data: 15 new rule checks and the other
+  298; 450 unit tests; browser as admin (both streams, both filters, paging,
+  quote link), viewer (no finance tiles), PM (sent to My cases). Success rate
+  40.14% and margin 51% equal the Power BI page.
+- Not live yet: goes out with the next deploy (migration 0024 applies itself).

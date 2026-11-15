@@ -434,6 +434,35 @@ viewers, replacing the two extra-works pages of `EW Dashboard.pbix`.
   switch; everything else is visible to viewers.
 - Charts are drawn by the tool itself (no chart library).
 
+Added 2026-11-15 from the management Power BI pages (plan 014; no
+Destinations page and no baselines tile — owner):
+
+- **Two more filters**: status, and a unit search (part of a unit code, any
+  letter case). They narrow every tile, chart and the case table.
+- **Tiles**: number of units; average quotation value (invoice value ÷
+  cases); overall success rate (paid ÷ studied quotes) and newsletters sent
+  (updates sent, without baselines) with appreciations and escalations — for
+  the chosen year or month, or all years when none is chosen.
+- **The year's money tiles** (the chosen year, or this year; one month of it
+  when a month is chosen): sales with % of target, revenue with % of target,
+  gross profit margin, unrecognised revenue — each with the same period a
+  year earlier. Revenue, margin and unrecognised revenue follow the finance
+  switch.
+- **Contractor status**: Awarded / Not awarded, over works cases that are not
+  VOID or Cancelled. Awarded = the case has its bulk agreement: agreements
+  worth at least 10% of the invoice value before VAT. A case with only small
+  agreements, or none, is Not awarded.
+- **Completed cases against schedule** (After Delivery): actual finish
+  against the contractual finish (Max Contractual) — Ahead (more than 14 days
+  early), On schedule (within 14 days either way), Behind (more than 14 days
+  late); "No finish date" when a date is missing.
+- **Case table** ("Extra works status and key dates"): quote number, unit,
+  product, assigned PM, invoice value, contractor, invoice paid on, status,
+  POC, planned % (target as of today), contract finish (After Delivery) or
+  delivery date (Before Delivery); 25 per page, largest invoice first; the
+  quote number opens the case.
+- The look of the page is unchanged for now (owner).
+
 ### 15. Client emails (roadmap item 7, with the owner's additions)
 
 The tool **prepares** each email; the PM **sends it from their own Outlook**.
