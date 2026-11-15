@@ -13,6 +13,7 @@ import {
   assignCaseSchema,
   assignManySchema,
   bulkHandoverSchema,
+  bulkSaveSchema,
   createCaseSchema,
   pmUpdateCaseSchema,
   recordPocSchema,
@@ -177,12 +178,12 @@ export async function bulkHandover(input: unknown): Promise<Result<{ moved: numb
 }
 
 /**
- * A person's own columns for All cases. A preference, not data: it is kept in
+ * A person's own columns for All cases and My cases. A preference, not data: it is kept in
  * a cookie in their browser, and the standard view clears it.
  */
 export async function saveCaseColumns(input: unknown): Promise<Result<null>> {
   try {
-    await requireRole("admin", "member");
+    await requireUser(); // admins and viewers on All cases, PMs on My cases
     const parsed = saveColumnsSchema.safeParse(input);
     if (!parsed.success) {
       throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
@@ -199,6 +200,7 @@ export async function saveCaseColumns(input: unknown): Promise<Result<null>> {
       });
     }
     revalidatePath("/cases");
+    revalidatePath("/my-cases");
     return toResult(null);
   } catch (err) {
     return fromError(err);
@@ -245,6 +247,55 @@ export async function createCase(input: unknown): Promise<Result<{ id: string }>
     revalidateCase(id);
     revalidatePath("/dashboard");
     return toResult({ id });
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/**
+ * The bulk-edit grid: field changes, assignments and new cases in one save
+ * with one note. The database applies all of it or none (0026 admin_bulk_save).
+ */
+export async function bulkSaveCases(
+  input: unknown,
+): Promise<Result<{ changed: number; assigned: number; added: number }>> {
+  try {
+    await requireRole("admin");
+    const parsed = bulkSaveSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const v = parsed.data;
+    const text = (value: string | number | undefined) =>
+      value === undefined || value === "" ? "" : String(value);
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("admin_bulk_save", {
+      p: {
+        changes: v.changes.map((c) => ({ case_id: c.caseId, field: c.field, value: c.value })),
+        assignments: v.assignments.map((a) => ({ case_id: a.caseId, pm_id: a.pmId })),
+        new_cases: v.newCases.map((n) => ({
+          finance_system: n.financeSystem,
+          unit_code: n.unitCode,
+          category: "works",
+          stream: n.stream,
+          quotation_id: text(n.quotationId),
+          invoice_paid_on: text(n.invoicePaidOn),
+          amount_before_vat_egp: String(n.amountBeforeVat),
+          scope_of_work: text(n.scopeOfWork),
+          contractual_duration_days: text(n.contractualDurationDays),
+          duration_days: text(n.durationDays),
+          pm_id: text(n.pmId),
+        })),
+      },
+      p_note: v.note,
+    });
+    if (error) throw toRuleError(error);
+    revalidatePath("/cases", "layout");
+    revalidatePath("/my-cases");
+    revalidatePath("/assignments");
+    revalidatePath("/dashboard");
+    const out = data as { changed: number; assigned: number; added: number };
+    return toResult(out);
   } catch (err) {
     return fromError(err);
   }

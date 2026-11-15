@@ -62,6 +62,8 @@ Employees only. Three roles.
 | Edit status, notes, hold reason (not into/out of Hold)                      |        all         |       own cases        |                no                |
 | Change an imported figure (invoice value and similar)                       | yes, note required |           no           |                no                |
 | Add a case by hand (not from an iGouna report)                              | yes, note required |           no           |                no                |
+| Edit cases in bulk (fields, assign, add) in one save                        | yes, note required |           no           |                no                |
+| Choose own columns on All cases / My cases                                  |        yes         |          yes           |               yes                |
 | Change a case's durations (contractual and planned)                         | yes, note required |           no           |                no                |
 | Change a unit's dates by hand                                               | yes, note required |           no           |                no                |
 | Manage users, the PM list and lookup lists                                  |        yes         |           no           |                no                |
@@ -730,6 +732,9 @@ Matching rules:
 
 1. **My cases** (PM's first screen): own open cases, last POC, one box to type
    the current cumulative POC, "not updated this week" marker. Phone and laptop.
+   Since 2026-11-15 (plan 017) it shows the same standard columns as All
+   cases, with the same own-columns choice, followed by Last progress, Target
+   this month and the progress box.
 2. **All cases** (admin/viewer first screen; changed 2026-11-15, plan 015):
    the working list of **works cases** — fees and the historic invoices are
    left out here and stay in the data, the case page, the dashboard and the
@@ -748,6 +753,17 @@ Matching rules:
      whoever holds each case, active or not.
    - Click a heading to sort (invoice paid on, status, Max contractual, and
      the optional schedule columns). Paginate, filter and sort on the server.
+   - **The list scrolls inside its own frame** (plan 017): the title, buttons
+     and filters stay put, the heading row stays on top, and there is room
+     under the last row.
+   - **Edit in bulk** (admin, plan 017): the same list and filters as a sheet,
+     100 cases a page. Cells to type in: stream, invoice paid on, invoice
+     amount, scope, status (not Hold), PM, contractual and planned days. Tick
+     rows and give them all to one PM. Add new works cases as rows. Changed
+     cells are highlighted; nothing is saved until Save, which needs one note
+     and applies everything or nothing — a refused change names its case.
+     Each change follows the same rules and lands in the same history as a
+     single edit.
 3. **Case page** (rearranged 2026-11-15, plan 016):
    - **At a glance**, on top: the same figures as the All cases columns, as
      cards, plus the durations. An admin clicks a card to change it (one

@@ -20,7 +20,7 @@ export function SortHead({
 }) {
   return (
     <TableHead
-      className={cn(right && "text-right", sticky && "sticky left-0 z-10 bg-background")}
+      className={cn(right && "text-right", sticky && "sticky left-0 z-30 bg-background")}
       aria-sort={sorted ? (sorted === "asc" ? "ascending" : "descending") : undefined}
     >
       <Link href={href} className="inline-flex items-center gap-1 hover:underline">

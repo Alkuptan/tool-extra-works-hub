@@ -368,7 +368,7 @@ nothing was due at go-live (every case at 100% was already Completed).
   298; 450 unit tests; browser as admin (both streams, both filters, paging,
   quote link), viewer (no finance tiles), PM (sent to My cases). Success rate
   40.14% and margin 51% equal the Power BI page.
-- Not live yet: goes out with the next deploy (migration 0024 applies itself).
+- **Live** 2026-11-15 (deploy 43707052866, with plans 015 and 016).
 
 ## 2026-11-15 — All cases: standard view, own columns, buttons (plan 015)
 
@@ -381,7 +381,7 @@ nothing was due at go-live (every case at 100% was already Completed).
 - Checked: 457 unit tests; browser as admin (same columns under each filter,
   buttons, PM filter 90 cases all naming the PM, own view kept and reset),
   viewer, PM sent to My cases. No database change.
-- Not live yet: goes out with the next deploy.
+- **Live** 2026-11-15 (deploy 43707052866).
 
 ## 2026-11-15 — Case page, cases by hand, newsletters into updates (plan 016)
 
@@ -392,4 +392,18 @@ nothing was due at go-live (every case at 100% was already Completed).
   badges are coloured by schedule.
 - Checked: 20 new rule checks and the other 313; 464 unit tests; browser as
   admin, viewer and PM.
-- Not live yet: goes out with the next deploy (migrations 0024 and 0025).
+- **Live** 2026-11-15: deploy 43707052866 applied migrations 0024 and 0025
+  (bundle 2,462 of 3,072 KiB); live checks: dashboard figures as tested,
+  the case table, adding a case refused for a non-admin, login page 200.
+
+## 2026-11-15 — Bulk edit, My cases columns, scrolling list (plan 017)
+
+- All cases has "Edit in bulk" for the admin: type into cells, tick rows and
+  give them to a PM, add cases as rows, one Save with one note. My cases
+  shows the standard columns with the own-columns choice. The list scrolls
+  inside its own frame.
+- The planning sheet's latest figures: `pnpm load-sheet-update` (report, then
+  `--apply`). Preview on the live data: 155 changes; not yet applied.
+- Checked: 21 new rule checks and the other 333; 471 unit tests; browser as
+  admin, viewer and PM.
+- Not live yet.

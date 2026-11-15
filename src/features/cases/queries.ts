@@ -26,7 +26,7 @@ export type CaseMargin = Tables<"case_margins">;
 const LIST_COLUMNS =
   "id, case_ref, finance_system, invoice_id, quotation_id, unit_code, client_name, sector, zone, service, scope_of_work, " +
   "stream, category, fee_type, record_class, status, invoice_date, invoice_paid_on, amount_before_vat_egp, agreement_value_egp, " +
-  "contractor, poc_current, poc_previous, poc_week_start, poc_entered_at, backlog_egp, pm_names, pm_ids, " +
+  "contractor, contractual_duration_days, duration_days, poc_current, poc_previous, poc_week_start, poc_entered_at, backlog_egp, pm_names, pm_ids, " +
   "value_changed_flag, hold_reason, action_required, contractual_index, project_index, delayed_days, " +
   "schedule_status, bd_status, " +
   "max_planned, max_contractual";
@@ -53,6 +53,8 @@ export type CaseListRow = Pick<
   | "amount_before_vat_egp"
   | "agreement_value_egp"
   | "contractor"
+  | "contractual_duration_days"
+  | "duration_days"
   | "poc_current"
   | "poc_previous"
   | "poc_week_start"
@@ -120,13 +122,14 @@ function plainFilters<Q>(query: Q, filters: CaseFilters): Q {
  */
 export async function listCases(
   filters: CaseFilters,
+  pageSize: number = PAGE_SIZE,
 ): Promise<{ rows: CaseListRow[]; total: number }> {
   const supabase = await createClient();
   const page = filters.page ?? 1;
   const sort = filters.sort ?? "invoice_date";
   const ascending = (filters.dir ?? (filters.sort ? "asc" : "desc")) === "asc";
-  const from = (page - 1) * PAGE_SIZE;
-  const to = page * PAGE_SIZE - 1;
+  const from = (page - 1) * pageSize;
+  const to = page * pageSize - 1;
 
   if (PLAIN_SORTS.has(sort) && !filters.pm && !filters.sched) {
     const {

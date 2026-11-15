@@ -127,6 +127,60 @@ export const createCaseSchema = z
   });
 export type CreateCaseInput = z.infer<typeof createCaseSchema>;
 
+/** Fields the bulk-edit grid of All cases can change (a subset of ADMIN_FIELDS). */
+export const BULK_FIELDS = [
+  "stream",
+  "invoice_paid_on",
+  "amount_before_vat_egp",
+  "scope_of_work",
+  "status",
+  "contractual_duration_days",
+  "duration_days",
+] as const;
+export type BulkField = (typeof BULK_FIELDS)[number];
+
+/** A new case typed as a row of the grid. */
+const bulkNewCaseSchema = z.object({
+  financeSystem: z.enum(["GS", "RE"]),
+  unitCode: z.string().trim().min(1, "A new case needs a unit.").max(60),
+  stream: z.enum(["after_delivery", "before_delivery"], {
+    message: "Choose After or Before Delivery for each new case.",
+  }),
+  quotationId: z.union([z.coerce.number().int().min(1), z.literal("")]).optional(),
+  invoicePaidOn: optionalDate,
+  amountBeforeVat: z.coerce
+    .number({ message: "Enter the invoice amount of each new case." })
+    .min(0, "An amount cannot be negative."),
+  scopeOfWork: optionalText(200),
+  contractualDurationDays: optionalDays,
+  durationDays: optionalDays,
+  pmId: z.union([z.guid(), z.literal("")]).optional(),
+});
+
+/** One save of the bulk-edit grid: all of it is applied, or none. */
+export const bulkSaveSchema = z
+  .object({
+    changes: z
+      .array(
+        z.object({
+          caseId: z.guid(),
+          field: z.enum(BULK_FIELDS),
+          value: z.string().trim().max(2000),
+        }),
+      )
+      .max(1000),
+    assignments: z.array(z.object({ caseId: z.guid(), pmId: z.guid() })).max(500),
+    newCases: z.array(bulkNewCaseSchema).max(100),
+    note: z.string().trim().min(3, "A note is required for these changes.").max(1000),
+  })
+  .refine((v) => v.changes.length + v.assignments.length + v.newCases.length > 0, {
+    message: "Nothing to save.",
+  });
+export type BulkSaveInput = z.infer<typeof bulkSaveSchema>;
+
+/** Rows per page of the bulk-edit grid. */
+export const BULK_PAGE_SIZE = 100;
+
 export const assignCaseSchema = z.object({
   caseId: z.guid(),
   pmId: z.guid(),
