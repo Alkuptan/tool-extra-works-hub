@@ -19,7 +19,8 @@ docs/PROGRESS.md. -->
 Version 1 (core register) is live at
 https://tool-extra-works-hub.pmoteam.workers.dev — cloud Supabase project
 `wcfdnnkavbdtyklpadcm` (Town Team's Org), Cloudflare account pmoteam.
-**Deploys run from GitHub Actions only** (`gh workflow run deploy`): a
+**Deploys run from GitHub Actions only** (`gh workflow run deploy`), and the
+deploy applies any new database migrations first (DECISIONS 0035): a
 Windows-built bundle fails at runtime (DECISIONS 0010). Never `pnpm run deploy`
 from this PC. Roadmap items 1–9 are live (plans 002–010). Monthly: the owner uploads the
 finance files, enters the monthly figures and issues targets; the unit source
