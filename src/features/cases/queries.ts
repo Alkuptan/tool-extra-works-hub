@@ -25,7 +25,7 @@ export type CaseMargin = Tables<"case_margins">;
 
 const LIST_COLUMNS =
   "id, case_ref, finance_system, invoice_id, quotation_id, unit_code, client_name, sector, zone, service, scope_of_work, " +
-  "stream, category, fee_type, record_class, status, invoice_date, amount_before_vat_egp, agreement_value_egp, " +
+  "stream, category, fee_type, record_class, status, invoice_date, invoice_paid_on, amount_before_vat_egp, agreement_value_egp, " +
   "contractor, poc_current, poc_previous, poc_week_start, poc_entered_at, backlog_egp, pm_names, pm_ids, " +
   "value_changed_flag, hold_reason, action_required, contractual_index, project_index, delayed_days, " +
   "schedule_status, bd_status, " +
@@ -49,6 +49,7 @@ export type CaseListRow = Pick<
   | "record_class"
   | "status"
   | "invoice_date"
+  | "invoice_paid_on"
   | "amount_before_vat_egp"
   | "agreement_value_egp"
   | "contractor"
@@ -72,10 +73,11 @@ export type CaseListRow = Pick<
 >;
 
 /** Sorts and filters that are plain case fields: the page can be picked from `cases` first. */
-const PLAIN_SORTS = new Set(["invoice_date", "status"]);
+const PLAIN_SORTS = new Set(["invoice_date", "invoice_paid_on", "status"]);
 
 type Filterable = {
   eq: (column: string, value: string) => Filterable;
+  neq: (column: string, value: string) => Filterable;
   gte: (column: string, value: string) => Filterable;
   lte: (column: string, value: string) => Filterable;
   or: (filters: string) => Filterable;
@@ -83,11 +85,10 @@ type Filterable = {
 
 /** The filters that live on the case itself, applied to either source. */
 function plainFilters<Q>(query: Q, filters: CaseFilters): Q {
-  let q = query as unknown as Filterable;
-  if (filters.system) q = q.eq("finance_system", filters.system);
+  // All cases is the working list: works cases only, the historic invoices
+  // left out. Fees and historic stay in the data, the case page and the dashboard.
+  let q = (query as unknown as Filterable).eq("category", "works").neq("record_class", "historic");
   if (filters.stream) q = q.eq("stream", filters.stream);
-  if (filters.category) q = q.eq("category", filters.category);
-  if (filters.klass) q = q.eq("record_class", filters.klass);
   if (filters.status) q = q.eq("status", filters.status);
   if (filters.from) q = q.gte("invoice_date", filters.from);
   if (filters.to) q = q.lte("invoice_date", filters.to);

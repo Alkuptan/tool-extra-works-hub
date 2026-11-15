@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   canAssign,
+  canCreateCase,
   canEditCase,
   canImport,
   canLowerPoc,
@@ -73,5 +74,15 @@ describe("locked PM", () => {
   it("does not warn at exactly half or below", () => {
     expect(isPmLocked("in_progress", 0.5)).toBe(false);
     expect(isPmLocked("not_started", null)).toBe(false);
+  });
+});
+
+describe("adding a case by hand", () => {
+  const base = { is_active: true } as const;
+  it("is for admins only", () => {
+    expect(canCreateCase({ ...base, role: "admin" })).toBe(true);
+    expect(canCreateCase({ ...base, role: "project_manager" })).toBe(false);
+    expect(canCreateCase({ ...base, role: "member" })).toBe(false);
+    expect(canCreateCase({ role: "admin", is_active: false })).toBe(false);
   });
 });

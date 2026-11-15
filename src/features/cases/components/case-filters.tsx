@@ -5,25 +5,19 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/native-select";
-import {
-  CATEGORY_LABELS,
-  FINANCE_SYSTEM_LABELS,
-  RECORD_CLASS_LABELS,
-  SCHEDULE_INDEX_LABELS,
-  STATUS_LABELS,
-  STREAM_LABELS,
-} from "../labels";
+import { SCHEDULE_INDEX_LABELS } from "../labels";
 
+// Stream and status are buttons on the page itself; finance system, category
+// and record class are not offered (the list is works cases, historic left out).
 const FILTERS: { key: string; all: string; options: Record<string, string> }[] = [
-  { key: "system", all: "Both finance systems", options: FINANCE_SYSTEM_LABELS },
-  { key: "stream", all: "Both streams", options: STREAM_LABELS },
-  { key: "category", all: "Works and fees", options: CATEGORY_LABELS },
-  { key: "klass", all: "Every record class", options: RECORD_CLASS_LABELS },
-  { key: "status", all: "Every status", options: STATUS_LABELS },
   { key: "sched", all: "Every schedule", options: SCHEDULE_INDEX_LABELS },
 ];
 
-/** Filters live in the URL, so a filtered list can be bookmarked or sent on. */
+/**
+ * Filters live in the URL, so a filtered list can be bookmarked or sent on.
+ * `pms` is the PMs who hold open cases; a PM picked earlier who no longer does
+ * stays in the list so the choice can be seen and cleared.
+ */
 export function CaseFilters({ pms }: { pms: { id: string; name: string }[] }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -57,25 +51,20 @@ export function CaseFilters({ pms }: { pms: { id: string; name: string }[] }) {
           Search
         </Button>
       </form>
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 items-end gap-2 md:grid-cols-4">
         {FILTERS.map((filter) => (
           <NativeSelect
             key={filter.key}
             aria-label={filter.all}
-            // "all" is a real choice for record class: without it the list
-            // falls back to its default (Active).
             value={searchParams.get(filter.key) ?? ""}
             onChange={(event) => set(filter.key, event.target.value)}
           >
-            <option value={filter.key === "klass" ? "all" : ""}>{filter.all}</option>
-            {filter.key === "klass" ? <option value="">Active (default)</option> : null}
-            {Object.entries(filter.options)
-              .filter(([key]) => !(filter.key === "klass" && key === "active"))
-              .map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label}
-                </option>
-              ))}
+            <option value="">{filter.all}</option>
+            {Object.entries(filter.options).map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
           </NativeSelect>
         ))}
         <NativeSelect

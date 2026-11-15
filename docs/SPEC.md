@@ -61,6 +61,8 @@ Employees only. Three roles.
 | Enter a POC lower than the last one                                         | yes, with a reason |           no           |                no                |
 | Edit status, notes, hold reason (not into/out of Hold)                      |        all         |       own cases        |                no                |
 | Change an imported figure (invoice value and similar)                       | yes, note required |           no           |                no                |
+| Add a case by hand (not from an iGouna report)                              | yes, note required |           no           |                no                |
+| Change a case's durations (contractual and planned)                         | yes, note required |           no           |                no                |
 | Change a unit's dates by hand                                               | yes, note required |           no           |                no                |
 | Manage users, the PM list and lookup lists                                  |        yes         |           no           |                no                |
 | See schedule fields (planned dates, targets, delays)                        |        all         |       own cases        |               all                |
@@ -106,6 +108,19 @@ viewer role is built and tested now and may stay unused.
 ### 1. Case
 
 One paid extra-works invoice.
+
+**Added by hand** (2026-11-15, plan 016): an admin can add a case that is not
+in an iGouna report — finance system, unit, works (with its stream) or fees,
+amount before VAT and a note are required; quotation, scope, zone, client,
+dates and both durations are optional. With no invoice number the case gets a
+placeholder (from 900,000,001, marked "Placeholder number"); it is marked "Not
+in iGouna report". If an import later brings the same invoice number, it fills
+the imported figures as for any case. An invoice number already in the
+register is refused.
+
+**Durations**: iGouna gives none. The admin sets the contractual duration (the
+period agreed with the client) and the planned duration on the case page, each
+with a note.
 
 Imported from iGouna (never typed, except by an admin with a note):
 
@@ -412,6 +427,10 @@ a type, a date, the PM, and an optional note:
   Never edited; an admin may remove a wrong entry (it stays in the change
   history).
 - The history from the Planning Dashboard workbook is loaded once.
+- **Newsletters** (2026-11-15, plan 016): marking a unit's newsletter sent on
+  the Newsletters screen records one "Update sent" for that unit by itself, on
+  the day it was sent, filed on a works case of the unit (the sender's own
+  first, then an open one, then the newest). Un-marking it removes that entry.
 
 ### 14. Management dashboard (roadmap item 6)
 
@@ -433,6 +452,36 @@ viewers, replacing the two extra-works pages of `EW Dashboard.pbix`.
 - Finance tiles (revenue, deferred, COGS, gross profit) follow the finance
   switch; everything else is visible to viewers.
 - Charts are drawn by the tool itself (no chart library).
+
+Added 2026-11-15 from the management Power BI pages (plan 014; no
+Destinations page and no baselines tile — owner):
+
+- **Two more filters**: status, and a unit search (part of a unit code, any
+  letter case). They narrow every tile, chart and the case table.
+- **Tiles**: number of units; average quotation value (invoice value ÷
+  cases); newsletters sent (updates sent, without baselines) with
+  appreciations and escalations — for the chosen year or month, or all years
+  when none is chosen. (An overall success rate tile was removed the same
+  day — owner.)
+- **The year's money tiles** (the chosen year, or this year; one month of it
+  when a month is chosen): sales with % of target, revenue with % of target,
+  gross profit margin, unrecognised revenue — each with the same period a
+  year earlier. Revenue, margin and unrecognised revenue follow the finance
+  switch.
+- **Contractor status**: Awarded / Not awarded, over works cases that are not
+  VOID or Cancelled. Awarded = the case has its bulk agreement: agreements
+  worth at least 10% of the invoice value before VAT. A case with only small
+  agreements, or none, is Not awarded.
+- **Completed cases against schedule** (After Delivery): actual finish
+  against the contractual finish (Max Contractual) — Ahead (more than 14 days
+  early), On schedule (within 14 days either way), Behind (more than 14 days
+  late); "No finish date" when a date is missing.
+- **Case table** ("Extra works status and key dates"): quote number, unit,
+  product, assigned PM, invoice value, contractor, invoice paid on, status,
+  POC, planned % (target as of today), contract finish (After Delivery) or
+  delivery date (Before Delivery); 25 per page, largest invoice first; the
+  quote number opens the case.
+- The look of the page is unchanged for now (owner).
 
 ### 15. Client emails (roadmap item 7, with the owner's additions)
 
@@ -681,15 +730,38 @@ Matching rules:
 
 1. **My cases** (PM's first screen): own open cases, last POC, one box to type
    the current cumulative POC, "not updated this week" marker. Phone and laptop.
-2. **All cases** (admin/viewer first screen): searchable, filter by finance
-   system, stream, category, record class, status, PM, zone, **invoice date
-   range** and **schedule index** (for Before Delivery cases this is the
-   Before Delivery status). Columns include invoice date, status,
-   schedule index, delayed days, Max Planned and Max Contractual; click a
-   heading to sort by it. 12,000+ rows, so paginate, filter and sort on the
-   server.
-3. **Case page**: all fields, a **Schedule** block with the computed fields,
-   agreements, assignments history, POC history, change history. Margin and dry cost only for admin.
+2. **All cases** (admin/viewer first screen; changed 2026-11-15, plan 015):
+   the working list of **works cases** — fees and the historic invoices are
+   left out here and stay in the data, the case page, the dashboard and the
+   feeds. No finance system, category or record class filter.
+   - **Standard columns, the same under every filter, in this order**: Unit,
+     Stream (After / Before Delivery), Quotation, Invoice paid on, Invoice
+     amount, Scope, Status, PM, Contractor, Progress, Max contractual. The
+     first column opens the case.
+   - **Own view**: each person can show, hide and reorder columns (also
+     Case, Client, Zone, Schedule, Delayed days, Max planned, Backlog,
+     Invoiced) and go back to the standard view. Kept in their browser.
+   - **Buttons on top**: stream (both / After Delivery / Before Delivery) and
+     status (every status and each one, without Fees).
+   - Search; filter by schedule index, PM and invoice date range. The PM
+     filter lists only PMs who hold an open case; the PM column still names
+     whoever holds each case, active or not.
+   - Click a heading to sort (invoice paid on, status, Max contractual, and
+     the optional schedule columns). Paginate, filter and sort on the server.
+3. **Case page** (rearranged 2026-11-15, plan 016):
+   - **At a glance**, on top: the same figures as the All cases columns, as
+     cards, plus the durations. An admin clicks a card to change it (one
+     field, note required); calculated ones are read only.
+   - **Record progress** straight under the cards (PM on own case, admin).
+   - Then four tabs: **Details** (case, money, schedule, Before Delivery
+     status and finance as boxes an admin can click to change; status and
+     notes; assign; requests and holds; agreements), **Client emails**,
+     **Updates and newsletter**, **History** (progress history, assignments,
+     and for an admin every change made by hand).
+   - Margin and dry cost only for admin.
+   - **Status colour** (also on All cases): Completed green; Hold, Cancelled
+     and VOID black; a running case takes its schedule's colour and names it
+     — Ahead blue, On schedule cyan, Behind orange, Delayed red.
 4. **Import**: drop file → preview → confirm.
 5. **Import history**: batches with counts and rejected rows.
 6. **Assignment queue**: Unassigned cases; assign one or many; bulk handover.

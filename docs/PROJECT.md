@@ -134,6 +134,20 @@ which the server never receives; they land on /login with no password set.
 And on the free plan "Forgot password" emails reach only the owner. Use the
 Users screen's copy-a-link invite / "New sign-in link" (DECISIONS 0034).
 
+### Working from a cloud session (Claude Code on the web)
+
+- The session's own environment holds the CLOUD keys, and they win over
+  `.env.local`: a plain `pnpm dev` or `pnpm e2e` points at the live project.
+  Start them with the local values exported (`set -a; . ./.env.local; set +a`).
+- Docker is there but not running: start `dockerd`, then
+  `pnpm exec supabase start -x edge-runtime,functions,analytics,vector,realtime,imgproxy,studio`
+  (the edge runtime cannot start there).
+- `pnpm db:types:local` fails there; generate with
+  `supabase gen types typescript --db-url postgresql://postgres:postgres@127.0.0.1:55422/postgres`
+  and run prettier on the file.
+- The database password cannot be used from there (HTTPS only): migrations
+  reach the cloud through the deploy (DECISIONS 0035).
+
 ## Graduation triggers
 
 <!-- Requests the scope guard blocked (RULES.md). Each becomes an agenda item

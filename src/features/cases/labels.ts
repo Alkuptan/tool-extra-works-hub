@@ -68,6 +68,58 @@ export const SCHEDULE_INDEX_LABELS: Record<string, string> = {
   at_risk: "At risk for handover",
 };
 
+/**
+ * How a case stands against its schedule, as a colour (owner, 2026-11-15):
+ * blue ahead, cyan on schedule, orange behind, red delayed, black hold and
+ * cancelled, green completed.
+ */
+export const SCHEDULE_TONES: Record<string, string> = {
+  ahead: "border-transparent bg-blue-600 text-white",
+  on_schedule: "border-transparent bg-cyan-400 text-black",
+  on_track: "border-transparent bg-cyan-400 text-black",
+  behind: "border-transparent bg-orange-500 text-white",
+  delayed: "border-transparent bg-red-600 text-white",
+  at_risk: "border-transparent bg-red-600 text-white",
+  hold: "border-transparent bg-black text-white",
+  cancelled: "border-transparent bg-black text-white",
+  void: "border-transparent bg-black text-white",
+  completed: "border-transparent bg-green-600 text-white",
+};
+
+/** The short word shown beside a running case's status. */
+export const SCHEDULE_SHORT: Record<string, string> = {
+  ahead: "Ahead",
+  on_schedule: "On schedule",
+  on_track: "On track",
+  behind: "Behind",
+  delayed: "Delayed",
+  at_risk: "At risk",
+  not_due: "Not due",
+};
+
+/**
+ * The colour and wording of a case's status badge. A finished or stopped case
+ * takes its colour from the status; a running one from its schedule.
+ */
+export function statusTone(
+  status: CaseStatus,
+  schedule: string | null | undefined,
+): { tone: string | null; label: string } {
+  const label = STATUS_LABELS[status];
+  if (status in SCHEDULE_TONES) return { tone: SCHEDULE_TONES[status], label };
+  if (
+    (status === "in_progress" || status === "not_started") &&
+    schedule &&
+    SCHEDULE_SHORT[schedule]
+  ) {
+    return {
+      tone: SCHEDULE_TONES[schedule] ?? null,
+      label: `${label} · ${SCHEDULE_SHORT[schedule]}`,
+    };
+  }
+  return { tone: null, label };
+}
+
 /** Before Delivery product groups: which window a case gets (0011). */
 export const BD_GROUP_LABELS: Record<string, string> = {
   built_form: "Built form and modifications (15 months)",

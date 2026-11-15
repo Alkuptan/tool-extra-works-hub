@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { logEntrySchema, removeLogEntrySchema } from "@/features/case-log/schema";
-import { dashboardFiltersSchema } from "@/features/dashboard/schema";
+import { dashboardFiltersSchema, grossMargin, ratio } from "@/features/dashboard/schema";
 import { saveMonthlyFiguresSchema } from "@/features/monthly-figures/schema";
 
 const caseId = "33333333-0000-4000-8000-000000000001";
@@ -62,5 +62,39 @@ describe("case log", () => {
   it("needs a reason to remove an entry", () => {
     expect(removeLogEntrySchema.safeParse({ id: caseId, note: "" }).success).toBe(false);
     expect(removeLogEntrySchema.safeParse({ id: caseId, note: "Wrong unit" }).success).toBe(true);
+  });
+});
+
+describe("dashboard status, unit and page", () => {
+  it("accept a known status, a unit and a page", () => {
+    const f = dashboardFiltersSchema.parse({ status: "completed", unit: " cy-24 ", page: "3" });
+    expect(f).toMatchObject({ status: "completed", unit: "cy-24", page: 3 });
+  });
+  it("drop an unknown status and start at page 1", () => {
+    const f = dashboardFiltersSchema.parse({ status: "on fire", unit: "", page: "-2" });
+    expect(f).toMatchObject({ status: undefined, unit: undefined, page: 1 });
+  });
+});
+
+describe("dashboard ratios", () => {
+  const period = {
+    sales: 0,
+    sales_target: null,
+    revenue: null,
+    revenue_target: null,
+    gp_revenue: 200,
+    cogs: 98,
+    deferred: null,
+  };
+  it("give a share, or nothing when a side is missing or zero", () => {
+    expect(ratio(2233, 5564)).toBeCloseTo(0.4013, 4);
+    expect(ratio(5, 0)).toBeNull();
+    expect(ratio(null, 10)).toBeNull();
+    expect(ratio(10, undefined)).toBeNull();
+  });
+  it("work out the gross profit margin", () => {
+    expect(grossMargin(period)).toBeCloseTo(0.51, 2);
+    expect(grossMargin({ ...period, cogs: null })).toBeNull();
+    expect(grossMargin(undefined)).toBeNull();
   });
 });

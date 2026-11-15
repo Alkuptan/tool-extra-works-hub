@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
+import { CASE_COLUMNS, STANDARD_COLUMNS, parseColumns } from "@/features/cases/columns";
+import { statusTone } from "@/features/cases/labels";
 import {
+  ADMIN_FIELDS,
+  COLUMN_KEYS,
   adminUpdateFieldSchema,
+  createCaseSchema,
   bulkHandoverSchema,
   caseFiltersSchema,
   recordPocSchema,
+  saveColumnsSchema,
 } from "@/features/cases/schema";
 import { importChunkSchema, previewImportSchema } from "@/features/imports/schema";
 import { toRuleError } from "@/lib/rule-error";
@@ -59,14 +65,13 @@ describe("bulkHandoverSchema", () => {
 describe("caseFiltersSchema", () => {
   it("accepts the known filters", () => {
     const result = caseFiltersSchema.safeParse({
-      system: "RE",
       stream: "before_delivery",
       page: "3",
     });
     expect(result.success && result.data.page).toBe(3);
   });
-  it("refuses an unknown finance system", () => {
-    expect(caseFiltersSchema.safeParse({ system: "XX" }).success).toBe(false);
+  it("refuses an unknown stream", () => {
+    expect(caseFiltersSchema.safeParse({ stream: "XX" }).success).toBe(false);
   });
 });
 
@@ -126,5 +131,107 @@ describe("format", () => {
     expect(formatPercent(null)).toBe("—");
     expect(formatDate("2026-11-07")).toBe("07 Nov 2026");
     expect(formatDate(null)).toBe("—");
+  });
+});
+
+describe("All cases columns", () => {
+  it("the standard view is the owner's eleven columns, in order", () => {
+    expect(STANDARD_COLUMNS).toEqual([
+      "unit",
+      "stream",
+      "quotation",
+      "paid_on",
+      "amount",
+      "scope",
+      "status",
+      "pm",
+      "contractor",
+      "progress",
+      "max_contractual",
+    ]);
+  });
+  it("nothing saved, or nothing usable, gives the standard view", () => {
+    expect(parseColumns(undefined)).toEqual(STANDARD_COLUMNS);
+    expect(parseColumns("")).toEqual(STANDARD_COLUMNS);
+    expect(parseColumns("margin.dry_cost")).toEqual(STANDARD_COLUMNS);
+  });
+  it("a saved view keeps its order and drops unknown names and repeats", () => {
+    expect(parseColumns("pm.unit.margin.pm.client")).toEqual(["pm", "unit", "client"]);
+  });
+  it("the columns that can be saved are exactly the ones the list can show", () => {
+    expect([...COLUMN_KEYS]).toEqual(CASE_COLUMNS.map((c) => c.key));
+  });
+  it("saving needs at least one column, each once, all known", () => {
+    expect(saveColumnsSchema.safeParse({ columns: ["unit", "pm"] }).success).toBe(true);
+    expect(saveColumnsSchema.safeParse({ columns: [] }).success).toBe(false);
+    expect(saveColumnsSchema.safeParse({ columns: ["unit", "unit"] }).success).toBe(false);
+    expect(saveColumnsSchema.safeParse({ columns: ["margin"] }).success).toBe(false);
+  });
+});
+
+describe("All cases filters", () => {
+  it("offer no finance system, category, record class or Fees status", () => {
+    const f = caseFiltersSchema.parse({ system: "GS", category: "fees", klass: "historic" });
+    expect(f).not.toHaveProperty("system");
+    expect(f).not.toHaveProperty("category");
+    expect(f).not.toHaveProperty("klass");
+    expect(caseFiltersSchema.safeParse({ status: "fees" }).success).toBe(false);
+    expect(caseFiltersSchema.safeParse({ status: "in_progress" }).success).toBe(true);
+  });
+  it("sort by the invoice paid date", () => {
+    expect(caseFiltersSchema.safeParse({ sort: "invoice_paid_on" }).success).toBe(true);
+  });
+});
+
+describe("a case added by hand", () => {
+  const ok = {
+    financeSystem: "GS",
+    invoiceId: "",
+    unitCode: "CY-1",
+    category: "works",
+    stream: "after_delivery",
+    amountBeforeVat: "250000",
+    contractualDurationDays: "90",
+    durationDays: "",
+    note: "Paid outside iGouna",
+  };
+  it("needs a unit, an amount, a stream for works, and a note", () => {
+    expect(createCaseSchema.safeParse(ok).success).toBe(true);
+    expect(createCaseSchema.safeParse({ ...ok, unitCode: " " }).success).toBe(false);
+    expect(createCaseSchema.safeParse({ ...ok, amountBeforeVat: "abc" }).success).toBe(false);
+    expect(createCaseSchema.safeParse({ ...ok, stream: "" }).success).toBe(false);
+    expect(createCaseSchema.safeParse({ ...ok, note: "" }).success).toBe(false);
+  });
+  it("lets fees go without a stream, and refuses zero days or a bad email", () => {
+    expect(createCaseSchema.safeParse({ ...ok, category: "fees", stream: "" }).success).toBe(true);
+    expect(createCaseSchema.safeParse({ ...ok, contractualDurationDays: "0" }).success).toBe(false);
+    expect(createCaseSchema.safeParse({ ...ok, clientEmail: "not-an-email" }).success).toBe(false);
+  });
+  it("keeps typed invoice numbers below the placeholder range", () => {
+    expect(createCaseSchema.safeParse({ ...ok, invoiceId: "12345" }).success).toBe(true);
+    expect(createCaseSchema.safeParse({ ...ok, invoiceId: "900000001" }).success).toBe(false);
+  });
+});
+
+describe("status colours", () => {
+  it("a finished or stopped case takes its own colour", () => {
+    expect(statusTone("completed", "behind").tone).toContain("bg-green-600");
+    expect(statusTone("hold", null).tone).toContain("bg-black");
+    expect(statusTone("cancelled", null).tone).toContain("bg-black");
+  });
+  it("a running case takes its schedule's colour and names it", () => {
+    expect(statusTone("in_progress", "ahead")).toEqual({
+      tone: expect.stringContaining("bg-blue-600 text-white"),
+      label: "In progress · Ahead",
+    });
+    expect(statusTone("in_progress", "on_schedule").tone).toContain("bg-cyan-400");
+    expect(statusTone("in_progress", "behind").tone).toContain("bg-orange-500");
+    expect(statusTone("not_started", "delayed").tone).toContain("bg-red-600");
+    expect(statusTone("in_progress", null)).toEqual({ tone: null, label: "In progress" });
+  });
+  it("admins can change both durations", () => {
+    expect(Object.keys(ADMIN_FIELDS)).toEqual(
+      expect.arrayContaining(["contractual_duration_days", "duration_days"]),
+    );
   });
 });

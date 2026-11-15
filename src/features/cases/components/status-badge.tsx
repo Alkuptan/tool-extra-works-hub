@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
-import { STATUS_LABELS, type CaseStatus } from "../labels";
+import { cn } from "@/lib/utils";
+import { SCHEDULE_INDEX_LABELS, SCHEDULE_TONES, statusTone, type CaseStatus } from "../labels";
 
 const VARIANT: Record<CaseStatus, "default" | "secondary" | "outline" | "destructive"> = {
   unassigned: "destructive",
@@ -12,7 +13,33 @@ const VARIANT: Record<CaseStatus, "default" | "secondary" | "outline" | "destruc
   fees: "secondary",
 };
 
-export function StatusBadge({ status }: { status: CaseStatus | null }) {
+/**
+ * A case's status. Completed is green, Hold / Cancelled / VOID black; a
+ * running case, when its schedule is given, takes the schedule's colour and
+ * names it ("In progress · Behind").
+ */
+export function StatusBadge({
+  status,
+  schedule,
+}: {
+  status: CaseStatus | null;
+  schedule?: string | null;
+}) {
   if (!status) return <span className="text-muted-foreground">—</span>;
-  return <Badge variant={VARIANT[status]}>{STATUS_LABELS[status]}</Badge>;
+  const { tone, label } = statusTone(status, schedule);
+  return (
+    <Badge variant={tone ? "outline" : VARIANT[status]} className={cn(tone)}>
+      {label}
+    </Badge>
+  );
+}
+
+/** A schedule index on its own (contractual, project or Before Delivery status). */
+export function ScheduleBadge({ schedule }: { schedule: string | null | undefined }) {
+  if (!schedule) return <span className="text-muted-foreground">—</span>;
+  return (
+    <Badge variant="outline" className={cn(SCHEDULE_TONES[schedule])}>
+      {SCHEDULE_INDEX_LABELS[schedule] ?? schedule}
+    </Badge>
+  );
 }

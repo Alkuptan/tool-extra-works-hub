@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { requireRolePage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -11,28 +12,99 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import { formatDate, formatEgp, formatPercent } from "@/lib/format";
-import { CaseFilters } from "@/features/cases/components/case-filters";
-import { SortHead } from "@/features/cases/components/sort-head";
-import { StatusBadge } from "@/features/cases/components/status-badge";
 import {
-  FEE_TYPE_LABELS,
-  RECORD_CLASS_LABELS,
-  SCHEDULE_INDEX_LABELS,
-  STREAM_LABELS,
-} from "@/features/cases/labels";
-import { listCases } from "@/features/cases/queries";
-import { PAGE_SIZE, caseFiltersSchema, type SortKey } from "@/features/cases/schema";
-import { listAllPmOptions } from "@/features/project-managers/queries";
+  COLUMNS_COOKIE,
+  columnByKey,
+  parseColumns,
+  type CaseColumnKey,
+} from "@/features/cases/columns";
+import { CaseFilters } from "@/features/cases/components/case-filters";
+import { ColumnChooser } from "@/features/cases/components/column-chooser";
+import { canCreateCase } from "@/features/cases/permissions";
+import { SortHead } from "@/features/cases/components/sort-head";
+import { ScheduleBadge, StatusBadge } from "@/features/cases/components/status-badge";
+import { STATUS_LABELS, STREAM_LABELS } from "@/features/cases/labels";
+import { listCases, type CaseListRow } from "@/features/cases/queries";
+import { LIST_STATUSES, PAGE_SIZE, caseFiltersSchema, type SortKey } from "@/features/cases/schema";
+import { listPmsWithOpenCases } from "@/features/project-managers/queries";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
-// Pixel widths, in column order: Case, Unit, Client, Scope, Status, Schedule,
-// PM, Value, Progress, Delayed days, Max planned, Max contractual, Backlog,
-// Invoiced. Sized for the longest usual value of each (e.g. "Behind schedule",
-// "27 Sept 2026", "12,345,678").
-const COLUMN_WIDTHS = [128, 120, 180, 180, 120, 144, 160, 112, 88, 104, 120, 132, 112, 116];
-const TOTAL_WIDTH = COLUMN_WIDTHS.reduce((sum, width) => sum + width, 0);
+/** What one column shows for one case. Text that may be long is cut and shown whole on hover. */
+function cell(key: CaseColumnKey, c: CaseListRow): { text: React.ReactNode; title?: string } {
+  switch (key) {
+    case "unit":
+      return { text: c.unit_code ?? "—", title: c.unit_code ?? "" };
+    case "stream":
+      return { text: c.stream ? STREAM_LABELS[c.stream] : "—" };
+    case "quotation":
+      return { text: c.quotation_id ?? "—" };
+    case "paid_on":
+      return { text: formatDate(c.invoice_paid_on) };
+    case "amount":
+      return { text: formatEgp(c.amount_before_vat_egp) };
+    case "scope":
+      return {
+        text: c.scope_of_work ?? c.service ?? "—",
+        title: c.scope_of_work ?? c.service ?? "",
+      };
+    case "status":
+      return {
+        text: (
+          <>
+            <StatusBadge status={c.status} schedule={c.schedule_status} />
+            {c.value_changed_flag ? (
+              <div className="truncate text-xs text-destructive" title="value changed in import">
+                value changed in import
+              </div>
+            ) : null}
+          </>
+        ),
+      };
+    case "pm":
+      return { text: c.pm_names ?? "—", title: c.pm_names ?? "" };
+    case "contractor":
+      return { text: c.contractor ?? "—", title: c.contractor ?? "" };
+    case "progress":
+      return { text: formatPercent(c.poc_current) };
+    case "max_contractual":
+      return { text: formatDate(c.max_contractual) };
+    case "case_ref":
+      return { text: c.case_ref ?? "—" };
+    case "client":
+      return { text: c.client_name ?? "—", title: c.client_name ?? "" };
+    case "zone":
+      return { text: c.zone ?? c.sector ?? "—", title: c.zone ?? c.sector ?? "" };
+    case "schedule":
+      return { text: <ScheduleBadge schedule={c.schedule_status} /> };
+    case "delayed_days":
+      return { text: c.delayed_days === null ? "—" : Math.round(c.delayed_days) };
+    case "max_planned":
+      return { text: formatDate(c.max_planned) };
+    case "backlog":
+      return { text: formatEgp(c.backlog_egp) };
+    case "invoice_date":
+      return { text: formatDate(c.invoice_date) };
+  }
+}
+
+/** A row of filter buttons: the chosen one is filled. */
+function Choice({ href, on, children }: { href: string; on: boolean; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      aria-current={on ? "true" : undefined}
+      className={cn(
+        "rounded-lg border px-3 py-1.5 text-sm",
+        on ? "bg-muted font-medium" : "text-muted-foreground hover:bg-muted/50",
+      )}
+    >
+      {children}
+    </Link>
+  );
+}
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -40,16 +112,14 @@ function first(value: string | string[] | undefined): string | undefined {
 
 export default async function CasesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   // PMs have their own list; the register is for admins and viewers.
-  await requireRolePage("admin", "member");
+  const user = await requireRolePage("admin", "member");
   const raw = await searchParams;
 
   // Each filter is validated on its own, so one bad value never drops the rest.
   const picked: Record<string, unknown> = {};
   for (const key of [
     "q",
-    "system",
     "stream",
-    "category",
     "status",
     "pm",
     "from",
@@ -62,16 +132,17 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
     const one = caseFiltersSchema.shape[key].safeParse(first(raw[key]));
     if (one.success && one.data !== undefined && one.data !== "") picked[key] = one.data;
   }
-  // Record class defaults to Active: 7,000+ historic invoices would bury the
-  // live work. "all" lifts the default.
-  const klassRaw = first(raw.klass);
-  if (klassRaw !== "all") {
-    const klass = caseFiltersSchema.shape.klass.safeParse(klassRaw);
-    picked.klass = klass.success && klass.data ? klass.data : "active";
-  }
   const filters = caseFiltersSchema.parse(picked);
 
-  const [{ rows, total }, pms] = await Promise.all([listCases(filters), listAllPmOptions()]);
+  const [{ rows, total }, pms, cookieStore] = await Promise.all([
+    listCases(filters),
+    listPmsWithOpenCases(filters.pm),
+    cookies(),
+  ]);
+  // The standard columns, or this person's own choice (kept in their browser).
+  const columnKeys = parseColumns(cookieStore.get(COLUMNS_COOKIE)?.value);
+  const columns = columnKeys.map(columnByKey);
+  const totalWidth = columns.reduce((sum, c) => sum + c.width, 0);
   const page = filters.page ?? 1;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -107,106 +178,106 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
     <div className="space-y-6">
       <PageHeader
         title="All cases"
-        description="One case is one paid extra-works invoice. Amounts are in EGP before VAT."
+        description="Works cases, one per paid extra-works invoice. Amounts are in EGP before VAT."
       >
         <Badge variant="secondary">{total.toLocaleString("en-GB")} cases</Badge>
+        <ColumnChooser current={columnKeys} />
+        {canCreateCase(user) ? (
+          <Button asChild size="sm">
+            <Link href="/cases/new">Add a case</Link>
+          </Button>
+        ) : null}
       </PageHeader>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Stream">
+        <Choice href={href({ stream: undefined })} on={!filters.stream}>
+          Both streams
+        </Choice>
+        {(["after_delivery", "before_delivery"] as const).map((stream) => (
+          <Choice key={stream} href={href({ stream })} on={filters.stream === stream}>
+            {STREAM_LABELS[stream]}
+          </Choice>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Status">
+        <Choice href={href({ status: undefined })} on={!filters.status}>
+          Every status
+        </Choice>
+        {LIST_STATUSES.map((status) => (
+          <Choice key={status} href={href({ status })} on={filters.status === status}>
+            {STATUS_LABELS[status]}
+          </Choice>
+        ))}
+      </div>
       <CaseFilters pms={pms} />
-      {/* Fixed column widths: the layout no longer jumps with each page's data.
-          Long text is cut with "…" and shown whole on hover; the case column
-          stays in view while the table scrolls sideways. */}
-      <Table className="table-fixed" style={{ minWidth: `${TOTAL_WIDTH}px` }}>
+      {/* Fixed column widths: the layout does not jump with each page's data.
+          The first column opens the case and stays in view while the table
+          scrolls sideways. */}
+      <Table className="table-fixed" style={{ minWidth: `${totalWidth}px` }}>
         <colgroup>
-          {COLUMN_WIDTHS.map((width, index) => (
-            <col key={index} style={{ width: `${width}px` }} />
+          {columns.map((column) => (
+            <col key={column.key} style={{ width: `${column.width}px` }} />
           ))}
         </colgroup>
         <TableHeader>
           <TableRow>
-            <TableHead className="sticky left-0 z-10 bg-background">Case</TableHead>
-            <TableHead>Unit</TableHead>
-            <TableHead>Client</TableHead>
-            <TableHead>Scope</TableHead>
-            <SortHead label="Status" {...sortProps("status")} />
-            <SortHead label="Schedule" {...sortProps("schedule_status")} />
-            <TableHead>PM</TableHead>
-            <TableHead className="text-right">Value</TableHead>
-            <TableHead className="text-right">Progress</TableHead>
-            <SortHead label="Delayed days" {...sortProps("delayed_days")} right />
-            <SortHead label="Max planned" {...sortProps("max_planned")} />
-            <SortHead label="Max contractual" {...sortProps("max_contractual")} />
-            <TableHead className="text-right">Backlog</TableHead>
-            <SortHead label="Invoiced" {...sortProps("invoice_date")} />
+            {columns.map((column, index) =>
+              column.sort ? (
+                <SortHead
+                  key={column.key}
+                  label={column.label}
+                  {...sortProps(column.sort)}
+                  right={column.right}
+                  sticky={index === 0}
+                />
+              ) : (
+                <TableHead
+                  key={column.key}
+                  className={cn(
+                    column.right && "text-right",
+                    index === 0 && "sticky left-0 z-10 bg-background",
+                  )}
+                >
+                  {column.label}
+                </TableHead>
+              ),
+            )}
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={14} className="h-24 text-center text-muted-foreground">
+              <TableCell
+                colSpan={columns.length}
+                className="h-24 text-center text-muted-foreground"
+              >
                 No cases match these filters.
               </TableCell>
             </TableRow>
           ) : (
             rows.map((c) => (
               <TableRow key={c.id}>
-                <TableCell className="sticky left-0 z-10 bg-background">
-                  <Link href={`/cases/${c.id}`} className="font-medium hover:underline">
-                    {c.case_ref}
-                  </Link>
-                  <div className="truncate text-xs text-muted-foreground">
-                    {c.category === "fees"
-                      ? `Fees · ${c.fee_type ? FEE_TYPE_LABELS[c.fee_type] : ""}`
-                      : c.stream
-                        ? STREAM_LABELS[c.stream]
-                        : "No stream"}
-                    {c.record_class && c.record_class !== "active"
-                      ? ` · ${RECORD_CLASS_LABELS[c.record_class]}`
-                      : ""}
-                  </div>
-                </TableCell>
-                <TableCell className="truncate" title={c.unit_code ?? ""}>
-                  {c.unit_code ?? "—"}
-                </TableCell>
-                <TableCell className="truncate" title={c.client_name ?? ""}>
-                  {c.client_name ?? "—"}
-                </TableCell>
-                <TableCell className="truncate" title={c.scope_of_work ?? c.service ?? ""}>
-                  {c.scope_of_work ?? c.service ?? "—"}
-                </TableCell>
-                <TableCell>
-                  <StatusBadge status={c.status} />
-                  {c.value_changed_flag ? (
-                    <div
-                      className="truncate text-xs text-destructive"
-                      title="value changed in import"
+                {columns.map((column, index) => {
+                  const { text, title } = cell(column.key as CaseColumnKey, c);
+                  return (
+                    <TableCell
+                      key={column.key}
+                      title={title}
+                      className={cn(
+                        "truncate",
+                        column.right && "text-right tabular-nums",
+                        index === 0 && "sticky left-0 z-10 bg-background",
+                      )}
                     >
-                      value changed in import
-                    </div>
-                  ) : null}
-                </TableCell>
-                <TableCell className="truncate">
-                  {c.schedule_status
-                    ? (SCHEDULE_INDEX_LABELS[c.schedule_status] ?? c.schedule_status)
-                    : "—"}
-                </TableCell>
-                <TableCell className="truncate" title={c.pm_names ?? ""}>
-                  {c.pm_names ?? "—"}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {formatEgp(c.amount_before_vat_egp)}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {c.category === "fees" ? "—" : formatPercent(c.poc_current)}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {c.delayed_days === null ? "—" : Math.round(c.delayed_days)}
-                </TableCell>
-                <TableCell className="whitespace-nowrap">{formatDate(c.max_planned)}</TableCell>
-                <TableCell className="whitespace-nowrap">{formatDate(c.max_contractual)}</TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {formatEgp(c.backlog_egp)}
-                </TableCell>
-                <TableCell className="whitespace-nowrap">{formatDate(c.invoice_date)}</TableCell>
+                      {index === 0 ? (
+                        <Link href={`/cases/${c.id}`} className="font-medium hover:underline">
+                          {text}
+                        </Link>
+                      ) : (
+                        text
+                      )}
+                    </TableCell>
+                  );
+                })}
               </TableRow>
             ))
           )}
