@@ -355,3 +355,15 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
   links to check them, from using a one-time link up.
 - **Forecloses:** Self-service "Forgot password" for colleagues until custom
   email (SMTP) is set up (dev-team item); the admin makes a new link instead.
+
+## 0035 — The deploy applies database migrations
+
+- **What:** `deploy.yml` runs `supabase db push` after the build and before
+  the Worker is replaced, through the session pooler (eu-central-1), using a
+  seventh repository secret, `SUPABASE_DB_PASSWORD`. A missing secret or a
+  failed push stops the deploy.
+- **Why:** Cloud sessions (Claude Code on the web) can only reach the
+  database over HTTPS, so `pnpm db:push` cannot run there; and a deploy that
+  forgets its migration ships code the database cannot serve.
+- **Forecloses:** Deploying code ahead of its migration. `pnpm db:push` from
+  the PC still works and leaves the deploy step nothing to do.

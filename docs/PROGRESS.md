@@ -346,3 +346,11 @@ nothing was due at go-live (every case at 100% was already Completed).
 - Deployed from GitHub Actions (bundle 2,442 of 3,072 KiB gzipped). Live
   site checked: the Continue page, the incomplete-link page, a bad link
   lands on the login page with its message, the workbook needs sign-in.
+
+## 2026-11-15 — The deploy applies database changes
+
+- The deploy workflow now pushes new migrations to the cloud database before
+  replacing the live site, and stops if it cannot (DECISIONS 0035). Needs the
+  `SUPABASE_DB_PASSWORD` repository secret.
+- Checked: workflow file parses; the address-building lines run locally.
+  Not yet run on GitHub — the first deploy after the secret is added proves it.

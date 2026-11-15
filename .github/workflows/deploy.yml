@@ -65,6 +65,39 @@ jobs:
           fi
           echo "Bundle is clean."
 
+      # Database changes go first: every migration is additive (migration-lint),
+      # so the old code keeps working on the new shape, while new code on the
+      # old shape would not. Nothing pending = nothing happens.
+      #
+      # The runner has no IPv6, so it connects through Supabase's session
+      # pooler (project is in eu-central-1). The pooler's host prefix is not
+      # published per project, so both are tried with a dry run first.
+      - name: Apply new database migrations
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_PASSWORD" ]; then
+            echo "::error::The SUPABASE_DB_PASSWORD repository secret is not set, so database changes cannot be applied. Not deploying. Add it under Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          ref=$(echo "$NEXT_PUBLIC_SUPABASE_URL" | sed -E 's#https://([a-z0-9]+)\.supabase\.co.*#\1#')
+          encoded=$(node -e 'process.stdout.write(encodeURIComponent(process.env.SUPABASE_DB_PASSWORD))')
+          echo "::add-mask::$encoded"
+          url=""
+          for prefix in aws-0 aws-1; do
+            candidate="postgresql://postgres.${ref}:${encoded}@${prefix}-eu-central-1.pooler.supabase.com:5432/postgres"
+            if pnpm exec supabase db push --dry-run --db-url "$candidate"; then
+              url="$candidate"
+              break
+            fi
+          done
+          if [ -z "$url" ]; then
+            echo "::error::Could not connect to the database (wrong password, or the project is paused). Not deploying."
+            exit 1
+          fi
+          pnpm exec supabase db push --yes --db-url "$url"
+
       - run: pnpm exec wrangler deploy
 
       # After the deploy, so the Worker exists on the very first run. Each run
