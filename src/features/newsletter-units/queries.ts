@@ -520,15 +520,16 @@ export async function listUnitFacets(): Promise<{
   };
 }
 
-/** The most recent edition, which supplies the footer label and date. */
+/**
+ * Today's cycle, which supplies the footer label and is what "sent" is
+ * recorded against. Nobody opens cycles: the database makes the day's edition
+ * the first time it is asked for (0027 todays_edition).
+ */
 export async function latestEdition(): Promise<Tables<"editions"> | null> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("editions")
-    .select("*")
-    .order("footer_date", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data: id, error: idError } = await supabase.rpc("todays_edition");
+  if (idError) throw idError;
+  const { data, error } = await supabase.from("editions").select("*").eq("id", id).maybeSingle();
   if (error) throw error;
   return data;
 }

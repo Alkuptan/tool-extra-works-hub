@@ -20,23 +20,6 @@ export interface UnitFilterOptions {
   pms: string[];
 }
 
-const READINESS = [
-  { value: "", label: "Any state" },
-  { value: "ready", label: "Ready to send" },
-  { value: "needs-photos", label: "Needs photos" },
-  { value: "needs-quotes", label: "Nothing ticked" },
-  { value: "complete", label: "Finished" },
-] as const;
-
-const TIMELINE = [
-  { value: "", label: "Any timeline" },
-  { value: "out-of-date", label: "Timeline out of date" },
-  { value: "needs-timeline", label: "Needs a timeline" },
-  { value: "has-timeline", label: "Has a timeline" },
-  { value: "photos-only", label: "Photos only" },
-  { value: "undecided", label: "Not decided yet" },
-] as const;
-
 export function UnitFilters({
   zones,
   pms,
@@ -58,17 +41,9 @@ export function UnitFilters({
     startTransition(() => router.push(`/newsletters/units?${next.toString()}`));
   }
 
-  const anyApplied = [
-    "q",
-    "stream",
-    "zone",
-    "pm",
-    "state",
-    "done",
-    "zero",
-    "timeline",
-    "patch",
-  ].some((key) => params.get(key));
+  const anyApplied = ["q", "stream", "zone", "pm", "done", "zero", "patch"].some((key) =>
+    params.get(key),
+  );
 
   return (
     <div className="flex flex-wrap items-end gap-3 rounded-md border p-3">
@@ -146,24 +121,6 @@ export function UnitFilters({
         </select>
       </div>
 
-      <div className="space-y-1">
-        <Label htmlFor="filter-state" className="text-xs">
-          Readiness
-        </Label>
-        <select
-          id="filter-state"
-          value={params.get("state") ?? ""}
-          onChange={(event) => set("state", event.target.value)}
-          className="border-input bg-background h-8 w-40 rounded-md border px-2 text-sm"
-        >
-          {READINESS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </div>
-
       {patches.length > 0 && (
         <div className="space-y-1">
           <Label htmlFor="filter-patch" className="text-xs">
@@ -184,24 +141,6 @@ export function UnitFilters({
           </select>
         </div>
       )}
-
-      <div className="space-y-1">
-        <Label htmlFor="filter-timeline" className="text-xs">
-          Timeline
-        </Label>
-        <select
-          id="filter-timeline"
-          value={params.get("timeline") ?? ""}
-          onChange={(event) => set("timeline", event.target.value)}
-          className="border-input bg-background h-8 w-44 rounded-md border px-2 text-sm"
-        >
-          {TIMELINE.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </div>
 
       <div className="space-y-1.5 pb-1">
         <label className="flex cursor-pointer items-center gap-1.5 text-xs">

@@ -19,7 +19,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { setUnitPatch, setUnitSent } from "@/features/newsletter-units/patch-actions";
-import { SCHEDULE_STATE_LABELS } from "@/lib/newsletter/schedule-state";
 import type { UnitRow } from "./unit-table";
 
 const NO_PATCH = "__none__";
@@ -139,22 +138,12 @@ export function UnitCards({
             <div className="flex flex-wrap items-baseline gap-x-3 text-sm">
               <span className="text-2xl font-semibold">{row.progressPercent}%</span>
               <span className="text-muted-foreground text-xs">
-                {row.quotesIncluded}/{row.quotesTotal} quotes · {row.photos} photos
+                {row.quotesIncluded}/{row.quotesTotal} quotes
               </span>
             </div>
 
             <div className="text-muted-foreground flex flex-wrap gap-1.5 text-xs">
               <Badge variant="secondary">{row.zone || "no zone"}</Badge>
-              <Badge
-                variant={row.timeline === "out-of-date" ? "destructive" : "outline"}
-                title={
-                  row.timeline === "out-of-date"
-                    ? "A case date moved under a timeline built to the old one."
-                    : undefined
-                }
-              >
-                {SCHEDULE_STATE_LABELS[row.timeline]}
-              </Badge>
             </div>
 
             <div className="text-muted-foreground grid grid-cols-2 gap-1 text-xs">

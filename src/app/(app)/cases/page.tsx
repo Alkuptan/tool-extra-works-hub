@@ -16,12 +16,13 @@ import {
 import { CaseFilters } from "@/features/cases/components/case-filters";
 import { caseCell } from "@/features/cases/components/case-cell";
 import { ColumnChooser } from "@/features/cases/components/column-chooser";
+import { PmAssign } from "@/features/cases/components/pm-assign";
 import { canCreateCase } from "@/features/cases/permissions";
 import { SortHead } from "@/features/cases/components/sort-head";
-import { STATUS_LABELS, STREAM_LABELS } from "@/features/cases/labels";
+import { STATUS_LABELS, STREAM_LABELS, isPmLocked } from "@/features/cases/labels";
 import { listCases } from "@/features/cases/queries";
 import { LIST_STATUSES, PAGE_SIZE, caseFiltersSchema, type SortKey } from "@/features/cases/schema";
-import { listPmsWithOpenCases } from "@/features/project-managers/queries";
+import { listActivePmOptions, listPmsWithOpenCases } from "@/features/project-managers/queries";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -69,10 +70,13 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
   }
   const filters = caseFiltersSchema.parse(picked);
 
-  const [{ rows, total }, pms, cookieStore] = await Promise.all([
+  const admin = canCreateCase(user);
+  const [{ rows, total }, pms, cookieStore, assignable] = await Promise.all([
     listCases(filters),
     listPmsWithOpenCases(filters.pm),
     cookies(),
+    // the PM column is clickable for an admin: assign, share or unassign
+    admin ? listActivePmOptions() : Promise.resolve([]),
   ]);
   // The standard columns, or this person's own choice (kept in their browser).
   const columnKeys = parseColumns(cookieStore.get(COLUMNS_COOKIE)?.value);
@@ -117,7 +121,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
       >
         <Badge variant="secondary">{total.toLocaleString("en-GB")} cases</Badge>
         <ColumnChooser current={columnKeys} />
-        {canCreateCase(user) ? (
+        {admin ? (
           <>
             <Button asChild size="sm" variant="outline">
               <Link href={href({}).replace("/cases", "/cases/bulk")}>Edit in bulk</Link>
@@ -213,6 +217,14 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
                         <Link href={`/cases/${c.id}`} className="font-medium hover:underline">
                           {text}
                         </Link>
+                      ) : column.key === "pm" && admin ? (
+                        <PmAssign
+                          caseId={c.id!}
+                          label={c.unit_code ?? c.case_ref ?? "this case"}
+                          pmNames={c.pm_names}
+                          pms={assignable}
+                          locked={isPmLocked(c.status!, c.poc_current)}
+                        />
                       ) : (
                         text
                       )}

@@ -154,7 +154,10 @@ export function BulkGrid({ rows, pms }: { rows: BulkRow[]; pms: { id: string; na
         changes: Object.entries(edits).flatMap(([caseId, fields]) =>
           Object.entries(fields).map(([field, value]) => ({ caseId, field, value })),
         ),
-        assignments: Object.entries(pmEdits).map(([caseId, pmId]) => ({ caseId, pmId })),
+        assignments: Object.entries(pmEdits).map(([caseId, pmId]) => ({
+          caseId,
+          pmId: pmId === "none" ? "" : pmId,
+        })),
         newCases: newRows.map((n) => ({
           financeSystem: n.financeSystem,
           unitCode: n.unitCode,
@@ -473,6 +476,11 @@ export function BulkGrid({ rows, pms }: { rows: BulkRow[]; pms: { id: string; na
                     title={pmEdits[row.id] ? `Was: ${row.pmNames || "Unassigned"}` : undefined}
                   >
                     <option value="">{row.pmNames || "Unassigned"}</option>
+                    {row.pmNames ? (
+                      <option value="none">
+                        {pmEdits[row.id] === "none" ? "Unassigned" : "→ Unassign"}
+                      </option>
+                    ) : null}
                     {pms.map((pm) => (
                       <option key={pm.id} value={pm.id}>
                         {pmEdits[row.id] === pm.id ? pmName(pm.id) : `→ ${pm.name}`}

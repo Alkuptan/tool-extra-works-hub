@@ -367,3 +367,26 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
   forgets its migration ships code the database cannot serve.
 - **Forecloses:** Deploying code ahead of its migration. `pnpm db:push` from
   the PC still works and leaves the deploy step nothing to do.
+
+## 0036 — A PM holds and resumes their own cases, by unit, without a request
+
+- **What:** `set_unit_hold` (0027), used from the newsletter unit page: the
+  PM's open cases of the unit go on hold with one reason, or are resumed. Each
+  case gets a `direct` request and a hold record, as a direct admin hold does;
+  the hold moves both finish dates when it ends. The "ask for a hold" request
+  stays on the case page.
+- **Why:** The owner, 2026-11-16: the PM learns of a hold while preparing the
+  newsletter and should record it there, and the case must show it.
+- **Forecloses:** The admin approving every hold (0013). A hold is visible in
+  the case history and on the Requests screen, not decided there.
+
+## 0037 — The newsletter cycle is the day
+
+- **What:** `todays_edition()` (0027) makes one edition per Cairo day on first
+  use; `latestEdition()` reads it. The Cycles, What changed, Export (batch)
+  and Overview screens are removed, with the code only they used.
+- **Why:** The owner, 2026-11-16: a newsletter is always as of today; cycles
+  are not something to manage.
+- **Forecloses:** "Sent this cycle" across several days, re-exporting an old
+  cycle from a screen, and the changes report. The frozen snapshots already
+  stored stay in the database.

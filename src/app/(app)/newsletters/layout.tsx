@@ -7,11 +7,7 @@ export default async function NewslettersLayout({ children }: { children: React.
   const user = await requireSessionPage();
   const admin = canManageNewsletters(user);
   const tabs = [
-    { href: "/newsletters", label: "Overview", exact: true },
     { href: "/newsletters/units", label: "Units" },
-    { href: "/newsletters/changes", label: "What changed" },
-    { href: "/newsletters/export", label: "Export" },
-    { href: "/newsletters/editions", label: "Cycles" },
     { href: "/newsletters/mail", label: "Email" },
     ...(admin
       ? [

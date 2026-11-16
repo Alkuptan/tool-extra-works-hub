@@ -403,7 +403,23 @@ nothing was due at go-live (every case at 100% was already Completed).
   shows the standard columns with the own-columns choice. The list scrolls
   inside its own frame.
 - The planning sheet's latest figures: `pnpm load-sheet-update` (report, then
-  `--apply`). Preview on the live data: 155 changes; not yet applied.
+  `--apply`). Applied to the live data 2026-11-15 after the owner imported
+  the latest iGouna invoice and agreement reports: 168 changes; a second
+  run found none.
 - Checked: 21 new rule checks and the other 333; 471 unit tests; browser as
   admin, viewer and PM.
+- **Live** 2026-11-15: deploy 43716275251 applied migration 0026 (bundle
+  2,492 of 3,072 KiB).
+
+## 2026-11-16 — Assign from anywhere; newsletter clean-up (plan 018)
+
+- The PM of a case is changed, shared or removed from All cases, the case
+  page's PM card and the bulk sheet; the Assignments page is gone. In the
+  newsletters: four tabs instead of eight, two fixed patches, no pausing, no
+  cycles to manage (the cycle is the day), a simpler photos box, panes that
+  scroll on their own, and a Hold control a PM can use on their own cases.
+- Checked: 19 new rule checks and the other 354; 475 unit tests; browser as
+  admin, PM and viewer.
+- Not done: the Before Delivery sheet (no file yet); OneDrive sign-in (dev
+  team).
 - Not live yet.

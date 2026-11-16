@@ -3996,6 +3996,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      set_unit_hold: {
+        Args: { p_on: boolean; p_reason: string; p_unit_id: string };
+        Returns: number;
+      };
       storage_object_unit_id: { Args: { object_name: string }; Returns: string };
       storage_usage: {
         Args: never;
@@ -4004,6 +4008,11 @@ export type Database = {
           bytes: number;
           files: number;
         }[];
+      };
+      todays_edition: { Args: never; Returns: string };
+      unassign_case: {
+        Args: { p_case_id: string; p_note: string };
+        Returns: undefined;
       };
       undo_email_sent: {
         Args: { p_id: string; p_note: string };

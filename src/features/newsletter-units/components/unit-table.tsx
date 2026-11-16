@@ -16,9 +16,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Badge } from "@/components/ui/badge";
 import { setUnitPatch, setUnitSent } from "@/features/newsletter-units/patch-actions";
-import { SCHEDULE_STATE_LABELS, type ScheduleState } from "@/lib/newsletter/schedule-state";
 import { SortableTh } from "@/components/sortable-th";
 import { UNIT_SORTS, type UnitSortField } from "@/features/newsletter-units/sorts";
 import type { SortState } from "@/lib/sort";
@@ -33,9 +31,7 @@ const COLUMNS: {
   { field: "patch", label: "Patch" },
   { field: "readiness", label: "State" },
   { field: "progress", label: "Progress", align: "right" },
-  { field: "timeline", label: "Timeline" },
   { field: "pm", label: "Project manager" },
-  { field: "photos", label: "Photos", align: "right" },
   { field: "released", label: "Last released", align: "right" },
   { field: "sent", label: "Last sent", align: "right" },
 ];
@@ -68,12 +64,10 @@ export interface UnitRow {
   assignedPm: string | null;
   patch: string | null;
   state: string;
-  timeline: ScheduleState;
   progressPercent: number;
   verdict: string | null;
   quotesIncluded: number;
   quotesTotal: number;
-  photos: number;
   lastReleased: string | null;
   lastSent: string | null;
   sentThisCycle: boolean;
@@ -164,10 +158,7 @@ export function UnitTable({
   }
 
   function toggleSent(row: UnitRow, sent: boolean) {
-    if (!editionId) {
-      toast.error("Open a cycle first — there is nothing to record against.");
-      return;
-    }
+    if (!editionId) return;
     override(row.id, { sentThisCycle: sent });
     startTransition(async () => {
       const result = await setUnitSent({ editionId, unitId: row.id, sent });
@@ -238,13 +229,7 @@ export function UnitTable({
                 {row.progressPercent}%
                 <span className="text-muted-foreground block text-xs">{row.verdict ?? "—"}</span>
               </td>
-              <td className="p-2">
-                <Badge variant={row.timeline === "out-of-date" ? "destructive" : "outline"}>
-                  {SCHEDULE_STATE_LABELS[row.timeline]}
-                </Badge>
-              </td>
               <td className="text-muted-foreground p-2 text-xs">{row.assignedPm ?? "—"}</td>
-              <td className="p-2 text-right tabular-nums">{row.photos}</td>
               <td className="text-muted-foreground p-2 text-right text-xs tabular-nums">
                 {shortDate(row.lastReleased)}
               </td>

@@ -19,14 +19,12 @@ import { log } from "@/lib/log";
 import {
   assertCanWriteUnit as assertCanWriteNlUnit,
   checkEditRate,
-  saveUnitSettings,
 } from "@/features/newsletter-units/guard";
 import {
   deletePhotoSchema,
   clearUnitPhotosSchema,
   registerPhotosSchema,
   reorderPhotosSchema,
-  setOnedriveFolderSchema,
   setPhotoSelectedSchema,
 } from "./schema";
 
@@ -203,26 +201,6 @@ export async function deleteUnitPhoto(input: unknown): Promise<Result<null>> {
 
     revalidatePath(`/newsletters/units/${photo.unit_id}`);
     revalidatePath("/newsletters/units");
-    return toResult(null);
-  } catch (err) {
-    return fromError(err);
-  }
-}
-
-/** Save the unit's OneDrive folder link, for reference alongside the photos. */
-export async function setOnedriveFolder(input: unknown): Promise<Result<null>> {
-  try {
-    const parsed = setOnedriveFolderSchema.safeParse(input);
-    if (!parsed.success) {
-      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
-    }
-    const { unitId, url } = parsed.data;
-
-    const { supabase } = await assertCanWriteUnit(unitId, "unit-edit");
-
-    await saveUnitSettings(supabase, unitId, { onedrive_folder_url: url === "" ? null : url });
-
-    revalidatePath(`/newsletters/units/${unitId}`);
     return toResult(null);
   } catch (err) {
     return fromError(err);

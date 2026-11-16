@@ -58,19 +58,6 @@ export const deletePhotoSchema = z.object({
 });
 export type DeletePhotoInput = z.infer<typeof deletePhotoSchema>;
 
-export const setOnedriveFolderSchema = z.object({
-  unitId: z.guid(),
-  url: z
-    .string()
-    .trim()
-    .max(2000, "That link is too long.")
-    .refine(
-      (value) => value === "" || /^https?:\/\//i.test(value),
-      "A folder link should start with https://",
-    ),
-});
-export type SetOnedriveFolderInput = z.infer<typeof setOnedriveFolderSchema>;
-
 /** Clear a unit's photos before adding this cycle's. */
 export const clearUnitPhotosSchema = z.object({
   unitId: z.guid(),

@@ -14,7 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatDate, formatDateTime, formatEgp, formatPercent } from "@/lib/format";
-import { AssignForm } from "@/features/cases/components/assign-form";
+import { PmAssign } from "@/features/cases/components/pm-assign";
 import { CaseEditForm } from "@/features/cases/components/case-edit-form";
 import { PocInput } from "@/features/cases/components/poc-input";
 import { EditableField } from "@/features/cases/components/editable-field";
@@ -127,7 +127,7 @@ export default async function CasePage({
     holdsCase(id),
     listAssignments(id),
     canSeeMargin(user) ? getCaseMargin(id) : Promise.resolve(null),
-    tab === "details" && canAssign(user) ? listActivePmOptions() : none,
+    canAssign(user) ? listActivePmOptions() : none,
   ]);
   const [agreements, requests, holdRecords, holdTotals] = await Promise.all([
     tab === "details" ? listAgreements(id) : none,
@@ -225,14 +225,31 @@ export default async function CasePage({
         <EditableField big label="Status" {...edit("status")}>
           <StatusBadge status={c.status} schedule={c.schedule_status} />
         </EditableField>
-        <EditableField big label="PM" {...read}>
-          {c.pm_names ?? "Unassigned"}
-          {handedOverFrom.length > 0 ? (
-            <span className="block text-xs font-normal text-muted-foreground">
-              from {handedOverFrom.map((a) => a.project_manager?.name ?? "unknown").join(", ")}
-            </span>
-          ) : null}
-        </EditableField>
+        {canAssign(user) ? (
+          <PmAssign
+            variant="card"
+            caseId={id}
+            label={c.unit_code ?? c.case_ref ?? "this case"}
+            pmNames={c.pm_names}
+            pms={pms}
+            locked={isPmLocked(c.status, c.poc_current)}
+          >
+            {handedOverFrom.length > 0 ? (
+              <span className="block text-xs text-muted-foreground">
+                from {handedOverFrom.map((a) => a.project_manager?.name ?? "unknown").join(", ")}
+              </span>
+            ) : null}
+          </PmAssign>
+        ) : (
+          <EditableField big label="PM" {...read}>
+            {c.pm_names ?? "Unassigned"}
+            {handedOverFrom.length > 0 ? (
+              <span className="block text-xs font-normal text-muted-foreground">
+                from {handedOverFrom.map((a) => a.project_manager?.name ?? "unknown").join(", ")}
+              </span>
+            ) : null}
+          </EditableField>
+        )}
         <EditableField big label="Contractor" {...read}>
           {c.contractor ?? "Pending agreement"}
         </EditableField>
@@ -511,7 +528,7 @@ export default async function CasePage({
             </CardContent>
           </Card>
 
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid gap-5">
             {mayEdit && !closed ? (
               <Card>
                 <CardHeader>
@@ -540,23 +557,6 @@ export default async function CasePage({
                 </CardContent>
               </Card>
             )}
-
-            {canAssign(user) ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Assign</CardTitle>
-                  <CardDescription>The former PM stays on the case history.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <AssignForm
-                    caseId={c.id}
-                    pms={pms}
-                    locked={isPmLocked(c.status, c.poc_current)}
-                    hasHolder={Boolean(c.pm_names)}
-                  />
-                </CardContent>
-              </Card>
-            ) : null}
           </div>
 
           {isWorks && holdTotals !== null ? (

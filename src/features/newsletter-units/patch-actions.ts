@@ -16,7 +16,7 @@ export async function setUnitPatch(input: unknown): Promise<Result<null>> {
     const { unitId, patch } = parsed.data;
     const { supabase } = await assertCanWriteUnit(unitId);
     await checkEditRate(supabase, "unit-patch", 240);
-    await saveUnitSettings(supabase, unitId, { patch: patch === "" ? null : patch });
+    await saveUnitSettings(supabase, unitId, { patch });
     revalidatePath("/newsletters", "layout");
     return toResult(null);
   } catch (err) {

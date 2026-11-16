@@ -1,6 +1,7 @@
+import { PATCHES, setPatchSchema, setUnitHoldSchema } from "@/features/newsletter-units/schema";
 import { describe, expect, it } from "vitest";
 import {
-  canCreateEdition,
+  canHoldUnit,
   canExportUnit,
   canManageNewsletters,
   canReadUnit,
@@ -31,16 +32,37 @@ describe("newsletter permissions (docs/SPEC.md role table, migration 0017)", () 
     expect(canExportUnit(viewer, theirs)).toBe(true);
     expect(canWriteUnit(viewer, theirs)).toBe(false);
   });
-  it("cycles, designs, email wording and storage are admin only", () => {
-    expect(canCreateEdition(admin)).toBe(true);
+  it("designs, email wording and storage are admin only", () => {
     expect(canManageNewsletters(admin)).toBe(true);
     for (const user of [pm, viewer, inactive]) {
-      expect(canCreateEdition(user)).toBe(false);
       expect(canManageNewsletters(user)).toBe(false);
     }
+  });
+  it("an admin or a PM can put a unit on hold; a viewer cannot", () => {
+    expect(canHoldUnit(admin)).toBe(true);
+    expect(canHoldUnit(pm)).toBe(true);
+    expect(canHoldUnit(viewer)).toBe(false);
+    expect(canHoldUnit(inactive)).toBe(false);
   });
   it("an inactive account can do nothing", () => {
     expect(canReadUnit(inactive, mine)).toBe(false);
     expect(canWriteUnit(inactive, mine)).toBe(false);
+  });
+});
+
+describe("patches and hold", () => {
+  const unitId = "33333333-0000-4000-8000-000000000001";
+  it("there are exactly two patches, or none", () => {
+    expect([...PATCHES]).toEqual(["Patch 1", "Patch 2"]);
+    expect(setPatchSchema.safeParse({ unitId, patch: "Patch 2" }).success).toBe(true);
+    expect(setPatchSchema.safeParse({ unitId, patch: null }).success).toBe(true);
+    expect(setPatchSchema.safeParse({ unitId, patch: "Patch 3" }).success).toBe(false);
+  });
+  it("a hold or a resume needs a reason", () => {
+    expect(setUnitHoldSchema.safeParse({ unitId, hold: true, reason: "Client away" }).success).toBe(
+      true,
+    );
+    expect(setUnitHoldSchema.safeParse({ unitId, hold: true, reason: " " }).success).toBe(false);
+    expect(setUnitHoldSchema.safeParse({ unitId, hold: false, reason: "" }).success).toBe(false);
   });
 });

@@ -161,6 +161,9 @@ when the dev team gets involved. -->
 - **Sending the welcome, handover and newsletter emails from the tool.** The
   tool will compose them (roadmap 7 and 9); a person sends.
 - **Contractor and QC logins** for the inspection workflow.
+- **Opening the site photos from OneDrive with the PM's own Microsoft
+  sign-in** (asked 2026-11-16): needs the same app registration. Until then
+  the newsletter reads the folder OneDrive keeps on the PM's computer.
 - **Sending client emails automatically from the PM's own mailbox**
   (Microsoft 365 app registration with tenant admin consent). Until then the
   tool prepares an Outlook draft and the PM sends it (roadmap item 7).

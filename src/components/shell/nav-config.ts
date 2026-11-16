@@ -16,7 +16,6 @@ import {
   Landmark,
   Settings,
   Upload,
-  UserPlus,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -50,7 +49,6 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/my-cases", label: "My cases", icon: ClipboardList, roles: ["project_manager"] },
   { href: "/dashboard", label: "Dashboard", icon: BarChart3, roles: ["admin", "member"] },
   { href: "/cases", label: "All cases", icon: Briefcase, roles: ["admin", "member"] },
-  { href: "/assignments", label: "Assignments", icon: UserPlus, roles: ["admin"] },
   {
     href: "/requests",
     label: "Requests",

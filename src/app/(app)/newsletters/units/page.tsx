@@ -22,12 +22,11 @@ import { ViewSwitch, type ViewMode } from "@/components/view-switch";
 import { UnitFilters } from "@/features/newsletter-units/components/unit-filters";
 import { UnitTable, type UnitRow } from "@/features/newsletter-units/components/unit-table";
 import { UnitCards } from "@/features/newsletter-units/components/unit-cards";
-import { PatchAdder } from "@/features/newsletter-units/components/patch-adder";
+import { PATCHES } from "@/features/newsletter-units/schema";
 import { tidyZone } from "@/lib/newsletter/display-name";
 import { clientLine } from "@/lib/newsletter/clients";
 import { formatFooterDate } from "@/lib/newsletter/dates";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
 export const metadata = { title: "Units" };
@@ -75,12 +74,10 @@ export default async function UnitsPage({
     assignedPm: row.unit.assigned_pm,
     patch: row.unit.patch,
     state: row.state,
-    timeline: row.timeline,
     progressPercent: row.figures.progressPercent,
     verdict: row.figures.verdict,
     quotesIncluded: row.included.length,
     quotesTotal: row.unit.quotations.length,
-    photos: row.photos,
     lastReleased: row.lastReleased,
     lastSent: row.lastSent,
     sentThisCycle: Boolean(
@@ -107,24 +104,8 @@ export default async function UnitsPage({
     return q.size > 0 ? `/newsletters/units?${q}` : "/newsletters/units";
   };
 
-  // A patch typed but not yet used by any unit still has to reach the dropdowns.
-  const patches =
-    filters.newpatch && !facets.patches.includes(filters.newpatch)
-      ? [...facets.patches, filters.newpatch].sort((a, b) =>
-          a.localeCompare(b, undefined, { numeric: true }),
-        )
-      : facets.patches;
-
-  /*
-    The Export screen, narrowed the same way. One click from "these are the units
-    I owe" to the files themselves.
-  */
-  const exportQuery = new URLSearchParams();
-  if (filters.patch) exportQuery.set("patch", filters.patch);
-  if (filters.zone) exportQuery.set("zone", filters.zone);
-  if (filters.pm) exportQuery.set("pm", filters.pm);
-  exportQuery.set("unsent", "1");
-  const exportHref = `/newsletters/export?${exportQuery}`;
+  // Two fixed patches; a unit is put in one from its row, by its PM or an admin.
+  const patches = [...PATCHES];
 
   return (
     <div className="space-y-6">
@@ -132,9 +113,8 @@ export default async function UnitsPage({
         <div>
           <h1 className="text-2xl font-semibold">Units</h1>
           <p className="text-muted-foreground text-sm">
-            {edition
-              ? `${edition.footer_label} · ${formatFooterDate(newsletterToday())}`
-              : "No cycle opened yet — open one before recording anything as sent."}
+            {edition?.footer_label ?? "Newsletter"} · {formatFooterDate(newsletterToday())} — every
+            newsletter is as of today.
           </p>
         </div>
         <div className="text-right">
@@ -150,13 +130,8 @@ export default async function UnitsPage({
       </div>
 
       <UnitFilters zones={facets.zones} pms={facets.pms} patches={patches}>
-        <PatchAdder patches={patches} />
         <SortMenu options={UNIT_SORTS} current={sort} />
         <ViewSwitch current={view} />
-        <Button asChild size="sm" className="h-8 self-end">
-          {/* Straight to the batch export, narrowed the same way this list is. */}
-          <Link href={exportHref}>Export this list</Link>
-        </Button>
       </UnitFilters>
 
       {units.length === 0 ? (
