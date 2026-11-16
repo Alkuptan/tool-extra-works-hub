@@ -18,6 +18,7 @@
     "db:types": "dotenv -e .env.production.local -- sh -c 'supabase gen types typescript --linked > src/lib/supabase/database.types.ts'",
     "db:types:local": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "migration-lint": "node scripts/migration-lint.mjs",
+    "db:test": "bash scripts/run-sql-tests.sh",
     "create-admin": "dotenv -e .env.production.local -- tsx scripts/create-admin.ts",
     "invite-link": "dotenv -e .env.production.local -- tsx scripts/invite-link.ts",
     "seed-dev": "dotenv -e .env.local -- tsx scripts/seed-dev.ts",

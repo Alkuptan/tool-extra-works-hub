@@ -3,6 +3,9 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * E2E smoke tests. Run against a local dev server by default:
  *   pnpm e2e
+ * They need the LOCAL database with the seeded dev users (`pnpm db:reset`),
+ * and create their own cases as they go (units named E2E-…), so they also
+ * pass on a database that already holds data.
  * Or against a deployed URL:
  *   E2E_BASE_URL=https://<tool>.workers.dev pnpm e2e
  */
@@ -15,7 +18,19 @@ export default defineConfig({
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3100",
     trace: "on-first-retry",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      use: {
+        ...devices["Desktop Chrome"],
+        // A machine with its own Chromium (a cloud session, say) points at it;
+        // everywhere else Playwright uses the browser it installed.
+        ...(process.env.PW_CHROMIUM_PATH
+          ? { launchOptions: { executablePath: process.env.PW_CHROMIUM_PATH } }
+          : {}),
+      },
+    },
+  ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {

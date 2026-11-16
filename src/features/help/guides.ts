@@ -1,0 +1,188 @@
+/**
+ * The short guides shown on the Help page, one per role. Plain data, so the
+ * wording is easy to keep in step with the screens: when a screen changes,
+ * its lines here change in the same commit.
+ */
+
+export type GuideSection = {
+  title: string;
+  /** Where in the menu this happens. */
+  where?: { label: string; href: string };
+  steps: string[];
+};
+
+export type Guide = {
+  role: "project_manager" | "admin" | "member";
+  intro: string;
+  sections: GuideSection[];
+};
+
+export const GUIDES: Record<Guide["role"], Guide> = {
+  project_manager: {
+    role: "project_manager",
+    intro:
+      "You see only the cases you hold. Three things are yours each week: the progress of every case, the newsletter of every unit, and the client emails.",
+    sections: [
+      {
+        title: "Update the progress, every week",
+        where: { label: "My cases", href: "/my-cases" },
+        steps: [
+          "Each row is one case. Type the current total progress in the box at the end of the row and press Save. Type the total (for example 60), not what was added this week.",
+          "The red count at the top says how many cases you have not updated this week.",
+          "Progress cannot go down. If a figure was typed wrongly, ask the admin to correct it.",
+          "The Columns button lets you choose which columns you see. Standard view puts them back.",
+        ],
+      },
+      {
+        title: "See what your cases still need",
+        where: { label: "Needs attention", href: "/attention" },
+        steps: [
+          "Each box is a list: cases with old progress, past their contractual finish, at 100% but not handed over, with no client email, and so on.",
+          "Click a box to see its cases, and the unit to open one.",
+        ],
+      },
+      {
+        title: "Open a case",
+        steps: [
+          "The cards on top are the case at a glance: status with its schedule colour, progress with the target for today (green when you are at or above it, red when below), and the target for this month.",
+          "Blue is ahead, cyan on schedule, orange behind, red delayed, black hold or cancelled, green completed.",
+          "Details has the dates and the schedule. History has every progress entry and assignment.",
+          "To ask for a new finish date, use Requests on the Details tab. The admin approves it.",
+        ],
+      },
+      {
+        title: "Send the client emails",
+        steps: [
+          "On the case, open Client emails. The welcome email is due when the case is given to you; the handover email when it reaches 100%.",
+          "Press Open in Outlook, check the message, add your signature and send it from your own mailbox. Your team leader is copied by itself.",
+          "Then press Mark as sent. Marking the handover email sent is what completes the case.",
+        ],
+      },
+      {
+        title: "Prepare a unit's newsletter",
+        where: { label: "Newsletters", href: "/newsletters/units" },
+        steps: [
+          "Open the unit. The left side has the controls and scrolls on its own; the right side shows the newsletter as the client will see it, as of today.",
+          "Tick the quotations to include. Add photos with Add photos, or connect the site photos folder once and pick from the unit's folder.",
+          "Download the JPG, PDF or PowerPoint, or open the prepared email in Outlook and send it.",
+          "Tick Sent on the Units list when it has gone. That is recorded on the case as an update sent.",
+        ],
+      },
+      {
+        title: "Put a unit on hold",
+        where: { label: "Newsletters", href: "/newsletters/units" },
+        steps: [
+          "On the unit's page, under the progress, type the reason and press Put on hold. Your open cases of that unit go on hold, and the case page shows the reason.",
+          "Press Resume, with a reason, when work starts again. The days on hold are added to the finish dates.",
+        ],
+      },
+    ],
+  },
+  admin: {
+    role: "admin",
+    intro:
+      "You keep the register complete: bring the invoices in, give each case to a PM, fill what iGouna does not know, and set the month's targets and figures.",
+    sections: [
+      {
+        title: "Bring in the latest invoices and agreements",
+        where: { label: "Import", href: "/import" },
+        steps: [
+          "Download the Invoice Summary (or Invoice Detail) and the Agreement Report from iGouna, for each finance system.",
+          "Choose the file, press Check the file, then Import. New invoices arrive as Unassigned; existing ones change only where iGouna's figures changed. Anything typed in the tool is kept.",
+        ],
+      },
+      {
+        title: "Give cases to PMs",
+        where: { label: "All cases", href: "/cases" },
+        steps: [
+          "Click the PM of a row to assign, share or unassign one case. The PM filter has No PM for the cases nobody holds.",
+          "For many at once: Edit in bulk, tick the rows, choose the PM, Apply to ticked rows, then Save with a note.",
+          "A new invoice needs its stream (After or Before Delivery) before it can be assigned.",
+        ],
+      },
+      {
+        title: "Fill what is missing",
+        where: { label: "Needs attention", href: "/attention" },
+        steps: [
+          "The boxes count the open cases with no PM, no durations, no client email, old progress and more. Work from the top.",
+          "Durations, scope, stream and paid date are quickest in All cases → Edit in bulk: type into the cells, then Save once with a note. It saves everything or nothing.",
+          "On a case page, click any card or box with a pencil to change that one value, with a note.",
+          "A case that is not in iGouna yet: All cases → Add a case.",
+        ],
+      },
+      {
+        title: "Client names and emails",
+        where: { label: "Units", href: "/units" },
+        steps: [
+          "Units → Client names and emails: download the template, fill it in Excel, upload it, check the preview and apply.",
+          "What you set on a unit is used on all its cases, the emails and the newsletter, and imports never replace it. Clear it on the unit's page to follow iGouna again.",
+        ],
+      },
+      {
+        title: "Teams and who is copied on emails",
+        where: { label: "Project managers", href: "/project-managers" },
+        steps: [
+          "Each team has a leader with an email. Every email the tool prepares copies the PM's team leader and the list copied on everything.",
+          "Set a PM's team in the PM's own row. Link each PM to their sign-in there too: without it they cannot see their cases.",
+        ],
+      },
+      {
+        title: "Each month",
+        steps: [
+          "Finance: type the month's figures from finance, and upload the two deferred files when finance closes the month.",
+          "Targets: enter the revenue requirement, generate, adjust and issue. PMs see their targets once issued.",
+          "Contractor targets: upload the contractor progress template, then generate after the PM targets.",
+        ],
+      },
+      {
+        title: "People and sign-ins",
+        where: { label: "Users", href: "/admin/users" },
+        steps: [
+          "Invite a colleague and send them the one-time link it shows. New sign-in link does the same for someone who forgot their password.",
+        ],
+      },
+      {
+        title: "Keep a copy",
+        where: { label: "Data feeds", href: "/data-feeds" },
+        steps: [
+          "The tool has no automatic backup. Press Download a full copy regularly (weekly is sensible) and keep the file in a safe shared folder. It holds every table and the full history.",
+          "Newsletters → Storage shows the space used by photos, and can remove old ones.",
+        ],
+      },
+    ],
+  },
+  member: {
+    role: "member",
+    intro: "You can see everything except margin and dry cost, and change nothing.",
+    sections: [
+      {
+        title: "The overall picture",
+        where: { label: "Dashboard", href: "/dashboard" },
+        steps: [
+          "Choose After Delivery or Before Delivery, then narrow by year, month, zone, product, contractor, PM, status or unit.",
+          "The table at the bottom lists the cases behind the numbers; the quote number opens the case.",
+        ],
+      },
+      {
+        title: "Find a case",
+        where: { label: "All cases", href: "/cases" },
+        steps: [
+          "Use the stream and status buttons and the search box. The Columns button changes which columns you see.",
+          "Status colours: blue ahead, cyan on schedule, orange behind, red delayed, black hold or cancelled, green completed.",
+        ],
+      },
+      {
+        title: "See what needs attention",
+        where: { label: "Needs attention", href: "/attention" },
+        steps: [
+          "The boxes count the open cases with something missing or late. Click one to list them.",
+        ],
+      },
+      {
+        title: "Newsletters",
+        where: { label: "Newsletters", href: "/newsletters/units" },
+        steps: ["Open a unit to see its newsletter as of today and download it."],
+      },
+    ],
+  },
+};

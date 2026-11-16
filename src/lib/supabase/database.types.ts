@@ -3688,6 +3688,7 @@ export type Database = {
       };
     };
     Functions: {
+      admin_backup_csv_raw: { Args: { p_table: string }; Returns: unknown };
       admin_bulk_save: { Args: { p: Json; p_note: string }; Returns: Json };
       admin_case_change: {
         Args: {
@@ -4002,6 +4003,7 @@ export type Database = {
         Returns: string;
       };
       revoke_feed_key: { Args: { p_id: string }; Returns: undefined };
+      rows_to_csv: { Args: { p_cols: string[]; p_rows: Json }; Returns: string };
       schedule_index: {
         Args: {
           p_category: Database["public"]["Enums"]["case_category"];

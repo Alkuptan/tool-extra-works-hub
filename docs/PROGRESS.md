@@ -422,7 +422,6 @@ nothing was due at go-live (every case at 100% was already Completed).
   admin, PM and viewer.
 - Not done: the Before Delivery sheet (no file yet); OneDrive sign-in (dev
   team).
-- Not live yet.
 
 ## 2026-11-16 — Teams and one CC rule; unit clients; storage reset (plan 019)
 
@@ -436,3 +435,15 @@ nothing was due at go-live (every case at 100% was already Completed).
 - Added the same day on the owner's answers: a "Target this month" card on
   the case page; studied / paid removed from the dashboard and the figures
   form. The five decisions of this round are confirmed.
+- **Live** 2026-11-16 (plans 018 and 019): deploy 43846046504 applied
+  migrations 0027 and 0028 (bundle 2,405 of 3,072 KiB); the teams, the CC
+  list and the new functions checked on the live database.
+
+## 2026-11-16 — Needs attention, Help, a full copy, automatic tests (plan 020)
+
+- After a review of the live system: a Needs attention screen for every role,
+  a Help guide per role, a "Download a full copy" button for the admin, and
+  screen tests plus the database checks run by GitHub on every change.
+- Checked: 405 database checks on a clean database; 496 unit tests; 14 screen
+  tests.
+- Not built: a scheduled backup (see plan 020). Not live yet.

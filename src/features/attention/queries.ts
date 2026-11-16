@@ -1,0 +1,32 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+import { OPEN_STATUSES } from "@/features/cases/labels";
+import type { AttentionCase } from "./checks";
+
+const COLUMNS =
+  "id, case_ref, unit_code, quotation_id, stream, scope_of_work, service, status, pm_names, client_email, " +
+  "contractual_duration_days, duration_days, invoice_paid_on, amount_before_vat_egp, poc_current, " +
+  "poc_week_start, schedule_status, max_contractual, placeholder_invoice_number";
+
+/**
+ * Every open works case the caller may see (RLS: all for admins and viewers,
+ * a PM's own). Read in pages: the API returns at most 1,000 rows a request.
+ */
+export async function listOpenWorksCases(): Promise<AttentionCase[]> {
+  const supabase = await createClient();
+  const rows: AttentionCase[] = [];
+  for (let from = 0; from < 10000; from += 1000) {
+    const { data, error } = await supabase
+      .from("case_overview")
+      .select(COLUMNS)
+      .eq("category", "works")
+      .neq("record_class", "historic")
+      .in("status", OPEN_STATUSES)
+      .order("id", { ascending: true })
+      .range(from, from + 999);
+    if (error) throw error;
+    rows.push(...((data ?? []) as unknown as AttentionCase[]));
+    if (!data || data.length < 1000) break;
+  }
+  return rows;
+}

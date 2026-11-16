@@ -1,0 +1,221 @@
+import { test, expect, type Page } from "@playwright/test";
+
+/**
+ * The register's main screens, end to end, one role at a time.
+ *
+ * Prerequisites as for auth.spec.ts: the local database with the seeded dev
+ * users (admin@, member@, pm@dev.local). The admin tests add their own case
+ * (unit E2E-<time>) and work on that, so nothing depends on which cases the
+ * database already holds.
+ */
+
+const PASSWORD = "devpassword123";
+const UNIT = `E2E-${Date.now().toString(36).toUpperCase()}`;
+
+async function login(page: Page, email: string) {
+  await page.goto("/login");
+  await page.getByLabel(/email/i).fill(email);
+  await page.getByLabel(/^password$/i).fill(PASSWORD);
+  await page.getByRole("button", { name: /sign in/i }).click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"));
+}
+
+const STANDARD = [
+  "Unit",
+  "Stream",
+  "Quotation",
+  "Invoice paid on",
+  "Invoice amount",
+  "Scope",
+  "Status",
+  "PM",
+  "Contractor",
+  "Progress",
+  "Max contractual",
+];
+
+async function headings(page: Page): Promise<string[]> {
+  return page
+    .locator("thead th")
+    .evaluateAll((cells) => cells.map((c) => (c.textContent ?? "").replace(/[▲▼↕]/g, "").trim()));
+}
+
+test.describe.configure({ mode: "serial" });
+
+test.describe("admin", () => {
+  test.beforeEach(async ({ page }) => {
+    await login(page, "admin@dev.local");
+  });
+
+  test("All cases shows the standard columns under every filter", async ({ page }) => {
+    await page.goto("/cases");
+    expect(await headings(page)).toEqual(STANDARD);
+    await page.getByRole("link", { name: "After Delivery", exact: true }).click();
+    await page.waitForURL(/stream=after_delivery/);
+    expect(await headings(page)).toEqual(STANDARD);
+    await page.getByRole("link", { name: "In progress", exact: true }).click();
+    await page.waitForURL(/status=in_progress/);
+    expect(await headings(page)).toEqual(STANDARD);
+  });
+
+  test("adds a case by hand and lands on its page", async ({ page }) => {
+    await page.goto("/cases");
+    await page.getByRole("link", { name: "Add a case" }).click();
+    await page.getByLabel("Unit", { exact: true }).fill(UNIT);
+    await page.getByLabel("To be constructed").selectOption("after_delivery");
+    await page.getByLabel("Scope of work").fill("Pergola");
+    await page.getByLabel("Invoice amount before VAT (EGP)").fill("150000");
+    await page.getByLabel("Contractual duration (days)").fill("60");
+    await page.getByLabel(/Why is it added by hand/).fill("End-to-end test case");
+    await page.getByRole("button", { name: "Add case" }).click();
+    await page.waitForURL(/\/cases\/[0-9a-f-]{36}$/);
+    await expect(page.getByText("Placeholder number")).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Unit/ })).toContainText(UNIT);
+    // the four tabs of the case page
+    for (const tab of ["Details", "Client emails", "Updates and newsletter", "History"]) {
+      await expect(page.getByRole("link", { name: tab, exact: true })).toBeVisible();
+    }
+  });
+
+  test("changes a value from its card, with a note, and History keeps it", async ({ page }) => {
+    await page.goto(`/cases?q=${UNIT}`);
+    await page.locator("tbody tr td a").first().click();
+    await page.waitForURL(/\/cases\/[0-9a-f-]{36}$/);
+    await page.getByRole("button", { name: /Durations/ }).click();
+    await page.getByLabel("New value").fill("75");
+    // no note, no save
+    await expect(page.getByRole("button", { name: "Save change" })).toBeDisabled();
+    await page.getByLabel("Note (required)").fill("Agreed with the client");
+    await page.getByRole("button", { name: "Save change" }).click();
+    await expect(page.getByRole("button", { name: /Durations/ })).toContainText("75 days");
+    await page.getByRole("link", { name: "History", exact: true }).click();
+    await page.waitForURL(/tab=history/);
+    await expect(page.getByText("Agreed with the client")).toBeVisible();
+  });
+
+  test("gives the case to a PM and takes it back, from All cases", async ({ page }) => {
+    await page.goto(`/cases?q=${UNIT}`);
+    const row = page.locator("tbody tr").first();
+    await row.getByRole("button", { name: "Unassigned" }).click();
+    const select = page.getByLabel("Give it to");
+    const pmName = await select.locator("option").nth(1).textContent();
+    await select.selectOption({ index: 1 });
+    await page.getByRole("button", { name: "Assign", exact: true }).click();
+    await expect(row.getByRole("button", { name: pmName ?? "" })).toBeVisible();
+    await expect(row).toContainText("Not started");
+
+    await row.getByRole("button", { name: pmName ?? "" }).click();
+    await page.getByLabel("Give it to").selectOption("none");
+    // unassigning needs a note
+    await expect(page.getByRole("button", { name: "Unassign", exact: true })).toBeDisabled();
+    await page.getByLabel(/^Note/).fill("Back to the pool");
+    await page.getByRole("button", { name: "Unassign", exact: true }).click();
+    await expect(row.getByRole("button", { name: "Unassigned" })).toBeVisible();
+    await page.goto(`/cases?pm=none&q=${UNIT}`);
+    await expect(page.locator("tbody tr")).toHaveCount(1);
+  });
+
+  test("the bulk sheet saves typed cells with one note, or nothing", async ({ page }) => {
+    await page.goto(`/cases/bulk?q=${UNIT}`);
+    await page.getByLabel(`${UNIT}: scope`).fill("Pergola and deck");
+    await page.getByLabel(`${UNIT}: planned days`).fill("40");
+    await expect(page.getByText("2 changes not saved")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Save", exact: true })).toBeDisabled();
+    await page.getByLabel("Note for these changes").fill("End-to-end bulk edit");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText("No changes yet")).toBeVisible();
+    await page.goto(`/cases?q=${UNIT}`);
+    await expect(page.locator("tbody tr").first()).toContainText("Pergola and deck");
+
+    // a new row without a unit refuses the whole save
+    await page.goto(`/cases/bulk?q=${UNIT}`);
+    await page.getByLabel(`${UNIT}: scope`).fill("Must not be saved");
+    await page.getByRole("button", { name: "Add a case" }).click();
+    await page.getByLabel("New case: invoice amount").fill("5");
+    await page.getByLabel("Note for these changes").fill("Missing unit on purpose");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText("A new case needs a unit.")).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel(`${UNIT}: scope`)).toHaveValue("Pergola and deck");
+  });
+
+  test("Needs attention lists the new case under what it is missing", async ({ page }) => {
+    await page.goto("/attention?check=no_pm");
+    await expect(page.getByRole("heading", { name: /^No PM:/ })).toBeVisible();
+    await expect(page.locator("tbody")).toContainText(UNIT);
+    await page.getByRole("link", { name: /No client email/ }).click();
+    await page.waitForURL(/check=no_client_email/);
+    await expect(page.locator("tbody")).toContainText(UNIT);
+  });
+
+  test("downloads a full copy of the data as one workbook", async ({ page }) => {
+    await page.goto("/data-feeds");
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Download a full copy" }).click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(
+      /^Extra Works Hub full copy \d{4}-\d{2}-\d{2}\.xlsx$/,
+    );
+    await expect(page.getByText("Full copy downloaded")).toBeVisible();
+  });
+
+  test("the removed pages are gone and Help shows the admin's guide", async ({ page }) => {
+    for (const path of ["/assignments", "/monthly-figures", "/newsletters/export"]) {
+      const response = await page.goto(path);
+      expect(response?.status(), path).toBe(404);
+    }
+    await page.goto("/help");
+    await expect(page.getByText("Bring in the latest invoices and agreements")).toBeVisible();
+    await page.getByRole("link", { name: "Project manager's guide" }).click();
+    await expect(page.getByText("Update the progress, every week")).toBeVisible();
+  });
+});
+
+test.describe("viewer", () => {
+  test("sees the register but cannot add, edit or bulk-edit", async ({ page }) => {
+    await login(page, "member@dev.local");
+    await page.goto("/cases");
+    expect(await headings(page)).toEqual(STANDARD);
+    await expect(page.getByRole("link", { name: "Add a case" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Edit in bulk" })).toHaveCount(0);
+    await page.goto("/cases/bulk");
+    await expect(page).not.toHaveURL(/\/cases\/bulk/);
+    await page.goto("/cases/new");
+    await expect(page).not.toHaveURL(/\/cases\/new/);
+    // a case page has no editable boxes for a viewer
+    await page.goto(`/cases?q=${UNIT}`);
+    await page.locator("tbody tr td a").first().click();
+    await page.waitForURL(/\/cases\/[0-9a-f-]{36}$/);
+    await expect(page.locator('main button[title^="Change"]')).toHaveCount(0);
+    await page.goto("/help");
+    await expect(page.getByText("You can see everything except margin and dry cost")).toBeVisible();
+  });
+});
+
+test.describe("project manager", () => {
+  test("works from My cases, with the same columns, and cannot open All cases", async ({
+    page,
+  }) => {
+    await login(page, "pm@dev.local");
+    await page.goto("/my-cases");
+    const heads = await headings(page);
+    if (heads.length > 0) {
+      // the standard columns, then the PM's three working columns
+      expect(heads).toEqual([
+        ...STANDARD,
+        "Last progress",
+        "Target this month",
+        "Current progress",
+      ]);
+    }
+    await page.goto("/cases");
+    await expect(page).toHaveURL(/\/my-cases/);
+    await page.goto("/cases/bulk");
+    await expect(page).toHaveURL(/\/my-cases/);
+    await page.goto("/attention");
+    await expect(page.getByRole("heading", { name: "Needs attention" })).toBeVisible();
+    await page.goto("/help");
+    await expect(page.getByText("Update the progress, every week")).toBeVisible();
+  });
+});

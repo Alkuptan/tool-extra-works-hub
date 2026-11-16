@@ -27,7 +27,7 @@ finance files, enters the monthly figures and issues targets; the unit source
 workbooks are uploaded whenever they change (Units → Update from source files).
 The newsletter module is live; the old tool's data was moved once
 (`pnpm migrate-newsletters`). Sent targets for a month load with
-`pnpm load-sent-targets`. The Worker bundle is 2,492 of 3,072 KiB gzipped (DECISIONS 0029).
+`pnpm load-sent-targets`. The Worker bundle is 2,405 of 3,072 KiB gzipped (DECISIONS 0029).
 Contractor targets (plan 011) are live; November was loaded from the RSC files.
 Monthly: upload the contractor progress template, generate after the PM targets.
 Other teams read the data through links made on Data feeds (plan 013); a daily
@@ -48,6 +48,9 @@ can hold their own cases from the unit page (plan 018, DECISIONS 0036–0037).
 Emails copy the PM's team leader + one list (Project managers page); a unit's
 client set on Units wins everywhere; monthly figures are entered on Finance
 (plan 019, DECISIONS 0038–0040).
+Needs attention and Help are in everyone's menu; the admin's "Download a full
+copy" is the only backup; CI runs the database checks and screen tests
+(plan 020). When a screen changes, update `src/features/help/guides.ts` too.
 
 ## The five commands
 
