@@ -24,9 +24,9 @@ import {
   subjectThreadingRisks,
   unknownPlaceholders,
 } from "@/lib/newsletter/mail";
-import { deletePmRouting, saveMailSettings, savePmRouting } from "../actions";
-import { saveMailSettingsSchema, savePmRoutingSchema, splitAddresses } from "../schema";
-import type { MailSettings, PmRoutingRule } from "../queries";
+import { saveMailSettings } from "../actions";
+import { saveMailSettingsSchema } from "../schema";
+import type { MailSettings } from "../queries";
 
 /** An example unit, so the preview shows a sentence rather than placeholders. */
 const EXAMPLE = {
@@ -39,45 +39,29 @@ const EXAMPLE = {
 
 export function MailSettingsEditor({
   settings,
-  routing,
-  /** PM names the sheet actually uses, so a rule can be added without typing. */
-  pmNames,
   canEdit,
 }: {
   settings: MailSettings;
-  routing: PmRoutingRule[];
-  pmNames: string[];
   canEdit: boolean;
 }) {
   const [subject, setSubject] = useState(settings.subjectTemplate);
   const [body, setBody] = useState(settings.bodyTemplate);
-  const [alwaysCc, setAlwaysCc] = useState(settings.alwaysCc.join("\n"));
   const [imageWidth, setImageWidth] = useState(String(settings.imageWidthPx));
   const [signature, setSignature] = useState(settings.signature);
   const [problem, setProblem] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-
-  const [newPm, setNewPm] = useState("");
-  const [newCc, setNewCc] = useState("");
 
   const unknown = [...new Set([...unknownPlaceholders(subject), ...unknownPlaceholders(body)])];
   // Why this subject will not hold a thread together, if it will not.
   const threadRisks = subjectThreadingRisks(subject);
   // Shown at half scale: the preview box is narrower than a real reading pane.
   const previewWidth = Math.max(80, (Number(imageWidth) || 500) / 2);
-  const withoutRules = pmNames.filter(
-    (name) =>
-      !routing.some(
-        (rule) => rule.pmName.trim().toLocaleLowerCase() === name.trim().toLocaleLowerCase(),
-      ),
-  );
 
   function saveWording() {
     setProblem(null);
     const payload = {
       subjectTemplate: subject,
       bodyTemplate: body,
-      alwaysCc: splitAddresses(alwaysCc),
       imageWidthPx: Number(imageWidth),
       signature,
     };
@@ -94,35 +78,6 @@ export function MailSettingsEditor({
         return;
       }
       toast.success("Saved. Every unit's email uses this wording now.");
-    });
-  }
-
-  function addRule() {
-    setProblem(null);
-    const payload = { pmName: newPm, ccEmails: splitAddresses(newCc) };
-    const check = savePmRoutingSchema.safeParse(payload);
-    if (!check.success) {
-      setProblem(check.error.issues[0]?.message ?? "Something is not right.");
-      return;
-    }
-    startTransition(async () => {
-      const result = await savePmRouting(payload);
-      if (!result.ok) {
-        setProblem(result.error);
-        toast.error(result.error);
-        return;
-      }
-      setNewPm("");
-      setNewCc("");
-      toast.success(`Saved. ${payload.pmName}'s units will copy those people.`);
-    });
-  }
-
-  function removeRule(rule: PmRoutingRule) {
-    startTransition(async () => {
-      const result = await deletePmRouting({ id: rule.id });
-      if (result.ok) toast.success(`${rule.pmName}'s rule removed.`);
-      else toast.error(result.error);
     });
   }
 
@@ -269,24 +224,6 @@ export function MailSettingsEditor({
           </p>
         </div>
 
-        <div className="space-y-1">
-          <Label htmlFor="mail-always-cc" className="text-xs">
-            Copied on every unit
-          </Label>
-          <Textarea
-            id="mail-always-cc"
-            value={alwaysCc}
-            rows={4}
-            placeholder={"pmo@elgouna.com\ntown.projects@elgouna.com"}
-            disabled={!canEdit || pending}
-            onChange={(event) => setAlwaysCc(event.target.value)}
-            className="text-sm"
-          />
-          <p className="text-muted-foreground text-xs">
-            One address per line. These are copied whoever the project manager is.
-          </p>
-        </div>
-
         {canEdit && (
           <Button size="sm" onClick={saveWording} disabled={pending}>
             {pending ? "Saving…" : "Save the wording"}
@@ -294,96 +231,12 @@ export function MailSettingsEditor({
         )}
       </section>
 
-      <section className="space-y-3 border-t pt-6">
-        <div>
-          <h2 className="text-sm font-semibold">Copied per project manager</h2>
-          <p className="text-muted-foreground text-xs">
-            For each manager, who to copy on their own units — usually themself and their manager.
-          </p>
-        </div>
-
-        {routing.length === 0 ? (
-          <p className="text-muted-foreground text-sm">No rules yet.</p>
-        ) : (
-          <ul className="space-y-2">
-            {routing.map((rule) => (
-              <li key={rule.id} className="flex items-start justify-between gap-3 border-b pb-2">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium">{rule.pmName}</p>
-                  <p className="text-muted-foreground text-xs break-all">
-                    {rule.ccEmails.length > 0 ? rule.ccEmails.join("; ") : "nobody"}
-                  </p>
-                </div>
-                {canEdit && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={pending}
-                    onClick={() => removeRule(rule)}
-                  >
-                    Remove
-                  </Button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {withoutRules.length > 0 && (
-          <p className="text-xs text-amber-600 dark:text-amber-500">
-            {withoutRules.length === 1
-              ? "One project manager has units but no rule"
-              : `${withoutRules.length} project managers have units but no rule`}
-            , so their units only copy the standing list: {withoutRules.slice(0, 6).join(", ")}
-            {withoutRules.length > 6 ? ` and ${withoutRules.length - 6} more` : ""}.
-          </p>
-        )}
-
-        {canEdit && (
-          <div className="space-y-2 rounded-md border p-3">
-            <p className="text-xs font-medium">Add or change a rule</p>
-            <div className="space-y-1">
-              <Label htmlFor="mail-pm" className="text-xs">
-                Project manager
-              </Label>
-              <Input
-                id="mail-pm"
-                value={newPm}
-                list="mail-pm-names"
-                placeholder="As the PM list spells the name"
-                disabled={pending}
-                onChange={(event) => setNewPm(event.target.value)}
-                className="h-8"
-              />
-              {/* The sheet's own spellings, so a rule cannot miss by a typo. */}
-              <datalist id="mail-pm-names">
-                {pmNames.map((name) => (
-                  <option key={name} value={name} />
-                ))}
-              </datalist>
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="mail-pm-cc" className="text-xs">
-                Copy these people
-              </Label>
-              <Textarea
-                id="mail-pm-cc"
-                value={newCc}
-                rows={3}
-                placeholder={"nouran.amer@elgouna.com\nher.manager@elgouna.com"}
-                disabled={pending}
-                onChange={(event) => setNewCc(event.target.value)}
-                className="text-sm"
-              />
-            </div>
-            <Button size="sm" onClick={addRule} disabled={pending || newPm.trim().length === 0}>
-              {pending ? "Saving…" : "Save this rule"}
-            </Button>
-            <p className="text-muted-foreground text-xs">
-              Saving a name that already has a rule replaces it.
-            </p>
-          </div>
-        )}
+      <section className="space-y-1 border-t pt-6">
+        <h2 className="text-sm font-semibold">Who is copied</h2>
+        <p className="text-muted-foreground text-sm">
+          The same people as on every email the tool prepares: the leader of the PM&apos;s team, and
+          the list copied on everything. An admin sets both on the Project managers page.
+        </p>
       </section>
     </div>
   );

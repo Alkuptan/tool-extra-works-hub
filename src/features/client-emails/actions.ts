@@ -86,7 +86,6 @@ export async function saveTemplate(input: unknown): Promise<Result<null>> {
       .update({
         subject: parsed.data.subject,
         body: parsed.data.body,
-        cc: parsed.data.cc,
         updated_by: user.id,
         updated_at: new Date().toISOString(),
       })

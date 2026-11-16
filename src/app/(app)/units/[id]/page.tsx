@@ -15,6 +15,7 @@ import { formatDate, formatDateTime, formatEgp, formatPercent } from "@/lib/form
 import { StatusBadge } from "@/features/cases/components/status-badge";
 import { isAdmin } from "@/features/cases/permissions";
 import { listChanges } from "@/features/cases/queries";
+import { UnitClientForm } from "@/features/units/components/unit-client-form";
 import { UnitFieldForm } from "@/features/units/components/unit-field-form";
 import { getUnit, listUnitCases } from "@/features/units/queries";
 import { UNIT_FIELDS, type UnitField } from "@/features/units/schema";
@@ -79,6 +80,37 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
           </Card>
         ) : null}
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Client</CardTitle>
+          <CardDescription>
+            {unit.client_name || unit.client_emails
+              ? "Set here, and used on every case of this unit."
+              : "Not set here: the unit's cases show the client as iGouna has it."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {admin ? (
+            <UnitClientForm
+              unitId={unit.id}
+              clientName={unit.client_name}
+              clientEmails={unit.client_emails}
+            />
+          ) : (
+            <dl className="grid grid-cols-2 gap-4 text-sm">
+              <div>
+                <dt className="text-xs text-muted-foreground">Client name</dt>
+                <dd>{unit.client_name ?? "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Client emails</dt>
+                <dd>{unit.client_emails ?? "—"}</dd>
+              </div>
+            </dl>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

@@ -2523,6 +2523,44 @@ export type Database = {
           },
         ];
       };
+      teams: {
+        Row: {
+          created_at: string;
+          id: string;
+          leader_email: string | null;
+          leader_name: string | null;
+          name: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          leader_email?: string | null;
+          leader_name?: string | null;
+          name: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          leader_email?: string | null;
+          leader_name?: string | null;
+          name?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "teams_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       unit_import_rows: {
         Row: {
           data: Json;
@@ -2669,6 +2707,8 @@ export type Database = {
       units: {
         Row: {
           built_up_area: number | null;
+          client_emails: string | null;
+          client_name: string | null;
           contract_date: string | null;
           cr_status: string | null;
           created_at: string;
@@ -2689,6 +2729,8 @@ export type Database = {
         };
         Insert: {
           built_up_area?: number | null;
+          client_emails?: string | null;
+          client_name?: string | null;
           contract_date?: string | null;
           cr_status?: string | null;
           created_at?: string;
@@ -2709,6 +2751,8 @@ export type Database = {
         };
         Update: {
           built_up_area?: number | null;
+          client_emails?: string | null;
+          client_name?: string | null;
           contract_date?: string | null;
           cr_status?: string | null;
           created_at?: string;
@@ -3996,6 +4040,19 @@ export type Database = {
         };
         Returns: undefined;
       };
+      set_unit_client: {
+        Args: {
+          p_emails: string;
+          p_name: string;
+          p_note: string;
+          p_unit_id: string;
+        };
+        Returns: number;
+      };
+      set_unit_clients: {
+        Args: { p_note: string; p_rows: Json };
+        Returns: Json;
+      };
       set_unit_hold: {
         Args: { p_on: boolean; p_reason: string; p_unit_id: string };
         Returns: number;
@@ -4009,6 +4066,7 @@ export type Database = {
           files: number;
         }[];
       };
+      tidy_emails: { Args: { p: string }; Returns: string };
       todays_edition: { Args: never; Returns: string };
       unassign_case: {
         Args: { p_case_id: string; p_note: string };
@@ -4018,6 +4076,7 @@ export type Database = {
         Args: { p_id: string; p_note: string };
         Returns: undefined;
       };
+      unit_clients_sheet: { Args: never; Returns: Json };
       unit_id_for_code: { Args: { p_code: string }; Returns: string };
       unit_import_apply: { Args: { p_import_id: string }; Returns: Json };
       unit_import_begin: {

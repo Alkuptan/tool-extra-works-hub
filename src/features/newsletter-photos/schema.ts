@@ -62,3 +62,18 @@ export type DeletePhotoInput = z.infer<typeof deletePhotoSchema>;
 export const clearUnitPhotosSchema = z.object({
   unitId: z.guid(),
 });
+
+/**
+ * Clearing out old photos across every unit (admin, Storage screen). Without
+ * `apply` it only counts; applying needs the word typed, because the files are
+ * gone for good.
+ */
+export const resetPhotosSchema = z
+  .object({
+    apply: z.boolean(),
+    confirm: z.string().trim().optional(),
+  })
+  .refine((v) => !v.apply || v.confirm === "REMOVE", {
+    message: "Type REMOVE to confirm.",
+    path: ["confirm"],
+  });

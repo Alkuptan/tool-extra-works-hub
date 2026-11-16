@@ -21,7 +21,9 @@ import { PocEditor } from "@/features/newsletter-units/components/poc-editor";
 import { UnitDetailsForm } from "@/features/newsletter-units/components/unit-details-form";
 import { ClientEditor } from "@/features/newsletter-units/components/client-editor";
 import { UnitMailPanel } from "@/features/newsletter-mail/components/unit-mail-panel";
-import { getMailSettings, listPmRouting } from "@/features/newsletter-mail/queries";
+import { getMailSettings } from "@/features/newsletter-mail/queries";
+import { ccFor } from "@/features/teams/cc";
+import { getCcContext } from "@/features/teams/queries";
 import { prepareMail } from "@/lib/newsletter/mail";
 import { greetingLine } from "@/lib/newsletter/clients";
 import { sendHistoryFrom } from "@/lib/newsletter/outlook";
@@ -71,14 +73,16 @@ export default async function UnitPage({
   const unit = await getUnit(id);
   if (!unit) notFound();
 
-  const [edition, templates, neighbours, mailSettings, pmRouting, sentDates] = await Promise.all([
+  const [edition, templates, neighbours, mailSettings, ccContext, sentDates] = await Promise.all([
     latestEdition(),
     getTemplateOverrides(),
     unitNeighbours(id, filters),
     getMailSettings(),
-    listPmRouting(),
+    getCcContext(),
     unitSentDates(id),
   ]);
+  // One CC rule for every email: the PM's team leader + the list copied on everything.
+  const copies = ccFor(unit.assigned_pm, ccContext);
   const canEdit = canWriteUnit(user, { mine: true });
 
   // Needs the edition id, so it cannot join the batch above. Skipped entirely
@@ -117,7 +121,7 @@ export default async function UnitPage({
     this is text and addresses for a person to copy into Outlook.
   */
   const mail = prepareMail(
-    mailSettings,
+    { ...mailSettings, alwaysCc: ccContext.mainCc },
     {
       clientEmails: unit.client_emails,
       pmName: unit.assigned_pm,
@@ -130,7 +134,10 @@ export default async function UnitPage({
       unitName: unit.display_name,
       editionDate: newsletterToday(),
     },
-    pmRouting,
+    // the "rule" for this unit's PM is their team leader(s); none = no leader set
+    copies.leaderMissing || !unit.assigned_pm
+      ? []
+      : [{ pmName: unit.assigned_pm, ccEmails: copies.leaders }],
   );
 
   // Only ticked quotations get a schedule editor: an untitled bar chart for a

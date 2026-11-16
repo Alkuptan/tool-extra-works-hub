@@ -390,3 +390,38 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
 - **Forecloses:** "Sent this cycle" across several days, re-exporting an old
   cycle from a screen, and the changes report. The frozen snapshots already
   stored stay in the database.
+
+## 0038 — One CC rule for every email: the PM's team leader + one list
+
+- **What:** Table `teams` (name, leader, leader's email) and `app_settings`
+  key `email_cc`. `ccFor()` in `features/teams/cc.ts` gives the CC line of the
+  welcome, handover and newsletter emails. `pm_mail_routing`,
+  `mail_settings.always_cc` and `email_templates.cc` are no longer read or
+  edited; the migration seeded the teams' leaders and the list from them.
+- **Why:** The owner, 2026-11-16: the team leader is copied on the team's
+  emails, team mates are not copied on each other's, and the main CC is set
+  once, outside the newsletter.
+- **Forecloses:** A different CC list per PM or per kind of email. A PM is no
+  longer copied on their own email (the old rules copied most of them).
+
+## 0039 — A unit's client, once set on the unit, wins everywhere
+
+- **What:** `units.client_name` / `client_emails`, set by `set_unit_client(s)`
+  and written onto the unit's cases; trigger `cases_unit_client` keeps every
+  inserted or updated case in line. `client_name` is not marked "overridden",
+  so an import neither replaces it nor lists it as a kept difference.
+- **Why:** The owner, 2026-11-16: type or upload client names and emails once
+  per unit, have the whole tool use them, and not be asked again.
+- **Forecloses:** A different client on two cases of one unit while the unit
+  has a client (clear the unit's to allow it). Changing the client on a case
+  page is undone by the trigger while the unit has one: change it on the unit.
+
+## 0040 — Storage reset keeps ticked photos, not only "sent" ones
+
+- **What:** `resetOldPhotos` keeps, per unit, the photos ticked now and those
+  on its last sent newsletter with a stored copy; it deletes the rest.
+- **Why:** Asked for as "keep only the latest photos sent". On the live data
+  73 sends are recorded but only 5 kept a copy of the page, so that rule taken
+  literally would keep 6 of 269 photos and delete the ones in use. The ticked
+  photos are what the latest newsletter shows (37 of 269 would go).
+- **Forecloses:** Nothing; deleted photos cannot be restored.

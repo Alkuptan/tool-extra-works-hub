@@ -55,6 +55,8 @@ import { LogForm, RemoveLogEntry } from "@/features/case-log/components/log-form
 import { listUnitLog } from "@/features/case-log/queries";
 import { LOG_KINDS } from "@/features/case-log/schema";
 import { EmailPanel } from "@/features/client-emails/components/email-panel";
+import { ccFor } from "@/features/teams/cc";
+import { getCcContext } from "@/features/teams/queries";
 import {
   getKeyPoints,
   getSurveyLink,
@@ -160,6 +162,7 @@ export default async function CasePage({
     onEmails ? getSurveyLink() : Promise.resolve(""),
     onEmails ? listCaseEmails(id) : Promise.resolve([]),
   ]);
+  const copies = onEmails ? ccFor(c.pm_names, await getCcContext()).cc : [];
   const welcomeRow = emailStatus.find((e) => e.kind === "welcome");
   const handoverRow = emailStatus.find((e) => e.kind === "handover");
   const companions =
@@ -180,6 +183,16 @@ export default async function CasePage({
   const edit = (field: AdminField) => ({ caseId: id, field, value: stored(field), canEdit: admin });
   const read = { caseId: id };
   const days = (value: number | null) => (value ? `${value} days` : "—");
+  // Where the schedule says the work should be today: the contractual target
+  // (After Delivery) or the Before Delivery target. Shown beside the progress
+  // while the case is running.
+  const running = c.status === "in_progress" || c.status === "not_started";
+  const target =
+    isWorks && running
+      ? c.stream === "before_delivery"
+        ? c.bd_target_today
+        : c.target_today
+      : null;
 
   return (
     <div className="space-y-5">
@@ -257,6 +270,21 @@ export default async function CasePage({
           {isWorks ? (
             <>
               <span className="tabular-nums">{formatPercent(c.poc_current, 1)}</span>
+              {target !== null ? (
+                <span
+                  className={cn(
+                    "ml-2 text-xs font-medium tabular-nums",
+                    (c.poc_current ?? 0) >= target ? "text-green-600" : "text-red-600",
+                  )}
+                  title={
+                    (c.poc_current ?? 0) >= target
+                      ? "At or above where the schedule says it should be today"
+                      : "Below where the schedule says it should be today"
+                  }
+                >
+                  target {formatPercent(target)}
+                </span>
+              ) : null}
               <span className="block text-xs font-normal text-muted-foreground">
                 previous {formatPercent(c.poc_previous, 1)}
               </span>
@@ -676,9 +704,10 @@ export default async function CasePage({
                 days: handoverRow?.days_waiting ?? null,
                 reachedOn: handoverRow?.reached_on ?? null,
               }}
+              // who is copied is one rule for every email: team leader + the main list
               templates={{
-                welcome: templates.welcome,
-                handover: templates.handover,
+                welcome: { ...templates.welcome, cc: copies.join("; ") },
+                handover: { ...templates.handover, cc: copies.join("; ") },
               }}
               defaultKeyPoints={keyPointsByScope[scopeKey] ?? keyPointsByScope["*"] ?? []}
               surveyLink={surveyLink}

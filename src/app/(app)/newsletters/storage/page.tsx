@@ -1,6 +1,7 @@
 import { requireRolePage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PhotoReset } from "@/features/newsletter-photos/components/photo-reset";
 import { storageUsage } from "@/features/newsletter-units/queries";
 
 export const metadata = { title: "Storage" };
@@ -81,6 +82,18 @@ export default async function StoragePage() {
               )}
             </tbody>
           </table>
+        </CardContent>
+      </Card>
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>Reset the newsletter photos</CardTitle>
+          <CardDescription>
+            Frees space by removing old photos. The latest photos of each unit stay, as the
+            reference for its next update.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <PhotoReset />
         </CardContent>
       </Card>
     </>

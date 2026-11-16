@@ -82,10 +82,13 @@ Employees only. Three roles.
 | See the requirement, the gap and actual revenue                             |        yes         |                              no                               |  only if finance is switched on  |
 | See the management dashboard (counts, values, sales)                        |        yes         |                              no                               |               yes                |
 | See dashboard finance tiles (revenue, deferred, COGS, gross profit)         |        yes         |                              no                               |  only if finance is switched on  |
-| Enter the monthly figures                                                   |        yes         |                              no                               |                no                |
+| Enter the monthly figures (on the Finance page)                             |        yes         |                              no                               |                no                |
 | Record an update sent, appreciation or escalation                           |        all         |                           own cases                           |                no                |
 | Prepare a welcome / handover email; mark it sent                            |        all         |                           own cases                           |                no                |
-| Edit the email templates, CC lists, survey link                             |        yes         |                              no                               |                no                |
+| Edit the email templates, survey link                                       |        yes         |                              no                               |                no                |
+| Set teams, team leaders and the list copied on every email                  |        yes         |                              no                               |                no                |
+| Set a unit's client name and emails (by hand or from the template)          | yes, note required |                              no                               |                no                |
+| Remove old newsletter photos (Storage → reset)                              | yes, typed confirm |                              no                               |                no                |
 | See which emails are due, overdue and sent                                  |        all         |                           own cases                           |               all                |
 | See date change requests and their outcome                                  |        all         |                           own cases                           |               all                |
 | Edit a unit's newsletter (ticks, timeline, photos, texts, overrides)        |        all         |                           own units                           |                no                |
@@ -413,6 +416,10 @@ month total; never other PMs' targets, the requirement or the gap.
 
 ### 12. Monthly figures (roadmap item 6)
 
+Since 2026-11-16 (plan 019) the entry form is a card on the **Finance** page
+("The month's figures from finance"); the separate Monthly figures page is
+removed. The figures and who may enter them are unchanged.
+
 Typed by the admin once a month, per year and month:
 
 - **Revenue** and **revenue target**, per stream (After / Before Delivery),
@@ -599,6 +606,26 @@ unit starts ticked unless it is Completed.
 
 **The date**: a live newsletter is always dated today (El Gouna time), and
 elapsed time is measured to today; an export, once made, keeps its date.
+**Who is copied on an email** (2026-11-16, plan 019, DECISIONS 0038) — one
+rule for every email the tool prepares (welcome, handover, newsletter): the
+leader of the PM's team, plus one list copied on everything. Team mates are not
+copied on each other's emails; a leader is not copied on their own. Teams
+(name, leader, leader's email) and the list are set on the Project managers
+page; a PM's team is chosen there too. The newsletter's Email tab keeps the
+wording only; the email templates no longer have a CC box.
+
+**A unit's client** (plan 019, DECISIONS 0039): client name and emails can be
+set on the unit (Units → the unit, or Units → Client names and emails: download
+the template, fill it in Excel, upload, preview, apply). Once set, every case
+of the unit carries them — so do the client emails and the newsletter — and an
+import never replaces them or reports a difference. A unit with none follows
+iGouna as before; clearing the unit's client hands it back.
+
+**Storage reset** (plan 019): the admin can remove old newsletter photos. Per
+unit it keeps the photos ticked for its newsletter now and those on its last
+newsletter recorded as sent; the rest are deleted for good, after a count and
+typing REMOVE.
+
 **The cycle is the day** (2026-11-16, plan 018): nobody opens or changes
 cycles. The tool keeps one record per day by itself; the "Sent" tick means
 sent that day, and "Last sent" shows the date.

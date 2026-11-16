@@ -45,6 +45,9 @@ the planning sheet's figures come in with `pnpm load-sheet-update` (plan 017).
 PMs are assigned / unassigned on All cases, the case page and the bulk sheet
 (no Assignments page); newsletters: the cycle is the day, two patches, a PM
 can hold their own cases from the unit page (plan 018, DECISIONS 0036–0037).
+Emails copy the PM's team leader + one list (Project managers page); a unit's
+client set on Units wins everywhere; monthly figures are entered on Finance
+(plan 019, DECISIONS 0038–0040).
 
 ## The five commands
 

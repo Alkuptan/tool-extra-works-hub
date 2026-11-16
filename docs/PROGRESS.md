@@ -423,3 +423,14 @@ nothing was due at go-live (every case at 100% was already Completed).
 - Not done: the Before Delivery sheet (no file yet); OneDrive sign-in (dev
   team).
 - Not live yet.
+
+## 2026-11-16 — Teams and one CC rule; unit clients; storage reset (plan 019)
+
+- Every email copies the PM's team leader and one list, set on Project
+  managers. Client name and emails can be set per unit (by hand or from a
+  template) and are used everywhere. Storage has a reset for old photos. The
+  case page shows the target beside the progress. Monthly figures are entered
+  on the Finance page.
+- Checked: 22 new rule checks and the other 373; 486 unit tests; browser as
+  admin and PM.
+- Not live yet (with plan 018, same pull request).

@@ -3,7 +3,6 @@ import {
   Briefcase,
   Building2,
   CalendarDays,
-  CalendarRange,
   Target,
   ClipboardList,
   HardHat,
@@ -66,7 +65,6 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/newsletters", label: "Newsletters", icon: Newspaper },
   { href: "/targets", label: "Targets", icon: Target, roles: ["admin", "member"] },
   { href: "/contractor-targets", label: "Contractor targets", icon: Handshake },
-  { href: "/monthly-figures", label: "Monthly figures", icon: CalendarRange, roles: ["admin"] },
   { href: "/import", label: "Import", icon: Upload, roles: ["admin"] },
   {
     href: "/finance",

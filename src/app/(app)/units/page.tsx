@@ -32,12 +32,20 @@ export default async function UnitsPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Units" description="Delivery, readiness and handover dates per unit.">
+      <PageHeader
+        title="Units"
+        description="Delivery, readiness and handover dates per unit, and the unit's client where set here."
+      >
         <Badge variant="secondary">{total.toLocaleString("en-GB")} units</Badge>
         {user.role === "admin" ? (
-          <Button asChild variant="outline">
-            <Link href="/units/import">Update from source files</Link>
-          </Button>
+          <>
+            <Button asChild variant="outline">
+              <Link href="/units/clients">Client names and emails</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/units/import">Update from source files</Link>
+            </Button>
+          </>
         ) : null}
       </PageHeader>
       {/* A plain GET form: the search lives in the URL and needs no client code. */}
@@ -57,6 +65,8 @@ export default async function UnitsPage({ searchParams }: { searchParams: Promis
           <TableRow>
             <TableHead>Unit</TableHead>
             <TableHead>Project</TableHead>
+            <TableHead>Client</TableHead>
+            <TableHead>Client emails</TableHead>
             <TableHead>Delivery</TableHead>
             <TableHead>Readiness</TableHead>
             <TableHead>Handover notice</TableHead>
@@ -67,7 +77,7 @@ export default async function UnitsPage({ searchParams }: { searchParams: Promis
         <TableBody>
           {rows.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+              <TableCell colSpan={9} className="h-24 text-center text-muted-foreground">
                 No units found.
               </TableCell>
             </TableRow>
@@ -83,6 +93,12 @@ export default async function UnitsPage({ searchParams }: { searchParams: Promis
                   ) : null}
                 </TableCell>
                 <TableCell>{unit.project ?? "—"}</TableCell>
+                <TableCell className="max-w-56 truncate" title={unit.client_name ?? ""}>
+                  {unit.client_name ?? "—"}
+                </TableCell>
+                <TableCell className="max-w-64 truncate" title={unit.client_emails ?? ""}>
+                  {unit.client_emails ?? "—"}
+                </TableCell>
                 <TableCell className="whitespace-nowrap">
                   {formatDate(unit.delivery_date)}
                 </TableCell>

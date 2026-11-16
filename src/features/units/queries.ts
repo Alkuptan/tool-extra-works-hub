@@ -62,3 +62,28 @@ export async function listUnitImports(limit = 15): Promise<UnitImport[]> {
     uploader: (profiles as { full_name: string | null } | null)?.full_name ?? null,
   }));
 }
+
+/**
+ * What the client template starts from (admin only; others get nothing):
+ * each unit that has a case or a client, with the unit's own client where
+ * set, else what its cases say.
+ */
+export async function getUnitClientsSheet(): Promise<
+  { unitCode: string; clientName: string; clientEmails: string; own: boolean }[]
+> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("unit_clients_sheet");
+  if (error) throw error;
+  const rows = (data ?? []) as {
+    unit_code: string;
+    client_name: string | null;
+    client_emails: string | null;
+    own: boolean;
+  }[];
+  return rows.map((r) => ({
+    unitCode: r.unit_code,
+    clientName: r.client_name ?? "",
+    clientEmails: r.client_emails ?? "",
+    own: r.own,
+  }));
+}

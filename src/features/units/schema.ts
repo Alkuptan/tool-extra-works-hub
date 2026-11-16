@@ -64,3 +64,26 @@ export type UnitImportPreview = {
   added: string[];
   unknown: string[];
 };
+
+/** A unit's client, typed on its page. Blank clears it (the unit follows iGouna again). */
+export const setUnitClientSchema = z.object({
+  unitId: z.guid(),
+  clientName: z.string().trim().max(300),
+  clientEmails: z.string().trim().max(1000),
+  note: z.string().trim().min(3, "A note is required for this change.").max(1000),
+});
+
+/** The filled client template: every changed row, applied together. */
+export const setUnitClientsSchema = z.object({
+  rows: z
+    .array(
+      z.object({
+        unitCode: z.string().trim().min(1).max(80),
+        clientName: z.string().trim().max(300),
+        clientEmails: z.string().trim().max(1000),
+      }),
+    )
+    .min(1, "Nothing to change.")
+    .max(7000),
+  note: z.string().trim().min(3, "A note is required for this upload.").max(1000),
+});
