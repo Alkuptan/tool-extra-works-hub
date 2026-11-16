@@ -425,3 +425,18 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
   literally would keep 6 of 269 photos and delete the ones in use. The ticked
   photos are what the latest newsletter shows (37 of 269 would go).
 - **Forecloses:** Nothing; deleted photos cannot be restored.
+
+## 0041 — Revert is one field at a time, and never over a later change
+
+- **What:** `revert_change(change, note)` puts back the old value of one
+  recorded change through the same rule that made it, only while the field
+  still holds that change's new value; the new entry carries `reverts`. The
+  settings tables write their own history through one trigger (`audit_row`).
+  `activity_log()` gathers every record of activity for the admin screen.
+- **Why:** The owner, 2026-11-16: know who did what, and undo one action
+  without undoing what came after it. A later change is somebody's decision;
+  overwriting it silently would lose it.
+- **Forecloses:** "Undo everything since Tuesday", and reverting assignments,
+  holds, requests, added / removed rows or users from the log (use their own
+  screens). Rewinding the whole tool stays a restore of the full copy by the
+  dev team. Settings saved from now on have history; earlier ones do not.

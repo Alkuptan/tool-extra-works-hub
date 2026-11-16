@@ -1047,6 +1047,9 @@ export type Database = {
           note: string;
           old_value: string | null;
           record_id: string;
+          record_key: Json | null;
+          record_label: string | null;
+          reverts: string | null;
           table_name: string;
         };
         Insert: {
@@ -1058,6 +1061,9 @@ export type Database = {
           note: string;
           old_value?: string | null;
           record_id: string;
+          record_key?: Json | null;
+          record_label?: string | null;
+          reverts?: string | null;
           table_name: string;
         };
         Update: {
@@ -1069,6 +1075,9 @@ export type Database = {
           note?: string;
           old_value?: string | null;
           record_id?: string;
+          record_key?: Json | null;
+          record_label?: string | null;
+          reverts?: string | null;
           table_name?: string;
         };
         Relationships: [
@@ -1077,6 +1086,13 @@ export type Database = {
             columns: ["changed_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "change_log_reverts_fkey";
+            columns: ["reverts"];
+            isOneToOne: false;
+            referencedRelation: "change_log";
             referencedColumns: ["id"];
           },
         ];
@@ -3688,6 +3704,36 @@ export type Database = {
       };
     };
     Functions: {
+      activity_log: {
+        Args: {
+          p_from?: string;
+          p_kind?: string;
+          p_limit?: number;
+          p_offset?: number;
+          p_person?: string;
+          p_q?: string;
+          p_to?: string;
+        };
+        Returns: {
+          area: string;
+          at: string;
+          case_id: string;
+          change_id: string;
+          field: string;
+          is_revert: boolean;
+          kind: string;
+          new_value: string;
+          note: string;
+          old_value: string;
+          revertable: boolean;
+          reverted: boolean;
+          subject: string;
+          total: number;
+          unit_id: string;
+          who: string;
+          who_id: string;
+        }[];
+      };
       admin_backup_csv_raw: { Args: { p_table: string }; Returns: unknown };
       admin_bulk_save: { Args: { p: Json; p_note: string }; Returns: Json };
       admin_case_change: {
@@ -3767,6 +3813,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      audit_text: { Args: { v: Json }; Returns: string };
       bd_group_for_scope: { Args: { p_scope: string }; Returns: string };
       bd_status: {
         Args: {
@@ -3790,6 +3837,10 @@ export type Database = {
       can_write_case: { Args: { p_case_id: string }; Returns: boolean };
       can_write_nl_unit: { Args: { p_unit_id: string }; Returns: boolean };
       case_of_schedule: { Args: { p_schedule_id: string }; Returns: string };
+      change_is_revertable: {
+        Args: { l: Database["public"]["Tables"]["change_log"]["Row"] };
+        Returns: boolean;
+      };
       check_rate_limit: {
         Args: { p_max: number; p_scope: string; p_window_seconds: number };
         Returns: boolean;
@@ -4000,6 +4051,10 @@ export type Database = {
           p_new_date: string;
           p_reason: string;
         };
+        Returns: string;
+      };
+      revert_change: {
+        Args: { p_change_id: string; p_note: string };
         Returns: string;
       };
       revoke_feed_key: { Args: { p_id: string }; Returns: undefined };

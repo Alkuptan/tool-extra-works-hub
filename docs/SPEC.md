@@ -100,6 +100,8 @@ Employees only. Three roles.
 | See Needs attention (what open cases still need)                            |            all            |                           own cases                           |               all                |
 | Download a full copy of the data (every table and the history)              |            yes            |                              no                               |                no                |
 | Read the Help guide                                                         | own, and the other roles' |                              own                              |               own                |
+| Read the Activity log (who did what, when and why, across the tool)         |            yes            |                              no                               |                no                |
+| Revert one recorded field change (with a note)                              |            yes            |                              no                               |                no                |
 | Upload contractor progress; generate, edit and issue contractor targets     |            yes            |                              no                               |                no                |
 | See contractor targets and progress                                         |            all            |                           own cases                           |               all                |
 | Create and revoke data feed links for other teams                           |            yes            |                              no                               |                no                |
@@ -651,6 +653,29 @@ progress entries, assignments, changes by hand, updates and feedback,
 requests, holds, agreements, PMs and teams, unit clients). It is made when the
 admin asks; the tool has no automatic backup (PROJECT.md → graduation
 triggers).
+
+**Activity log** (plan 021): an admin screen listing everything the tool
+records, newest first: fields changed by hand, settings, progress entries,
+assignments, requests and their decisions, files brought in, client emails,
+updates and newsletters marked sent. Filters: case / unit / field, kind,
+person, dates. Nobody else can read it.
+
+**Revert** (plan 021): on a field change (in the Activity log and on a case's
+History tab) the admin can put the old value back, with a note. The tool does
+it only if the field still holds the value that change gave it; if it was
+changed again since, it refuses and says what the value is now (revert the
+later change first, or correct by hand). A revert is itself an entry, linked
+to the one it undid, and a change is reverted once. Not reverted here, because
+their own screens undo them or they move other fields too: assignments, holds,
+requests, a case added by hand, category / fee type, anything added or
+removed, users and roles, targets set by hand. There is no "put the whole
+tool back to a date": that is the full copy, restored by the dev team.
+
+**Settings keep their old values** (plan 021): a change to teams and leaders,
+the CC list and the other settings, the monthly figures, sales targets and
+gross profit, the newsletter email wording, the email templates, project
+managers, users (role, active), holidays, and a PM or contractor target set by
+hand is written to the change history field by field, with who and when.
 
 **Storage reset** (plan 019): the admin can remove old newsletter photos. Per
 unit it keeps the photos ticked for its newsletter now and those on its last

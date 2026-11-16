@@ -139,6 +139,24 @@ test.describe("admin", () => {
     await expect(page.getByLabel(`${UNIT}: scope`)).toHaveValue("Pergola and deck");
   });
 
+  test("the activity log shows a change and reverts it once", async ({ page }) => {
+    await page.goto(`/activity?q=${UNIT}&kind=change`);
+    await expect(page.getByRole("heading", { name: "Activity log" })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    const row = page.locator("tbody tr").filter({ hasText: "Pergola and deck" });
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText("scope");
+    await row.getByRole("button", { name: "Revert" }).click();
+    // a revert needs a note
+    await expect(page.getByRole("button", { name: "Revert", exact: true }).last()).toBeDisabled();
+    await page.getByLabel(/^Why/).fill("End-to-end revert");
+    await page.getByRole("button", { name: "Revert", exact: true }).last().click();
+    await expect(row.first()).toContainText("Reverted");
+    await expect(page.locator("tbody")).toContainText("Reverted: End-to-end revert");
+    await page.goto(`/cases?q=${UNIT}`);
+    await expect(page.locator("tbody tr").first()).not.toContainText("Pergola and deck");
+  });
+
   test("Needs attention lists the new case under what it is missing", async ({ page }) => {
     await page.goto("/attention?check=no_pm");
     await expect(page.getByRole("heading", { name: /^No PM:/ })).toBeVisible();
@@ -213,6 +231,8 @@ test.describe("project manager", () => {
     await expect(page).toHaveURL(/\/my-cases/);
     await page.goto("/cases/bulk");
     await expect(page).toHaveURL(/\/my-cases/);
+    await page.goto("/activity");
+    await expect(page).not.toHaveURL(/\/activity/);
     await page.goto("/attention");
     await expect(page.getByRole("heading", { name: "Needs attention" })).toBeVisible();
     await page.goto("/help");

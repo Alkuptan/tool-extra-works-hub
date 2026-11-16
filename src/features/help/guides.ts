@@ -142,6 +142,15 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         ],
       },
       {
+        title: "See who did what, and put a change back",
+        where: { label: "Activity log", href: "/activity" },
+        steps: [
+          "The list holds everything recorded, newest first: fields changed, settings, progress entries, assignments, requests, files brought in, client emails and newsletters. Filter by case or unit, kind, person and date.",
+          "Revert puts one changed field back to what it was, with your note. It does this only if nothing changed that field since; otherwise it tells you, and you revert the later change first or correct the field by hand.",
+          "The same Revert button is on a case's History tab. Assignments, holds and requests are undone on their own screens.",
+        ],
+      },
+      {
         title: "Keep a copy",
         where: { label: "Data feeds", href: "/data-feeds" },
         steps: [

@@ -1,4 +1,5 @@
 import {
+  History,
   BarChart3,
   Briefcase,
   Building2,
@@ -82,6 +83,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/holidays", label: "Holidays", icon: CalendarDays, roles: ["admin", "member"] },
   { href: "/data-feeds", label: "Data feeds", icon: Share2, roles: ["admin"] },
   { href: "/admin/users", label: "Users", icon: Users, roles: ["admin"] },
+  { href: "/activity", label: "Activity log", icon: History, roles: ["admin"] },
   { href: "/help", label: "Help", icon: CircleHelp },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
