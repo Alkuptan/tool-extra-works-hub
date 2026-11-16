@@ -11,13 +11,12 @@ import { COLUMNS_COOKIE, STANDARD_COLUMNS } from "./columns";
 import {
   adminUpdateFieldSchema,
   assignCaseSchema,
-  assignManySchema,
-  bulkHandoverSchema,
   bulkSaveSchema,
   createCaseSchema,
   pmUpdateCaseSchema,
   recordPocSchema,
   saveColumnsSchema,
+  unassignCaseSchema,
 } from "./schema";
 
 // Every write goes through a database function that re-checks who is calling
@@ -28,7 +27,6 @@ function revalidateCase(caseId: string) {
   revalidatePath("/my-cases");
   revalidatePath("/cases");
   revalidatePath(`/cases/${caseId}`);
-  revalidatePath("/assignments");
 }
 
 export async function recordPoc(input: unknown): Promise<Result<{ increment: number }>> {
@@ -120,58 +118,22 @@ export async function assignCase(input: unknown): Promise<Result<null>> {
 }
 
 /** Assign several queue cases to one PM. Reports how many went through. */
-export async function assignMany(
-  input: unknown,
-): Promise<Result<{ assigned: number; failed: { caseId: string; reason: string }[] }>> {
+/** Takes a case away from whoever holds it; they stay on its history. */
+export async function unassignCase(input: unknown): Promise<Result<null>> {
   try {
     await requireRole("admin");
-    const parsed = assignManySchema.safeParse(input);
+    const parsed = unassignCaseSchema.safeParse(input);
     if (!parsed.success) {
       throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
     }
     const supabase = await createClient();
-    let assigned = 0;
-    const failed: { caseId: string; reason: string }[] = [];
-    for (const caseId of parsed.data.caseIds) {
-      const { error } = await supabase.rpc("assign_case", {
-        p_case_id: caseId,
-        p_pm_id: parsed.data.pmId,
-        p_shared: false,
-        p_note: parsed.data.note ?? "",
-      });
-      if (error) {
-        const result = fromError(toRuleError(error));
-        failed.push({ caseId, reason: result.ok ? "" : result.error });
-      } else {
-        assigned += 1;
-      }
-    }
-    revalidatePath("/assignments");
-    revalidatePath("/cases");
-    return toResult({ assigned, failed });
-  } catch (err) {
-    return fromError(err);
-  }
-}
-
-export async function bulkHandover(input: unknown): Promise<Result<{ moved: number }>> {
-  try {
-    await requireRole("admin");
-    const parsed = bulkHandoverSchema.safeParse(input);
-    if (!parsed.success) {
-      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
-    }
-    const supabase = await createClient();
-    const { data, error } = await supabase.rpc("bulk_handover", {
-      p_from_pm: parsed.data.fromPmId,
-      p_to_pm: parsed.data.toPmId,
+    const { error } = await supabase.rpc("unassign_case", {
+      p_case_id: parsed.data.caseId,
       p_note: parsed.data.note,
     });
     if (error) throw toRuleError(error);
-    revalidatePath("/assignments");
-    revalidatePath("/cases");
-    revalidatePath("/project-managers");
-    return toResult({ moved: Number(data ?? 0) });
+    revalidateCase(parsed.data.caseId);
+    return toResult(null);
   } catch (err) {
     return fromError(err);
   }
@@ -292,7 +254,6 @@ export async function bulkSaveCases(
     if (error) throw toRuleError(error);
     revalidatePath("/cases", "layout");
     revalidatePath("/my-cases");
-    revalidatePath("/assignments");
     revalidatePath("/dashboard");
     const out = data as { changed: number; assigned: number; added: number };
     return toResult(out);

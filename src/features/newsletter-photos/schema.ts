@@ -58,20 +58,22 @@ export const deletePhotoSchema = z.object({
 });
 export type DeletePhotoInput = z.infer<typeof deletePhotoSchema>;
 
-export const setOnedriveFolderSchema = z.object({
-  unitId: z.guid(),
-  url: z
-    .string()
-    .trim()
-    .max(2000, "That link is too long.")
-    .refine(
-      (value) => value === "" || /^https?:\/\//i.test(value),
-      "A folder link should start with https://",
-    ),
-});
-export type SetOnedriveFolderInput = z.infer<typeof setOnedriveFolderSchema>;
-
 /** Clear a unit's photos before adding this cycle's. */
 export const clearUnitPhotosSchema = z.object({
   unitId: z.guid(),
 });
+
+/**
+ * Clearing out old photos across every unit (admin, Storage screen). Without
+ * `apply` it only counts; applying needs the word typed, because the files are
+ * gone for good.
+ */
+export const resetPhotosSchema = z
+  .object({
+    apply: z.boolean(),
+    confirm: z.string().trim().optional(),
+  })
+  .refine((v) => !v.apply || v.confirm === "REMOVE", {
+    message: "Type REMOVE to confirm.",
+    path: ["confirm"],
+  });

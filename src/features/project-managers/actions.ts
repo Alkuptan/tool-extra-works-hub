@@ -55,7 +55,7 @@ export async function updateProjectManager(input: unknown): Promise<Result<null>
       .eq("id", id);
     if (error) throw error;
     revalidatePath("/project-managers");
-    revalidatePath("/assignments");
+    revalidatePath("/cases");
     return toResult(null);
   } catch (err) {
     return fromError(err);

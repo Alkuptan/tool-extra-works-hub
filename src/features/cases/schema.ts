@@ -169,7 +169,10 @@ export const bulkSaveSchema = z
         }),
       )
       .max(1000),
-    assignments: z.array(z.object({ caseId: z.guid(), pmId: z.guid() })).max(500),
+    // an empty pmId takes the case away from its PM
+    assignments: z
+      .array(z.object({ caseId: z.guid(), pmId: z.union([z.guid(), z.literal("")]) }))
+      .max(500),
     newCases: z.array(bulkNewCaseSchema).max(100),
     note: z.string().trim().min(3, "A note is required for these changes.").max(1000),
   })
@@ -188,16 +191,9 @@ export const assignCaseSchema = z.object({
   note: z.string().trim().max(1000).optional(),
 });
 
-export const assignManySchema = z.object({
-  caseIds: z.array(z.guid()).min(1, "Choose at least one case.").max(200),
-  pmId: z.guid(),
-  note: z.string().trim().max(1000).optional(),
-});
-
-export const bulkHandoverSchema = z.object({
-  fromPmId: z.guid(),
-  toPmId: z.guid(),
-  note: z.string().trim().min(3, "A handover note is required.").max(1000),
+export const unassignCaseSchema = z.object({
+  caseId: z.guid(),
+  note: z.string().trim().min(3, "Say why the case is unassigned.").max(1000),
 });
 
 const SCHEDULE_INDEXES = Object.keys(SCHEDULE_INDEX_LABELS) as [string, ...string[]];
@@ -230,7 +226,8 @@ export const caseFiltersSchema = z.object({
   q: z.string().trim().max(100).optional(),
   stream: z.enum(["after_delivery", "before_delivery"]).optional(),
   status: z.enum(LIST_STATUSES).optional(),
-  pm: z.guid().optional(),
+  // a PM, or "none" for the cases nobody holds
+  pm: z.union([z.guid(), z.literal("none")]).optional(),
   // invoice date range, inclusive
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),

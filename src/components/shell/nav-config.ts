@@ -3,7 +3,6 @@ import {
   Briefcase,
   Building2,
   CalendarDays,
-  CalendarRange,
   Target,
   ClipboardList,
   HardHat,
@@ -16,7 +15,6 @@ import {
   Landmark,
   Settings,
   Upload,
-  UserPlus,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -50,7 +48,6 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/my-cases", label: "My cases", icon: ClipboardList, roles: ["project_manager"] },
   { href: "/dashboard", label: "Dashboard", icon: BarChart3, roles: ["admin", "member"] },
   { href: "/cases", label: "All cases", icon: Briefcase, roles: ["admin", "member"] },
-  { href: "/assignments", label: "Assignments", icon: UserPlus, roles: ["admin"] },
   {
     href: "/requests",
     label: "Requests",
@@ -68,7 +65,6 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/newsletters", label: "Newsletters", icon: Newspaper },
   { href: "/targets", label: "Targets", icon: Target, roles: ["admin", "member"] },
   { href: "/contractor-targets", label: "Contractor targets", icon: Handshake },
-  { href: "/monthly-figures", label: "Monthly figures", icon: CalendarRange, roles: ["admin"] },
   { href: "/import", label: "Import", icon: Upload, roles: ["admin"] },
   {
     href: "/finance",

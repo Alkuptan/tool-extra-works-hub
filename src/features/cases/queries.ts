@@ -169,7 +169,8 @@ export async function listCases(
       .range(from, to),
     filters,
   );
-  if (filters.pm) query = query.contains("pm_ids", [filters.pm]);
+  if (filters.pm === "none") query = query.is("pm_names", null);
+  else if (filters.pm) query = query.contains("pm_ids", [filters.pm]);
   if (filters.sched) query = query.eq("schedule_status", filters.sched);
 
   const { data, error, count } = await query;
@@ -187,22 +188,6 @@ export async function listMyCases(): Promise<CaseListRow[]> {
     .neq("record_class", "historic")
     .in("status", OPEN_STATUSES)
     .order("unit_code", { ascending: true })
-    .limit(500);
-  if (error) throw error;
-  return (data ?? []) as unknown as CaseListRow[];
-}
-
-/** Open works cases nobody holds: the assignment queue. */
-export async function listUnassignedCases(): Promise<CaseListRow[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("case_overview")
-    .select(LIST_COLUMNS)
-    .eq("category", "works")
-    .neq("record_class", "historic")
-    .in("status", OPEN_STATUSES)
-    .is("pm_names", null)
-    .order("invoice_date", { ascending: false, nullsFirst: false })
     .limit(500);
   if (error) throw error;
   return (data ?? []) as unknown as CaseListRow[];

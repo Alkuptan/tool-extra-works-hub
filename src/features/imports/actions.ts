@@ -118,7 +118,7 @@ export async function finishImport(input: unknown): Promise<Result<null>> {
     revalidatePath("/import");
     revalidatePath("/import/history");
     revalidatePath("/cases");
-    revalidatePath("/assignments");
+    revalidatePath("/cases");
     return toResult(null);
   } catch (err) {
     return fromError(err);

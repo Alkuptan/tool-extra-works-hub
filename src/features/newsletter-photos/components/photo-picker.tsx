@@ -16,8 +16,6 @@ import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { FolderBrowser } from "./folder-browser";
@@ -25,7 +23,6 @@ import {
   deleteUnitPhoto,
   registerUnitPhotos,
   reorderUnitPhotos,
-  setOnedriveFolder,
   setPhotoSelected,
 } from "../actions";
 
@@ -52,7 +49,6 @@ export function PhotoPicker({
   photos,
   /** How many the current layout can show: 2 with a schedule, up to 6 without. */
   maxSlots,
-  onedriveFolderUrl,
   canEdit,
 }: {
   unitId: string;
@@ -61,15 +57,12 @@ export function PhotoPicker({
   displayName: string;
   photos: PickablePhoto[];
   maxSlots: number;
-  onedriveFolderUrl: string | null;
   canEdit: boolean;
 }) {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
-  const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState("");
-  const [folderUrl, setFolderUrl] = useState(onedriveFolderUrl ?? "");
   const [pending, startTransition] = useTransition();
 
   const selected = photos.filter((photo) => photo.isSelected);
@@ -180,21 +173,39 @@ export function PhotoPicker({
     });
   }
 
-  function saveFolder() {
-    startTransition(async () => {
-      const result = await setOnedriveFolder({ unitId, url: folderUrl });
-      if (!result.ok) toast.error(result.error);
-      else toast.success("Photo folder link saved.");
-    });
-  }
-
   return (
     <div className="space-y-3">
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold">Photos</h2>
         <span className="text-muted-foreground text-xs">
           {selected.length} of {maxSlots} slot{maxSlots === 1 ? "" : "s"} used
         </span>
+        {canEdit && (
+          <>
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              onChange={(event) => {
+                const files = event.target.files;
+                if (files && files.length > 0) void upload(files);
+              }}
+            />
+            {/* Opens Windows Explorer: for photos that are not in the unit's
+                site photos folder, or when there is no folder. */}
+            <Button
+              size="sm"
+              className="ml-auto"
+              disabled={uploading || pending}
+              onClick={() => fileInput.current?.click()}
+            >
+              <Upload className="mr-1 h-3.5 w-3.5" />
+              {uploading ? progress || "Uploading…" : "Add photos"}
+            </Button>
+          </>
+        )}
       </div>
 
       {overflow > 0 && (
@@ -203,53 +214,6 @@ export function PhotoPicker({
           ticked {overflow === 1 ? "one" : "ones"} will not appear. Untick {overflow} or reorder the
           ones you want first.
         </p>
-      )}
-
-      {canEdit && (
-        <div
-          className={`space-y-2 rounded-md border border-dashed p-3 transition-colors ${
-            dragging ? "border-primary bg-primary/5" : ""
-          }`}
-          onDragOver={(event) => {
-            event.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={(event) => {
-            event.preventDefault();
-            setDragging(false);
-            const files = event.dataTransfer.files;
-            if (files && files.length > 0) void upload(files);
-          }}
-        >
-          <input
-            ref={fileInput}
-            type="file"
-            accept="image/*"
-            multiple
-            className="hidden"
-            onChange={(event) => {
-              const files = event.target.files;
-              if (files && files.length > 0) void upload(files);
-            }}
-          />
-
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={uploading || pending}
-              onClick={() => fileInput.current?.click()}
-            >
-              <Upload className="mr-1 h-3.5 w-3.5" />
-              {uploading ? progress || "Uploading…" : "Choose photos"}
-            </Button>
-          </div>
-          <p className="text-muted-foreground text-xs">
-            Opens Windows Explorer to pick individual files. You can also drag photos onto this box.
-            For the usual case, use the folder browser below instead.
-          </p>
-        </div>
       )}
 
       {canEdit && (
@@ -350,36 +314,6 @@ export function PhotoPicker({
             );
           })}
         </ul>
-      )}
-
-      {canEdit && (
-        <div className="space-y-1 border-t pt-3">
-          <Label htmlFor={`folder-${unitId}`} className="text-xs">
-            OneDrive folder for this unit
-          </Label>
-          <Input
-            id={`folder-${unitId}`}
-            value={folderUrl}
-            placeholder="https://…"
-            onChange={(event) => setFolderUrl(event.target.value)}
-            className="h-8"
-          />
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={saveFolder} disabled={pending}>
-              Save link
-            </Button>
-            {onedriveFolderUrl && (
-              <a
-                href={onedriveFolderUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-primary text-xs hover:underline"
-              >
-                Open the folder
-              </a>
-            )}
-          </div>
-        </div>
       )}
     </div>
   );

@@ -68,7 +68,7 @@ export async function saveMonthlyFigures(input: unknown): Promise<Result<null>> 
     for (const result of await Promise.all(writes)) {
       if (result?.error) throw result.error;
     }
-    revalidatePath("/monthly-figures");
+    revalidatePath("/finance");
     revalidatePath("/dashboard");
     return toResult(null);
   } catch (err) {

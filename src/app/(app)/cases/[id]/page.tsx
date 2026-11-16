@@ -14,7 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatDate, formatDateTime, formatEgp, formatPercent } from "@/lib/format";
-import { AssignForm } from "@/features/cases/components/assign-form";
+import { PmAssign } from "@/features/cases/components/pm-assign";
 import { CaseEditForm } from "@/features/cases/components/case-edit-form";
 import { PocInput } from "@/features/cases/components/poc-input";
 import { EditableField } from "@/features/cases/components/editable-field";
@@ -55,6 +55,10 @@ import { LogForm, RemoveLogEntry } from "@/features/case-log/components/log-form
 import { listUnitLog } from "@/features/case-log/queries";
 import { LOG_KINDS } from "@/features/case-log/schema";
 import { EmailPanel } from "@/features/client-emails/components/email-panel";
+import { getCaseMonthTarget } from "@/features/targets/queries";
+import { currentMonthInCairo } from "@/features/targets/schema";
+import { ccFor } from "@/features/teams/cc";
+import { getCcContext } from "@/features/teams/queries";
 import {
   getKeyPoints,
   getSurveyLink,
@@ -127,7 +131,7 @@ export default async function CasePage({
     holdsCase(id),
     listAssignments(id),
     canSeeMargin(user) ? getCaseMargin(id) : Promise.resolve(null),
-    tab === "details" && canAssign(user) ? listActivePmOptions() : none,
+    canAssign(user) ? listActivePmOptions() : none,
   ]);
   const [agreements, requests, holdRecords, holdTotals] = await Promise.all([
     tab === "details" ? listAgreements(id) : none,
@@ -160,6 +164,7 @@ export default async function CasePage({
     onEmails ? getSurveyLink() : Promise.resolve(""),
     onEmails ? listCaseEmails(id) : Promise.resolve([]),
   ]);
+  const copies = onEmails ? ccFor(c.pm_names, await getCcContext()).cc : [];
   const welcomeRow = emailStatus.find((e) => e.kind === "welcome");
   const handoverRow = emailStatus.find((e) => e.kind === "handover");
   const companions =
@@ -180,6 +185,22 @@ export default async function CasePage({
   const edit = (field: AdminField) => ({ caseId: id, field, value: stored(field), canEdit: admin });
   const read = { caseId: id };
   const days = (value: number | null) => (value ? `${value} days` : "—");
+  // The month's PM target for this case (the increment asked for, and its value).
+  const month = currentMonthInCairo();
+  const monthTarget = isWorks ? await getCaseMonthTarget(id, month) : null;
+  const monthLabel = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(
+    new Date(`${month}T00:00:00Z`),
+  );
+  // Where the schedule says the work should be today: the contractual target
+  // (After Delivery) or the Before Delivery target. Shown beside the progress
+  // while the case is running.
+  const running = c.status === "in_progress" || c.status === "not_started";
+  const target =
+    isWorks && running
+      ? c.stream === "before_delivery"
+        ? c.bd_target_today
+        : c.target_today
+      : null;
 
   return (
     <div className="space-y-5">
@@ -225,14 +246,31 @@ export default async function CasePage({
         <EditableField big label="Status" {...edit("status")}>
           <StatusBadge status={c.status} schedule={c.schedule_status} />
         </EditableField>
-        <EditableField big label="PM" {...read}>
-          {c.pm_names ?? "Unassigned"}
-          {handedOverFrom.length > 0 ? (
-            <span className="block text-xs font-normal text-muted-foreground">
-              from {handedOverFrom.map((a) => a.project_manager?.name ?? "unknown").join(", ")}
-            </span>
-          ) : null}
-        </EditableField>
+        {canAssign(user) ? (
+          <PmAssign
+            variant="card"
+            caseId={id}
+            label={c.unit_code ?? c.case_ref ?? "this case"}
+            pmNames={c.pm_names}
+            pms={pms}
+            locked={isPmLocked(c.status, c.poc_current)}
+          >
+            {handedOverFrom.length > 0 ? (
+              <span className="block text-xs text-muted-foreground">
+                from {handedOverFrom.map((a) => a.project_manager?.name ?? "unknown").join(", ")}
+              </span>
+            ) : null}
+          </PmAssign>
+        ) : (
+          <EditableField big label="PM" {...read}>
+            {c.pm_names ?? "Unassigned"}
+            {handedOverFrom.length > 0 ? (
+              <span className="block text-xs font-normal text-muted-foreground">
+                from {handedOverFrom.map((a) => a.project_manager?.name ?? "unknown").join(", ")}
+              </span>
+            ) : null}
+          </EditableField>
+        )}
         <EditableField big label="Contractor" {...read}>
           {c.contractor ?? "Pending agreement"}
         </EditableField>
@@ -240,6 +278,21 @@ export default async function CasePage({
           {isWorks ? (
             <>
               <span className="tabular-nums">{formatPercent(c.poc_current, 1)}</span>
+              {target !== null ? (
+                <span
+                  className={cn(
+                    "ml-2 text-xs font-medium tabular-nums",
+                    (c.poc_current ?? 0) >= target ? "text-green-600" : "text-red-600",
+                  )}
+                  title={
+                    (c.poc_current ?? 0) >= target
+                      ? "At or above where the schedule says it should be today"
+                      : "Below where the schedule says it should be today"
+                  }
+                >
+                  target {formatPercent(target)}
+                </span>
+              ) : null}
               <span className="block text-xs font-normal text-muted-foreground">
                 previous {formatPercent(c.poc_previous, 1)}
               </span>
@@ -248,6 +301,21 @@ export default async function CasePage({
             "—"
           )}
         </EditableField>
+        {isWorks ? (
+          <EditableField big label={`Target this month (${monthLabel})`} {...read}>
+            {monthTarget && monthTarget.pct !== null ? (
+              <>
+                <span className="tabular-nums">+{formatPercent(monthTarget.pct, 1)}</span>
+                <span className="block text-xs font-normal text-muted-foreground">
+                  EGP {formatEgp(monthTarget.egp)}
+                  {monthTarget.issued ? "" : " · not issued yet"}
+                </span>
+              </>
+            ) : (
+              <span className="text-muted-foreground">None</span>
+            )}
+          </EditableField>
+        ) : null}
         <EditableField big label="Max contractual" {...read}>
           {formatDate(c.max_contractual)}
         </EditableField>
@@ -511,7 +579,7 @@ export default async function CasePage({
             </CardContent>
           </Card>
 
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid gap-5">
             {mayEdit && !closed ? (
               <Card>
                 <CardHeader>
@@ -540,23 +608,6 @@ export default async function CasePage({
                 </CardContent>
               </Card>
             )}
-
-            {canAssign(user) ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Assign</CardTitle>
-                  <CardDescription>The former PM stays on the case history.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <AssignForm
-                    caseId={c.id}
-                    pms={pms}
-                    locked={isPmLocked(c.status, c.poc_current)}
-                    hasHolder={Boolean(c.pm_names)}
-                  />
-                </CardContent>
-              </Card>
-            ) : null}
           </div>
 
           {isWorks && holdTotals !== null ? (
@@ -676,9 +727,10 @@ export default async function CasePage({
                 days: handoverRow?.days_waiting ?? null,
                 reachedOn: handoverRow?.reached_on ?? null,
               }}
+              // who is copied is one rule for every email: team leader + the main list
               templates={{
-                welcome: templates.welcome,
-                handover: templates.handover,
+                welcome: { ...templates.welcome, cc: copies.join("; ") },
+                handover: { ...templates.handover, cc: copies.join("; ") },
               }}
               defaultKeyPoints={keyPointsByScope[scopeKey] ?? keyPointsByScope["*"] ?? []}
               surveyLink={surveyLink}

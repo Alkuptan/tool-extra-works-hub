@@ -241,8 +241,8 @@ export function ImportForm() {
             {stage.counts.added > 0 ? (
               <>
                 New works invoices are waiting in{" "}
-                <Link href="/assignments" className="underline underline-offset-4">
-                  Assignments
+                <Link href="/cases?status=unassigned" className="underline underline-offset-4">
+                  All cases, Unassigned
                 </Link>
                 .{" "}
               </>

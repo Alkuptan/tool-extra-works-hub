@@ -13,7 +13,6 @@ import { canWriteUnit } from "@/features/newsletter-units/permissions";
 import {
   getUnit,
   latestEdition,
-  listUnitFacets,
   unitSentDates,
   unitSentThisCycle,
 } from "@/features/newsletter-units/queries";
@@ -22,7 +21,9 @@ import { PocEditor } from "@/features/newsletter-units/components/poc-editor";
 import { UnitDetailsForm } from "@/features/newsletter-units/components/unit-details-form";
 import { ClientEditor } from "@/features/newsletter-units/components/client-editor";
 import { UnitMailPanel } from "@/features/newsletter-mail/components/unit-mail-panel";
-import { getMailSettings, listPmRouting } from "@/features/newsletter-mail/queries";
+import { getMailSettings } from "@/features/newsletter-mail/queries";
+import { ccFor } from "@/features/teams/cc";
+import { getCcContext } from "@/features/teams/queries";
 import { prepareMail } from "@/lib/newsletter/mail";
 import { greetingLine } from "@/lib/newsletter/clients";
 import { sendHistoryFrom } from "@/lib/newsletter/outlook";
@@ -50,7 +51,7 @@ import { tidyZone } from "@/lib/newsletter/display-name";
 import { unitNeighbours, type UnitListFilters } from "@/features/newsletter-units/list";
 import { UnitNav } from "@/features/newsletter-units/components/unit-nav";
 import { SchedulePlanPicker } from "@/features/newsletter-units/components/schedule-plan-picker";
-import { UnitShortcuts } from "@/features/newsletter-units/components/unit-shortcuts";
+import { HoldBox } from "@/features/newsletter-units/components/hold-box";
 import { Button } from "@/components/ui/button";
 
 export const metadata = { title: "Unit" };
@@ -72,16 +73,16 @@ export default async function UnitPage({
   const unit = await getUnit(id);
   if (!unit) notFound();
 
-  const [edition, templates, neighbours, mailSettings, pmRouting, sentDates, facets] =
-    await Promise.all([
-      latestEdition(),
-      getTemplateOverrides(),
-      unitNeighbours(id, filters),
-      getMailSettings(),
-      listPmRouting(),
-      unitSentDates(id),
-      listUnitFacets(),
-    ]);
+  const [edition, templates, neighbours, mailSettings, ccContext, sentDates] = await Promise.all([
+    latestEdition(),
+    getTemplateOverrides(),
+    unitNeighbours(id, filters),
+    getMailSettings(),
+    getCcContext(),
+    unitSentDates(id),
+  ]);
+  // One CC rule for every email: the PM's team leader + the list copied on everything.
+  const copies = ccFor(unit.assigned_pm, ccContext);
   const canEdit = canWriteUnit(user, { mine: true });
 
   // Needs the edition id, so it cannot join the batch above. Skipped entirely
@@ -120,7 +121,7 @@ export default async function UnitPage({
     this is text and addresses for a person to copy into Outlook.
   */
   const mail = prepareMail(
-    mailSettings,
+    { ...mailSettings, alwaysCc: ccContext.mainCc },
     {
       clientEmails: unit.client_emails,
       pmName: unit.assigned_pm,
@@ -133,7 +134,10 @@ export default async function UnitPage({
       unitName: unit.display_name,
       editionDate: newsletterToday(),
     },
-    pmRouting,
+    // the "rule" for this unit's PM is their team leader(s); none = no leader set
+    copies.leaderMissing || !unit.assigned_pm
+      ? []
+      : [{ pmName: unit.assigned_pm, ccEmails: copies.leaders }],
   );
 
   // Only ticked quotations get a schedule editor: an untitled bar chart for a
@@ -189,11 +193,11 @@ export default async function UnitPage({
       </div>
 
       {/*
-        The controls scroll; the newsletter does not. Judging a change by
-        scrolling back up to find the page again was the complaint.
+        Two panes, each with its own scroll on a wide screen: working down the
+        controls on the left never moves the newsletter on the right.
       */}
-      <div className="grid gap-6 xl:grid-cols-[20rem_1fr]">
-        <aside className="space-y-6">
+      <div className="grid gap-6 xl:h-[calc(100dvh-16rem)] xl:grid-cols-[20rem_1fr] xl:grid-rows-[minmax(0,1fr)]">
+        <aside className="space-y-6 pb-10 xl:min-h-0 xl:overflow-y-auto xl:pr-3">
           <SchedulePlanPicker
             unitId={unit.id}
             plan={(unit.schedule_plan as "photos_only" | "timeline" | null) ?? null}
@@ -239,17 +243,6 @@ export default async function UnitPage({
             />
           </div>
 
-          <div className="space-y-2">
-            <h2 className="text-sm font-semibold">Patch and pausing</h2>
-            <UnitShortcuts
-              unitId={unit.id}
-              patch={unit.patch}
-              knownPatches={facets.patches}
-              pausedUntil={unit.paused_until}
-              canEdit={canEdit}
-            />
-          </div>
-
           <QuotationTickList quotations={quotations} canEdit={canEdit} />
 
           {/*
@@ -261,6 +254,18 @@ export default async function UnitPage({
             unitId={unit.id}
             sheetPercent={view.sheetProgressPercent}
             savedOverride={unit.poc_override}
+            canEdit={canEdit}
+          />
+
+          {/* Straight under the progress: a hold here is the hold on the case page. */}
+          <HoldBox
+            unitId={unit.id}
+            onHold={unit.quotations.filter((q) => q.project_status === "Hold").length}
+            open={
+              unit.quotations.filter(
+                (q) => q.project_status === "Not Started" || q.project_status === "In Progress",
+              ).length
+            }
             canEdit={canEdit}
           />
 
@@ -309,7 +314,6 @@ export default async function UnitPage({
             unitCode={unit.unit_code}
             displayName={unit.display_name}
             canEdit={canEdit}
-            onedriveFolderUrl={unit.onedrive_folder_url}
             // The Gantt layout has room for two along the bottom; without a
             // schedule the photos take the whole right-hand side.
             maxSlots={
@@ -333,7 +337,7 @@ export default async function UnitPage({
           </Button>
         </aside>
 
-        <section className="min-w-0 space-y-3 self-start xl:sticky xl:top-4">
+        <section className="min-w-0 space-y-3 pb-10 xl:min-h-0 xl:overflow-y-auto">
           <h2 className="text-sm font-semibold">Newsletter</h2>
           {/* Shown at three-quarter size so the whole page is visible beside the
               controls on a laptop. The exports are always full size. */}

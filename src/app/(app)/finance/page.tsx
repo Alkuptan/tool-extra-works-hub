@@ -24,6 +24,10 @@ import {
   type FinanceRow,
 } from "@/features/finance/queries";
 import { FINANCE_LISTS, type FinanceList } from "@/features/finance/schema";
+import { FiguresForm } from "@/features/monthly-figures/components/figures-form";
+import { getMonthFigures } from "@/features/monthly-figures/queries";
+import { MonthPicker } from "@/features/targets/components/month-picker";
+import { currentMonthInCairo, monthFromParam } from "@/features/targets/schema";
 
 const SYSTEM_NAMES: Record<string, string> = { GS: "Gouna Services", RE: "OD Real Estate" };
 const SHOWN_PER_LIST = 200;
@@ -32,11 +36,24 @@ function sum(rows: FinanceRow[], pick: (r: FinanceRow) => number | null): number
   return rows.reduce((total, r) => total + (pick(r) ?? 0), 0);
 }
 
-export default async function FinancePage() {
+type SearchParams = Record<string, string | string[] | undefined>;
+
+export default async function FinancePage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
   const user = await requireRolePage("admin", "member");
   // Viewers reach this page only when an admin has switched finance on.
   if (!(await canSeeFinance())) notFound();
   const admin = user.role === "admin";
+  // The month's figures from finance are typed here (they were a page of their own).
+  const raw = await searchParams;
+  const month = monthFromParam(
+    Array.isArray(raw.month) ? raw.month[0] : raw.month,
+    currentMonthInCairo(),
+  );
+  const figures = admin ? await getMonthFigures(month) : null;
   const [rows, uploads, viewersOn] = await Promise.all([
     listFinanceComparison(),
     admin ? listFinanceUploads() : Promise.resolve([]),
@@ -78,6 +95,23 @@ export default async function FinancePage() {
         title="Finance"
         description="What finance still defers, against what the PMs' progress implies. VAT included."
       />
+
+      {admin && figures ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>The month&apos;s figures from finance</CardTitle>
+            <CardDescription>
+              Actual revenue, deferred revenue, revenue and cost for gross profit, and the targets.
+              They feed the dashboard. Sales come from the register.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <MonthPicker month={month} />
+            {/* key: a new month starts a fresh form */}
+            <FiguresForm key={month} month={month} figures={figures} />
+          </CardContent>
+        </Card>
+      ) : null}
 
       <div className="grid gap-4 md:grid-cols-2">
         {systems.map((s) => (

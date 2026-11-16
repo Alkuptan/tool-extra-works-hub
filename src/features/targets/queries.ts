@@ -38,6 +38,27 @@ export async function listMonthTargets(month: string): Promise<MonthTarget[]> {
 }
 
 /** The requirement per stream. Empty for anyone who may not see finance figures. */
+/** One case's target for a month. RLS: a PM gets it only once the month is issued. */
+export async function getCaseMonthTarget(
+  caseId: string,
+  month: string,
+): Promise<{ pct: number | null; egp: number | null; issued: boolean } | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("month_targets")
+    .select("final_pct, final_egp, month_status")
+    .eq("month", month)
+    .eq("case_id", caseId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  return {
+    pct: data.final_pct === null ? null : Number(data.final_pct),
+    egp: data.final_egp === null ? null : Number(data.final_egp),
+    issued: data.month_status === "issued",
+  };
+}
+
 export async function getRequirements(month: string): Promise<Record<string, number>> {
   const supabase = await createClient();
   const { data, error } = await supabase

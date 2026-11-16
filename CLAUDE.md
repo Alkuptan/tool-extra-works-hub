@@ -27,7 +27,7 @@ finance files, enters the monthly figures and issues targets; the unit source
 workbooks are uploaded whenever they change (Units → Update from source files).
 The newsletter module is live; the old tool's data was moved once
 (`pnpm migrate-newsletters`). Sent targets for a month load with
-`pnpm load-sent-targets`. The Worker bundle is 2,462 of 3,072 KiB gzipped (DECISIONS 0029).
+`pnpm load-sent-targets`. The Worker bundle is 2,492 of 3,072 KiB gzipped (DECISIONS 0029).
 Contractor targets (plan 011) are live; November was loaded from the RSC files.
 Monthly: upload the contractor progress template, generate after the PM targets.
 Other teams read the data through links made on Data feeds (plan 013); a daily
@@ -42,6 +42,12 @@ The case page is glance cards + tabs; admins add cases by hand and click a
 box to change it; a newsletter marked sent logs an update (plan 016).
 All cases has an admin "Edit in bulk" sheet; My cases shows the same columns;
 the planning sheet's figures come in with `pnpm load-sheet-update` (plan 017).
+PMs are assigned / unassigned on All cases, the case page and the bulk sheet
+(no Assignments page); newsletters: the cycle is the day, two patches, a PM
+can hold their own cases from the unit page (plan 018, DECISIONS 0036–0037).
+Emails copy the PM's team leader + one list (Project managers page); a unit's
+client set on Units wins everywhere; monthly figures are entered on Finance
+(plan 019, DECISIONS 0038–0040).
 
 ## The five commands
 

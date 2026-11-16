@@ -22,7 +22,6 @@ export const saveTemplateSchema = z.object({
   kind: z.enum(["welcome", "handover"]),
   subject: z.string().trim().min(3).max(300),
   body: z.string().trim().min(10).max(20000),
-  cc: z.string().trim().max(2000),
 });
 
 export const saveKeyPointsSchema = z.object({

@@ -13,10 +13,9 @@ type Template = { kind: string; subject: string; body: string; cc: string };
 const FIELDS =
   "{{client_name}} {{unit}} {{quotation}} {{scope}} {{pm_name}} {{key_points}} {{completion_date}} {{dlp_end}} {{survey_link}}";
 
-/** One email's subject, CC list and body. */
+/** One email's subject and body. Who is copied is set once for every email (Project managers page). */
 export function TemplateForm({ template, title }: { template: Template; title: string }) {
   const [subject, setSubject] = useState(template.subject);
-  const [cc, setCc] = useState(template.cc);
   const [body, setBody] = useState(template.body);
   const [isPending, startTransition] = useTransition();
   return (
@@ -29,10 +28,6 @@ export function TemplateForm({ template, title }: { template: Template; title: s
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
         />
-      </div>
-      <div className="flex flex-col gap-1">
-        <Label htmlFor={`${template.kind}-cc`}>CC (addresses separated by ;)</Label>
-        <Input id={`${template.kind}-cc`} value={cc} onChange={(e) => setCc(e.target.value)} />
       </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor={`${template.kind}-body`}>Body</Label>
@@ -53,7 +48,7 @@ export function TemplateForm({ template, title }: { template: Template; title: s
           disabled={isPending}
           onClick={() =>
             startTransition(async () => {
-              const result = await saveTemplate({ kind: template.kind, subject, body, cc });
+              const result = await saveTemplate({ kind: template.kind, subject, body });
               if (!result.ok) toast.error(result.error);
               else toast.success(`${title} saved.`);
             })

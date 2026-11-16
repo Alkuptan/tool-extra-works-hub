@@ -47,7 +47,16 @@ const EMPTY: FormState = {
   profileId: "",
 };
 
-export function PmTable({ pms, logins }: { pms: PmOverview[]; logins: Login[] }) {
+export function PmTable({
+  pms,
+  logins,
+  teams,
+}: {
+  pms: PmOverview[];
+  logins: Login[];
+  /** Team names, from "Teams and email copies" above. */
+  teams: string[];
+}) {
   const [form, setForm] = useState<FormState | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -163,11 +172,18 @@ export function PmTable({ pms, logins }: { pms: PmOverview[]; logins: Login[] })
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="pm-team">Team</Label>
-                <Input
+                <NativeSelect
                   id="pm-team"
                   value={form.team}
                   onChange={(event) => setForm({ ...form, team: event.target.value })}
-                />
+                >
+                  <option value="">No team</option>
+                  {[...new Set([...teams, ...(form.team ? [form.team] : [])])].map((team) => (
+                    <option key={team} value={team}>
+                      {team}
+                    </option>
+                  ))}
+                </NativeSelect>
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="pm-email">Work email</Label>

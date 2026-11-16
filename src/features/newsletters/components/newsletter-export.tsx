@@ -75,7 +75,7 @@ export function NewsletterExport({
         try {
           const [{ recordUnitExport }, { serialiseNewsletter }, { DEFAULT_THEME }] =
             await Promise.all([
-              import("@/features/newsletter-editions/record-export"),
+              import("@/features/newsletter-units/record-export"),
               import("@/lib/newsletter/snapshot"),
               import("@/lib/newsletter/theme"),
             ]);

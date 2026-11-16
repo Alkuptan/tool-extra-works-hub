@@ -52,20 +52,6 @@ export const setUnitClientsSchema = z.object({
 });
 export type SetUnitClientsInput = z.infer<typeof setUnitClientsSchema>;
 
-/**
- * Pausing a unit until a date.
- *
- * A date, never a boolean: "paused" with no end is how a unit gets forgotten, so
- * the pause expires by itself. `null` resumes it now.
- */
-export const setPauseSchema = z.object({
-  unitId: z.guid(),
-  pausedUntil: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "That is not a date the tool understands.")
-    .nullable(),
-});
-
 /** Editing the details the owner types once per unit. */
 export const updateUnitSchema = z.object({
   id: z.guid(),
@@ -121,13 +107,23 @@ export const setQuotationIncludedSchema = z.object({
 });
 export type SetQuotationIncludedInput = z.infer<typeof setQuotationIncludedSchema>;
 
+/** The two patches a unit can be in. They are fixed: nobody adds or renames them. */
+export const PATCHES = ["Patch 1", "Patch 2"] as const;
+
 /** Which patch a unit belongs to. Null clears it — "no patch chosen yet". */
 export const setPatchSchema = z.object({
   unitId: z.guid(),
-  patch: z.string().trim().max(60, "A patch name must be 60 characters or fewer.").nullable(),
+  patch: z.enum(PATCHES, { message: "Choose Patch 1 or Patch 2." }).nullable(),
 });
 
-/** Whether a unit's newsletter has actually gone out, for one cycle. */
+/** A unit's cases put on hold, or resumed, by its PM or an admin (0027). */
+export const setUnitHoldSchema = z.object({
+  unitId: z.guid(),
+  hold: z.boolean(),
+  reason: z.string().trim().min(3, "Give a reason.").max(1000),
+});
+
+/** Whether a unit's newsletter has actually gone out, for the day's cycle. */
 export const setSentSchema = z.object({
   editionId: z.guid(),
   unitId: z.guid(),

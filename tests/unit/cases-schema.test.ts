@@ -5,11 +5,12 @@ import {
   ADMIN_FIELDS,
   COLUMN_KEYS,
   adminUpdateFieldSchema,
+  bulkSaveSchema,
   createCaseSchema,
-  bulkHandoverSchema,
   caseFiltersSchema,
   recordPocSchema,
   saveColumnsSchema,
+  unassignCaseSchema,
 } from "@/features/cases/schema";
 import { importChunkSchema, previewImportSchema } from "@/features/imports/schema";
 import { toRuleError } from "@/lib/rule-error";
@@ -48,17 +49,6 @@ describe("adminUpdateFieldSchema", () => {
       note: "why not",
     });
     expect(result.success).toBe(false);
-  });
-});
-
-describe("bulkHandoverSchema", () => {
-  it("requires a handover note", () => {
-    expect(bulkHandoverSchema.safeParse({ fromPmId: id, toPmId: id, note: "" }).success).toBe(
-      false,
-    );
-    expect(
-      bulkHandoverSchema.safeParse({ fromPmId: id, toPmId: id, note: "Left on 30 Nov" }).success,
-    ).toBe(true);
   });
 });
 
@@ -233,5 +223,25 @@ describe("status colours", () => {
     expect(Object.keys(ADMIN_FIELDS)).toEqual(
       expect.arrayContaining(["contractual_duration_days", "duration_days"]),
     );
+  });
+});
+
+describe("unassigning", () => {
+  it("needs a note; the bulk sheet takes an empty PM as unassign", () => {
+    const caseId = "33333333-0000-4000-8000-000000000001";
+    expect(unassignCaseSchema.safeParse({ caseId, note: "Back to the pool" }).success).toBe(true);
+    expect(unassignCaseSchema.safeParse({ caseId, note: "" }).success).toBe(false);
+    expect(
+      bulkSaveSchema.safeParse({
+        changes: [],
+        newCases: [],
+        assignments: [{ caseId, pmId: "" }],
+        note: "Reshuffle",
+      }).success,
+    ).toBe(true);
+  });
+  it("All cases can be filtered to the cases nobody holds", () => {
+    expect(caseFiltersSchema.safeParse({ pm: "none" }).success).toBe(true);
+    expect(caseFiltersSchema.safeParse({ pm: "someone" }).success).toBe(false);
   });
 });

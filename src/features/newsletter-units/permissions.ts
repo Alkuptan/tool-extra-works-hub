@@ -38,9 +38,13 @@ export function canExportUnit(user: Actor, unit: UnitScope): boolean {
   return canReadUnit(user, unit);
 }
 
-/** Editions are programme-wide: admin only. */
-export function canCreateEdition(user: Pick<Profile, "role" | "is_active">): boolean {
-  return user.is_active && user.role === "admin";
+/**
+ * Putting a unit's cases on hold, or resuming them, from the newsletter page:
+ * admins, and a PM on the cases they hold (the database picks the cases —
+ * 0027 set_unit_hold). Viewers cannot.
+ */
+export function canHoldUnit(user: Actor): boolean {
+  return user.is_active && (user.role === "admin" || user.role === "project_manager");
 }
 
 /** Master designs, email wording, Cc rules, storage: admin only. */

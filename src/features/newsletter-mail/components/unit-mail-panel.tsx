@@ -244,8 +244,8 @@ export function UnitMailPanel({
 
       {mail.pmRuleMissing && pmName && (
         <p className="text-xs text-amber-600 dark:text-amber-500">
-          {pmName} has no CC rule, so this unit only copies the standing list. Add a rule on the
-          Email screen.
+          {pmName} has no team leader set, so this email only copies the list copied on everything.
+          An admin sets teams and their leaders on the Project managers page.
         </p>
       )}
 

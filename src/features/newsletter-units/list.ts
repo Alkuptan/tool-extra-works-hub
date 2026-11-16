@@ -11,7 +11,6 @@ import { newsletterToday } from "@/lib/newsletter/dates";
  */
 
 import { findScheduleDrift } from "@/lib/newsletter/changes";
-import { toIsoDate } from "@/lib/newsletter/dates";
 import {
   scheduleStateOf,
   type ScheduleState,
@@ -38,8 +37,6 @@ export interface UnitListFilters {
   /** One of UNIT_SORTS. Anything else falls back to the default. */
   sort?: string;
   dir?: string;
-  /** A patch name typed but not yet assigned to any unit. */
-  newpatch?: string;
   /** Narrow to one patch — a Monday's worth of units. */
   patch?: string;
 }
@@ -156,15 +153,7 @@ async function scoreUnits(filters: UnitListFilters) {
       Note this is about being CHASED, not about being allowed: any unit can
       still be exported deliberately.
     */
-    /*
-      A paused unit is not chased either. The pause carries a DATE, so this is
-      "is it still paused today" rather than a flag someone has to remember to
-      turn off — an expired pause simply stops applying.
-    */
-    const pausedUntil = unit.paused_until;
-    const paused = Boolean(pausedUntil && pausedUntil >= toIsoDate(new Date()));
-
-    const needsNewsletter = !paused && (state === "ready" || state === "needs-photos");
+    const needsNewsletter = state === "ready" || state === "needs-photos";
 
     const timeline: ScheduleState = scheduleStateOf({
       plan: (unit.schedule_plan as SchedulePlan) ?? null,
@@ -182,8 +171,6 @@ async function scoreUnits(filters: UnitListFilters) {
       lastReleased,
       lastSent,
       needsNewsletter,
-      paused,
-      pausedUntil,
       edition,
     };
   });

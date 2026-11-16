@@ -4,8 +4,8 @@
  * Record what was actually sent.
  *
  * Called after a successful export. The snapshot is written once per unit per
- * cycle and then left alone, so reopening an old cycle shows the client what they
- * received rather than what the sheet says today.
+ * day and then left alone: a record of what the client received, not of what
+ * the register says today.
  *
  * Deliberately forgiving: if recording fails, the owner still has their file. A
  * failed bookkeeping write must never look like a failed export.
@@ -64,7 +64,7 @@ export async function recordUnitExport(input: unknown): Promise<Result<null>> {
     );
     if (error) throw error;
 
-    revalidatePath("/newsletters/editions");
+    revalidatePath("/newsletters", "layout");
     return toResult(null);
   } catch (err) {
     log.error("could not record an export", err);

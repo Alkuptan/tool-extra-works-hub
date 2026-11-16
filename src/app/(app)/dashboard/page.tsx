@@ -375,44 +375,6 @@ export default async function DashboardPage({
 
       <Card>
         <CardHeader>
-          <CardTitle>Studied against paid, {data.year}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {data.products.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No studied / paid counts entered for this year.
-            </p>
-          ) : (
-            <div className="grid gap-2 text-sm">
-              {data.products.map((p) => {
-                const studied = Number(p.studied);
-                const paid = Number(p.paid);
-                const ratio = studied > 0 ? paid / studied : 0;
-                return (
-                  <div
-                    key={p.product}
-                    className="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-2"
-                  >
-                    <span className="truncate">{p.product}</span>
-                    <div className="h-2 rounded-full bg-muted">
-                      <div
-                        className="h-2 rounded-full bg-primary"
-                        style={{ width: `${Math.min(100, ratio * 100)}%` }}
-                      />
-                    </div>
-                    <span className="tabular-nums">
-                      {paid} of {studied} ({Math.round(ratio * 100)}%)
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
           <CardTitle>Extra works status and key dates</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">

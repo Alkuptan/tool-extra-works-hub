@@ -12,21 +12,20 @@
 
 import { revalidatePath } from "next/cache";
 import { PHOTO_SLOTS } from "@/lib/newsletter/layout";
-import { requireUser } from "@/lib/supabase/dal";
+import { requireRole, requireUser } from "@/lib/supabase/dal";
 import { createClient } from "@/lib/supabase/server";
 import { NotFoundError, ValidationError, fromError, toResult, type Result } from "@/lib/errors";
 import { log } from "@/lib/log";
 import {
   assertCanWriteUnit as assertCanWriteNlUnit,
   checkEditRate,
-  saveUnitSettings,
 } from "@/features/newsletter-units/guard";
 import {
   deletePhotoSchema,
   clearUnitPhotosSchema,
   registerPhotosSchema,
   reorderPhotosSchema,
-  setOnedriveFolderSchema,
+  resetPhotosSchema,
   setPhotoSelectedSchema,
 } from "./schema";
 
@@ -209,26 +208,6 @@ export async function deleteUnitPhoto(input: unknown): Promise<Result<null>> {
   }
 }
 
-/** Save the unit's OneDrive folder link, for reference alongside the photos. */
-export async function setOnedriveFolder(input: unknown): Promise<Result<null>> {
-  try {
-    const parsed = setOnedriveFolderSchema.safeParse(input);
-    if (!parsed.success) {
-      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
-    }
-    const { unitId, url } = parsed.data;
-
-    const { supabase } = await assertCanWriteUnit(unitId, "unit-edit");
-
-    await saveUnitSettings(supabase, unitId, { onedrive_folder_url: url === "" ? null : url });
-
-    revalidatePath(`/newsletters/units/${unitId}`);
-    return toResult(null);
-  } catch (err) {
-    return fromError(err);
-  }
-}
-
 /**
  * Clear a unit's photos, keeping only what an archived cycle still needs.
  *
@@ -315,6 +294,99 @@ export async function clearUnitPhotos(
     revalidatePath(`/newsletters/units/${unitId}`);
     revalidatePath("/newsletters/units");
     return toResult({ removed: disposable.length, keptForArchive: kept });
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/**
+ * Storage reset: remove every unit's old photos, keeping only its latest ones.
+ *
+ * Kept, per unit: the photos ticked for its newsletter now, and the photos in
+ * the last newsletter recorded as sent to the client (where a copy of that
+ * newsletter was stored). Everything else — unticked photos from earlier
+ * rounds — is deleted, file and row. Admin only. Without `apply` it reports
+ * the counts and changes nothing.
+ */
+export async function resetOldPhotos(
+  input: unknown,
+): Promise<Result<{ total: number; kept: number; removed: number; applied: boolean }>> {
+  try {
+    await requireRole("admin");
+    const parsed = resetPhotosSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const supabase = await createClient();
+
+    // every photo, a page at a time (the API returns at most 1,000 rows)
+    const photos: { id: string; storage_path: string | null; is_selected: boolean }[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase
+        .from("unit_photos")
+        .select("id, storage_path, is_selected")
+        .order("id")
+        .range(from, from + 999);
+      if (error) throw error;
+      photos.push(...(data ?? []));
+      if (!data || data.length < 1000) break;
+    }
+
+    // the photos on each unit's last sent newsletter
+    const latestSent = new Map<string, { at: string; ids: string[] }>();
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase
+        .from("edition_units")
+        .select("unit_id, sent_at, snapshot")
+        .not("sent_at", "is", null)
+        .not("snapshot", "is", null)
+        .order("id")
+        .range(from, from + 999);
+      if (error) throw error;
+      for (const link of data ?? []) {
+        const snapshot = link.snapshot as { view?: { photos?: { url?: string }[] } } | null;
+        const ids = (snapshot?.view?.photos ?? [])
+          .map((photo) => photo.url?.match(/\/photo\/([0-9a-f-]{36})/i)?.[1])
+          .filter((id): id is string => Boolean(id));
+        const seen = latestSent.get(link.unit_id);
+        if (!seen || (link.sent_at ?? "") > seen.at) {
+          latestSent.set(link.unit_id, { at: link.sent_at ?? "", ids });
+        }
+      }
+      if (!data || data.length < 1000) break;
+    }
+    const sent = new Set([...latestSent.values()].flatMap((entry) => entry.ids));
+
+    const disposable = photos.filter((photo) => !photo.is_selected && !sent.has(photo.id));
+    const counts = {
+      total: photos.length,
+      kept: photos.length - disposable.length,
+      removed: disposable.length,
+    };
+    if (!parsed.data.apply || disposable.length === 0) {
+      return toResult({ ...counts, applied: false });
+    }
+
+    for (let i = 0; i < disposable.length; i += 100) {
+      const batch = disposable.slice(i, i + 100);
+      const paths = batch
+        .map((photo) => photo.storage_path)
+        .filter((path): path is string => Boolean(path));
+      // Best effort on the files: a file already gone must not stop its row going.
+      if (paths.length > 0) await supabase.storage.from("unit-photos").remove(paths);
+      const { error } = await supabase
+        .from("unit_photos")
+        .delete()
+        .in(
+          "id",
+          batch.map((photo) => photo.id),
+        );
+      if (error) throw error;
+    }
+
+    log.info("old newsletter photos removed", counts);
+    revalidatePath("/newsletters", "layout");
+    return toResult({ ...counts, applied: true });
   } catch (err) {
     return fromError(err);
   }

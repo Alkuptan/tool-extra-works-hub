@@ -8,6 +8,8 @@ import { toRuleError } from "@/lib/rule-error";
 import { log } from "@/lib/log";
 import {
   beginUnitImportSchema,
+  setUnitClientSchema,
+  setUnitClientsSchema,
   stageUnitImportSchema,
   unitImportIdSchema,
   updateUnitFieldSchema,
@@ -120,6 +122,63 @@ export async function applyUnitImport(input: unknown): Promise<Result<null>> {
     revalidatePath("/cases", "layout");
     revalidatePath("/my-cases");
     return toResult(null);
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+function revalidateClients() {
+  revalidatePath("/units", "layout");
+  revalidatePath("/cases", "layout");
+  revalidatePath("/my-cases");
+  revalidatePath("/newsletters", "layout");
+}
+
+/** A unit's client name and emails; every case of the unit takes them (0028). */
+export async function setUnitClient(input: unknown): Promise<Result<{ cases: number }>> {
+  try {
+    await requireRole("admin");
+    const parsed = setUnitClientSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("set_unit_client", {
+      p_unit_id: parsed.data.unitId,
+      p_name: parsed.data.clientName,
+      p_emails: parsed.data.clientEmails,
+      p_note: parsed.data.note,
+    });
+    if (error) throw toRuleError(error);
+    revalidateClients();
+    return toResult({ cases: Number(data ?? 0) });
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/** The filled client template: all of its changed rows, or none. */
+export async function setUnitClients(
+  input: unknown,
+): Promise<Result<{ units: number; cases: number }>> {
+  try {
+    await requireRole("admin");
+    const parsed = setUnitClientsSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("set_unit_clients", {
+      p_rows: parsed.data.rows.map((r) => ({
+        unit_code: r.unitCode,
+        client_name: r.clientName,
+        client_emails: r.clientEmails,
+      })),
+      p_note: parsed.data.note,
+    });
+    if (error) throw toRuleError(error);
+    revalidateClients();
+    return toResult(data as { units: number; cases: number });
   } catch (err) {
     return fromError(err);
   }

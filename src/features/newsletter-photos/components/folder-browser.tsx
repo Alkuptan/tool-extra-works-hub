@@ -216,7 +216,7 @@ export function FolderBrowser({
   return (
     <div className="space-y-3 rounded-md border p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="text-sm font-semibold">From the site photos folder</h3>
+        <h3 className="text-sm font-semibold">Site photos folder</h3>
         {stage.kind === "ready" && (
           <span className="text-muted-foreground text-xs">
             {stage.path} · {stage.photos.length} photo{stage.photos.length === 1 ? "" : "s"}
@@ -242,15 +242,15 @@ export function FolderBrowser({
             onClick={() => void forgetParentFolder().then(pickFolder)}
           >
             <FolderOpen className="mr-1 h-3.5 w-3.5" />
-            {stage.kind === "no-folder" ? "Choose the photos folder" : "Change folder"}
+            {stage.kind === "no-folder" ? "Connect" : "Change folder"}
           </Button>
         </div>
       </div>
 
       {stage.kind === "no-folder" && (
         <p className="text-muted-foreground text-sm">
-          Choose the folder that holds every zone&apos;s photos, once. From then on, opening a unit
-          shows just that unit&apos;s pictures — nothing else in the folder is read.
+          Press Connect and pick the shared site photos folder (the one OneDrive keeps on this
+          computer) once. From then on, opening a unit shows that unit&apos;s photos here.
         </p>
       )}
 
@@ -272,7 +272,7 @@ export function FolderBrowser({
       {stage.kind === "not-found" && (
         <p className="text-muted-foreground text-sm">
           No folder called <strong>{stage.folderName}</strong> in there. Its folder may be named
-          differently — use <strong>Choose photos</strong> above to pick the files by hand.
+          differently — use <strong>Add photos</strong> above to pick the files by hand.
         </p>
       )}
 
