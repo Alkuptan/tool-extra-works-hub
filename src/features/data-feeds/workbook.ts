@@ -18,6 +18,23 @@ export const WORKBOOK_TABLES = [
   ["product-counts", "Product counts"],
 ] as const;
 
+/**
+ * The history the feed tables leave out, for the admin's "Download a full
+ * copy": the link path and the sheet name (0029 admin_backup_csv_raw).
+ */
+export const FULL_COPY_TABLES = [
+  ["case-extras", "Case details"],
+  ["progress", "Progress history"],
+  ["assignments", "Assignments"],
+  ["changes", "Changes by hand"],
+  ["unit-log", "Updates and feedback"],
+  ["requests", "Requests"],
+  ["holds", "Holds"],
+  ["agreements", "Agreements"],
+  ["people", "PMs and teams"],
+  ["unit-clients", "Unit clients"],
+] as const;
+
 type Kind = "date" | "number" | "text";
 
 /** A column's type from its name (the feeds' headings are fixed). */

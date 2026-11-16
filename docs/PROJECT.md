@@ -147,6 +147,8 @@ Users screen's copy-a-link invite / "New sign-in link" (DECISIONS 0034).
   and run prettier on the file.
 - The database password cannot be used from there (HTTPS only): migrations
   reach the cloud through the deploy (DECISIONS 0035).
+- `pnpm e2e` there: `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium-<n>/chrome-linux64/chrome`
+  (the session's browser is not the build the project's Playwright expects).
 
 ## Graduation triggers
 

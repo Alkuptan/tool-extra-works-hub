@@ -37,6 +37,9 @@ test("admin can sign in and lands on the app shell", async ({ page }) => {
 
 test("sign out returns to /login", async ({ page }) => {
   await login(page, "admin@dev.local");
+  // The page must have finished loading its scripts before the menu is used:
+  // a click made earlier (a cold dev server takes seconds over them) is lost.
+  await page.waitForLoadState("networkidle");
 
   // Sign-out may be a top-level control or tucked into a user menu.
   const signOutControl = page

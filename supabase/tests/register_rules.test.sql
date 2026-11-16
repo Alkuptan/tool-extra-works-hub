@@ -56,6 +56,10 @@ select pg_temp.ok((select count(*) = 2 from public.cases where invoice_id = 9900
 select pg_temp.ok((select case_ref from public.cases where id = 'a3333333-0000-4000-8000-000000000002') = 'RE-990000001',
   'case reference carries the finance-system prefix');
 
+-- how many cases there are in all, counted before any role is taken on
+create temporary table reg_total as select count(*) as n from public.cases;
+grant select on reg_total to authenticated;
+
 set local role authenticated;
 
 -- ================= admin
@@ -65,7 +69,7 @@ select pg_temp.refused($$select public.assign_case('a3333333-0000-4000-8000-0000
 select public.assign_case('a3333333-0000-4000-8000-000000000001', 'a2222222-0000-4000-8000-000000000002');
 select pg_temp.ok((select status = 'not_started' from public.cases where id = 'a3333333-0000-4000-8000-000000000001'),
   'assigning moves a case from Unassigned to Not Started');
-select pg_temp.ok((select count(*) > 12000 from public.cases), 'admin sees every case');
+select pg_temp.ok((select count(*) = (select n from reg_total) from public.cases), 'admin sees every case');
 select pg_temp.ok((select count(*) = 1 from public.case_margins where case_id = 'a3333333-0000-4000-8000-000000000001' and round(margin, 2) = 0.30 and round(target_margin, 2) = 0.40),
   'admin reads margin 30% and target margin 40%');
 select pg_temp.refused($$select public.admin_update_case_field('a3333333-0000-4000-8000-000000000001', 'amount_before_vat_egp', '1100000', '')$$,
@@ -118,7 +122,7 @@ select pg_temp.refused($$select public.seed_cases('[]'::jsonb)$$, 'PM cannot run
 
 -- ================= viewer
 select pg_temp.act_as('a1111111-0000-4000-8000-000000000003');
-select pg_temp.ok((select count(*) > 12000 from public.cases), 'viewer sees every case');
+select pg_temp.ok((select count(*) = (select n from reg_total) from public.cases), 'viewer sees every case');
 select pg_temp.ok((select count(*) = 0 from public.case_financials), 'viewer cannot read dry cost');
 select pg_temp.refused($$select public.record_poc('a3333333-0000-4000-8000-000000000001', 0.6)$$,
   'viewer cannot record progress');

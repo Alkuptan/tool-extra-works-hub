@@ -17,6 +17,8 @@ import {
   Upload,
   Users,
   type LucideIcon,
+  TriangleAlert,
+  CircleHelp,
 } from "lucide-react";
 import type { Enums } from "@/lib/supabase/database.types";
 
@@ -48,6 +50,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/my-cases", label: "My cases", icon: ClipboardList, roles: ["project_manager"] },
   { href: "/dashboard", label: "Dashboard", icon: BarChart3, roles: ["admin", "member"] },
   { href: "/cases", label: "All cases", icon: Briefcase, roles: ["admin", "member"] },
+  { href: "/attention", label: "Needs attention", icon: TriangleAlert },
   {
     href: "/requests",
     label: "Requests",
@@ -79,6 +82,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/holidays", label: "Holidays", icon: CalendarDays, roles: ["admin", "member"] },
   { href: "/data-feeds", label: "Data feeds", icon: Share2, roles: ["admin"] },
   { href: "/admin/users", label: "Users", icon: Users, roles: ["admin"] },
+  { href: "/help", label: "Help", icon: CircleHelp },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
