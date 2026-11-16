@@ -55,6 +55,8 @@ import { LogForm, RemoveLogEntry } from "@/features/case-log/components/log-form
 import { listUnitLog } from "@/features/case-log/queries";
 import { LOG_KINDS } from "@/features/case-log/schema";
 import { EmailPanel } from "@/features/client-emails/components/email-panel";
+import { getCaseMonthTarget } from "@/features/targets/queries";
+import { currentMonthInCairo } from "@/features/targets/schema";
 import { ccFor } from "@/features/teams/cc";
 import { getCcContext } from "@/features/teams/queries";
 import {
@@ -183,6 +185,12 @@ export default async function CasePage({
   const edit = (field: AdminField) => ({ caseId: id, field, value: stored(field), canEdit: admin });
   const read = { caseId: id };
   const days = (value: number | null) => (value ? `${value} days` : "—");
+  // The month's PM target for this case (the increment asked for, and its value).
+  const month = currentMonthInCairo();
+  const monthTarget = isWorks ? await getCaseMonthTarget(id, month) : null;
+  const monthLabel = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(
+    new Date(`${month}T00:00:00Z`),
+  );
   // Where the schedule says the work should be today: the contractual target
   // (After Delivery) or the Before Delivery target. Shown beside the progress
   // while the case is running.
@@ -293,6 +301,21 @@ export default async function CasePage({
             "—"
           )}
         </EditableField>
+        {isWorks ? (
+          <EditableField big label={`Target this month (${monthLabel})`} {...read}>
+            {monthTarget && monthTarget.pct !== null ? (
+              <>
+                <span className="tabular-nums">+{formatPercent(monthTarget.pct, 1)}</span>
+                <span className="block text-xs font-normal text-muted-foreground">
+                  EGP {formatEgp(monthTarget.egp)}
+                  {monthTarget.issued ? "" : " · not issued yet"}
+                </span>
+              </>
+            ) : (
+              <span className="text-muted-foreground">None</span>
+            )}
+          </EditableField>
+        ) : null}
         <EditableField big label="Max contractual" {...read}>
           {formatDate(c.max_contractual)}
         </EditableField>

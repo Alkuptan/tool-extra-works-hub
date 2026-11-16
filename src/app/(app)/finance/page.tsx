@@ -101,8 +101,8 @@ export default async function FinancePage({
           <CardHeader>
             <CardTitle>The month&apos;s figures from finance</CardTitle>
             <CardDescription>
-              Actual revenue, deferred revenue, revenue and cost for gross profit, the targets and
-              the studied / paid counts. They feed the dashboard. Sales come from the register.
+              Actual revenue, deferred revenue, revenue and cost for gross profit, and the targets.
+              They feed the dashboard. Sales come from the register.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">

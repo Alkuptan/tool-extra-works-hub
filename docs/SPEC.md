@@ -621,6 +621,15 @@ of the unit carries them — so do the client emails and the newsletter — and 
 import never replaces them or reports a difference. A unit with none follows
 iGouna as before; clearing the unit's client hands it back.
 
+**Targets on the case page** (plan 019, owner 2026-11-16): a card shows the
+month's PM target for the case (the increment asked for and its value; "not
+issued yet" for an admin while the month is a draft), and the schedule's target
+as of today sits beside the progress — green at or above it, red below.
+
+**Studied and paid quotes** are no longer entered or shown (owner,
+2026-11-16): the dashboard's "Studied against paid" block and the fields on the
+month's figures form are removed. What was entered stays in the database.
+
 **Storage reset** (plan 019): the admin can remove old newsletter photos. Per
 unit it keeps the photos ticked for its newsletter now and those on its last
 newsletter recorded as sent; the rest are deleted for good, after a count and

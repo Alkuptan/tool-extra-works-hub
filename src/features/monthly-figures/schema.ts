@@ -25,7 +25,10 @@ export const saveMonthlyFiguresSchema = z.object({
         paid: amount,
       }),
     )
-    .max(100),
+    .max(100)
+    // studied / paid counts are no longer entered (owner, 2026-11-16); the
+    // stored history stays in the database
+    .default([]),
 });
 export type SaveMonthlyFigures = z.infer<typeof saveMonthlyFiguresSchema>;
 

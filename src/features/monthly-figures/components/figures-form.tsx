@@ -58,14 +58,6 @@ export function FiguresForm({ month, figures }: { month: string; figures: MonthF
   const [bd, setBd] = useState(streamForm(figures.beforeDelivery));
   const [gpRevenue, setGpRevenue] = useState(text(figures.gpRevenue));
   const [cogs, setCogs] = useState(text(figures.cogs));
-  const [products, setProducts] = useState(
-    figures.products.map((p) => ({
-      product: p.product,
-      studied: text(p.studied),
-      paid: text(p.paid),
-    })),
-  );
-  const [newProduct, setNewProduct] = useState("");
   const [isPending, startTransition] = useTransition();
 
   function save() {
@@ -76,7 +68,6 @@ export function FiguresForm({ month, figures }: { month: string; figures: MonthF
         beforeDelivery: bd,
         gpRevenue,
         cogs,
-        products,
       });
       if (!result.ok) toast.error(result.error);
       else toast.success("Saved.");
@@ -116,52 +107,6 @@ export function FiguresForm({ month, figures }: { month: string; figures: MonthF
           value={cogs}
           onChange={setCogs}
         />
-      </fieldset>
-
-      <fieldset className="flex flex-col gap-3 rounded-lg border p-4">
-        <legend className="px-1 text-sm font-medium">
-          Quotations studied and paid, per product
-        </legend>
-        {products.map((p, i) => (
-          <div key={p.product} className="grid grid-cols-[minmax(0,12rem)_1fr_1fr] items-end gap-2">
-            <span className="truncate pb-2 text-sm">{p.product}</span>
-            <Money
-              id={`studied-${i}`}
-              label="Studied"
-              value={p.studied}
-              onChange={(v) =>
-                setProducts(products.map((x, j) => (j === i ? { ...x, studied: v } : x)))
-              }
-            />
-            <Money
-              id={`paid-${i}`}
-              label="Paid"
-              value={p.paid}
-              onChange={(v) =>
-                setProducts(products.map((x, j) => (j === i ? { ...x, paid: v } : x)))
-              }
-            />
-          </div>
-        ))}
-        <div className="flex gap-2">
-          <Input
-            aria-label="New product"
-            placeholder="Add a product"
-            value={newProduct}
-            onChange={(e) => setNewProduct(e.target.value)}
-            className="max-w-xs"
-          />
-          <Button
-            variant="outline"
-            disabled={!newProduct.trim() || products.some((p) => p.product === newProduct.trim())}
-            onClick={() => {
-              setProducts([...products, { product: newProduct.trim(), studied: "", paid: "" }]);
-              setNewProduct("");
-            }}
-          >
-            Add
-          </Button>
-        </div>
       </fieldset>
 
       <div>

@@ -433,4 +433,6 @@ nothing was due at go-live (every case at 100% was already Completed).
   on the Finance page.
 - Checked: 22 new rule checks and the other 373; 486 unit tests; browser as
   admin and PM.
-- Not live yet (with plan 018, same pull request).
+- Added the same day on the owner's answers: a "Target this month" card on
+  the case page; studied / paid removed from the dashboard and the figures
+  form. The five decisions of this round are confirmed.
