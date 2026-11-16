@@ -13,6 +13,10 @@ export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: false,
   retries: process.env.CI ? 1 : 0,
+  // The dev server compiles a page the first time it is opened, and a cold CI
+  // runner takes far longer over that than a laptop: a test that opens three
+  // new pages ran past 30 seconds there on its first try.
+  timeout: process.env.CI ? 90_000 : 30_000,
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3100",
