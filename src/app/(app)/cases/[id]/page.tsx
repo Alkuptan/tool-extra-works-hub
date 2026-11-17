@@ -47,6 +47,8 @@ import {
   listPocHistory,
 } from "@/features/cases/queries";
 import type { AdminField } from "@/features/cases/schema";
+import { RevertButton } from "@/features/activity/components/revert-button";
+import { fieldLabel, looksRevertable, valueLabel } from "@/features/activity/labels";
 import { listActivePmOptions } from "@/features/project-managers/queries";
 import { CaseRequestsCard } from "@/features/requests/components/case-requests-card";
 import { getHoldTotals, listCaseHolds, listCaseRequests } from "@/features/requests/queries";
@@ -143,6 +145,9 @@ export default async function CasePage({
     tab === "history" && isWorks ? listPocHistory(id) : none,
     tab === "history" && admin ? listChanges(id) : none,
   ]);
+  const revertedIds = new Set(
+    changes.map((change) => change.reverts).filter((r): r is string => Boolean(r)),
+  );
 
   // Finance figures: admins, and viewers when switched on; never PMs (RLS too).
   const finance =
@@ -906,7 +911,8 @@ export default async function CasePage({
               <CardHeader>
                 <CardTitle>Changes (admin)</CardTitle>
                 <CardDescription>
-                  Every field changed by hand, with who, when and why.
+                  Every field changed by hand, with who, when and why. Revert puts one change back,
+                  if nothing changed it since.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -915,16 +921,32 @@ export default async function CasePage({
                 ) : (
                   <ul className="flex flex-col gap-3 text-sm">
                     {changes.map((change) => (
-                      <li key={change.id} className="border-b pb-3 last:border-0">
-                        <div>
-                          <span className="font-medium">{change.field}</span>:{" "}
-                          {change.old_value ?? "empty"} → {change.new_value ?? "empty"}
+                      <li
+                        key={change.id}
+                        className="flex items-start justify-between gap-3 border-b pb-3 last:border-0"
+                      >
+                        <div className="min-w-0">
+                          <div className="break-words">
+                            <span className="font-medium">{fieldLabel(change.field)}</span>:{" "}
+                            {valueLabel(change.field, change.old_value)} →{" "}
+                            {valueLabel(change.field, change.new_value)}
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            {change.changed_by_profile?.full_name ?? "—"} ·{" "}
+                            {formatDateTime(change.changed_at)}
+                          </div>
+                          <div className="text-xs break-words">{change.note}</div>
                         </div>
-                        <div className="text-xs text-muted-foreground">
-                          {change.changed_by_profile?.full_name ?? "—"} ·{" "}
-                          {formatDateTime(change.changed_at)}
-                        </div>
-                        <div className="text-xs">{change.note}</div>
+                        {revertedIds.has(change.id) ? (
+                          <span className="shrink-0 text-xs text-muted-foreground">Reverted</span>
+                        ) : looksRevertable(change, revertedIds) ? (
+                          <RevertButton
+                            changeId={change.id}
+                            what={`${fieldLabel(change.field)} of this case`}
+                            from={valueLabel(change.field, change.new_value)}
+                            to={valueLabel(change.field, change.old_value)}
+                          />
+                        ) : null}
                       </li>
                     ))}
                   </ul>

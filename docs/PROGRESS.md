@@ -446,4 +446,17 @@ nothing was due at go-live (every case at 100% was already Completed).
   screen tests plus the database checks run by GitHub on every change.
 - Checked: 405 database checks on a clean database; 496 unit tests; 14 screen
   tests.
-- Not built: a scheduled backup (see plan 020). Not live yet.
+- Not built: a scheduled backup (see plan 020).
+- **Live** 2026-11-16: deploy 43904626272 applied migration 0029 (bundle
+  2,426 of 3,072 KiB).
+
+## 2026-11-16 — Activity log, revert one change, settings history (plan 021)
+
+- An admin screen with everything recorded, newest first, with filters; a
+  Revert button on field changes (there and on a case's History tab) that puts
+  the old value back only if nothing changed the field since; the settings
+  now keep their old values (DECISIONS 0041).
+- Fixed on the way: changing a unit's field by hand from the unit page failed
+  every time since it was built; it works now.
+- Checked: 439 database checks; 506 unit tests; 15 screen tests.
+- Not live yet (migration 0030 goes with the next deploy).
