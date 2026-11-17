@@ -87,6 +87,7 @@ export default async function UnitsPage({
       ),
     ),
     needsNewsletter: row.needsNewsletter,
+    holdReason: row.unit.hold_reason,
     canWrite: canWriteUnit(user, { mine: true }),
   }));
 

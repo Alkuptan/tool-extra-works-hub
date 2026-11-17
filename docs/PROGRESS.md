@@ -459,4 +459,15 @@ nothing was due at go-live (every case at 100% was already Completed).
 - Fixed on the way: changing a unit's field by hand from the unit page failed
   every time since it was built; it works now.
 - Checked: 439 database checks; 506 unit tests; 15 screen tests.
-- Not live yet (migration 0030 goes with the next deploy).
+- **Live** 2026-11-17: deploy 44050890178 applied migration 0030 (bundle
+  2,462 of 3,072 KiB).
+
+## 2026-11-17 — Due actions hub, newsletter-only hold, achieved and target columns (plan 022)
+
+- Needs attention became Due actions: grouped by whose move it is, with the
+  emails to send and the requests to decide; a PM sees theirs.
+- A hold on the newsletter page marks the newsletter only (DECISIONS 0042).
+- My cases: "Achieved this month" and a totals row. Targets and Contractor
+  targets: PM and contractor filters, start / target / now / difference in %
+  and EGP, totals under the headings (DECISIONS 0043).
+- Not live yet (migration 0031 goes with the next deploy).

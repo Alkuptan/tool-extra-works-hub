@@ -51,6 +51,7 @@ import { tidyZone } from "@/lib/newsletter/display-name";
 import { unitNeighbours, type UnitListFilters } from "@/features/newsletter-units/list";
 import { UnitNav } from "@/features/newsletter-units/components/unit-nav";
 import { SchedulePlanPicker } from "@/features/newsletter-units/components/schedule-plan-picker";
+import { formatDate } from "@/lib/format";
 import { HoldBox } from "@/features/newsletter-units/components/hold-box";
 import { Button } from "@/components/ui/button";
 
@@ -257,15 +258,11 @@ export default async function UnitPage({
             canEdit={canEdit}
           />
 
-          {/* Straight under the progress: a hold here is the hold on the case page. */}
+          {/* Straight under the progress: a mark on the newsletter only (0031). */}
           <HoldBox
             unitId={unit.id}
-            onHold={unit.quotations.filter((q) => q.project_status === "Hold").length}
-            open={
-              unit.quotations.filter(
-                (q) => q.project_status === "Not Started" || q.project_status === "In Progress",
-              ).length
-            }
+            reason={unit.hold_reason}
+            since={unit.hold_since ? formatDate(unit.hold_since) : null}
             canEdit={canEdit}
           />
 

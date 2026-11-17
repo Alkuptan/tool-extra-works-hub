@@ -39,9 +39,10 @@ export function canExportUnit(user: Actor, unit: UnitScope): boolean {
 }
 
 /**
- * Putting a unit's cases on hold, or resuming them, from the newsletter page:
- * admins, and a PM on the cases they hold (the database picks the cases —
- * 0027 set_unit_hold). Viewers cannot.
+ * Marking a unit's newsletter as on hold, or taking the mark off: the same
+ * people who may change the unit's newsletter (admins, a PM on their own
+ * units; the database re-checks with can_write_nl_unit). Viewers cannot.
+ * It changes nothing on the cases.
  */
 export function canHoldUnit(user: Actor): boolean {
   return user.is_active && (user.role === "admin" || user.role === "project_manager");

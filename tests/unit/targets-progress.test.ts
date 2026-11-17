@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+import {
+  contractorTargetFigures,
+  pmTargetFigures,
+  splitNames,
+  totalFigures,
+} from "@/features/targets/progress";
+
+const close = (a: number, b: number) => expect(a).toBeCloseTo(b, 6);
+
+describe("a PM target row", () => {
+  it("the target is the start plus what the month adds", () => {
+    const f = pmTargetFigures({
+      current_poc: 0.3,
+      final_pct: 0.4,
+      poc_now: 0.5,
+      amount_before_vat_egp: 100000,
+    });
+    close(f.start, 0.3);
+    close(f.target, 0.7);
+    close(f.now, 0.5);
+    close(f.diff, -0.2);
+    close(f.targetEgp, 40000);
+    close(f.achievedEgp, 20000);
+    close(f.diffEgp, -20000);
+  });
+  it("above the target the difference is positive; the target never passes 100%", () => {
+    const f = pmTargetFigures({
+      current_poc: 0.8,
+      final_pct: 0.5,
+      poc_now: 1,
+      amount_before_vat_egp: 1000,
+    });
+    close(f.target, 1);
+    close(f.diff, 0);
+    close(f.targetEgp, 200);
+    close(f.achievedEgp, 200);
+    const over = pmTargetFigures({
+      current_poc: 0.2,
+      final_pct: 0.1,
+      poc_now: 0.6,
+      amount_before_vat_egp: 1000,
+    });
+    close(over.diff, 0.3);
+    close(over.diffEgp, 300);
+  });
+  it("with no figure since, now is the start and nothing is achieved", () => {
+    const f = pmTargetFigures({
+      current_poc: 0.25,
+      final_pct: 0.25,
+      poc_now: null,
+      amount_before_vat_egp: 4000,
+    });
+    close(f.now, 0.25);
+    close(f.achievedEgp, 0);
+    close(f.diffEgp, -1000);
+  });
+});
+
+describe("a contractor target row", () => {
+  it("the target is the progress to reach, from the contractor's own invoices", () => {
+    const f = contractorTargetFigures({
+      current_poc: 0.2,
+      final_pct: 0.6,
+      progress_now: 0.5,
+      value_egp: 50000,
+    });
+    close(f.target, 0.6);
+    close(f.diff, -0.1);
+    close(f.targetEgp, 20000);
+    close(f.achievedEgp, 15000);
+    close(f.diffEgp, -5000);
+  });
+  it("a target below the start asks for nothing", () => {
+    const f = contractorTargetFigures({
+      current_poc: 0.7,
+      final_pct: 0.5,
+      progress_now: 0.7,
+      value_egp: 1000,
+    });
+    close(f.targetEgp, 0);
+    close(f.diff, 0);
+  });
+});
+
+describe("totals of the rows in view", () => {
+  it("EGP adds up and progress is weighted by value", () => {
+    const rows = [
+      { current_poc: 0, final_pct: 0.5, poc_now: 0.5, amount_before_vat_egp: 1000 },
+      { current_poc: 0.5, final_pct: 0.5, poc_now: 0.5, amount_before_vat_egp: 3000 },
+    ].map((r) => ({ figures: pmTargetFigures(r), value: r.amount_before_vat_egp }));
+    const t = totalFigures(rows);
+    expect(t.rows).toBe(2);
+    close(t.value, 4000);
+    close(t.start!, 0.375);
+    close(t.now!, 0.5);
+    close(t.target!, 0.875);
+    close(t.diff!, -0.375);
+    close(t.targetEgp, 2000);
+    close(t.achievedEgp, 500);
+    close(t.diffEgp, -1500);
+  });
+  it("nothing in view gives no percentages and zero sums", () => {
+    const t = totalFigures([]);
+    expect(t.now).toBeNull();
+    expect(t.diff).toBeNull();
+    expect(t.targetEgp).toBe(0);
+  });
+  it("splits a list of PM names", () => {
+    expect(splitNames("Nouran, Ahmed Ali ,")).toEqual(["Nouran", "Ahmed Ali"]);
+    expect(splitNames(null)).toEqual([]);
+  });
+});

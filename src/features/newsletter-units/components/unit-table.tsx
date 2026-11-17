@@ -72,6 +72,8 @@ export interface UnitRow {
   lastSent: string | null;
   sentThisCycle: boolean;
   needsNewsletter: boolean;
+  /** Set when the newsletter is on hold: the reason. */
+  holdReason: string | null;
   canWrite: boolean;
 }
 
@@ -244,6 +246,13 @@ export function UnitTable({
                     onCheckedChange={(checked) => toggleSent(row, checked === true)}
                     aria-label={`Mark ${row.displayName} as sent`}
                   />
+                ) : row.holdReason ? (
+                  <span
+                    className="rounded bg-black px-1.5 py-0.5 text-xs font-medium text-white"
+                    title={row.holdReason}
+                  >
+                    On hold
+                  </span>
                 ) : (
                   // Nothing is owed for finished or not-yet-started work, so there
                   // is no tick to chase.

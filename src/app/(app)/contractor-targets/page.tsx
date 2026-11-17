@@ -27,6 +27,10 @@ import {
 
 export const metadata = { title: "Contractor targets" };
 
+import { TargetFilters } from "@/features/targets/components/target-filters";
+import { contractorTargetFigures, splitNames, totalFigures } from "@/features/targets/progress";
+import { cn } from "@/lib/utils";
+
 type SearchParams = Record<string, string | string[] | undefined>;
 
 const monthLabel = new Intl.DateTimeFormat("en-GB", {
@@ -37,13 +41,28 @@ const monthLabel = new Intl.DateTimeFormat("en-GB", {
 
 const n = (v: number | null | undefined) => Number(v ?? 0);
 
+/** Totals of a set of agreements: EGP adds up, progress is weighted by agreement value. */
 function totals(rows: ContractorTargetRow[]) {
+  const sums = totalFigures(
+    rows.map((r) => ({ figures: contractorTargetFigures(r), value: n(r.value_egp) })),
+  );
   return {
-    agreements: rows.length,
-    target: rows.reduce((s, r) => s + n(r.target_egp), 0),
-    achieved: rows.reduce((s, r) => s + n(r.achieved_egp), 0),
+    ...sums,
+    targetPoc: sums.target,
+    agreements: sums.rows,
+    target: sums.targetEgp,
+    achieved: sums.achievedEgp,
   };
 }
+
+const signed = (value: number | null) =>
+  value === null ? "—" : `${value > 0 ? "+" : ""}${formatPercent(value, 1)}`;
+const tone = (value: number | null) =>
+  value === null || Math.abs(value) < 0.0005
+    ? undefined
+    : value < 0
+      ? "text-destructive"
+      : "text-emerald-700";
 
 function groupBy<T>(rows: T[], key: (r: T) => string): [string, T[]][] {
   const out = new Map<string, T[]>();
@@ -75,12 +94,31 @@ export default async function ContractorTargetsPage({
     admin ? recentProgressUploads() : Promise.resolve([]),
   ]);
   // Agreements with nothing to add this month are left out unless asked for.
+  // The PM / contractor filter narrows everything below it.
+  const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+  const pm = first(raw.pm) ?? "";
+  const contractorFilter = first(raw.contractor) ?? "";
+  const pmOptions = [...new Set(allRows.flatMap((r) => splitNames(r.pm_names)))].sort();
+  const contractorOptions = [
+    ...new Set(allRows.map((r) => r.contractor).filter((c): c is string => Boolean(c))),
+  ].sort();
+  const inView = allRows
+    .filter((r) => !pm || splitNames(r.pm_names).includes(pm))
+    .filter((r) => !contractorFilter || r.contractor === contractorFilter);
   const rows = showAll
-    ? allRows
-    : allRows.filter(
+    ? inView
+    : inView.filter(
         (r) => Number(r.final_pct ?? 0) > Number(r.current_poc ?? 0) || r.override_pct !== null,
       );
-  const hidden = allRows.length - rows.length;
+  const hidden = inView.length - rows.length;
+  /** A link to this page that keeps the month and the filters. */
+  const pageHref = (extra: Record<string, string> = {}) => {
+    const params = new URLSearchParams({ month: month.slice(0, 7) });
+    if (pm) params.set("pm", pm);
+    if (contractorFilter) params.set("contractor", contractorFilter);
+    for (const [key, value] of Object.entries(extra)) params.set(key, value);
+    return `/contractor-targets?${params}`;
+  };
   const issued = state?.status === "issued";
   const generated = allRows.length > 0;
   const overrides = allRows.filter((r) => r.override_pct !== null).length;
@@ -89,7 +127,7 @@ export default async function ContractorTargetsPage({
   const all = totals(rows);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-10">
       <PageHeader
         title="Contractor targets"
         description="Each contractor agreement's progress target for the month end. Amounts are agreement value in EGP."
@@ -157,19 +195,25 @@ export default async function ContractorTargetsPage({
         </Card>
       ) : (
         <>
+          <TargetFilters
+            path="/contractor-targets"
+            month={month}
+            pm={pm}
+            contractor={contractorFilter}
+            pms={pmOptions}
+            contractors={contractorOptions}
+          />
           <Card>
             <CardHeader>
               <CardTitle>By contractor</CardTitle>
               <CardDescription>
-                Achieved = progress invoiced since the targets were set, up to the target.
+                Progress is the contractor&apos;s own, from their invoices. Achieved = the value of
+                progress invoiced since the targets were set; difference = achieved minus target.
                 {hidden > 0 ? (
                   <>
                     {" "}
                     {hidden} agreements with nothing to add are not listed —{" "}
-                    <Link
-                      href={`/contractor-targets?month=${month.slice(0, 7)}&all=1`}
-                      className="underline underline-offset-4"
-                    >
+                    <Link href={pageHref({ all: "1" })} className="underline underline-offset-4">
                       show all
                     </Link>
                     .
@@ -177,10 +221,7 @@ export default async function ContractorTargetsPage({
                 ) : showAll ? (
                   <>
                     {" "}
-                    <Link
-                      href={`/contractor-targets?month=${month.slice(0, 7)}`}
-                      className="underline underline-offset-4"
-                    >
+                    <Link href={pageHref()} className="underline underline-offset-4">
                       Hide agreements with nothing to add
                     </Link>
                     .
@@ -194,43 +235,51 @@ export default async function ContractorTargetsPage({
                   <TableRow>
                     <TableHead>Contractor</TableHead>
                     <TableHead className="text-right">Agreements</TableHead>
+                    <TableHead className="text-right">At start</TableHead>
+                    <TableHead className="text-right">Target</TableHead>
+                    <TableHead className="text-right">Invoiced now</TableHead>
+                    <TableHead className="text-right">Difference</TableHead>
                     <TableHead className="text-right">Target (EGP)</TableHead>
                     <TableHead className="text-right">Achieved (EGP)</TableHead>
-                    <TableHead className="text-right">Achieved</TableHead>
+                    <TableHead className="text-right">Difference (EGP)</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {byContractor.map(([name, list]) => {
-                    const t = totals(list);
-                    return (
-                      <TableRow key={name}>
-                        <TableCell>{name}</TableCell>
-                        <TableCell className="text-right tabular-nums">{t.agreements}</TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {formatEgp(t.target)}
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {formatEgp(t.achieved)}
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {t.target > 0 ? formatPercent(t.achieved / t.target) : "—"}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                  <TableRow className="font-medium">
-                    <TableCell>Total</TableCell>
-                    <TableCell className="text-right tabular-nums">{all.agreements}</TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {formatEgp(all.target)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {formatEgp(all.achieved)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {all.target > 0 ? formatPercent(all.achieved / all.target) : "—"}
-                    </TableCell>
-                  </TableRow>
+                  {[["Total", rows] as [string, ContractorTargetRow[]], ...byContractor].map(
+                    ([name, list], index) => {
+                      const t = index === 0 ? all : totals(list);
+                      return (
+                        <TableRow
+                          key={index === 0 ? "__total" : name}
+                          className={index === 0 ? "bg-muted/60 font-medium" : undefined}
+                        >
+                          <TableCell>{index === 0 ? "Total in view" : name}</TableCell>
+                          <TableCell className="text-right tabular-nums">{t.agreements}</TableCell>
+                          <TableCell className="text-right tabular-nums">
+                            {formatPercent(t.start, 1)}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">
+                            {formatPercent(t.targetPoc, 1)}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">
+                            {formatPercent(t.now, 1)}
+                          </TableCell>
+                          <TableCell className={cn("text-right tabular-nums", tone(t.diff))}>
+                            {signed(t.diff)}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">
+                            {formatEgp(t.targetEgp)}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">
+                            {formatEgp(t.achievedEgp)}
+                          </TableCell>
+                          <TableCell className={cn("text-right tabular-nums", tone(t.diffEgp))}>
+                            {formatEgp(t.diffEgp)}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    },
+                  )}
                 </TableBody>
               </Table>
             </CardContent>
@@ -252,9 +301,9 @@ export default async function ContractorTargetsPage({
                     // list at once made an 800 KB page (DECISIONS 0030).
                     const key = `${contractor}::${engineer}`;
                     const isOpen = openKey === key;
-                    const params = new URLSearchParams({ month: month.slice(0, 7) });
-                    if (showAll) params.set("all", "1");
-                    if (!isOpen) params.set("open", key);
+                    const extra: Record<string, string> = {};
+                    if (showAll) extra.all = "1";
+                    if (!isOpen) extra.open = key;
                     return (
                       <div
                         key={engineer}
@@ -262,7 +311,7 @@ export default async function ContractorTargetsPage({
                         id={isOpen ? "open" : undefined}
                       >
                         <Link
-                          href={`/contractor-targets?${params}${isOpen ? "" : "#open"}`}
+                          href={`${pageHref(extra)}${isOpen ? "" : "#open"}`}
                           scroll={false}
                           className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm hover:bg-muted/50"
                         >
@@ -293,7 +342,7 @@ export default async function ContractorTargetsPage({
                                 }))}
                               />
                             </div>
-                            <Table>
+                            <Table className="min-w-[1500px]">
                               <TableHeader>
                                 <TableRow>
                                   <TableHead>Unit</TableHead>
@@ -303,61 +352,125 @@ export default async function ContractorTargetsPage({
                                   <TableHead className="text-right">At start</TableHead>
                                   <TableHead className="text-right">Target</TableHead>
                                   <TableHead className="text-right">Invoiced now</TableHead>
+                                  <TableHead className="text-right">Difference</TableHead>
                                   <TableHead className="text-right">Target EGP</TableHead>
+                                  <TableHead className="text-right">Achieved EGP</TableHead>
+                                  <TableHead className="text-right">Difference EGP</TableHead>
                                   <TableHead>PM</TableHead>
+                                  <TableHead
+                                    className="text-right"
+                                    title="The PM's own progress figure on the case, to compare"
+                                  >
+                                    PM progress
+                                  </TableHead>
                                   {admin && !issued ? <TableHead /> : null}
+                                </TableRow>
+                                <TableRow className="bg-muted/60 text-xs font-medium hover:bg-muted/60">
+                                  <TableHead className="h-8 text-foreground" colSpan={3}>
+                                    {t.agreements} agreement{t.agreements === 1 ? "" : "s"}
+                                  </TableHead>
+                                  <TableHead className="h-8 text-right text-foreground tabular-nums">
+                                    {formatEgp(t.value)}
+                                  </TableHead>
+                                  <TableHead className="h-8 text-right text-foreground tabular-nums">
+                                    {formatPercent(t.start, 1)}
+                                  </TableHead>
+                                  <TableHead className="h-8 text-right text-foreground tabular-nums">
+                                    {formatPercent(t.targetPoc, 1)}
+                                  </TableHead>
+                                  <TableHead className="h-8 text-right text-foreground tabular-nums">
+                                    {formatPercent(t.now, 1)}
+                                  </TableHead>
+                                  <TableHead
+                                    className={cn("h-8 text-right tabular-nums", tone(t.diff))}
+                                  >
+                                    {signed(t.diff)}
+                                  </TableHead>
+                                  <TableHead className="h-8 text-right text-foreground tabular-nums">
+                                    {formatEgp(t.targetEgp)}
+                                  </TableHead>
+                                  <TableHead className="h-8 text-right text-foreground tabular-nums">
+                                    {formatEgp(t.achievedEgp)}
+                                  </TableHead>
+                                  <TableHead
+                                    className={cn("h-8 text-right tabular-nums", tone(t.diffEgp))}
+                                  >
+                                    {formatEgp(t.diffEgp)}
+                                  </TableHead>
+                                  <TableHead className="h-8" colSpan={admin && !issued ? 3 : 2} />
                                 </TableRow>
                               </TableHeader>
                               <TableBody>
-                                {items.map((r) => (
-                                  <TableRow key={r.agreement_id}>
-                                    <TableCell className="font-medium">{r.unit_code}</TableCell>
-                                    <TableCell>
-                                      {r.case_ref}
-                                      <span className="text-muted-foreground block text-xs">
-                                        {r.scope}
-                                      </span>
-                                    </TableCell>
-                                    <TableCell>{r.agreement_ref}</TableCell>
-                                    <TableCell className="text-right tabular-nums">
-                                      {formatEgp(n(r.value_egp))}
-                                    </TableCell>
-                                    <TableCell className="text-right tabular-nums">
-                                      {formatPercent(n(r.current_poc))}
-                                    </TableCell>
-                                    <TableCell className="text-right tabular-nums">
-                                      {formatPercent(n(r.final_pct))}
-                                      {r.override_pct !== null ? (
-                                        <span
-                                          className="text-muted-foreground block text-xs"
-                                          title={r.override_note ?? undefined}
-                                        >
-                                          changed
-                                        </span>
-                                      ) : null}
-                                    </TableCell>
-                                    <TableCell className="text-right tabular-nums">
-                                      {formatPercent(n(r.progress_now))}
-                                    </TableCell>
-                                    <TableCell className="text-right tabular-nums">
-                                      {formatEgp(n(r.target_egp))}
-                                    </TableCell>
-                                    <TableCell className="text-xs">{r.pm_names ?? "—"}</TableCell>
-                                    {admin && !issued ? (
+                                {items.map((r) => {
+                                  const f = contractorTargetFigures(r);
+                                  return (
+                                    <TableRow key={r.agreement_id}>
+                                      <TableCell className="font-medium">{r.unit_code}</TableCell>
                                       <TableCell>
-                                        <ContractorOverrideCell
-                                          month={month}
-                                          agreementId={r.agreement_id!}
-                                          current={
-                                            r.override_pct === null
-                                              ? null
-                                              : Math.round(n(r.override_pct) * 1000) / 10
-                                          }
-                                        />
+                                        {r.case_ref}
+                                        <span className="text-muted-foreground block text-xs">
+                                          {r.scope}
+                                        </span>
                                       </TableCell>
-                                    ) : null}
-                                  </TableRow>
-                                ))}
+                                      <TableCell>{r.agreement_ref}</TableCell>
+                                      <TableCell className="text-right tabular-nums">
+                                        {formatEgp(n(r.value_egp))}
+                                      </TableCell>
+                                      <TableCell className="text-right tabular-nums">
+                                        {formatPercent(n(r.current_poc))}
+                                      </TableCell>
+                                      <TableCell className="text-right tabular-nums">
+                                        {formatPercent(n(r.final_pct))}
+                                        {r.override_pct !== null ? (
+                                          <span
+                                            className="text-muted-foreground block text-xs"
+                                            title={r.override_note ?? undefined}
+                                          >
+                                            changed
+                                          </span>
+                                        ) : null}
+                                      </TableCell>
+                                      <TableCell className="text-right tabular-nums">
+                                        {formatPercent(n(r.progress_now))}
+                                      </TableCell>
+                                      <TableCell
+                                        className={cn("text-right tabular-nums", tone(f.diff))}
+                                      >
+                                        {signed(f.diff)}
+                                      </TableCell>
+                                      <TableCell className="text-right tabular-nums">
+                                        {formatEgp(f.targetEgp)}
+                                      </TableCell>
+                                      <TableCell className="text-right tabular-nums">
+                                        {formatEgp(f.achievedEgp)}
+                                      </TableCell>
+                                      <TableCell
+                                        className={cn("text-right tabular-nums", tone(f.diffEgp))}
+                                      >
+                                        {formatEgp(f.diffEgp)}
+                                      </TableCell>
+                                      <TableCell className="text-xs">{r.pm_names ?? "—"}</TableCell>
+                                      <TableCell className="text-right tabular-nums text-muted-foreground">
+                                        {r.pm_poc_now === null
+                                          ? "—"
+                                          : formatPercent(n(r.pm_poc_now))}
+                                      </TableCell>
+                                      {admin && !issued ? (
+                                        <TableCell>
+                                          <ContractorOverrideCell
+                                            month={month}
+                                            agreementId={r.agreement_id!}
+                                            current={
+                                              r.override_pct === null
+                                                ? null
+                                                : Math.round(n(r.override_pct) * 1000) / 10
+                                            }
+                                          />
+                                        </TableCell>
+                                      ) : null}
+                                    </TableRow>
+                                  );
+                                })}
                               </TableBody>
                             </Table>
                           </div>

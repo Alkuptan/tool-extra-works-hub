@@ -27,7 +27,7 @@ finance files, enters the monthly figures and issues targets; the unit source
 workbooks are uploaded whenever they change (Units → Update from source files).
 The newsletter module is live; the old tool's data was moved once
 (`pnpm migrate-newsletters`). Sent targets for a month load with
-`pnpm load-sent-targets`. The Worker bundle is 2,426 of 3,072 KiB gzipped (DECISIONS 0029).
+`pnpm load-sent-targets`. The Worker bundle is 2,462 of 3,072 KiB gzipped (DECISIONS 0029).
 Contractor targets (plan 011) are live; November was loaded from the RSC files.
 Monthly: upload the contractor progress template, generate after the PM targets.
 Other teams read the data through links made on Data feeds (plan 013); a daily
@@ -54,6 +54,9 @@ copy" is the only backup; CI runs the database checks and screen tests
 The admin's Activity log lists everything recorded; Revert puts one field
 change back if nothing changed it since; settings keep their old values
 (plan 021, DECISIONS 0041; `audit_row` trigger — add it to a new settings table).
+Due actions (was Needs attention) is the hub, grouped by whose move it is;
+a newsletter hold marks the newsletter only; My cases, Targets and Contractor
+targets show achieved / difference with totals (plan 022, DECISIONS 0042–0043).
 
 ## The five commands
 

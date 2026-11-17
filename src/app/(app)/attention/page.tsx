@@ -6,8 +6,14 @@ import { Badge } from "@/components/ui/badge";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { formatDate, formatPercent } from "@/lib/format";
-import { ATTENTION_CHECKS, sortIntoLists, type AttentionKey } from "@/features/attention/checks";
-import { listOpenWorksCases } from "@/features/attention/queries";
+import {
+  ATTENTION_CHECKS,
+  checksOwnedBy,
+  sortIntoLists,
+  type ActionOwner,
+  type AttentionKey,
+} from "@/features/attention/checks";
+import { listDueFacts, listOpenWorksCases } from "@/features/attention/queries";
 import { StatusBadge } from "@/features/cases/components/status-badge";
 import { STREAM_LABELS, type CaseStatus } from "@/features/cases/labels";
 import { isProjectManager } from "@/features/cases/permissions";
@@ -16,8 +22,10 @@ type SearchParams = Record<string, string | string[] | undefined>;
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
 /**
- * What the open cases still need, as lists with counts. Admins and viewers
- * see every case; a PM sees their own (RLS decides).
+ * The hub of due actions: what the open cases still need, as lists with
+ * counts, grouped by whose move it is. A PM sees their own cases (RLS
+ * decides): their actions, then what waits on the admin. An admin sees every
+ * case: their own actions, then the PMs'.
  */
 export default async function AttentionPage({
   searchParams,
@@ -27,7 +35,28 @@ export default async function AttentionPage({
   const user = await requireSessionPage();
   const raw = await searchParams;
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(new Date());
-  const cases = await listOpenWorksCases();
+  const [openCases, facts] = await Promise.all([listOpenWorksCases(), listDueFacts()]);
+  const cases = openCases.map((c) => ({
+    ...c,
+    emails_due: facts.emailsDue.get(c.id),
+    request_waiting: facts.requestsWaiting.has(c.id),
+  }));
+  const isPm = isProjectManager(user);
+  // The viewer's own group first.
+  const groups: { owner: ActionOwner; title: string }[] = isPm
+    ? [
+        { owner: "pm", title: "My actions" },
+        { owner: "admin", title: "Waiting on the admin" },
+      ]
+    : user.role === "admin"
+      ? [
+          { owner: "admin", title: "My actions" },
+          { owner: "pm", title: "The PMs' actions" },
+        ]
+      : [
+          { owner: "admin", title: "The admin's actions" },
+          { owner: "pm", title: "The PMs' actions" },
+        ];
   const lists = sortIntoLists(cases, today);
   const pm = first(raw.pm) ?? "";
   const pmNames = [
@@ -35,7 +64,8 @@ export default async function AttentionPage({
   ].sort();
 
   const wanted = first(raw.check) as AttentionKey | undefined;
-  const firstWithCases = lists.find((l) => l.cases.length > 0)?.key;
+  const order = groups.flatMap((g) => checksOwnedBy(g.owner).map((c) => c.key as AttentionKey));
+  const firstWithCases = order.find((key) => lists.find((l) => l.key === key)!.cases.length > 0);
   const active = lists.find((l) => l.key === wanted)?.key ?? firstWithCases ?? lists[0]!.key;
   const check = ATTENTION_CHECKS.find((c) => c.key === active)!;
   const inPm = (list: typeof cases) => (pm ? list.filter((c) => c.pm_names === pm) : list);
@@ -59,16 +89,16 @@ export default async function AttentionPage({
   return (
     <div className="space-y-5 pb-10">
       <PageHeader
-        title="Needs attention"
+        title="Due actions"
         description={
-          isProjectManager(user)
-            ? "What your open cases still need."
-            : "What the open works cases still need, so nothing is found by accident."
+          isPm
+            ? "Everything due on your open cases: your own actions first, then what waits on the admin."
+            : "Everything due on the open works cases, by whose move it is."
         }
       >
         <Badge variant="secondary">
           {inPm(cases).length.toLocaleString("en-GB")} open cases · {clean.toLocaleString("en-GB")}{" "}
-          with nothing missing
+          with nothing due
         </Badge>
       </PageHeader>
 
@@ -98,38 +128,54 @@ export default async function AttentionPage({
         </div>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-5">
-        {lists.map((list) => {
-          const info = ATTENTION_CHECKS.find((c) => c.key === list.key)!;
-          const n = inPm(list.cases).length;
-          return (
-            <Link
-              key={list.key}
-              href={href({ check: list.key })}
-              aria-current={list.key === active ? "true" : undefined}
-              className={cn(
-                "flex flex-col gap-1 rounded-lg border p-3 text-left hover:bg-muted/50",
-                list.key === active && "bg-muted",
-              )}
-            >
-              <span className="text-xs text-muted-foreground">{info.label}</span>
-              <span
-                className={cn(
-                  "text-xl font-semibold tabular-nums",
-                  n === 0 && "text-muted-foreground",
-                )}
-              >
-                {n.toLocaleString("en-GB")}
+      {groups.map((group) => {
+        const owned = checksOwnedBy(group.owner);
+        const total = owned.reduce(
+          (sum, info) => sum + inPm(lists.find((l) => l.key === info.key)!.cases).length,
+          0,
+        );
+        return (
+          <section key={group.owner} className="space-y-2" aria-label={group.title}>
+            <h2 className="text-sm font-semibold">
+              {group.title}{" "}
+              <span className="font-normal text-muted-foreground">
+                · {total.toLocaleString("en-GB")}
               </span>
-            </Link>
-          );
-        })}
-      </div>
+            </h2>
+            <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-5">
+              {owned.map((info) => {
+                const n = inPm(lists.find((l) => l.key === info.key)!.cases).length;
+                return (
+                  <Link
+                    key={info.key}
+                    href={href({ check: info.key })}
+                    aria-current={info.key === active ? "true" : undefined}
+                    className={cn(
+                      "flex flex-col gap-1 rounded-lg border p-3 text-left hover:bg-muted/50",
+                      info.key === active && "bg-muted",
+                    )}
+                  >
+                    <span className="text-xs text-muted-foreground">{info.label}</span>
+                    <span
+                      className={cn(
+                        "text-xl font-semibold tabular-nums",
+                        n === 0 && "text-muted-foreground",
+                      )}
+                    >
+                      {n.toLocaleString("en-GB")}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
 
       <div className="space-y-1">
-        <h2 className="text-base font-semibold">
+        <h3 className="text-base font-semibold">
           {check.label}: {shown.length.toLocaleString("en-GB")}
-        </h2>
+        </h3>
         <p className="text-sm text-muted-foreground">
           {check.why} <span className="text-foreground">To fix: {check.fix}</span>
         </p>

@@ -183,6 +183,13 @@ export type Database = {
             foreignKeyName: "agreements_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: false;
+            referencedRelation: "case_month_progress";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "agreements_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -301,6 +308,13 @@ export type Database = {
             foreignKeyName: "assignments_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: false;
+            referencedRelation: "case_month_progress";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "assignments_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -389,6 +403,13 @@ export type Database = {
             foreignKeyName: "case_financials_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: true;
+            referencedRelation: "case_month_progress";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_financials_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -459,6 +480,13 @@ export type Database = {
             columns: ["case_id"];
             isOneToOne: false;
             referencedRelation: "case_margins";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_holds_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_month_progress";
             referencedColumns: ["case_id"];
           },
           {
@@ -561,6 +589,13 @@ export type Database = {
             columns: ["case_id"];
             isOneToOne: false;
             referencedRelation: "case_margins";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_log_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_month_progress";
             referencedColumns: ["case_id"];
           },
           {
@@ -701,6 +736,13 @@ export type Database = {
             foreignKeyName: "case_requests_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: false;
+            referencedRelation: "case_month_progress";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_requests_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -803,6 +845,13 @@ export type Database = {
             columns: ["case_id"];
             isOneToOne: false;
             referencedRelation: "case_margins";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_month_progress";
             referencedColumns: ["case_id"];
           },
           {
@@ -1335,6 +1384,13 @@ export type Database = {
             foreignKeyName: "contractor_targets_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: false;
+            referencedRelation: "case_month_progress";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "contractor_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -1794,6 +1850,13 @@ export type Database = {
             foreignKeyName: "gantt_schedules_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: true;
+            referencedRelation: "case_month_progress";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "gantt_schedules_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -2110,6 +2173,13 @@ export type Database = {
             foreignKeyName: "newsletter_case_ticks_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: true;
+            referencedRelation: "case_month_progress";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "newsletter_case_ticks_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -2171,6 +2241,9 @@ export type Database = {
           created_at: string;
           design_overrides: Json | null;
           display_name: string | null;
+          hold_by: string | null;
+          hold_reason: string | null;
+          hold_since: string | null;
           onedrive_folder_url: string | null;
           patch: string | null;
           patch_changed_at: string | null;
@@ -2192,6 +2265,9 @@ export type Database = {
           created_at?: string;
           design_overrides?: Json | null;
           display_name?: string | null;
+          hold_by?: string | null;
+          hold_reason?: string | null;
+          hold_since?: string | null;
           onedrive_folder_url?: string | null;
           patch?: string | null;
           patch_changed_at?: string | null;
@@ -2213,6 +2289,9 @@ export type Database = {
           created_at?: string;
           design_overrides?: Json | null;
           display_name?: string | null;
+          hold_by?: string | null;
+          hold_reason?: string | null;
+          hold_since?: string | null;
           onedrive_folder_url?: string | null;
           patch?: string | null;
           patch_changed_at?: string | null;
@@ -2226,6 +2305,13 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "newsletter_units_hold_by_fkey";
+            columns: ["hold_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "newsletter_units_unit_id_fkey";
             columns: ["unit_id"];
@@ -2335,6 +2421,13 @@ export type Database = {
             columns: ["case_id"];
             isOneToOne: false;
             referencedRelation: "case_margins";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "poc_updates_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_month_progress";
             referencedColumns: ["case_id"];
           },
           {
@@ -2891,6 +2984,13 @@ export type Database = {
             foreignKeyName: "agreements_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: false;
+            referencedRelation: "case_month_progress";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "agreements_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -2936,6 +3036,13 @@ export type Database = {
             columns: ["case_id"];
             isOneToOne: false;
             referencedRelation: "case_margins";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "assignments_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_month_progress";
             referencedColumns: ["case_id"];
           },
           {
@@ -3028,6 +3135,13 @@ export type Database = {
             foreignKeyName: "case_holds_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: false;
+            referencedRelation: "case_month_progress";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_holds_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -3081,6 +3195,13 @@ export type Database = {
             foreignKeyName: "poc_updates_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: false;
+            referencedRelation: "case_month_progress";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "poc_updates_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -3109,6 +3230,19 @@ export type Database = {
           dry_cost_source: string | null;
           margin: number | null;
           target_margin: number | null;
+        };
+        Relationships: [];
+      };
+      case_month_progress: {
+        Row: {
+          achieved_egp: number | null;
+          achieved_pct: number | null;
+          case_id: string | null;
+          month: string | null;
+          poc_now: number | null;
+          poc_start: number | null;
+          target_egp: number | null;
+          target_pct: number | null;
         };
         Relationships: [];
       };
@@ -3275,6 +3409,13 @@ export type Database = {
             foreignKeyName: "agreements_case_id_fkey";
             columns: ["case_id"];
             isOneToOne: false;
+            referencedRelation: "case_month_progress";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "agreements_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
             referencedRelation: "cases";
             referencedColumns: ["id"];
           },
@@ -3310,6 +3451,7 @@ export type Database = {
           override_note: string | null;
           override_pct: number | null;
           pm_names: string | null;
+          pm_poc_now: number | null;
           progress_now: number | null;
           proposal_pct: number | null;
           scope: string | null;
@@ -3352,6 +3494,13 @@ export type Database = {
             columns: ["case_id"];
             isOneToOne: false;
             referencedRelation: "case_margins";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "contractor_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_month_progress";
             referencedColumns: ["case_id"];
           },
           {
@@ -3551,6 +3700,7 @@ export type Database = {
           case_id: string | null;
           case_ref: string | null;
           case_status: Database["public"]["Enums"]["case_status"] | null;
+          contractor: string | null;
           current_poc: number | null;
           deadline_date: string | null;
           deadline_pct: number | null;
@@ -3564,6 +3714,7 @@ export type Database = {
           override_pct: number | null;
           pm_ids: string[] | null;
           pm_names: string | null;
+          poc_now: number | null;
           proposal_pct: number | null;
           raised_pct: number | null;
           scope: string | null;
@@ -3590,6 +3741,13 @@ export type Database = {
             columns: ["case_id"];
             isOneToOne: false;
             referencedRelation: "case_margins";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_month_progress";
             referencedColumns: ["case_id"];
           },
           {
