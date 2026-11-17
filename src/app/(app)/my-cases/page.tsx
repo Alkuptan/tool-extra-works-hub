@@ -16,7 +16,7 @@ import {
 import { caseCell } from "@/features/cases/components/case-cell";
 import { ColumnChooser } from "@/features/cases/components/column-chooser";
 import { PocInput } from "@/features/cases/components/poc-input";
-import { listMyCases } from "@/features/cases/queries";
+import { listMonthProgress, listMyCases } from "@/features/cases/queries";
 import { listMonthTargets } from "@/features/targets/queries";
 import { listEmailStatus } from "@/features/client-emails/queries";
 import { EMAIL_KINDS } from "@/features/client-emails/schema";
@@ -42,9 +42,10 @@ export default async function MyCasesPage() {
   ]);
   // The same standard columns as All cases (or this person's own choice),
   // then the three that make this the PM's working page.
+  const progress = await listMonthProgress(cases.map((c) => c.id!));
   const columnKeys = parseColumns(cookieStore.get(COLUMNS_COOKIE)?.value);
   const columns = columnKeys.map(columnByKey);
-  const totalWidth = columns.reduce((sum, c) => sum + c.width, 0) + 150 + 150 + 230;
+  const totalWidth = columns.reduce((sum, c) => sum + c.width, 0) + 150 + 150 + 150 + 230;
   // Only an issued month counts here (RLS already hides drafts from PMs).
   const targetByCase = new Map(
     targets.filter((t) => t.month_status === "issued").map((t) => [t.case_id, t]),
@@ -53,6 +54,12 @@ export default async function MyCasesPage() {
     (sum, c) => sum + Number(targetByCase.get(c.id!)?.final_egp ?? 0),
     0,
   );
+  // The totals row: every case in the list.
+  const sum = (pick: (c: (typeof cases)[number]) => number) =>
+    cases.reduce((total, c) => total + pick(c), 0);
+  const totalAmount = sum((c) => Number(c.amount_before_vat_egp ?? 0));
+  const totalAchieved = sum((c) => progress.get(c.id!)?.achievedEgp ?? 0);
+  const earned = sum((c) => Number(c.poc_current ?? 0) * Number(c.amount_before_vat_egp ?? 0));
   const weekStart = currentWeekStart();
   const notUpdated = cases.filter((c) => !c.poc_week_start || c.poc_week_start < weekStart).length;
 
@@ -99,6 +106,7 @@ export default async function MyCasesPage() {
             ))}
             <col style={{ width: "150px" }} />
             <col style={{ width: "150px" }} />
+            <col style={{ width: "150px" }} />
             <col style={{ width: "230px" }} />
           </colgroup>
           <TableHeader className={STICKY_HEAD}>
@@ -116,7 +124,44 @@ export default async function MyCasesPage() {
               ))}
               <TableHead className="text-right">Last progress</TableHead>
               <TableHead className="text-right">Target this month</TableHead>
+              <TableHead className="text-right">Achieved this month</TableHead>
               <TableHead>Current progress</TableHead>
+            </TableRow>
+            {/* Totals for every case in the list, under the headings. */}
+            <TableRow className="bg-muted/60 text-xs font-medium hover:bg-muted/60">
+              {columns.map((column, index) => (
+                <TableHead
+                  key={column.key}
+                  className={cn(
+                    "h-8 text-foreground",
+                    column.right && "text-right tabular-nums",
+                    index === 0 && "sticky left-0 z-30 bg-muted",
+                  )}
+                >
+                  {index === 0
+                    ? `${cases.length} case${cases.length === 1 ? "" : "s"}`
+                    : column.key === "amount"
+                      ? formatEgp(totalAmount)
+                      : ""}
+                </TableHead>
+              ))}
+              <TableHead className="h-8 text-right text-foreground tabular-nums">
+                {totalAmount > 0 ? formatPercent(earned / totalAmount, 1) : "—"}
+              </TableHead>
+              <TableHead className="h-8 text-right text-foreground tabular-nums">
+                {targetByCase.size > 0 ? `EGP ${formatEgp(monthTotal)}` : "—"}
+              </TableHead>
+              <TableHead
+                className={cn(
+                  "h-8 text-right tabular-nums",
+                  targetByCase.size > 0 && totalAchieved >= monthTotal
+                    ? "text-emerald-700"
+                    : "text-foreground",
+                )}
+              >
+                EGP {formatEgp(totalAchieved)}
+              </TableHead>
+              <TableHead className="h-8" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -167,6 +212,28 @@ export default async function MyCasesPage() {
                     ) : (
                       "—"
                     )}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {(() => {
+                      const gained = progress.get(c.id!);
+                      const target = targetByCase.get(c.id!);
+                      if (!gained || (gained.achievedPct === 0 && !target)) return "—";
+                      const met = target && gained.achievedPct >= Number(target.final_pct ?? 0);
+                      return (
+                        <>
+                          <span
+                            className={
+                              target ? (met ? "text-emerald-700" : "text-destructive") : undefined
+                            }
+                          >
+                            +{formatPercent(gained.achievedPct, 1)}
+                          </span>
+                          <div className="text-xs text-muted-foreground">
+                            EGP {formatEgp(gained.achievedEgp)}
+                          </div>
+                        </>
+                      );
+                    })()}
                   </TableCell>
                   <TableCell>
                     <PocInput caseId={c.id!} current={c.poc_current} canLower={false} />

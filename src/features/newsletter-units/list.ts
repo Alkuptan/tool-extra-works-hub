@@ -153,7 +153,10 @@ async function scoreUnits(filters: UnitListFilters) {
       Note this is about being CHASED, not about being allowed: any unit can
       still be exported deliberately.
     */
-    const needsNewsletter = state === "ready" || state === "needs-photos";
+    // A newsletter its PM put on hold is not chased either (the mark is on the
+    // newsletter only; the cases carry on).
+    const onHold = Boolean(unit.hold_reason);
+    const needsNewsletter = !onHold && (state === "ready" || state === "needs-photos");
 
     const timeline: ScheduleState = scheduleStateOf({
       plan: (unit.schedule_plan as SchedulePlan) ?? null,
@@ -171,6 +174,7 @@ async function scoreUnits(filters: UnitListFilters) {
       lastReleased,
       lastSent,
       needsNewsletter,
+      onHold,
       edition,
     };
   });

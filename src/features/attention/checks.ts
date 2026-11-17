@@ -1,5 +1,6 @@
 /**
- * What an open works case still needs. Pure: the page reads the open cases
+ * The hub of due actions: what an open works case still needs, and whose
+ * move it is (the PM's or the admin's). Pure: the page reads the open cases
  * once and these rules sort them into lists, so the rules are unit-tested and
  * the same for every role (a PM simply gets only their own cases to check).
  */
@@ -24,7 +25,14 @@ export type AttentionCase = {
   schedule_status: string | null;
   max_contractual: string | null;
   placeholder_invoice_number: boolean | null;
+  /** Client emails due now on this case (from case_email_status). */
+  emails_due?: ("welcome" | "handover")[];
+  /** A date / hold request on this case waits for the admin's decision. */
+  request_waiting?: boolean;
 };
+
+/** Whose move a due action is. */
+export type ActionOwner = "pm" | "admin";
 
 /** Progress older than this many days on a case in progress counts as stale. */
 export const STALE_DAYS = 30;
@@ -32,60 +40,91 @@ export const STALE_DAYS = 30;
 export const ATTENTION_CHECKS = [
   {
     key: "no_pm",
+    owner: "admin",
     label: "No PM",
     why: "Nobody holds the case, so nobody updates it.",
     fix: "All cases: click the PM of the row, or use Edit in bulk.",
   },
   {
     key: "not_set_up",
+    owner: "admin",
     label: "No stream or scope",
     why: "A new invoice that has not been set up: it cannot be assigned or scheduled.",
     fix: "Edit in bulk: choose After or Before Delivery and type the scope.",
   },
   {
     key: "no_contractual_duration",
+    owner: "admin",
     label: "No contractual duration",
     why: "Without the period agreed with the client there is no contractual finish, target or schedule colour.",
     fix: "Edit in bulk: Contractual days.",
   },
   {
     key: "no_planned_duration",
+    owner: "admin",
     label: "No planned duration",
     why: "Without the PM's own duration there is no planned finish or PM target.",
     fix: "Edit in bulk: Planned days.",
   },
   {
     key: "stale_progress",
+    owner: "pm",
     label: `Progress older than ${STALE_DAYS} days`,
     why: "In progress, but the progress figure has not been updated for over a month.",
     fix: "The PM types the current progress on My cases.",
   },
   {
     key: "delayed",
+    owner: "pm",
     label: "Past the contractual finish",
     why: "The contractual finish has passed and the work is not complete.",
     fix: "Update the progress, or ask for a new finish date on the case.",
   },
   {
     key: "at_100",
+    owner: "pm",
     label: "At 100%, not completed",
     why: "The work is done but the handover email has not been marked sent, so the case is still open.",
     fix: "The case page, Client emails: send the handover email and mark it sent.",
   },
   {
+    key: "welcome_email_due",
+    owner: "pm",
+    label: "Welcome email to send",
+    why: "The case was given to a PM and the client has not had the welcome email.",
+    fix: "The case page, Client emails: open it in Outlook, send it, then Mark as sent.",
+  },
+  {
+    key: "handover_email_due",
+    owner: "pm",
+    label: "Handover email to send",
+    why: "The work reached 100% and the handover email has not been marked sent.",
+    fix: "The case page, Client emails: send the handover email and mark it sent. That completes the case.",
+  },
+  {
+    key: "request_waiting",
+    owner: "admin",
+    label: "Request to decide",
+    why: "The PM asked for a new finish date, a hold or a resume, and it waits for a decision.",
+    fix: "Requests: approve or refuse it.",
+  },
+  {
     key: "no_client_email",
+    owner: "admin",
     label: "No client email",
     why: "The welcome, handover and newsletter emails have nobody to go to.",
     fix: "Units: Client names and emails (the template), or the unit's own page.",
   },
   {
     key: "no_paid_date",
+    owner: "admin",
     label: "No invoice paid date",
     why: "The planned start is counted from the paid date.",
     fix: "Edit in bulk: Invoice paid on.",
   },
   {
     key: "placeholder",
+    owner: "admin",
     label: "Placeholder invoice number",
     why: "Added by hand without an invoice number; it will not match an iGouna import.",
     fix: "Import the iGouna report that carries the invoice, then cancel the placeholder case.",
@@ -119,6 +158,9 @@ export function attentionFor(c: AttentionCase, today: string): AttentionKey[] {
   }
   if (running && poc < 1 && c.schedule_status === "delayed") found.push("delayed");
   if (running && poc >= 1) found.push("at_100");
+  if (c.emails_due?.includes("welcome")) found.push("welcome_email_due");
+  if (c.emails_due?.includes("handover")) found.push("handover_email_due");
+  if (c.request_waiting) found.push("request_waiting");
   if (!(c.client_email ?? "").trim()) found.push("no_client_email");
   if (!c.invoice_paid_on) found.push("no_paid_date");
   if (c.placeholder_invoice_number) found.push("placeholder");
@@ -135,4 +177,9 @@ export function sortIntoLists<T extends AttentionCase>(
     for (const key of attentionFor(c, today)) lists.get(key)?.push(c);
   }
   return ATTENTION_CHECKS.map((check) => ({ key: check.key, cases: lists.get(check.key) ?? [] }));
+}
+
+/** The checks one kind of person acts on, in the order above. */
+export function checksOwnedBy(owner: ActionOwner) {
+  return ATTENTION_CHECKS.filter((check) => check.owner === owner);
 }

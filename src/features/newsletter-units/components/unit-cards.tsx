@@ -177,6 +177,13 @@ export function UnitCards({
                   />
                   Sent
                 </label>
+              ) : row.holdReason ? (
+                <span
+                  className="ml-auto rounded bg-black px-1.5 py-0.5 text-xs font-medium text-white"
+                  title={row.holdReason}
+                >
+                  On hold
+                </span>
               ) : (
                 <span className="text-muted-foreground ml-auto text-xs">nothing owed</span>
               )}

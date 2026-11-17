@@ -24,7 +24,7 @@ describe("the help guides", () => {
       }
     }
   });
-  it("Help and Needs attention are in everyone's menu", () => {
+  it("Help and Due actions are in everyone's menu", () => {
     for (const href of ["/help", "/attention"]) {
       expect(NAV_ITEMS.find((n) => n.href === href)?.roles).toBeUndefined();
     }

@@ -440,3 +440,26 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
   holds, requests, added / removed rows or users from the log (use their own
   screens). Rewinding the whole tool stays a restore of the full copy by the
   dev team. Settings saved from now on have history; earlier ones do not.
+
+## 0042 — A hold on the newsletter page marks the newsletter only (replaces 0036)
+
+- **What:** `newsletter_units.hold_reason / hold_since / hold_by` (0031). The
+  Hold box on the newsletter unit page sets or clears that mark; the unit is
+  then not chased for a send. `set_unit_hold` (0027) is no longer called.
+- **Why:** The owner, 2026-11-17: holding from the newsletter was changing the
+  case (status, finish dates, targets), which was not wanted. A case hold has
+  consequences and stays a request the admin decides.
+- **Forecloses:** A PM holding their own cases without the admin (0036). Cases
+  already on hold through the old button stay so until resumed on the case.
+
+## 0043 — "Achieved" is progress gained since the start of the month, not capped
+
+- **What:** View `case_month_progress` and `features/targets/progress.ts`:
+  achieved = (progress now − progress at the start) × value; difference =
+  achieved − target. The start is the figure the month's issued target was
+  made from, else the last progress dated before the 1st.
+- **Why:** The owner, 2026-11-17: see start, now, target, difference and the
+  values, per row and summed, for PMs and for contractors.
+- **Forecloses:** Nothing. The older "achieved up to the target" figure
+  (`contractor_month_targets.achieved_egp`) stays in the database for the
+  feeds; the Contractor targets page now shows the uncapped one.

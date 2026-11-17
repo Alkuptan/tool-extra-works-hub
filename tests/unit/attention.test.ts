@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { attentionFor, sortIntoLists, type AttentionCase } from "@/features/attention/checks";
+import {
+  ATTENTION_CHECKS,
+  attentionFor,
+  checksOwnedBy,
+  sortIntoLists,
+  type AttentionCase,
+} from "@/features/attention/checks";
 
 const today = "2026-11-16";
 const complete: AttentionCase = {
@@ -73,6 +79,32 @@ describe("what a case still needs", () => {
     expect(count("no_pm")).toBe(1);
     expect(count("no_client_email")).toBe(1);
     expect(count("delayed")).toBe(0);
-    expect(lists).toHaveLength(10);
+    expect(lists).toHaveLength(13);
+  });
+  it("emails to send and requests to decide are due actions too", () => {
+    expect(attentionFor({ ...complete, emails_due: ["welcome"] }, today)).toEqual([
+      "welcome_email_due",
+    ]);
+    expect(attentionFor({ ...complete, poc_current: 1, emails_due: ["handover"] }, today)).toEqual([
+      "at_100",
+      "handover_email_due",
+    ]);
+    expect(attentionFor({ ...complete, request_waiting: true }, today)).toEqual([
+      "request_waiting",
+    ]);
+  });
+  it("every action is either the PM's move or the admin's", () => {
+    const pm = checksOwnedBy("pm").map((c) => c.key);
+    const admin = checksOwnedBy("admin").map((c) => c.key);
+    expect(pm).toEqual([
+      "stale_progress",
+      "delayed",
+      "at_100",
+      "welcome_email_due",
+      "handover_email_due",
+    ]);
+    expect(admin).toContain("no_pm");
+    expect(admin).toContain("request_waiting");
+    expect(pm.length + admin.length).toBe(ATTENTION_CHECKS.length);
   });
 });

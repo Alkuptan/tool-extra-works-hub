@@ -1,0 +1,121 @@
+// The figures the Targets and Contractor targets pages show per row and in
+// their totals. Pure, so the sums are unit-tested.
+
+/** One target row reduced to the numbers that are compared. All POC values are 0–1. */
+export type ProgressFigures = {
+  /** Progress the month started with (what the target was worked out from). */
+  start: number;
+  /** Progress the target asks for by the end of the month. */
+  target: number;
+  /** Progress now. */
+  now: number;
+  /** now − target: negative while short of the target. */
+  diff: number;
+  /** EGP the target is worth. */
+  targetEgp: number;
+  /** EGP gained since the start of the month. */
+  achievedEgp: number;
+  /** achievedEgp − targetEgp. */
+  diffEgp: number;
+};
+
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+const num = (value: number | string | null | undefined) => Number(value ?? 0) || 0;
+
+/**
+ * A PM target: `add` is the progress to ADD this month (case_targets.final_pct),
+ * on top of what the case started with.
+ */
+export function pmTargetFigures(row: {
+  current_poc: number | string | null;
+  final_pct: number | string | null;
+  poc_now: number | string | null;
+  amount_before_vat_egp: number | string | null;
+}): ProgressFigures {
+  const start = clamp01(num(row.current_poc));
+  const target = clamp01(start + num(row.final_pct));
+  const now = clamp01(row.poc_now === null ? start : num(row.poc_now));
+  const amount = num(row.amount_before_vat_egp);
+  const targetEgp = (target - start) * amount;
+  const achievedEgp = Math.max(0, now - start) * amount;
+  return {
+    start,
+    target,
+    now,
+    diff: now - target,
+    targetEgp,
+    achievedEgp,
+    diffEgp: achievedEgp - targetEgp,
+  };
+}
+
+/**
+ * A contractor target: `final_pct` is the progress to REACH (not to add), and
+ * "now" is the contractor's own invoiced progress on the agreement.
+ */
+export function contractorTargetFigures(row: {
+  current_poc: number | string | null;
+  final_pct: number | string | null;
+  progress_now: number | string | null;
+  value_egp: number | string | null;
+}): ProgressFigures {
+  const start = clamp01(num(row.current_poc));
+  const target = Math.max(start, clamp01(num(row.final_pct)));
+  const now = clamp01(row.progress_now === null ? start : num(row.progress_now));
+  const value = num(row.value_egp);
+  const targetEgp = (target - start) * value;
+  const achievedEgp = Math.max(0, now - start) * value;
+  return {
+    start,
+    target,
+    now,
+    diff: now - target,
+    targetEgp,
+    achievedEgp,
+    diffEgp: achievedEgp - targetEgp,
+  };
+}
+
+export type ProgressTotals = {
+  rows: number;
+  /** Sum of the amounts the rows are weighted by. */
+  value: number;
+  /** Value-weighted progress, 0–1 (null when there is no value). */
+  start: number | null;
+  target: number | null;
+  now: number | null;
+  diff: number | null;
+  targetEgp: number;
+  achievedEgp: number;
+  diffEgp: number;
+};
+
+/** Totals for the rows in view: EGP figures add up; progress is weighted by value. */
+export function totalFigures(rows: { figures: ProgressFigures; value: number }[]): ProgressTotals {
+  const value = rows.reduce((sum, r) => sum + r.value, 0);
+  const weighted = (pick: (f: ProgressFigures) => number) =>
+    value > 0 ? rows.reduce((sum, r) => sum + pick(r.figures) * r.value, 0) / value : null;
+  const add = (pick: (f: ProgressFigures) => number) =>
+    rows.reduce((sum, r) => sum + pick(r.figures), 0);
+  const now = weighted((f) => f.now);
+  const target = weighted((f) => f.target);
+  return {
+    rows: rows.length,
+    value,
+    start: weighted((f) => f.start),
+    target,
+    now,
+    diff: now === null || target === null ? null : now - target,
+    targetEgp: add((f) => f.targetEgp),
+    achievedEgp: add((f) => f.achievedEgp),
+    diffEgp: add((f) => f.diffEgp),
+  };
+}
+
+/** The separate names in a "A, B" list of PMs. */
+export function splitNames(names: string | null | undefined): string[] {
+  return (names ?? "")
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean);
+}

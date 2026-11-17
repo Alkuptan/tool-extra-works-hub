@@ -36,7 +36,7 @@ const STANDARD = [
 
 async function headings(page: Page): Promise<string[]> {
   return page
-    .locator("thead th")
+    .locator("thead tr:first-child th")
     .evaluateAll((cells) => cells.map((c) => (c.textContent ?? "").replace(/[▲▼↕]/g, "").trim()));
 }
 
@@ -157,10 +157,23 @@ test.describe("admin", () => {
     await expect(page.locator("tbody tr").first()).not.toContainText("Pergola and deck");
   });
 
-  test("Needs attention lists the new case under what it is missing", async ({ page }) => {
+  test("Targets and Contractor targets have the PM and contractor filters", async ({ page }) => {
+    for (const path of ["/targets", "/contractor-targets"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      if (path === "/targets") {
+        await expect(page.getByLabel("PM", { exact: true })).toBeVisible();
+        await expect(page.getByLabel("Contractor", { exact: true })).toBeVisible();
+        await expect(page.locator("thead").first()).toContainText("Achieved EGP");
+      }
+    }
+  });
+
+  test("Due actions lists the new case under what it is missing", async ({ page }) => {
     await page.goto("/attention?check=no_pm");
     await expect(page.getByRole("heading", { name: /^No PM:/ })).toBeVisible();
     await expect(page.locator("tbody")).toContainText(UNIT);
+    await expect(page.getByRole("heading", { name: /^The PMs' actions/ })).toBeVisible();
     await page.getByRole("link", { name: /No client email/ }).click();
     await page.waitForURL(/check=no_client_email/);
     await expect(page.locator("tbody")).toContainText(UNIT);
@@ -219,11 +232,12 @@ test.describe("project manager", () => {
     await page.goto("/my-cases");
     const heads = await headings(page);
     if (heads.length > 0) {
-      // the standard columns, then the PM's three working columns
+      // the standard columns, then the PM's four working columns (a totals row sits under them)
       expect(heads).toEqual([
         ...STANDARD,
         "Last progress",
         "Target this month",
+        "Achieved this month",
         "Current progress",
       ]);
     }
@@ -234,7 +248,12 @@ test.describe("project manager", () => {
     await page.goto("/activity");
     await expect(page).not.toHaveURL(/\/activity/);
     await page.goto("/attention");
-    await expect(page.getByRole("heading", { name: "Needs attention" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Due actions" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^My actions/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Waiting on the admin/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Welcome email to send/ })).toBeVisible();
+    await page.goto("/my-cases");
+    await expect(page.locator("thead")).toContainText("Achieved this month");
     await page.goto("/help");
     await expect(page.getByText("Update the progress, every week")).toBeVisible();
   });

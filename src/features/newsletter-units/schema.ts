@@ -116,12 +116,18 @@ export const setPatchSchema = z.object({
   patch: z.enum(PATCHES, { message: "Choose Patch 1 or Patch 2." }).nullable(),
 });
 
-/** A unit's cases put on hold, or resumed, by its PM or an admin (0027). */
-export const setUnitHoldSchema = z.object({
-  unitId: z.guid(),
-  hold: z.boolean(),
-  reason: z.string().trim().min(3, "Give a reason.").max(1000),
-});
+/**
+ * A unit's newsletter put on hold, or taken off hold (0031). A mark on the
+ * newsletter only: the cases, their dates and targets are not touched.
+ * A reason is needed to hold; none to take it off.
+ */
+export const setUnitHoldSchema = z
+  .object({
+    unitId: z.guid(),
+    hold: z.boolean(),
+    reason: z.string().trim().max(1000),
+  })
+  .refine((v) => !v.hold || v.reason.length >= 3, { message: "Give a reason.", path: ["reason"] });
 
 /** Whether a unit's newsletter has actually gone out, for the day's cycle. */
 export const setSentSchema = z.object({

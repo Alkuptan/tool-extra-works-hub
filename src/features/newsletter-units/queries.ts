@@ -78,6 +78,9 @@ export type UnitRow = {
   patch_changed_at: string | null;
   schedule_plan: string | null;
   paused_until: string | null;
+  /** The newsletter is on hold (a mark on the newsletter only), with this reason. */
+  hold_reason: string | null;
+  hold_since: string | null;
   thread_message_id: string | null;
   thread_message_at: string | null;
   poc_override: number | null;
@@ -212,6 +215,8 @@ function toUnitRow(
     patch_changed_at: saved?.patch_changed_at ?? null,
     schedule_plan: saved?.schedule_plan ?? null,
     paused_until: saved?.paused_until ?? null,
+    hold_reason: saved?.hold_reason ?? null,
+    hold_since: saved?.hold_since ?? null,
     thread_message_id: saved?.thread_message_id ?? null,
     thread_message_at: saved?.thread_message_at ?? null,
     poc_override:

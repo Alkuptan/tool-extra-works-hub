@@ -38,7 +38,7 @@ describe("newsletter permissions (docs/SPEC.md role table, migration 0017)", () 
       expect(canManageNewsletters(user)).toBe(false);
     }
   });
-  it("an admin or a PM can put a unit on hold; a viewer cannot", () => {
+  it("an admin or a PM can put a unit's newsletter on hold; a viewer cannot", () => {
     expect(canHoldUnit(admin)).toBe(true);
     expect(canHoldUnit(pm)).toBe(true);
     expect(canHoldUnit(viewer)).toBe(false);
@@ -58,11 +58,11 @@ describe("patches and hold", () => {
     expect(setPatchSchema.safeParse({ unitId, patch: null }).success).toBe(true);
     expect(setPatchSchema.safeParse({ unitId, patch: "Patch 3" }).success).toBe(false);
   });
-  it("a hold or a resume needs a reason", () => {
+  it("a hold needs a reason; taking it off does not", () => {
     expect(setUnitHoldSchema.safeParse({ unitId, hold: true, reason: "Client away" }).success).toBe(
       true,
     );
     expect(setUnitHoldSchema.safeParse({ unitId, hold: true, reason: " " }).success).toBe(false);
-    expect(setUnitHoldSchema.safeParse({ unitId, hold: false, reason: "" }).success).toBe(false);
+    expect(setUnitHoldSchema.safeParse({ unitId, hold: false, reason: "" }).success).toBe(true);
   });
 });

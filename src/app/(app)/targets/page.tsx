@@ -3,14 +3,9 @@ import { requireRolePage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { STICKY_HEAD, ScrollTable } from "@/components/scroll-table";
+import { cn } from "@/lib/utils";
 import { formatDate, formatDateTime, formatEgp, formatPercent } from "@/lib/format";
 import { STREAM_LABELS } from "@/features/cases/labels";
 import { canSeeFinance } from "@/features/finance/queries";
@@ -18,6 +13,8 @@ import { MonthActions } from "@/features/targets/components/month-actions";
 import { MonthPicker } from "@/features/targets/components/month-picker";
 import { OverrideCell } from "@/features/targets/components/override-cell";
 import { RequirementForm } from "@/features/targets/components/requirement-form";
+import { TargetFilters } from "@/features/targets/components/target-filters";
+import { pmTargetFigures, splitNames, totalFigures } from "@/features/targets/progress";
 import {
   getActuals,
   getRequirements,
@@ -60,6 +57,29 @@ export default async function TargetsPage({
   const generated = targets.length > 0;
   const overrides = targets.filter((t) => t.override_pct !== null).length;
 
+  // The table follows the PM / contractor filter; the cards above stay whole-month.
+  const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+  const pm = first(raw.pm) ?? "";
+  const contractor = first(raw.contractor) ?? "";
+  const pmOptions = [...new Set(targets.flatMap((t) => splitNames(t.pm_names)))].sort();
+  const contractorOptions = [
+    ...new Set(targets.map((t) => t.contractor).filter((c): c is string => Boolean(c))),
+  ].sort();
+  const shown = targets
+    .filter((t) => !pm || splitNames(t.pm_names).includes(pm))
+    .filter((t) => !contractor || t.contractor === contractor)
+    .map((t) => ({ t, figures: pmTargetFigures(t), value: Number(t.amount_before_vat_egp ?? 0) }));
+  const sums = totalFigures(shown);
+  const signed = (value: number | null, digits = 1) =>
+    value === null ? "—" : `${value > 0 ? "+" : ""}${formatPercent(value, digits)}`;
+  const tone = (value: number | null) =>
+    value === null || Math.abs(value) < 0.0005
+      ? undefined
+      : value < 0
+        ? "text-destructive"
+        : "text-emerald-700";
+  const extraCols = (actuals?.available ? 1 : 0) + (admin && !issued ? 1 : 0);
+
   const totals = STREAMS.map((stream) => {
     const rows = targets.filter((t) => t.stream === stream);
     const egp = (pick: (t: (typeof rows)[number]) => number) =>
@@ -79,7 +99,7 @@ export default async function TargetsPage({
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-10">
       <PageHeader
         title="Targets"
         description="Each case's progress to add this month, deadlines first, then raised to meet the requirement. EGP before VAT."
@@ -156,44 +176,109 @@ export default async function TargetsPage({
         ))}
       </div>
 
-      <Table className="table-fixed" style={{ minWidth: "1240px" }}>
+      <TargetFilters
+        path="/targets"
+        month={month}
+        pm={pm}
+        contractor={contractor}
+        pms={pmOptions}
+        contractors={contractorOptions}
+      />
+
+      <ScrollTable minWidth={1730 + extraCols * 150}>
         <colgroup>
-          <col style={{ width: "120px" }} />
-          <col style={{ width: "150px" }} />
-          <col style={{ width: "120px" }} />
-          <col style={{ width: "110px" }} />
-          <col style={{ width: "80px" }} />
-          <col style={{ width: "90px" }} />
-          <col style={{ width: "80px" }} />
-          <col style={{ width: "90px" }} />
-          <col style={{ width: "120px" }} />
+          {[150, 150, 170, 110, 80, 90, 80, 80, 80, 80, 120, 120, 120].map((width, index) => (
+            <col key={index} style={{ width: `${width}px` }} />
+          ))}
           {actuals?.available ? <col style={{ width: "120px" }} /> : null}
           {admin && !issued ? <col style={{ width: "170px" }} /> : null}
         </colgroup>
-        <TableHeader>
+        <TableHeader className={STICKY_HEAD}>
           <TableRow>
             <TableHead>Case</TableHead>
             <TableHead>PM</TableHead>
-            <TableHead>Stream</TableHead>
+            <TableHead>Contractor</TableHead>
             <TableHead>Deadline</TableHead>
-            <TableHead className="text-right">Now</TableHead>
-            <TableHead className="text-right">Deadline part</TableHead>
-            <TableHead className="text-right">Raised</TableHead>
-            <TableHead className="text-right">Final</TableHead>
-            <TableHead className="text-right">Final EGP</TableHead>
+            <TableHead className="text-right" title="Progress at the start of the month">
+              At start
+            </TableHead>
+            <TableHead className="text-right" title="Progress to add this month">
+              To add
+            </TableHead>
+            <TableHead className="text-right" title="Progress the target asks for">
+              Target
+            </TableHead>
+            <TableHead className="text-right" title="Progress now">
+              Now
+            </TableHead>
+            <TableHead className="text-right" title="Now minus target">
+              Difference
+            </TableHead>
+            <TableHead className="text-right">Target EGP</TableHead>
+            <TableHead className="text-right" title="Value gained since the start of the month">
+              Achieved EGP
+            </TableHead>
+            <TableHead className="text-right" title="Achieved minus target">
+              Difference EGP
+            </TableHead>
+            <TableHead className="text-right" title="Invoice amount before VAT">
+              Invoice EGP
+            </TableHead>
             {actuals?.available ? <TableHead className="text-right">Actual EGP</TableHead> : null}
             {admin && !issued ? <TableHead>Override</TableHead> : null}
           </TableRow>
+          {/* Totals of the rows in view; progress is weighted by invoice amount. */}
+          <TableRow className="bg-muted/60 text-xs font-medium hover:bg-muted/60">
+            <TableHead className="h-8 text-foreground" colSpan={4}>
+              {sums.rows.toLocaleString("en-GB")} case{sums.rows === 1 ? "" : "s"}
+              {pm || contractor ? " in this view" : ""}
+            </TableHead>
+            <TableHead className="h-8 text-right text-foreground tabular-nums">
+              {formatPercent(sums.start, 1)}
+            </TableHead>
+            <TableHead className="h-8 text-right text-foreground tabular-nums">
+              {sums.target === null || sums.start === null
+                ? "—"
+                : `+${formatPercent(sums.target - sums.start, 1)}`}
+            </TableHead>
+            <TableHead className="h-8 text-right text-foreground tabular-nums">
+              {formatPercent(sums.target, 1)}
+            </TableHead>
+            <TableHead className="h-8 text-right text-foreground tabular-nums">
+              {formatPercent(sums.now, 1)}
+            </TableHead>
+            <TableHead className={cn("h-8 text-right tabular-nums", tone(sums.diff))}>
+              {signed(sums.diff)}
+            </TableHead>
+            <TableHead className="h-8 text-right text-foreground tabular-nums">
+              {formatEgp(sums.targetEgp)}
+            </TableHead>
+            <TableHead className="h-8 text-right text-foreground tabular-nums">
+              {formatEgp(sums.achievedEgp)}
+            </TableHead>
+            <TableHead className={cn("h-8 text-right tabular-nums", tone(sums.diffEgp))}>
+              {formatEgp(sums.diffEgp)}
+            </TableHead>
+            <TableHead className="h-8 text-right text-foreground tabular-nums">
+              {formatEgp(sums.value)}
+            </TableHead>
+            {extraCols > 0 ? <TableHead className="h-8" colSpan={extraCols} /> : null}
+          </TableRow>
         </TableHeader>
         <TableBody>
-          {targets.length === 0 ? (
+          {shown.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={11} className="h-24 text-center text-muted-foreground">
-                No targets for this month yet.
+              <TableCell
+                colSpan={13 + extraCols}
+                className="h-24 text-center text-muted-foreground"
+              >
+                {targets.length === 0
+                  ? "No targets for this month yet."
+                  : "No targets match this PM and contractor."}
               </TableCell>
             </TableRow>
           ) : (
-            targets.map((t) => (
+            shown.map(({ t, figures }) => (
               <TableRow key={t.case_id}>
                 <TableCell className="truncate">
                   <Link href={`/cases/${t.case_id}`} className="font-medium hover:underline">
@@ -205,32 +290,55 @@ export default async function TargetsPage({
                 </TableCell>
                 <TableCell className="truncate" title={t.pm_names ?? ""}>
                   {t.pm_names ?? "Unassigned"}
+                  <div className="truncate text-xs text-muted-foreground">
+                    {t.stream ? STREAM_LABELS[t.stream] : "—"}
+                  </div>
                 </TableCell>
-                <TableCell className="truncate">
-                  {t.stream ? STREAM_LABELS[t.stream] : "—"}
+                <TableCell className="truncate" title={t.contractor ?? ""}>
+                  {t.contractor ?? "—"}
                 </TableCell>
                 <TableCell className="whitespace-nowrap">{formatDate(t.deadline_date)}</TableCell>
                 <TableCell className="text-right tabular-nums">
-                  {formatPercent(t.current_poc)}
+                  {formatPercent(figures.start)}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">
-                  {formatPercent(t.deadline_pct, 1)}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {Number(t.raised_pct) > 0 ? formatPercent(t.raised_pct, 1) : "—"}
+                  +{formatPercent(t.final_pct, 1)}
+                  <div
+                    className="truncate text-xs text-muted-foreground"
+                    title={
+                      t.override_pct !== null
+                        ? (t.override_note ?? "")
+                        : "Deadline part, and the part raised to meet the requirement"
+                    }
+                  >
+                    {t.override_pct !== null
+                      ? "overridden"
+                      : Number(t.raised_pct) > 0
+                        ? `${formatPercent(t.deadline_pct, 1)} + ${formatPercent(t.raised_pct, 1)}`
+                        : "deadline"}
+                  </div>
                 </TableCell>
                 <TableCell className="text-right font-medium tabular-nums">
-                  {formatPercent(t.final_pct, 1)}
-                  {t.override_pct !== null ? (
-                    <div
-                      className="truncate text-xs font-normal text-muted-foreground"
-                      title={t.override_note ?? ""}
-                    >
-                      overridden
-                    </div>
-                  ) : null}
+                  {formatPercent(figures.target, 1)}
                 </TableCell>
-                <TableCell className="text-right tabular-nums">{formatEgp(t.final_egp)}</TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {formatPercent(figures.now, 1)}
+                </TableCell>
+                <TableCell className={cn("text-right tabular-nums", tone(figures.diff))}>
+                  {signed(figures.diff)}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {formatEgp(figures.targetEgp)}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {formatEgp(figures.achievedEgp)}
+                </TableCell>
+                <TableCell className={cn("text-right tabular-nums", tone(figures.diffEgp))}>
+                  {formatEgp(figures.diffEgp)}
+                </TableCell>
+                <TableCell className="text-right tabular-nums text-muted-foreground">
+                  {formatEgp(Number(t.amount_before_vat_egp ?? 0))}
+                </TableCell>
                 {actuals?.available ? (
                   <TableCell className="text-right tabular-nums">
                     {actuals.byCase.has(t.case_id ?? "")
@@ -255,7 +363,7 @@ export default async function TargetsPage({
             ))
           )}
         </TableBody>
-      </Table>
+      </ScrollTable>
     </div>
   );
 }

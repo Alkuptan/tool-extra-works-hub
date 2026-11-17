@@ -193,6 +193,40 @@ export async function listMyCases(): Promise<CaseListRow[]> {
   return (data ?? []) as unknown as CaseListRow[];
 }
 
+export type MonthProgress = {
+  pocStart: number;
+  pocNow: number;
+  achievedPct: number;
+  achievedEgp: number;
+};
+
+/**
+ * Progress gained this month for the given cases (view case_month_progress,
+ * 0031): what each started the month with, and the gain in % and EGP.
+ * Asked for in batches: a long list of ids does not fit one request.
+ */
+export async function listMonthProgress(caseIds: string[]): Promise<Map<string, MonthProgress>> {
+  const supabase = await createClient();
+  const byCase = new Map<string, MonthProgress>();
+  for (let from = 0; from < caseIds.length; from += 100) {
+    const { data, error } = await supabase
+      .from("case_month_progress")
+      .select("case_id, poc_start, poc_now, achieved_pct, achieved_egp")
+      .in("case_id", caseIds.slice(from, from + 100));
+    if (error) throw error;
+    for (const row of data ?? []) {
+      if (!row.case_id) continue;
+      byCase.set(row.case_id, {
+        pocStart: Number(row.poc_start ?? 0),
+        pocNow: Number(row.poc_now ?? 0),
+        achievedPct: Number(row.achieved_pct ?? 0),
+        achievedEgp: Number(row.achieved_egp ?? 0),
+      });
+    }
+  }
+  return byCase;
+}
+
 export async function getCase(id: string): Promise<CaseOverview | null> {
   const supabase = await createClient();
   const { data, error } = await supabase

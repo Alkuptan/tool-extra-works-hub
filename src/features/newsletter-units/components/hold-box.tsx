@@ -7,91 +7,78 @@ import { Textarea } from "@/components/ui/textarea";
 import { setUnitHold } from "../hold-actions";
 
 /**
- * Hold, under the progress figure. The PM (or an admin) puts the unit's open
- * cases on hold with a reason, or resumes them. It is the same hold the case
- * page shows: status Hold, the reason, and the hold days.
+ * Hold, under the progress figure. The PM (or an admin) marks the unit's
+ * newsletter as on hold with a reason, or takes the mark off. It is a mark on
+ * the newsletter only; the cases are not changed.
  */
 export function HoldBox({
   unitId,
-  onHold,
-  open,
+  reason: savedReason,
+  since,
   canEdit,
 }: {
   unitId: string;
-  /** How many of the unit's cases (that this person sees) are on hold now. */
-  onHold: number;
-  /** How many are not started or in progress, so could go on hold. */
-  open: number;
+  /** The reason when the newsletter is on hold now; null when it is not. */
+  reason: string | null;
+  /** The day it was put on hold, as shown (e.g. "12 Nov 2026"). */
+  since: string | null;
   canEdit: boolean;
 }) {
   const [reason, setReason] = useState("");
   const [pending, startTransition] = useTransition();
-  const holding = onHold > 0;
+  const holding = Boolean(savedReason);
 
   function run(hold: boolean) {
     startTransition(async () => {
-      const result = await setUnitHold({ unitId, hold, reason });
+      const result = await setUnitHold({ unitId, hold, reason: hold ? reason : "" });
       if (!result.ok) {
         toast.error(result.error);
         return;
       }
-      const n = result.data.cases;
-      if (n === 0) {
-        toast.info(
-          hold
-            ? "No case could go on hold. A case with a request waiting for the admin is decided first."
-            : "No case was resumed.",
-        );
-        return;
-      }
-      toast.success(
-        `${n} case${n === 1 ? "" : "s"} ${hold ? "put on hold" : "resumed"}. The case page shows it too.`,
-      );
+      toast.success(hold ? "Newsletter on hold. The cases are not changed." : "Hold taken off.");
       setReason("");
     });
   }
 
   return (
     <div className="space-y-2">
-      <h2 className="text-sm font-semibold">Hold</h2>
-      <p className="text-muted-foreground text-xs">
-        {holding
-          ? `${onHold} case${onHold === 1 ? " is" : "s are"} on hold${open > 0 ? `; ${open} still running` : ""}.`
-          : open > 0
-            ? `Not on hold. ${open} open case${open === 1 ? "" : "s"}.`
-            : "No open case to hold."}
-      </p>
-      {canEdit && (holding || open > 0) ? (
-        <>
-          <Textarea
-            aria-label="Reason"
-            rows={2}
-            placeholder={holding ? "Why it is resumed (or still held)" : "Reason for the hold"}
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-          />
-          <div className="flex flex-wrap gap-2">
-            {open > 0 ? (
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={pending || reason.trim().length < 3}
-                onClick={() => run(true)}
-              >
-                {holding ? "Hold the rest" : "Put on hold"}
-              </Button>
-            ) : null}
-            {holding ? (
-              <Button
-                size="sm"
-                disabled={pending || reason.trim().length < 3}
-                onClick={() => run(false)}
-              >
-                Resume
-              </Button>
-            ) : null}
-          </div>
-        </>
+      <h2 className="text-sm font-semibold">Newsletter hold</h2>
+      {holding ? (
+        <p className="text-xs">
+          <span className="rounded bg-black px-1.5 py-0.5 font-medium text-white">On hold</span>
+          {since ? <span className="text-muted-foreground"> since {since}</span> : null}
+          <span className="mt-1 block break-words">{savedReason}</span>
+        </p>
+      ) : (
+        <p className="text-muted-foreground text-xs">
+          Not on hold. A hold here marks this newsletter only: the cases, their dates and targets
+          stay as they are. To hold a case, use Requests on its page.
+        </p>
+      )}
+      {canEdit ? (
+        holding ? (
+          <Button size="sm" disabled={pending} onClick={() => run(false)}>
+            Take off hold
+          </Button>
+        ) : (
+          <>
+            <Textarea
+              aria-label="Reason"
+              rows={2}
+              placeholder="Reason for the hold"
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+            />
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={pending || reason.trim().length < 3}
+              onClick={() => run(true)}
+            >
+              Put the newsletter on hold
+            </Button>
+          </>
+        )
       ) : null}
     </div>
   );

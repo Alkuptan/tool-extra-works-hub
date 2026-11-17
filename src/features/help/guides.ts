@@ -31,13 +31,15 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "The red count at the top says how many cases you have not updated this week.",
           "Progress cannot go down. If a figure was typed wrongly, ask the admin to correct it.",
           "The Columns button lets you choose which columns you see. Standard view puts them back.",
+          "Achieved this month is the progress each case gained since the 1st, in % and EGP (green when it has reached its target, red when not). The grey row under the headings totals every case in the list.",
         ],
       },
       {
-        title: "See what your cases still need",
-        where: { label: "Needs attention", href: "/attention" },
+        title: "See everything that is due",
+        where: { label: "Due actions", href: "/attention" },
         steps: [
-          "Each box is a list: cases with old progress, past their contractual finish, at 100% but not handed over, with no client email, and so on.",
+          "My actions are yours: cases with old progress, past their contractual finish, at 100% but not handed over, and the welcome and handover emails waiting to be sent.",
+          "Waiting on the admin shows what your cases need from the admin: a request to decide, a missing duration, client email and so on.",
           "Click a box to see its cases, and the unit to open one.",
         ],
       },
@@ -69,11 +71,12 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         ],
       },
       {
-        title: "Put a unit on hold",
+        title: "Put a unit's newsletter on hold",
         where: { label: "Newsletters", href: "/newsletters/units" },
         steps: [
-          "On the unit's page, under the progress, type the reason and press Put on hold. Your open cases of that unit go on hold, and the case page shows the reason.",
-          "Press Resume, with a reason, when work starts again. The days on hold are added to the finish dates.",
+          "On the unit's page, under the progress, type the reason and press Put the newsletter on hold. The Units list then shows On hold and stops asking for it to be sent.",
+          "It marks the newsletter only. The cases, their dates and their targets stay as they are. To put a case itself on hold, use Requests on the case page.",
+          "Press Take off hold when newsletters start again.",
         ],
       },
     ],
@@ -101,10 +104,10 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         ],
       },
       {
-        title: "Fill what is missing",
-        where: { label: "Needs attention", href: "/attention" },
+        title: "Work from the due actions",
+        where: { label: "Due actions", href: "/attention" },
         steps: [
-          "The boxes count the open cases with no PM, no durations, no client email, old progress and more. Work from the top.",
+          "My actions are yours: cases with no PM, no durations, no client email, no paid date, and requests to decide. The PMs' actions are theirs: old progress, late cases, and the welcome and handover emails to send. Pick a PM at the top to see one person's list.",
           "Durations, scope, stream and paid date are quickest in All cases → Edit in bulk: type into the cells, then Save once with a note. It saves everything or nothing.",
           "On a case page, click any card or box with a pencil to change that one value, with a note.",
           "A case that is not in iGouna yet: All cases → Add a case.",
@@ -131,7 +134,8 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         steps: [
           "Finance: type the month's figures from finance, and upload the two deferred files when finance closes the month.",
           "Targets: enter the revenue requirement, generate, adjust and issue. PMs see their targets once issued.",
-          "Contractor targets: upload the contractor progress template, then generate after the PM targets.",
+          "The Targets list shows, per case, the progress at the start of the month, the target, the progress now and the difference, then the target, achieved and difference in EGP. Choose a PM or a contractor and press Show; the grey row under the headings totals what is listed.",
+          "Contractor targets: upload the contractor progress template, then generate after the PM targets. Its figures are the contractor's own progress from their invoices; the PM's figure is shown beside it to compare. The same PM and contractor filters and totals apply.",
         ],
       },
       {
@@ -181,10 +185,10 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         ],
       },
       {
-        title: "See what needs attention",
-        where: { label: "Needs attention", href: "/attention" },
+        title: "See what is due",
+        where: { label: "Due actions", href: "/attention" },
         steps: [
-          "The boxes count the open cases with something missing or late. Click one to list them.",
+          "The boxes count the open cases with something missing, late or waiting, by whose move it is: the admin's or the PMs'. Click one to list them.",
         ],
       },
       {
