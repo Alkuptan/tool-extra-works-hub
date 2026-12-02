@@ -30,3 +30,13 @@ export const UNIT_SORTS = [
 ] as const satisfies readonly SortOption<string>[];
 
 export type UnitSortField = (typeof UNIT_SORTS)[number]["field"];
+
+/** The Progress filter: any, above 0%, or at 0%. */
+export function matchesProgress(
+  filters: { progress?: string; zero?: string },
+  progressPercent: number,
+): boolean {
+  if (filters.progress === "started") return progressPercent > 0;
+  if (filters.progress === "zero" || filters.zero === "1") return progressPercent === 0;
+  return true;
+}

@@ -470,4 +470,12 @@ nothing was due at go-live (every case at 100% was already Completed).
 - My cases: "Achieved this month" and a totals row. Targets and Contractor
   targets: PM and contractor filters, start / target / now / difference in %
   and EGP, totals under the headings (DECISIONS 0043).
-- Not live yet (migration 0031 goes with the next deploy).
+- **Live** 2026-11-17: deploy 44139139097 applied migration 0031.
+
+## 2026-12-02 — Final planning sheets applied; Progress filter on the newsletter Units list
+
+- The sheet update reads the Before Delivery workbook too (migration 0032,
+  live). Applied to live: AD 481 changes, BD 87 changes. 29 AD and 6 BD
+  invoices are not in the register yet (need an iGouna import).
+- Newsletter Units list: the "Only units at 0%" tick became a Progress
+  filter: any, above 0%, at 0%. No database change.

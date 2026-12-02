@@ -64,6 +64,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         title: "Prepare a unit's newsletter",
         where: { label: "Newsletters", href: "/newsletters/units" },
         steps: [
+          "On the Units list, Progress narrows it to units above 0% (work has started) or at 0%.",
           "Open the unit. The left side has the controls and scrolls on its own; the right side shows the newsletter as the client will see it, as of today.",
           "Tick the quotations to include. Add photos with Add photos, or connect the site photos folder once and pick from the unit's folder.",
           "Download the JPG, PDF or PowerPoint, or open the prepared email in Outlook and send it.",

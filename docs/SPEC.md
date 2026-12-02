@@ -724,6 +724,8 @@ sent that day, and "Last sent" shows the date.
   keeps it on the computer; a unit then shows its own folder's photos). The
   per-unit OneDrive link field is removed. Signing in to OneDrive with the
   PM's Microsoft account is a dev-team item (PROJECT.md → graduation triggers).
+- The Units list has a **Progress** filter: any, above 0% (work has started),
+  or at 0%.
 - **Newsletter hold**, under the progress figure (plan 022, replacing the
   case hold of plan 018): the PM (own units) or an admin marks the unit's
   newsletter as on hold with a reason, or takes the mark off. It is a mark on

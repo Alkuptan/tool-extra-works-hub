@@ -41,8 +41,8 @@ export function UnitFilters({
     startTransition(() => router.push(`/newsletters/units?${next.toString()}`));
   }
 
-  const anyApplied = ["q", "stream", "zone", "pm", "done", "zero", "patch"].some((key) =>
-    params.get(key),
+  const anyApplied = ["q", "stream", "zone", "pm", "done", "zero", "progress", "patch"].some(
+    (key) => params.get(key),
   );
 
   return (
@@ -142,15 +142,30 @@ export function UnitFilters({
         </div>
       )}
 
+      <div className="space-y-1">
+        <Label htmlFor="filter-progress" className="text-xs">
+          Progress
+        </Label>
+        <select
+          id="filter-progress"
+          // an older link may still carry zero=1
+          value={params.get("progress") ?? (params.get("zero") === "1" ? "zero" : "")}
+          onChange={(event) => {
+            const next = new URLSearchParams(params.toString());
+            next.delete("zero");
+            if (event.target.value) next.set("progress", event.target.value);
+            else next.delete("progress");
+            startTransition(() => router.push(`/newsletters/units?${next.toString()}`));
+          }}
+          className="border-input bg-background h-8 w-36 rounded-md border px-2 text-sm"
+        >
+          <option value="">Any progress</option>
+          <option value="started">Above 0%</option>
+          <option value="zero">At 0%</option>
+        </select>
+      </div>
+
       <div className="space-y-1.5 pb-1">
-        <label className="flex cursor-pointer items-center gap-1.5 text-xs">
-          <Checkbox
-            aria-label="Only units at 0%"
-            checked={params.get("zero") === "1"}
-            onCheckedChange={(checked) => set("zero", checked === true ? "1" : "")}
-          />
-          Only units at 0%
-        </label>
         <label className="flex cursor-pointer items-center gap-1.5 text-xs">
           <Checkbox
             aria-label="Include finished"

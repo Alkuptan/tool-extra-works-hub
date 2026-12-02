@@ -150,3 +150,19 @@ describe("rankBy", () => {
     expect(rank(null)).toBe(2);
   });
 });
+
+describe("the Progress filter on the Units list", () => {
+  it("above 0% keeps only units whose work has started", async () => {
+    const { matchesProgress } = await import("@/features/newsletter-units/sorts");
+    expect(matchesProgress({ progress: "started" }, 0)).toBe(false);
+    expect(matchesProgress({ progress: "started" }, 0.5)).toBe(true);
+    expect(matchesProgress({ progress: "started" }, 100)).toBe(true);
+    expect(matchesProgress({ progress: "zero" }, 0)).toBe(true);
+    expect(matchesProgress({ progress: "zero" }, 3)).toBe(false);
+    // an older link
+    expect(matchesProgress({ zero: "1" }, 0)).toBe(true);
+    expect(matchesProgress({ zero: "1" }, 3)).toBe(false);
+    expect(matchesProgress({}, 0)).toBe(true);
+    expect(matchesProgress({}, 40)).toBe(true);
+  });
+});
