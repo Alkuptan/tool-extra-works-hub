@@ -46,6 +46,7 @@ const FIELD_LABELS: Record<string, string> = {
   "(removed)": "removed",
   created: "case added by hand",
   pm: "PM",
+  is_legacy: "legacy tag",
   poc: "progress",
   dry_cost_egp: "dry cost",
   amount_before_vat_egp: "invoice amount",

@@ -157,6 +157,37 @@ test.describe("admin", () => {
     await expect(page.locator("tbody tr").first()).not.toContainText("Pergola and deck");
   });
 
+  test("an admin tags a case as legacy, filters by it, and removes the tag", async ({ page }) => {
+    await page.goto(`/cases?q=${UNIT}`);
+    await page.locator("tbody tr").first().getByRole("link").first().click();
+    await page.waitForURL(/\/cases\/[0-9a-f-]{36}/);
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: "Mark as legacy" }).click();
+    // the tag needs a note
+    await expect(page.getByRole("button", { name: "Mark as legacy" }).last()).toBeDisabled();
+    await page.getByLabel(/^Why/).fill("End-to-end legacy tag");
+    await page.getByRole("button", { name: "Mark as legacy" }).last().click();
+    await expect(page.getByRole("button", { name: "Remove legacy tag" })).toBeVisible();
+    await expect(page.getByText("Legacy", { exact: true }).first()).toBeVisible();
+
+    await page.goto(`/cases?q=${UNIT}&legacy=only`);
+    await expect(page.locator("tbody tr")).toHaveCount(1);
+    await expect(page.locator("tbody tr").first()).toContainText("Legacy");
+    await page.goto(`/cases?q=${UNIT}&legacy=hide`);
+    await expect(page.locator("tbody")).not.toContainText(UNIT);
+    await expect(page.getByLabel("Legacy cases")).toHaveValue("hide");
+
+    // back to a normal case for the tests that follow
+    await page.goto(`/cases?q=${UNIT}`);
+    await page.locator("tbody tr").first().getByRole("link").first().click();
+    await page.waitForURL(/\/cases\/[0-9a-f-]{36}/);
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: "Remove legacy tag" }).click();
+    await page.getByLabel(/^Why/).fill("End-to-end: tag removed");
+    await page.getByRole("button", { name: "Remove the tag" }).click();
+    await expect(page.getByRole("button", { name: "Mark as legacy" })).toBeVisible();
+  });
+
   test("Targets and Contractor targets have the PM and contractor filters", async ({ page }) => {
     for (const path of ["/targets", "/contractor-targets"]) {
       await page.goto(path);

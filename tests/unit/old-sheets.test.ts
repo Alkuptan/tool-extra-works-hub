@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { OLD_BOOKS, cleanHeading, oldSheetStatus, toOldRow } from "../../scripts/old-sheet-rows";
+import {
+  OLD_BOOKS,
+  cleanHeading,
+  oldContractor,
+  oldNotes,
+  oldSheetStatus,
+  tidyEmails,
+  toOldRow,
+} from "../../scripts/old-sheet-rows";
 
 const zones = new Map([
   ["ancient sands", "Ancient Sands"],
@@ -92,5 +100,32 @@ describe("old planning sheets", () => {
     expect(phase?.fields.zone).toBe("Phases");
     const unknown = toOldRow({ "Invoice #": 4, Zone: "Bostan" }, OLD_BOOKS["2024-03"], zones);
     expect(unknown?.fields.zone).toBe("");
+  });
+  it("carries the notes, the client emails and the contractor", () => {
+    expect(oldNotes({ Notes: " Client\n delay ", "Hold Reason": "Waiting design" })).toBe(
+      "Client delay\nHold reason: Waiting design",
+    );
+    expect(oldNotes({ Notes: 52599.75 })).toBe("");
+    expect(tidyEmails("A@x.com; b@y.com,  not-an-email ;a@x.com;")).toBe("a@x.com; b@y.com");
+    expect(oldContractor({ Contractor: "RSC Golf", "Contractor Serial (Agreement)": 1455 })).toBe(
+      "RSC Golf (agreement 1455)",
+    );
+    expect(oldContractor({ Contractor: "Pending Agreement" })).toBe("");
+    const row = toOldRow(
+      {
+        "Invoice #": 5,
+        Contractor: "Maintenance",
+        "Serial (Agreement)": 668,
+        "E-mails": "d@medmark.eg;k@gmail.com",
+        Notes: "Client to supply material",
+      },
+      OLD_BOOKS["2024-03"],
+      zones,
+    );
+    expect(row?.contractor).toBe("Maintenance (agreement 668)");
+    expect(row?.fields).toMatchObject({
+      notes: "Client to supply material",
+      client_email: "d@medmark.eg; k@gmail.com",
+    });
   });
 });

@@ -146,6 +146,15 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         ],
       },
       {
+        title: "Legacy cases",
+        where: { label: "All cases", href: "/cases" },
+        steps: [
+          "Old, closed cases carry a Legacy tag: the historic invoices, the finished cases filled from the 2024 and 2025 planning sheets, and finished Before Delivery cases nobody holds. Their dates, progress, PM and notes are kept for the record.",
+          "In the filters, Legacy shown / Without legacy / Only legacy. Only legacy also lists the historic invoices, which the list otherwise leaves out.",
+          "Only you can change a legacy case; its PM can still see it. On a case page, Mark as legacy or Remove legacy tag changes the tag, with a note.",
+        ],
+      },
+      {
         title: "See who did what, and put a change back",
         where: { label: "Activity log", href: "/activity" },
         steps: [

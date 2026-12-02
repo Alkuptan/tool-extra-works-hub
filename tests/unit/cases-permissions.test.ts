@@ -43,6 +43,11 @@ describe("progress", () => {
   });
   it("an admin records progress on any case; a viewer on none", () => {
     expect(canRecordPoc(admin, false)).toBe(true);
+    // a legacy case is the admin's alone, even for the PM who holds it
+    expect(canRecordPoc(pm, true, true)).toBe(false);
+    expect(canEditCase(pm, true, true)).toBe(false);
+    expect(canRecordPoc(admin, false, true)).toBe(true);
+    expect(canEditCase(admin, false, true)).toBe(true);
     expect(canRecordPoc(viewer, true)).toBe(false);
   });
   it("only an admin may lower a figure", () => {

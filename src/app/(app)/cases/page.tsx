@@ -17,6 +17,7 @@ import { CaseFilters } from "@/features/cases/components/case-filters";
 import { caseCell } from "@/features/cases/components/case-cell";
 import { ColumnChooser } from "@/features/cases/components/column-chooser";
 import { PmAssign } from "@/features/cases/components/pm-assign";
+import { LegacyTag } from "@/features/cases/components/legacy";
 import { canCreateCase } from "@/features/cases/permissions";
 import { SortHead } from "@/features/cases/components/sort-head";
 import { STATUS_LABELS, STREAM_LABELS, isPmLocked } from "@/features/cases/labels";
@@ -61,6 +62,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
     "from",
     "to",
     "sched",
+    "legacy",
     "sort",
     "dir",
     "page",
@@ -214,9 +216,12 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
                       )}
                     >
                       {index === 0 ? (
-                        <Link href={`/cases/${c.id}`} className="font-medium hover:underline">
-                          {text}
-                        </Link>
+                        <>
+                          <Link href={`/cases/${c.id}`} className="font-medium hover:underline">
+                            {text}
+                          </Link>
+                          {c.is_legacy ? <LegacyTag className="ml-1.5" /> : null}
+                        </>
                       ) : column.key === "pm" && admin ? (
                         <PmAssign
                           caseId={c.id!}

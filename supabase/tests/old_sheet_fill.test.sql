@@ -54,7 +54,7 @@ insert into public.poc_updates (case_id, week_start, poc, source) values
 
 create temporary table os_rows (rows jsonb);
 insert into os_rows values ('[
-  {"invoice_id":"990700001","as_of":"2022-01-25","pm_name":"os old","poc":"1","fields":{"stream":"after_delivery","scope_of_work":"Swimming Pool","zone":"Golf","invoice_paid_on":"2021-06-08","actual_finish":"2022-01-25","status":"completed"}},
+  {"invoice_id":"990700001","as_of":"2022-01-25","pm_name":"os old","poc":"1","contractor":"RSC Golf (agreement 1063)","fields":{"stream":"after_delivery","scope_of_work":"Swimming Pool","zone":"Golf","invoice_paid_on":"2021-06-08","actual_finish":"2022-01-25","status":"completed","notes":"Client delay","client_email":"old@client.test"}},
   {"invoice_id":"990700002","as_of":"2024-12-31","pm_name":"OS Old PM","poc":"1","fields":{"scope_of_work":"Old words","zone":"Phases","duration_days":"60","status":"completed"}},
   {"invoice_id":"990700003","as_of":"2024-06-01","pm_name":"Nobody Known","poc":"1","fields":{"scope_of_work":"Landscape","status":"completed","actual_finish":"2024-06-01"}},
   {"invoice_id":"990700004","as_of":"2024-12-31","pm_name":"","poc":"0.4","fields":{"status":"completed"}},
@@ -106,8 +106,21 @@ select pg_temp.ok((select status = 'fees' and scope_of_work = 'Design fees' from
   'a fees invoice gets no status and no progress');
 select pg_temp.ok((select o -> 'skipped' @> '[{"invoice":"990799999","why":"not in the register"}]' from os_out),
   'an invoice the register does not have is reported');
-select pg_temp.ok((select count(*) from change_log where note = 'Old sheet test' and record_id = 'af333333-0000-4000-8000-000000000001') = 5,
+select pg_temp.ok((select count(*) from change_log where note = 'Old sheet test' and record_id = 'af333333-0000-4000-8000-000000000001') = 9,
   'every filled field is in the change history');
+select pg_temp.ok((select client_email = 'old@client.test' and notes = E'Client delay\nContractor (old sheet): RSC Golf (agreement 1063)'
+                   from cases where id = 'af333333-0000-4000-8000-000000000001'),
+  'its notes and client email come in; the contractor is kept in the notes when there is no agreement');
+
+-- the Legacy tag
+select pg_temp.ok((select bool_and(is_legacy) from cases where id in
+                    ('af333333-0000-4000-8000-000000000001', 'af333333-0000-4000-8000-000000000002',
+                     'af333333-0000-4000-8000-000000000003', 'af333333-0000-4000-8000-000000000005')),
+  'closed cases and the fees invoice from an old sheet are tagged legacy');
+select pg_temp.ok((select not is_legacy from cases where id = 'af333333-0000-4000-8000-000000000004'),
+  'a case still on hold is not legacy');
+select pg_temp.ok((select is_legacy from case_overview where id = 'af333333-0000-4000-8000-000000000001'),
+  'the case list carries the tag');
 
 -- a second run changes nothing
 select pg_temp.ok((select jsonb_array_length(o -> 'changes') = 0
@@ -119,8 +132,48 @@ select pg_temp.refused($$select public.apply_old_sheet('GS', '[{"invoice_id":"99
 select pg_temp.refused($$select public.apply_old_sheet('GS', '[{"invoice_id":"990700001","pm_name":"","poc":"","fields":{}}]'::jsonb, 'No date', true)$$,
   'a row without a date is refused');
 
+-- ================= only an admin changes a legacy case
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('af111111-0000-4000-8000-000000000002', 'os-pm@test.local', '{"full_name":"OS PM"}');
+update public.profiles set role = 'project_manager' where id = 'af111111-0000-4000-8000-000000000002';
+update public.project_managers set profile_id = 'af111111-0000-4000-8000-000000000002' where id = 'af222222-0000-4000-8000-000000000002';
+insert into public.cases (id, finance_system, invoice_id, unit_code, stream, category, status, record_class, amount_before_vat_egp, is_legacy) values
+  ('af333333-0000-4000-8000-000000000006', 'GS', 990700006, 'OS-6', 'after_delivery', 'works', 'in_progress', 'active', 100000, true),
+  ('af333333-0000-4000-8000-000000000007', 'GS', 990700007, 'OS-7', 'after_delivery', 'works', 'in_progress', 'active', 100000, false);
+insert into public.assignments (case_id, pm_id, assignment_type, from_date) values
+  ('af333333-0000-4000-8000-000000000006', 'af222222-0000-4000-8000-000000000002', 'current', '2026-03-11'),
+  ('af333333-0000-4000-8000-000000000007', 'af222222-0000-4000-8000-000000000002', 'current', '2026-03-11');
+
 set local role authenticated;
+select pg_temp.act_as('af111111-0000-4000-8000-000000000002');
+select pg_temp.ok((select count(*) from cases where id in ('af333333-0000-4000-8000-000000000006', 'af333333-0000-4000-8000-000000000007')) = 2,
+  'a PM still sees a legacy case they hold');
+select pg_temp.refused($$select public.record_poc('af333333-0000-4000-8000-000000000006', 0.3, 'trying')$$,
+  'a PM cannot record progress on a legacy case');
+select pg_temp.refused($$select public.pm_update_case('af333333-0000-4000-8000-000000000006', 'in_progress', 'a note', null, null)$$,
+  'a PM cannot change a legacy case');
+select pg_temp.refused($$select public.request_case_change('af333333-0000-4000-8000-000000000006', 'hold', 'both', null, 'Client away')$$,
+  'a PM cannot ask for a change on a legacy case');
+select pg_temp.refused($$select public.log_case_entry('af333333-0000-4000-8000-000000000006', 'update', current_date, 'called the client')$$,
+  'a PM cannot log an update on a legacy case');
+select pg_temp.refused($$select public.set_case_legacy('af333333-0000-4000-8000-000000000006', false, 'not legacy')$$,
+  'a PM cannot remove the tag');
+select public.record_poc('af333333-0000-4000-8000-000000000007', 0.3, 'site visit');
+select pg_temp.ok((select poc = 0.3 from poc_updates where case_id = 'af333333-0000-4000-8000-000000000007'),
+  'the same PM works normally on a case that is not legacy');
+
 select pg_temp.act_as('af111111-0000-4000-8000-000000000001');
+select public.record_poc('af333333-0000-4000-8000-000000000006', 0.6, 'admin correction');
+select public.admin_update_case_field('af333333-0000-4000-8000-000000000006', 'scope_of_work', 'Pergola', 'admin fills it');
+select pg_temp.ok((select poc = 0.6 from poc_updates where case_id = 'af333333-0000-4000-8000-000000000006')
+              and (select scope_of_work = 'Pergola' from cases where id = 'af333333-0000-4000-8000-000000000006'),
+  'an admin changes a legacy case as any other');
+select pg_temp.refused($$select public.set_case_legacy('af333333-0000-4000-8000-000000000006', false, ' ')$$,
+  'removing the tag needs a note');
+select public.set_case_legacy('af333333-0000-4000-8000-000000000006', false, 'still running');
+select pg_temp.ok((select not is_legacy from cases where id = 'af333333-0000-4000-8000-000000000006')
+              and (select count(*) from change_log where record_id = 'af333333-0000-4000-8000-000000000006' and field = 'is_legacy' and new_value = 'false') = 1,
+  'an admin removes the tag, with a note in the history');
 select pg_temp.refused($$select public.apply_old_sheet('GS', '[]'::jsonb, 'As an admin', true)$$,
   'the old-sheet fill cannot be called from the app, even by an admin');
 

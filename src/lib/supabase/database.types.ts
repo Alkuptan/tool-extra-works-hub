@@ -925,6 +925,7 @@ export type Database = {
           invoice_date: string | null;
           invoice_id: number;
           invoice_paid_on: string | null;
+          is_legacy: boolean;
           last_batch_id: string | null;
           notes: string | null;
           overridden_fields: string[];
@@ -984,6 +985,7 @@ export type Database = {
           invoice_date?: string | null;
           invoice_id: number;
           invoice_paid_on?: string | null;
+          is_legacy?: boolean;
           last_batch_id?: string | null;
           notes?: string | null;
           overridden_fields?: string[];
@@ -1043,6 +1045,7 @@ export type Database = {
           invoice_date?: string | null;
           invoice_id?: number;
           invoice_paid_on?: string | null;
+          is_legacy?: boolean;
           last_batch_id?: string | null;
           notes?: string | null;
           overridden_fields?: string[];
@@ -3292,6 +3295,7 @@ export type Database = {
           invoice_date: string | null;
           invoice_id: number | null;
           invoice_paid_on: string | null;
+          is_legacy: boolean | null;
           last_batch_id: string | null;
           max_contractual: string | null;
           max_planned: string | null;
@@ -4263,6 +4267,10 @@ export type Database = {
       seed_units: { Args: { p_rows: Json }; Returns: number };
       sees_all_cases: { Args: never; Returns: boolean };
       sees_finance: { Args: never; Returns: boolean };
+      set_case_legacy: {
+        Args: { p_case_id: string; p_legacy: boolean; p_note: string };
+        Returns: undefined;
+      };
       set_finance_for_viewers: { Args: { p_on: boolean }; Returns: undefined };
       set_survey_link: { Args: { p_link: string }; Returns: undefined };
       set_target_requirement: {

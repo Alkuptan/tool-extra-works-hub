@@ -16,6 +16,7 @@ import {
   pmUpdateCaseSchema,
   recordPocSchema,
   saveColumnsSchema,
+  setLegacySchema,
   unassignCaseSchema,
 } from "./schema";
 
@@ -85,6 +86,28 @@ export async function adminUpdateCaseField(input: unknown): Promise<Result<null>
       p_case_id: parsed.data.caseId,
       p_field: parsed.data.field,
       p_value: parsed.data.value,
+      p_note: parsed.data.note,
+    });
+    if (error) throw toRuleError(error);
+    revalidateCase(parsed.data.caseId);
+    return toResult(null);
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/** Tag a case as legacy (admin-only from then on), or remove the tag. */
+export async function setCaseLegacy(input: unknown): Promise<Result<null>> {
+  try {
+    await requireRole("admin");
+    const parsed = setLegacySchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("set_case_legacy", {
+      p_case_id: parsed.data.caseId,
+      p_legacy: parsed.data.legacy,
       p_note: parsed.data.note,
     });
     if (error) throw toRuleError(error);

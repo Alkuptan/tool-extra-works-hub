@@ -29,7 +29,7 @@ const LIST_COLUMNS =
   "contractor, contractual_duration_days, duration_days, poc_current, poc_previous, poc_week_start, poc_entered_at, backlog_egp, pm_names, pm_ids, " +
   "value_changed_flag, hold_reason, action_required, contractual_index, project_index, delayed_days, " +
   "schedule_status, bd_status, " +
-  "max_planned, max_contractual";
+  "max_planned, max_contractual, is_legacy";
 export type CaseListRow = Pick<
   CaseOverview,
   | "id"
@@ -46,6 +46,7 @@ export type CaseListRow = Pick<
   | "stream"
   | "category"
   | "fee_type"
+  | "is_legacy"
   | "record_class"
   | "status"
   | "invoice_date"
@@ -78,7 +79,7 @@ export type CaseListRow = Pick<
 const PLAIN_SORTS = new Set(["invoice_date", "invoice_paid_on", "status"]);
 
 type Filterable = {
-  eq: (column: string, value: string) => Filterable;
+  eq: (column: string, value: string | boolean) => Filterable;
   neq: (column: string, value: string) => Filterable;
   gte: (column: string, value: string) => Filterable;
   lte: (column: string, value: string) => Filterable;
@@ -89,7 +90,14 @@ type Filterable = {
 function plainFilters<Q>(query: Q, filters: CaseFilters): Q {
   // All cases is the working list: works cases only, the historic invoices
   // left out. Fees and historic stay in the data, the case page and the dashboard.
-  let q = (query as unknown as Filterable).eq("category", "works").neq("record_class", "historic");
+  // "Only legacy" is the one view that also lists the historic invoices: they
+  // are legacy too, and that view is where the old record is looked up.
+  let q = (query as unknown as Filterable).eq("category", "works");
+  if (filters.legacy === "only") q = q.eq("is_legacy", true);
+  else {
+    q = q.neq("record_class", "historic");
+    if (filters.legacy === "hide") q = q.eq("is_legacy", false);
+  }
   if (filters.stream) q = q.eq("stream", filters.stream);
   if (filters.status) q = q.eq("status", filters.status);
   if (filters.from) q = q.gte("invoice_date", filters.from);

@@ -51,7 +51,7 @@ export function CaseFilters({ pms }: { pms: { id: string; name: string }[] }) {
           Search
         </Button>
       </form>
-      <div className="grid grid-cols-2 items-end gap-2 md:grid-cols-4">
+      <div className="grid grid-cols-2 items-end gap-2 md:grid-cols-5">
         {FILTERS.map((filter) => (
           <NativeSelect
             key={filter.key}
@@ -79,6 +79,15 @@ export function CaseFilters({ pms }: { pms: { id: string; name: string }[] }) {
               {pm.name}
             </option>
           ))}
+        </NativeSelect>
+        <NativeSelect
+          aria-label="Legacy cases"
+          value={searchParams.get("legacy") ?? ""}
+          onChange={(event) => set("legacy", event.target.value)}
+        >
+          <option value="">Legacy shown</option>
+          <option value="hide">Without legacy</option>
+          <option value="only">Only legacy</option>
         </NativeSelect>
         <label className="flex flex-col gap-1 text-xs text-muted-foreground">
           Invoiced from

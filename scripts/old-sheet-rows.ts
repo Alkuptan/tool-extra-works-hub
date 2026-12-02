@@ -50,6 +50,8 @@ export const OLD_BOOKS: Record<OldBookKind, OldBook> = {
       "Assigned Project Manager": "Assigned PM",
       "Scope Of Works": "Scope of work",
       "Actual Finish": "Actual Finish Date",
+      "E-mails": "Client E-Mail",
+      "Serial (Agreement)": "Contractor Serial (Agreement)",
     },
     allAfterDelivery: true,
   },
@@ -99,7 +101,43 @@ export const ZONE_ALIASES: Record<string, string> = {
   "west golf 3": "West Golf",
 };
 
-export type OldSheetRow = SheetRow & { as_of: string };
+export type OldSheetRow = SheetRow & {
+  as_of: string;
+  /** The contractor the sheet names (with its agreement serial), for cases the register has no agreement for. */
+  contractor: string;
+};
+
+const words = (value: unknown) =>
+  typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
+
+/** The sheet's free-text columns as one note: what was written, labelled where it helps. */
+export function oldNotes(r: Record<string, unknown>): string {
+  const parts = [
+    words(r["Notes"]),
+    words(r["Hold Reason"]) && `Hold reason: ${words(r["Hold Reason"])}`,
+    words(r["Action required"]) && `Action required: ${words(r["Action required"])}`,
+  ].filter((part): part is string => Boolean(part));
+  return [...new Set(parts)].join("\n").slice(0, 4000);
+}
+
+/** "a@x.com; b@y.com" from a cell of addresses split by commas, semicolons or spaces. */
+export function tidyEmails(value: unknown): string {
+  const found = words(value)
+    .split(/[;,\s]+/)
+    .map((part) => part.trim().toLowerCase())
+    .filter((part) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(part));
+  return [...new Set(found)].join("; ");
+}
+
+/** The contractor a row names, with its agreement serial; "Pending Agreement" is not one. */
+export function oldContractor(r: Record<string, unknown>): string {
+  const name = words(r["Contractor"]);
+  if (!name || /^pending agreement$/i.test(name) || name === "0") return "";
+  const serialRaw = r["Contractor Serial (Agreement)"];
+  const serial =
+    typeof serialRaw === "number" ? String(serialRaw) : words(serialRaw).replace(/^0$/, "");
+  return serial ? `${name} (agreement ${serial})` : name;
+}
 
 /**
  * One row of an old workbook. `knownZones` (lower case → the register's own
@@ -131,5 +169,7 @@ export function toOldRow(
   const start = row.fields.actual_start ?? "";
   if (start > book.asOf) row.fields.actual_start = "";
   const asOf = finish && finish <= book.asOf ? finish : book.asOf;
-  return { ...row, as_of: asOf };
+  row.fields.notes = oldNotes(r);
+  row.fields.client_email = tidyEmails(r["Client E-Mail"]);
+  return { ...row, as_of: asOf, contractor: oldContractor(r) };
 }
