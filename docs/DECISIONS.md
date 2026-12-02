@@ -477,3 +477,18 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
   workbook (do that by hand or with the bulk sheet). Zones and PM names the
   register does not know are left out, after mapping the obvious older
   spellings (`old-sheet-rows.ts`).
+
+## 0045 — "Legacy" is a tag of its own, enforced by one database rule
+
+- **What:** `cases.is_legacy` (0033), appended to `case_overview`; trigger
+  `refuse_legacy_change` on cases, progress, requests, updates and client
+  emails refuses anyone signed in who is not an admin; `set_case_legacy`.
+  Set at deploy for historic invoices and closed BD works nobody holds, and
+  by the old-sheet loader.
+- **Why:** The owner, 2026-12-02: old cases are history, mostly of PMs who
+  left; keep all their data, mark them, and let only the admin edit them.
+  Open BD cases without a PM are current work and must not be caught.
+- **Forecloses:** Reusing the "historic" class for this (it hides cases from
+  All cases and would have moved about 2,700 finished cases out of the
+  dashboard's counts). A PM correcting their own old finished case: they ask
+  the admin, or the admin removes the tag.

@@ -477,4 +477,6 @@ nothing was due at go-live (every case at 100% was already Completed).
 - A rule and a script to fill the older Gouna Services cases from the AD
   2025, AD 2024 and March 2024 workbooks without overwriting anything and
   with progress dated in the past (DECISIONS 0044).
+- Old, closed cases get a **Legacy** tag: seen as before, changed only by
+  an admin; All cases filters by it (DECISIONS 0045).
 - Not live yet (migration 0033); the data is applied after the deploy.

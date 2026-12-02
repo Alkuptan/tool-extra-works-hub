@@ -103,6 +103,9 @@ Employees only. Three roles.
 | Read the Help guide                                                         | own, and the other roles' |            own             |               own                |
 | Read the Activity log (who did what, when and why, across the tool)         |            yes            |             no             |                no                |
 | Revert one recorded field change (with a note)                              |            yes            |             no             |                no                |
+| See a legacy case                                                           |            all            |         own cases          |               all                |
+| Change a legacy case (progress, fields, requests, updates, client emails)   |            yes            |             no             |                no                |
+| Tag a case as legacy, or remove the tag (with a note)                       |            yes            |             no             |                no                |
 | Upload contractor progress; generate, edit and issue contractor targets     |            yes            |             no             |                no                |
 | See contractor targets and progress                                         |            all            |         own cases          |               all                |
 | Create and revoke data feed links for other teams                           |            yes            |             no             |                no                |
@@ -700,6 +703,18 @@ gross profit, the newsletter email wording, the email templates, project
 managers, users (role, active), holidays, and a PM or contractor target set by
 hand is written to the change history field by field, with who and when.
 
+**Legacy cases** (plan 023): a tag on old, closed cases kept for the record.
+Tagged: every historic invoice; closed Before Delivery works that nobody
+holds (the old BD data); and the closed cases and fees invoices filled from
+the old After Delivery workbooks. A Before Delivery case without a PM that is
+still open is current or coming work and is not tagged. Whoever could see a
+case still can. Only an admin can change a legacy case: a PM who holds one
+cannot record progress, change it, ask for a date or a hold, log an update or
+mark a client email. All cases shows the tag and filters by it (shown,
+without, only; "only" also lists the historic invoices, which the list
+otherwise leaves out). An admin tags or untags a case on its page, with a
+note. Dashboards and targets are not changed by the tag.
+
 **Old planning sheets** (plan 023): the After Delivery workbooks of 2025, 2024
 and March 2024 fill the older Gouna Services cases, by a script the owner
 runs (`pnpm load-old-sheets`), newest workbook first: an invoice is taken from
@@ -709,7 +724,10 @@ the sheet closes a case the tool still has open (never from Hold, never on
 fees); progress is recorded only on a case with none, dated the day the case
 finished (or the workbook's own date) so it never counts as this month's
 work; a PM is set only on a case that never had one, dated the same way.
-Money, unit codes and notes are not taken.
+Notes (with the hold reason), client emails and the handover email status
+fill the same way; the sheet's contractor is kept in the notes when the
+register has no agreement for the case. A case that ends closed, or is a fees
+invoice, is tagged legacy. Money and unit codes are not taken.
 
 **Storage reset** (plan 019): the admin can remove old newsletter photos. Per
 unit it keeps the photos ticked for its newsletter now and those on its last
