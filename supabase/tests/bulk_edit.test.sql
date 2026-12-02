@@ -89,8 +89,26 @@ select pg_temp.ok((
     and (select poc = 0.75 from poc_updates where case_id = 'aa333333-0000-4000-8000-000000000003' order by entered_at desc limit 1),
   'a lower progress in the sheet is not applied');
 
+-- the Before Delivery workbook: the same invoice number in the other finance system
+insert into public.cases (id, finance_system, invoice_id, unit_code, stream, category, status, amount_before_vat_egp, invoice_date) values
+  ('aa333333-0000-4000-8000-000000000009', 'RE', 990600003, 'BE-RE1', 'before_delivery', 'works', 'not_started', 900000, '2026-03-12');
+select pg_temp.ok((
+    select jsonb_array_length(o -> 'changes') = 3
+    from (select public.apply_sheet_update_for('RE', '[
+      {"invoice_id":"990600003","pm_name":"","poc":"0.2","fields":{"scope_of_work":"Outdoor Room","status":"in_progress"}}]'::jsonb, 'BD sheet test', true) as o) x),
+  'the Before Delivery sheet updates the OD Real Estate case of that invoice number');
+select pg_temp.ok((select scope_of_work = 'Outdoor Room' and status = 'in_progress' from cases where id = 'aa333333-0000-4000-8000-000000000009')
+              and (select poc = 0.2 from poc_updates where case_id = 'aa333333-0000-4000-8000-000000000009')
+              and (select scope_of_work is distinct from 'Outdoor Room' from cases where id = 'aa333333-0000-4000-8000-000000000003')
+              and (select poc = 0.75 from poc_updates where case_id = 'aa333333-0000-4000-8000-000000000003' order by entered_at desc limit 1),
+  'and leaves the Gouna Services case with the same number alone');
+select pg_temp.refused($$select public.apply_sheet_update_for('XX', '[]'::jsonb, 'Unknown system', true)$$,
+  'an unknown finance system is refused');
+
 set local role authenticated;
 select pg_temp.act_as('aa111111-0000-4000-8000-000000000001');
+select pg_temp.refused($$select public.apply_sheet_update_for('RE', '[]'::jsonb, 'As an admin', true)$$,
+  'the sheet update for either system cannot be called from the app');
 select pg_temp.refused($$select public.apply_sheet_update('[]'::jsonb, 'As an admin', true)$$,
   'the sheet update cannot be called from the app, even by an admin');
 
