@@ -23,9 +23,12 @@ export function canSeeMargin(user: Actor): boolean {
   return isAdmin(user);
 }
 
-/** A PM records progress on a case they hold; an admin on any case. */
-export function canRecordPoc(user: Actor, holdsCase: boolean): boolean {
-  return isAdmin(user) || (isProjectManager(user) && holdsCase);
+/**
+ * A PM records progress on a case they hold; an admin on any case. A legacy
+ * case (an old, closed one kept for the record) is the admin's alone.
+ */
+export function canRecordPoc(user: Actor, holdsCase: boolean, legacy = false): boolean {
+  return isAdmin(user) || (isProjectManager(user) && holdsCase && !legacy);
 }
 
 /** Only an admin may enter a figure lower than the last one. */
@@ -33,8 +36,13 @@ export function canLowerPoc(user: Actor): boolean {
   return isAdmin(user);
 }
 
-export function canEditCase(user: Actor, holdsCase: boolean): boolean {
-  return isAdmin(user) || (isProjectManager(user) && holdsCase);
+export function canEditCase(user: Actor, holdsCase: boolean, legacy = false): boolean {
+  return isAdmin(user) || (isProjectManager(user) && holdsCase && !legacy);
+}
+
+/** Tagging a case as legacy, or removing the tag, is for admins. */
+export function canSetLegacy(user: Actor): boolean {
+  return isAdmin(user);
 }
 
 export function canAssign(user: Actor): boolean {

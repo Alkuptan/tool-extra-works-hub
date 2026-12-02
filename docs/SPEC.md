@@ -103,6 +103,9 @@ Employees only. Three roles.
 | Read the Help guide                                                         | own, and the other roles' |            own             |               own                |
 | Read the Activity log (who did what, when and why, across the tool)         |            yes            |             no             |                no                |
 | Revert one recorded field change (with a note)                              |            yes            |             no             |                no                |
+| See a legacy case                                                           |            all            |         own cases          |               all                |
+| Change a legacy case (progress, fields, requests, updates, client emails)   |            yes            |             no             |                no                |
+| Tag a case as legacy, or remove the tag (with a note)                       |            yes            |             no             |                no                |
 | Upload contractor progress; generate, edit and issue contractor targets     |            yes            |             no             |                no                |
 | See contractor targets and progress                                         |            all            |         own cases          |               all                |
 | Create and revoke data feed links for other teams                           |            yes            |             no             |                no                |
@@ -699,6 +702,50 @@ the CC list and the other settings, the monthly figures, sales targets and
 gross profit, the newsletter email wording, the email templates, project
 managers, users (role, active), holidays, and a PM or contractor target set by
 hand is written to the change history field by field, with who and when.
+
+**Legacy cases** (plan 023): a tag on old, closed cases kept for the record.
+Which cases are legacy follows two dates the admin sets on All cases
+("Legacy" button) and moves on each year:
+
+- a closed case (completed, cancelled, void) or a fees invoice is legacy when
+  it **finished before** the first date (its actual finish, else iGouna's
+  completion date);
+- if it has no finish date at all, it is legacy when it was **paid before**
+  the second date (invoice paid date, else invoice date). The second date
+  cannot be later than the first.
+
+Starting dates: finished before 1 January 2026; no finish date, paid before
+1 January 2025. Applying the rule re-tags every case and says how many
+changed. An open case is never legacy by the rule, so a Before Delivery case
+without a PM that is still running stays current. An admin can also tag or
+untag one case by hand on its page, with a note; the rule then leaves that
+case alone. Whoever could see a case still can. Only an admin can change a
+legacy case: a PM who holds one cannot record progress, change it, ask for a
+date or a hold, log an update or mark a client email. All cases shows the tag
+and filters by it (shown, without, only; "only" also lists the historic
+invoices, which the list otherwise leaves out). Dashboards and targets are
+not changed by the tag.
+
+**Old planning sheets** (plan 023): the After Delivery workbooks of 2025, 2024
+and March 2024 fill the older Gouna Services cases, by a script the owner
+runs (`pnpm load-old-sheets`), newest workbook first: an invoice is taken from
+the newest workbook that lists it. Old data never competes with the tool: a
+field is filled only where the tool's is empty; a status is taken only when
+the sheet closes a case the tool still has open (never from Hold, never on
+fees); progress is recorded only on a case with none, dated the day the case
+finished (or the workbook's own date) so it never counts as this month's
+work; a PM is set only on a case that never had one, dated the same way.
+Client emails and the handover email status fill the same way; the sheet's
+contractor is kept in the notes when the register has no agreement for the
+case. After loading, the legacy rule is applied again. Money and unit codes
+are not taken.
+
+**Notes from every sheet** (plan 023): the notes columns (notes, hold reason,
+action required, contractor's note) of every planning workbook, old or
+current, AD or BD, are kept on the case (`pnpm load-sheet-notes`), oldest
+workbook first. A note is added under what the case already has, labelled
+with its workbook, unless the case already holds those words. Nothing is
+removed.
 
 **Storage reset** (plan 019): the admin can remove old newsletter photos. Per
 unit it keeps the photos ticked for its newsletter now and those on its last

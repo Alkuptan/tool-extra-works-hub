@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/table";
 import { formatDate, formatDateTime, formatEgp, formatPercent } from "@/lib/format";
 import { PmAssign } from "@/features/cases/components/pm-assign";
+import { LegacySwitch, LegacyTag } from "@/features/cases/components/legacy";
 import { CaseEditForm } from "@/features/cases/components/case-edit-form";
 import { PocInput } from "@/features/cases/components/poc-input";
 import { EditableField } from "@/features/cases/components/editable-field";
@@ -178,8 +179,9 @@ export default async function CasePage({
       : [];
   const scopeKey = (c.scope_of_work ?? c.service ?? "").toLowerCase();
   const closed = c.record_class === "historic" || c.status === "cancelled" || c.status === "void";
-  const mayRecord = isWorks && !closed && canRecordPoc(user, holds);
-  const mayEdit = canEditCase(user, holds);
+  const legacy = c.is_legacy === true;
+  const mayRecord = isWorks && !closed && canRecordPoc(user, holds, legacy);
+  const mayEdit = canEditCase(user, holds, legacy);
   const handedOverFrom = assignments.filter((a) => a.assignment_type === "previous");
 
   /** A box an admin can click to change its field; the stored value starts the dialog. */
@@ -214,6 +216,8 @@ export default async function CasePage({
         description={`${FINANCE_SYSTEM_LABELS[c.finance_system ?? ""] ?? ""} · invoice ${c.invoice_id} · quotation ${c.quotation_id ?? "—"}`}
       >
         <StatusBadge status={c.status} schedule={c.schedule_status} />
+        {legacy ? <LegacyTag /> : null}
+        {admin ? <LegacySwitch caseId={id} legacy={legacy} /> : null}
         {c.record_class && c.record_class !== "active" ? (
           <Badge variant="outline">{RECORD_CLASS_LABELS[c.record_class]}</Badge>
         ) : null}
@@ -623,7 +627,14 @@ export default async function CasePage({
               holds={holdRecords}
               totals={holdTotals}
               userId={user.id}
-              canAsk={!admin && holds && !closed && c.status !== "completed" && c.status !== "fees"}
+              canAsk={
+                !admin &&
+                holds &&
+                !legacy &&
+                !closed &&
+                c.status !== "completed" &&
+                c.status !== "fees"
+              }
               isAdmin={admin}
             />
           ) : null}
@@ -721,7 +732,7 @@ export default async function CasePage({
                 pmName: c.pm_names ?? "",
               }}
               today={cairoToday}
-              canAct={admin || holds}
+              canAct={admin || (holds && !legacy)}
               isAdmin={admin}
               welcome={{
                 state: (welcomeRow?.email_state as "due" | "sent" | undefined) ?? "none",
@@ -775,7 +786,7 @@ export default async function CasePage({
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            {admin || holds ? <LogForm caseId={id} today={cairoToday} /> : null}
+            {admin || (holds && !legacy) ? <LogForm caseId={id} today={cairoToday} /> : null}
             {unitLog.length === 0 ? (
               <p className="text-sm text-muted-foreground">Nothing recorded yet.</p>
             ) : (

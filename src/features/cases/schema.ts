@@ -232,6 +232,8 @@ export const caseFiltersSchema = z.object({
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
   sched: z.enum(SCHEDULE_INDEXES).optional(),
+  // legacy cases: shown with the rest (default), left out, or on their own
+  legacy: z.enum(["hide", "only"]).optional(),
   sort: z.enum(SORT_KEYS).optional(),
   dir: z.enum(["asc", "desc"]).optional(),
   page: z.coerce.number().int().min(1).max(100000).optional(),
@@ -239,3 +241,25 @@ export const caseFiltersSchema = z.object({
 export type CaseFilters = z.infer<typeof caseFiltersSchema>;
 
 export const PAGE_SIZE = 25;
+
+/** An admin tags a case as legacy, or removes the tag, with a note. */
+export const setLegacySchema = z.object({
+  caseId: z.guid(),
+  legacy: z.boolean(),
+  note: z.string().trim().min(3, "Say why in a few words (at least 3 letters).").max(500),
+});
+
+/**
+ * The legacy rule: a closed case is legacy when it finished before the first
+ * date, or has no finish date and was paid before the second.
+ */
+export const legacyRuleSchema = z
+  .object({
+    finishedBefore: z.iso.date('Choose the "finished before" date.'),
+    paidBefore: z.iso.date('Choose the "paid before" date.'),
+    note: z.string().trim().min(3, "Say why in a few words (at least 3 letters).").max(500),
+  })
+  .refine((v) => v.paidBefore <= v.finishedBefore, {
+    message: '"Paid before" cannot be later than "finished before".',
+    path: ["paidBefore"],
+  });

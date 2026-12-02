@@ -147,6 +147,17 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         ],
       },
       {
+        title: "Legacy cases",
+        where: { label: "All cases", href: "/cases" },
+        steps: [
+          "Old, closed cases carry a Legacy tag and are kept for the record with their dates, progress, PM and notes. Only you can change a legacy case; its PM can still see it.",
+          "Which cases are legacy follows two dates you set with the Legacy button at the top of All cases: a closed case is legacy when it finished before the first date; if it has no finish date, when it was paid before the second. Move the dates on at the end of each year and press Apply. It tells you how many cases changed.",
+          "Open cases are never tagged by the rule, so a Before Delivery case without a PM that is still running stays current.",
+          "On a case page, Mark as legacy or Remove legacy tag sets one case by hand, with a note. The rule then leaves that case as you set it.",
+          "In the filters: Legacy shown, Without legacy, or Only legacy. Only legacy also lists the historic invoices, which the list otherwise leaves out.",
+        ],
+      },
+      {
         title: "See who did what, and put a change back",
         where: { label: "Activity log", href: "/activity" },
         steps: [

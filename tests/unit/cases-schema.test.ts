@@ -245,3 +245,24 @@ describe("unassigning", () => {
     expect(caseFiltersSchema.safeParse({ pm: "someone" }).success).toBe(false);
   });
 });
+
+describe("legacy", () => {
+  it("the list filter takes hide or only, and drops anything else", async () => {
+    const { caseFiltersSchema, setLegacySchema } = await import("@/features/cases/schema");
+    expect(caseFiltersSchema.parse({ legacy: "only" }).legacy).toBe("only");
+    expect(caseFiltersSchema.safeParse({ legacy: "yes" }).success).toBe(false);
+    const caseId = "0b8f5a52-6f5e-4c0e-9f43-1f2d6f1f0a11";
+    expect(setLegacySchema.safeParse({ caseId, legacy: true, note: "old case" }).success).toBe(
+      true,
+    );
+    expect(setLegacySchema.safeParse({ caseId, legacy: true, note: " " }).success).toBe(false);
+  });
+  it("the rule takes two dates, the second not later than the first, and a note", async () => {
+    const { legacyRuleSchema } = await import("@/features/cases/schema");
+    const ok = { finishedBefore: "2027-01-01", paidBefore: "2026-01-01", note: "end of 2026" };
+    expect(legacyRuleSchema.safeParse(ok).success).toBe(true);
+    expect(legacyRuleSchema.safeParse({ ...ok, paidBefore: "2027-06-01" }).success).toBe(false);
+    expect(legacyRuleSchema.safeParse({ ...ok, finishedBefore: "1-1-2027" }).success).toBe(false);
+    expect(legacyRuleSchema.safeParse({ ...ok, note: "" }).success).toBe(false);
+  });
+});

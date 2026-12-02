@@ -479,3 +479,13 @@ nothing was due at go-live (every case at 100% was already Completed).
   invoices are not in the register yet (need an iGouna import).
 - Newsletter Units list: the "Only units at 0%" tick became a Progress
   filter: any, above 0%, at 0%. No database change.
+
+## 2026-12-02 — Old planning sheets (plan 023)
+
+- A rule and a script to fill the older Gouna Services cases from the AD
+  2025, AD 2024 and March 2024 workbooks without overwriting anything and
+  with progress dated in the past (DECISIONS 0044).
+- Old, closed cases get a **Legacy** tag: seen as before, changed only by
+  an admin; it follows two dates the admin moves on All cases (DECISIONS
+  0045). Notes from every planning sheet are kept on their cases.
+- Not live yet (migration 0033); the data is applied after the deploy.

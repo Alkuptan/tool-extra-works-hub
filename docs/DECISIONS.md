@@ -463,3 +463,37 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
 - **Forecloses:** Nothing. The older "achieved up to the target" figure
   (`contractor_month_targets.achieved_egp`) stays in the database for the
   feeds; the Contractor targets page now shows the uncapped one.
+
+## 0044 — Old sheets fill gaps and are dated in the past
+
+- **What:** `apply_old_sheet` (0033) and `scripts/load-old-sheets.ts`. Fill
+  empty fields only; close open cases only; progress and PM only where the
+  case has none, dated at the case's finish or the workbook's date
+  (`poc_updates.entered_at` and `week_start` both in the past).
+- **Why:** The owner, 2026-12-02: bring the 2024 and 2025 workbooks in. With
+  the live rule, thousands of finished cases would have gone from nothing to
+  100% "this week" and counted as this month's achievement.
+- **Forecloses:** Correcting a value the tool already holds from an old
+  workbook (do that by hand or with the bulk sheet). Zones and PM names the
+  register does not know are left out, after mapping the obvious older
+  spellings (`old-sheet-rows.ts`).
+
+## 0045 — "Legacy" is a tag of its own, set by two dates the admin moves
+
+- **What:** `cases.is_legacy` and `legacy_manual` (0033), the tag appended to
+  `case_overview`; `apply_legacy_rule(finished_before, paid_before, note)`
+  re-tags every case not set by hand; `set_case_legacy` sets one by hand;
+  trigger `refuse_legacy_change` on cases, progress, requests, updates and
+  client emails refuses anyone signed in who is not an admin.
+- **Why:** The owner, 2026-12-02: old cases are history, mostly of PMs who
+  left; keep all their data, mark them, let only the admin edit them, and
+  move the line each year (finished before 1-1-2026 now, 1-1-2027 later).
+  Thousands of old cases have no finish date (none of the closed BD cases
+  do), so those are judged by their paid date against a date of their own.
+  Open cases are never caught, so a BD case without a PM that is still
+  running stays current.
+- **Forecloses:** Reusing the "historic" class (it hides cases from All cases
+  and would have moved thousands of finished cases out of the dashboard's
+  counts). A case with no finish date and no paid or invoice date is never
+  tagged by the rule (tag it by hand). The tag is recalculated when the admin
+  applies the rule, not continuously.

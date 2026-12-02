@@ -39,6 +39,10 @@
     "load-contractor-targets:local": "dotenv -e .env.local -- tsx scripts/load-contractor-targets.ts",
     "load-sheet-update": "dotenv -e .env.production.local -- tsx scripts/load-sheet-update.ts",
     "load-sheet-update:local": "dotenv -e .env.local -- tsx scripts/load-sheet-update.ts",
+    "load-old-sheets": "dotenv -e .env.production.local -- tsx scripts/load-old-sheets.ts",
+    "load-old-sheets:local": "dotenv -e .env.local -- tsx scripts/load-old-sheets.ts",
+    "load-sheet-notes": "dotenv -e .env.production.local -- tsx scripts/load-sheet-notes.ts",
+    "load-sheet-notes:local": "dotenv -e .env.local -- tsx scripts/load-sheet-notes.ts",
     "export-feeds": "dotenv -e .env.feeds -- tsx scripts/export-feeds.ts"
   },
   "dependencies": {
