@@ -3949,6 +3949,15 @@ export type Database = {
         };
         Returns: undefined;
       };
+      apply_old_sheet: {
+        Args: {
+          p_apply: boolean;
+          p_note: string;
+          p_rows: Json;
+          p_system: string;
+        };
+        Returns: Json;
+      };
       apply_sheet_update: {
         Args: { p_apply: boolean; p_note: string; p_rows: Json };
         Returns: Json;

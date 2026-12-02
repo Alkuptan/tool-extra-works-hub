@@ -57,6 +57,9 @@ change back if nothing changed it since; settings keep their old values
 Due actions (was Needs attention) is the hub, grouped by whose move it is;
 a newsletter hold marks the newsletter only; My cases, Targets and Contractor
 targets show achieved / difference with totals (plan 022, DECISIONS 0042–0043).
+Planning sheets: `pnpm load-sheet-update` reads the AD and the BD workbook;
+old workbooks fill gaps only, dated in the past, with `pnpm load-old-sheets`
+(plan 023, DECISIONS 0044).
 
 ## The five commands
 

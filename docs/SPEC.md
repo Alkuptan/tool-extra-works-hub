@@ -700,6 +700,17 @@ gross profit, the newsletter email wording, the email templates, project
 managers, users (role, active), holidays, and a PM or contractor target set by
 hand is written to the change history field by field, with who and when.
 
+**Old planning sheets** (plan 023): the After Delivery workbooks of 2025, 2024
+and March 2024 fill the older Gouna Services cases, by a script the owner
+runs (`pnpm load-old-sheets`), newest workbook first: an invoice is taken from
+the newest workbook that lists it. Old data never competes with the tool: a
+field is filled only where the tool's is empty; a status is taken only when
+the sheet closes a case the tool still has open (never from Hold, never on
+fees); progress is recorded only on a case with none, dated the day the case
+finished (or the workbook's own date) so it never counts as this month's
+work; a PM is set only on a case that never had one, dated the same way.
+Money, unit codes and notes are not taken.
+
 **Storage reset** (plan 019): the admin can remove old newsletter photos. Per
 unit it keeps the photos ticked for its newsletter now and those on its last
 newsletter recorded as sent; the rest are deleted for good, after a count and
