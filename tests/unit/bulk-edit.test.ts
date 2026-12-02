@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { bulkSaveSchema } from "@/features/cases/schema";
-import { days, isoDate, sheetStatus, sheetStream, toRow } from "../../scripts/sheet-update-rows";
+import {
+  days,
+  isoDate,
+  pickBook,
+  sheetStatus,
+  sheetStream,
+  toRow,
+} from "../../scripts/sheet-update-rows";
 
 const id = "33333333-0000-4000-8000-000000000001";
 const pm = "44444444-0000-4000-8000-000000000001";
@@ -47,6 +54,37 @@ describe("bulk save", () => {
 });
 
 describe("planning sheet rows", () => {
+  it("tells the After Delivery workbook from the Before Delivery one by its tabs", () => {
+    expect(pickBook(["Dashboard", "Main ", "Lists"])).toMatchObject({
+      tab: "Main ",
+      headerRow: 0,
+      system: "GS",
+    });
+    expect(pickBook(["Planning", "Agreement"])).toMatchObject({
+      tab: "Planning",
+      headerRow: 2,
+      system: "RE",
+    });
+    expect(pickBook(["Sheet1"])).toBeNull();
+  });
+  it("reads a Before Delivery row, which has no duration or start columns", () => {
+    const row = toRow({
+      "Invoice #": 1838,
+      EW: "Before delivery",
+      "Scope of work": "Outdoor Room",
+      "Assigned PM": "Omar Zaky / Ahmed Shahbour",
+      "Project Status": "On Track",
+      "Progress % Current": 0.35,
+      Zone: "Sabina",
+    });
+    expect(row).toMatchObject({ invoice_id: "1838", pm_name: "Omar Zaky", poc: "0.35" });
+    expect(row?.fields).toMatchObject({
+      stream: "before_delivery",
+      status: "in_progress",
+      duration_days: "",
+      actual_start: "",
+    });
+  });
   it("reads real dates only", () => {
     expect(isoDate(new Date(2026, 10, 9))).toBe("2026-11-09");
     expect(isoDate("DELAYED")).toBe("");

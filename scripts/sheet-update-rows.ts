@@ -71,3 +71,22 @@ export function toRow(r: Record<string, unknown>): SheetRow | null {
     },
   };
 }
+
+/** Which planning workbook a file is, from its tab names. */
+export type Book = {
+  label: string;
+  /** The tab that holds the list (as named in the file, spaces and all). */
+  tab: string;
+  /** Zero-based row of the headings on that tab. */
+  headerRow: number;
+  /** The finance system whose invoice numbers the list carries. */
+  system: "GS" | "RE";
+};
+
+export function pickBook(tabs: string[]): Book | null {
+  const main = tabs.find((t) => t.trim() === "Main");
+  if (main) return { label: "After Delivery", tab: main, headerRow: 0, system: "GS" };
+  const planning = tabs.find((t) => t.trim() === "Planning");
+  if (planning) return { label: "Before Delivery", tab: planning, headerRow: 2, system: "RE" };
+  return null;
+}

@@ -3953,6 +3953,15 @@ export type Database = {
         Args: { p_apply: boolean; p_note: string; p_rows: Json };
         Returns: Json;
       };
+      apply_sheet_update_for: {
+        Args: {
+          p_apply: boolean;
+          p_note: string;
+          p_rows: Json;
+          p_system: string;
+        };
+        Returns: Json;
+      };
       assert_contractor_month_open: {
         Args: { p_month: string };
         Returns: undefined;

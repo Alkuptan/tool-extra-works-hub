@@ -1,12 +1,15 @@
 /**
- * Bring the latest figures of the After Delivery planning workbook
- * ("Planning Extra Worls (AD).xlsm", table AD_Main on the "Main" tab) into the
- * register, for the Gouna Services cases it lists.
+ * Bring the latest figures of a planning workbook into the register:
+ *  - After Delivery ("Planning Extra Worls (AD).xlsm", the "Main" tab) for the
+ *    Gouna Services cases it lists;
+ *  - Before Delivery ("Planning Extra Works (BD).xlsx", the "Planning" tab,
+ *    headings on its third row) for the OD Real Estate cases it lists.
+ * Which one is told from the tabs the workbook has.
  *
  *   pnpm load-sheet-update[:local] -- --file "<workbook>" [--apply]
  *
  * Without --apply it only reports what would change. The rules live in the
- * database (0026 apply_sheet_update): a blank never wipes a stored value,
+ * database (0026 / 0032 apply_sheet_update_for): a blank never wipes a stored value,
  * progress only goes up, a PM is set only on a case nobody holds, Hold is
  * never entered or left, and every change lands in the change history.
  * Unit codes, money and notes are not taken from the sheet.
@@ -17,7 +20,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
 import * as XLSX from "xlsx";
-import { toRow, type SheetRow } from "./sheet-update-rows";
+import { pickBook, toRow, type SheetRow } from "./sheet-update-rows";
 
 const args = process.argv.slice(2);
 const arg = (name: string) => {
@@ -39,10 +42,19 @@ if (!url || !secret) {
 const db = createClient(url, secret, { auth: { autoRefreshToken: false, persistSession: false } });
 
 async function main() {
-  const wb = XLSX.read(readFileSync(file!), { cellDates: true, sheets: ["Main ", "Main"] });
-  const ws = wb.Sheets["Main "] ?? wb.Sheets["Main"];
-  if (!ws) throw new Error('The workbook has no "Main" tab.');
-  const raw = XLSX.utils.sheet_to_json<Record<string, unknown>>(ws, { defval: null });
+  const wb = XLSX.read(readFileSync(file!), {
+    cellDates: true,
+    sheets: ["Main ", "Main", "Planning"],
+  });
+  const book = pickBook(wb.SheetNames.filter((name) => wb.Sheets[name]));
+  if (!book)
+    throw new Error('The workbook has neither a "Main" tab (AD) nor a "Planning" tab (BD).');
+  const ws = wb.Sheets[book.tab]!;
+  const raw = XLSX.utils.sheet_to_json<Record<string, unknown>>(ws, {
+    defval: null,
+    range: book.headerRow,
+  });
+  console.log(`${book.label} workbook, tab "${book.tab.trim()}".`);
   // headings carry stray spaces ("Progress % Current ")
   const rows = raw
     .map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k.trim(), v])))
@@ -56,7 +68,8 @@ async function main() {
   const changes: { case: string; field: string; old: string | null; new: string }[] = [];
   const skipped: { invoice: string; why: string }[] = [];
   for (let i = 0; i < rows.length; i += 200) {
-    const { data, error } = await db.rpc("apply_sheet_update", {
+    const { data, error } = await db.rpc("apply_sheet_update_for", {
+      p_system: book.system,
       p_rows: rows.slice(i, i + 200),
       p_note: note,
       p_apply: APPLY,
@@ -73,7 +86,7 @@ async function main() {
   for (const [field, n] of [...byField].sort((a, b) => b[1] - a[1]))
     console.log(`  ${field}: ${n}`);
   if (args.includes("--list")) {
-    for (const c of changes) console.log(`  ${c.case}  ${c.field}: ${c.old ?? "—"} -> ${c.new}`);
+    for (const c of changes) console.log(`  ${c.case}  ${c.field}: ${c.old ?? "—"} => ${c.new}`);
   }
   console.log(`\n${skipped.length} left alone:`);
   for (const s of skipped) console.log(`  invoice ${s.invoice}: ${s.why}`);
