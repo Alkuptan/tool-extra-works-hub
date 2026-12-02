@@ -17,7 +17,7 @@ import {
   type SchedulePlan,
 } from "@/lib/newsletter/schedule-state";
 import { rankBy, sortFromParams, sortRows } from "@/lib/sort";
-import { UNIT_SORTS, type UnitSortField } from "./sorts";
+import { UNIT_SORTS, matchesProgress, type UnitSortField } from "./sorts";
 import { unitFigures } from "@/features/newsletters/to-view";
 import { latestEdition, listUnits } from "./queries";
 
@@ -33,6 +33,8 @@ export interface UnitListFilters {
   done?: string;
   /** "1" narrows to units that have not started. */
   zero?: string;
+  /** "started" = progress above 0%; "zero" = at 0% (the older `zero=1` means the same). */
+  progress?: string;
   timeline?: string;
   /** One of UNIT_SORTS. Anything else falls back to the default. */
   sort?: string;
@@ -196,7 +198,7 @@ export async function listFilteredUnits(filters: UnitListFilters) {
   const units = scored.filter((row) => {
     if (!showFinished && row.state === "complete") return false;
     if (filters.state && row.state !== filters.state) return false;
-    if (filters.zero === "1" && row.figures.progressPercent !== 0) return false;
+    if (!matchesProgress(filters, row.figures.progressPercent)) return false;
     if (filters.timeline && row.timeline !== filters.timeline) return false;
     if (filters.patch && (row.unit.patch ?? "") !== filters.patch) return false;
     return true;
