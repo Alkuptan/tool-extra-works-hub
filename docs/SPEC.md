@@ -704,16 +704,27 @@ managers, users (role, active), holidays, and a PM or contractor target set by
 hand is written to the change history field by field, with who and when.
 
 **Legacy cases** (plan 023): a tag on old, closed cases kept for the record.
-Tagged: every historic invoice; closed Before Delivery works that nobody
-holds (the old BD data); and the closed cases and fees invoices filled from
-the old After Delivery workbooks. A Before Delivery case without a PM that is
-still open is current or coming work and is not tagged. Whoever could see a
-case still can. Only an admin can change a legacy case: a PM who holds one
-cannot record progress, change it, ask for a date or a hold, log an update or
-mark a client email. All cases shows the tag and filters by it (shown,
-without, only; "only" also lists the historic invoices, which the list
-otherwise leaves out). An admin tags or untags a case on its page, with a
-note. Dashboards and targets are not changed by the tag.
+Which cases are legacy follows two dates the admin sets on All cases
+("Legacy" button) and moves on each year:
+
+- a closed case (completed, cancelled, void) or a fees invoice is legacy when
+  it **finished before** the first date (its actual finish, else iGouna's
+  completion date);
+- if it has no finish date at all, it is legacy when it was **paid before**
+  the second date (invoice paid date, else invoice date). The second date
+  cannot be later than the first.
+
+Starting dates: finished before 1 January 2026; no finish date, paid before
+1 January 2025. Applying the rule re-tags every case and says how many
+changed. An open case is never legacy by the rule, so a Before Delivery case
+without a PM that is still running stays current. An admin can also tag or
+untag one case by hand on its page, with a note; the rule then leaves that
+case alone. Whoever could see a case still can. Only an admin can change a
+legacy case: a PM who holds one cannot record progress, change it, ask for a
+date or a hold, log an update or mark a client email. All cases shows the tag
+and filters by it (shown, without, only; "only" also lists the historic
+invoices, which the list otherwise leaves out). Dashboards and targets are
+not changed by the tag.
 
 **Old planning sheets** (plan 023): the After Delivery workbooks of 2025, 2024
 and March 2024 fill the older Gouna Services cases, by a script the owner
@@ -724,10 +735,17 @@ the sheet closes a case the tool still has open (never from Hold, never on
 fees); progress is recorded only on a case with none, dated the day the case
 finished (or the workbook's own date) so it never counts as this month's
 work; a PM is set only on a case that never had one, dated the same way.
-Notes (with the hold reason), client emails and the handover email status
-fill the same way; the sheet's contractor is kept in the notes when the
-register has no agreement for the case. A case that ends closed, or is a fees
-invoice, is tagged legacy. Money and unit codes are not taken.
+Client emails and the handover email status fill the same way; the sheet's
+contractor is kept in the notes when the register has no agreement for the
+case. After loading, the legacy rule is applied again. Money and unit codes
+are not taken.
+
+**Notes from every sheet** (plan 023): the notes columns (notes, hold reason,
+action required, contractor's note) of every planning workbook, old or
+current, AD or BD, are kept on the case (`pnpm load-sheet-notes`), oldest
+workbook first. A note is added under what the case already has, labelled
+with its workbook, unless the case already holds those words. Nothing is
+removed.
 
 **Storage reset** (plan 019): the admin can remove old newsletter photos. Per
 unit it keeps the photos ticked for its newsletter now and those on its last

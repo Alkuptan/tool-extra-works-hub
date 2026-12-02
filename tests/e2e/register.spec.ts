@@ -188,6 +188,21 @@ test.describe("admin", () => {
     await expect(page.getByRole("button", { name: "Mark as legacy" })).toBeVisible();
   });
 
+  test("an admin moves the legacy rule's dates and is told how many cases changed", async ({
+    page,
+  }) => {
+    await page.goto("/cases");
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: /^Legacy: finished before/ }).click();
+    await expect(page.getByLabel("Finished before")).toHaveValue("2026-01-01");
+    await expect(page.getByLabel("No finish date: paid before")).toHaveValue("2025-01-01");
+    // a note is needed
+    await expect(page.getByRole("button", { name: "Apply", exact: true })).toBeDisabled();
+    await page.getByLabel(/^Why/).fill("End-to-end: same dates again");
+    await page.getByRole("button", { name: "Apply", exact: true }).click();
+    await expect(page.getByText(/Legacy rule applied: \d/)).toBeVisible();
+  });
+
   test("Targets and Contractor targets have the PM and contractor filters", async ({ page }) => {
     for (const path of ["/targets", "/contractor-targets"]) {
       await page.goto(path);

@@ -32,15 +32,23 @@ zone, paid date or PM either.
 ## Legacy (the owner's direction, same day)
 
 Old cases are history: keep everything the sheets hold, tag them "Legacy",
-and let only the admin change them. `cases.is_legacy`, the guard trigger,
-`set_case_legacy`, the tag and filter on All cases, the tag and the admin's
-switch on the case page, and the PM's controls hidden on a legacy case.
-Tagged on the live data (counted before applying): 7,114 historic invoices,
-605 closed BD works nobody holds, and about 2,150 closed cases from the 2025
-and 2024 workbooks. The 13 open BD cases without a PM are left as they are.
+and let only the admin change them. The tag follows two dates the admin moves
+(DECISIONS 0045): `apply_legacy_rule`, the "Legacy" button and dialog on All
+cases, the tag and filter there, the tag and the by-hand switch on the case
+page, and the PM's controls hidden on a legacy case.
 
-The loader also brings notes (with the hold reason), client emails, and the
-contractor into the notes where the register has no agreement.
+With the starting dates (finished before 1-1-2026; no finish date, paid
+before 1-1-2025), counted on the live data before applying: about 10,670 of
+12,162 cases — the 7,114 historic invoices, about 2,090 other closed AD
+works, 1,075 closed BD works, and about 390 BD and 610 AD fees invoices. All
+532 open works cases stay untagged, including the 13 open BD cases without a
+PM.
+
+## Notes
+
+`append_sheet_notes` and `scripts/load-sheet-notes.ts` keep the notes of all
+five workbooks (March 2024, AD 2024, AD 2025, the final AD and BD sheets) on
+their cases, oldest first: about 585 notes on 565 cases.
 
 ## Not taken
 
@@ -50,6 +58,7 @@ workbook was given).
 
 ## Checked
 
-- `supabase/tests/old_sheet_fill.test.sql` (31 checks), 8 unit tests, one
-  screen test (tag a case, filter by it, remove the tag).
+- `supabase/tests/old_sheet_fill.test.sql` (46 checks), unit tests for the
+  readers and the rule, two screen tests (tag a case by hand and filter by it;
+  move the rule's dates).
 - A report-only preview against a copy of the live list before applying.

@@ -11,7 +11,8 @@
  * Without --apply it only reports. The rules live in the database (0033
  * apply_old_sheet): old data fills what is empty and never replaces a value;
  * it only closes cases, never reopens them; progress and PMs are dated in the
- * past. Uses the service key: run from the owner's machine or session only.
+ * past. After applying, the legacy rule (the admin's two dates) is re-applied;
+ * notes are kept by a separate script, load-sheet-notes. Uses the service key: run from the owner's machine or session only.
  */
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
@@ -154,6 +155,26 @@ async function main() {
     console.log(`${skipped.length} left alone:`);
     for (const [reason, n] of [...why].sort((a, b) => b[1] - a[1]))
       console.log(`  ${n} × ${reason}`);
+  }
+
+  // The legacy tag follows the admin's two dates: re-apply them now the data is in.
+  if (APPLY) {
+    const { data: settings, error: readError } = await db
+      .from("app_settings")
+      .select("key, value")
+      .in("key", ["legacy_finished_before", "legacy_paid_before"]);
+    if (readError) throw readError;
+    const date = (key: string) => String(settings?.find((s) => s.key === key)?.value ?? "");
+    const { data, error } = await db.rpc("apply_legacy_rule", {
+      p_finished_before: date("legacy_finished_before"),
+      p_paid_before: date("legacy_paid_before"),
+      p_note: `After loading the old planning sheets, ${today}`,
+    });
+    if (error) throw error;
+    console.log(
+      `\nLegacy rule (finished before ${date("legacy_finished_before")}, or no finish date and paid before ${date("legacy_paid_before")}):`,
+      JSON.stringify(data),
+    );
   }
 }
 

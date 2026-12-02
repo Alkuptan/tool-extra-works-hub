@@ -59,8 +59,9 @@ a newsletter hold marks the newsletter only; My cases, Targets and Contractor
 targets show achieved / difference with totals (plan 022, DECISIONS 0042–0043).
 Planning sheets: `pnpm load-sheet-update` reads the AD and the BD workbook;
 old workbooks fill gaps only, dated in the past, with `pnpm load-old-sheets`
-(plan 023, DECISIONS 0044). Old closed cases carry a Legacy tag
-(`cases.is_legacy`): only an admin changes them (DECISIONS 0045).
+(plan 023, DECISIONS 0044); `pnpm load-sheet-notes` keeps every sheet's notes.
+Old closed cases carry a Legacy tag (`cases.is_legacy`), set by two dates the
+admin moves on All cases; only an admin changes them (DECISIONS 0045).
 
 ## The five commands
 

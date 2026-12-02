@@ -13,6 +13,7 @@ import {
   assignCaseSchema,
   bulkSaveSchema,
   createCaseSchema,
+  legacyRuleSchema,
   pmUpdateCaseSchema,
   recordPocSchema,
   saveColumnsSchema,
@@ -113,6 +114,39 @@ export async function setCaseLegacy(input: unknown): Promise<Result<null>> {
     if (error) throw toRuleError(error);
     revalidateCase(parsed.data.caseId);
     return toResult(null);
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/**
+ * Move the two dates of the legacy rule and re-tag the cases (the ones tagged
+ * by hand keep what was chosen). Admin only; the function re-checks.
+ */
+export async function applyLegacyRule(
+  input: unknown,
+): Promise<Result<{ tagged: number; untagged: number; legacy: number }>> {
+  try {
+    await requireRole("admin");
+    const parsed = legacyRuleSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("apply_legacy_rule", {
+      p_finished_before: parsed.data.finishedBefore,
+      p_paid_before: parsed.data.paidBefore,
+      p_note: parsed.data.note,
+    });
+    if (error) throw toRuleError(error);
+    const out = (data ?? {}) as { tagged?: number; untagged?: number; legacy?: number };
+    revalidatePath("/cases", "layout");
+    revalidatePath("/my-cases");
+    return toResult({
+      tagged: Number(out.tagged ?? 0),
+      untagged: Number(out.untagged ?? 0),
+      legacy: Number(out.legacy ?? 0),
+    });
   } catch (err) {
     return fromError(err);
   }

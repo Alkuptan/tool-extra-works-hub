@@ -6,6 +6,7 @@ import {
   oldNotes,
   oldSheetStatus,
   tidyEmails,
+  toNoteRow,
   toOldRow,
 } from "../../scripts/old-sheet-rows";
 
@@ -123,9 +124,16 @@ describe("old planning sheets", () => {
       zones,
     );
     expect(row?.contractor).toBe("Maintenance (agreement 668)");
-    expect(row?.fields).toMatchObject({
-      notes: "Client to supply material",
-      client_email: "d@medmark.eg; k@gmail.com",
+    expect(row?.fields).toMatchObject({ client_email: "d@medmark.eg; k@gmail.com" });
+    // notes are kept by their own pass, from every sheet
+    expect(row?.fields.notes).toBeUndefined();
+    expect(toNoteRow({ "Invoice # ": 5, Notes: "Client to supply material" })).toEqual({
+      invoice_id: "5",
+      note: "Client to supply material",
     });
+    expect(toNoteRow({ "Invoice #": 5, Notes: null })).toBeNull();
+    expect(toNoteRow({ "Invoice #": 9, "Contractor's Note": "Waiting memo" })?.note).toBe(
+      "Contractor's note: Waiting memo",
+    );
   });
 });

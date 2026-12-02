@@ -927,6 +927,7 @@ export type Database = {
           invoice_paid_on: string | null;
           is_legacy: boolean;
           last_batch_id: string | null;
+          legacy_manual: boolean;
           notes: string | null;
           overridden_fields: string[];
           placeholder_invoice_number: boolean;
@@ -987,6 +988,7 @@ export type Database = {
           invoice_paid_on?: string | null;
           is_legacy?: boolean;
           last_batch_id?: string | null;
+          legacy_manual?: boolean;
           notes?: string | null;
           overridden_fields?: string[];
           placeholder_invoice_number?: boolean;
@@ -1047,6 +1049,7 @@ export type Database = {
           invoice_paid_on?: string | null;
           is_legacy?: boolean;
           last_batch_id?: string | null;
+          legacy_manual?: boolean;
           notes?: string | null;
           overridden_fields?: string[];
           placeholder_invoice_number?: boolean;
@@ -3932,6 +3935,16 @@ export type Database = {
         Args: { p_currency: string; p_rate: number; p_total: number };
         Returns: number;
       };
+      append_sheet_notes: {
+        Args: {
+          p_apply: boolean;
+          p_label: string;
+          p_note: string;
+          p_rows: Json;
+          p_system: string;
+        };
+        Returns: Json;
+      };
       apply_finish: {
         Args: {
           p_case: string;
@@ -3952,6 +3965,14 @@ export type Database = {
           p_request: string;
         };
         Returns: undefined;
+      };
+      apply_legacy_rule: {
+        Args: {
+          p_finished_before: string;
+          p_note: string;
+          p_paid_before: string;
+        };
+        Returns: Json;
       };
       apply_old_sheet: {
         Args: {
@@ -4156,6 +4177,14 @@ export type Database = {
       };
       issue_targets: { Args: { p_month: string }; Returns: undefined };
       jsonb_drop_blanks: { Args: { p: Json }; Returns: Json };
+      legacy_by_rule: {
+        Args: {
+          c: Database["public"]["Tables"]["cases"]["Row"];
+          p_finished_before: string;
+          p_paid_before: string;
+        };
+        Returns: boolean;
+      };
       log_case_entry: {
         Args: {
           p_case_id: string;

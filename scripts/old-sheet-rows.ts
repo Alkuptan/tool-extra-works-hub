@@ -114,6 +114,7 @@ const words = (value: unknown) =>
 export function oldNotes(r: Record<string, unknown>): string {
   const parts = [
     words(r["Notes"]),
+    words(r["Contractor's Note"]) && `Contractor's note: ${words(r["Contractor's Note"])}`,
     words(r["Hold Reason"]) && `Hold reason: ${words(r["Hold Reason"])}`,
     words(r["Action required"]) && `Action required: ${words(r["Action required"])}`,
   ].filter((part): part is string => Boolean(part));
@@ -169,7 +170,39 @@ export function toOldRow(
   const start = row.fields.actual_start ?? "";
   if (start > book.asOf) row.fields.actual_start = "";
   const asOf = finish && finish <= book.asOf ? finish : book.asOf;
-  row.fields.notes = oldNotes(r);
   row.fields.client_email = tidyEmails(r["Client E-Mail"]);
   return { ...row, as_of: asOf, contractor: oldContractor(r) };
+}
+
+/** Every planning workbook whose notes are kept, old or current. */
+export type NotesBookKind = OldBookKind | "ad" | "bd";
+
+export const NOTES_BOOKS: Record<
+  NotesBookKind,
+  { label: string; tab: string; headerRow: number; system: "GS" | "RE" }
+> = {
+  "2024-03": {
+    label: "Follow-up Mar 2024",
+    tab: OLD_BOOKS["2024-03"].tab,
+    headerRow: 0,
+    system: "GS",
+  },
+  "2024": { label: "AD 2024", tab: "Main", headerRow: 1, system: "GS" },
+  "2025": { label: "AD 2025", tab: "Main", headerRow: 0, system: "GS" },
+  ad: { label: "AD sheet", tab: "Main", headerRow: 0, system: "GS" },
+  bd: { label: "BD sheet", tab: "Planning", headerRow: 2, system: "RE" },
+};
+
+/** Oldest first: the order notes are added in, so a case's notes read as they were written. */
+export const NOTES_ORDER: NotesBookKind[] = ["2024-03", "2024", "2025", "ad", "bd"];
+
+/** The invoice and the note of one row of any planning workbook; null when it has neither. */
+export function toNoteRow(
+  raw: Record<string, unknown>,
+): { invoice_id: string; note: string } | null {
+  const r: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw)) r[cleanHeading(key)] = value;
+  const invoice = String(r["Invoice #"] ?? "").replace(/[^0-9]/g, "");
+  const note = oldNotes(r);
+  return invoice && note ? { invoice_id: invoice, note } : null;
 }

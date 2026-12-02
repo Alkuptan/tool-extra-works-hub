@@ -313,3 +313,23 @@ export async function holdsCase(caseId: string): Promise<boolean> {
   if (error) throw error;
   return data === true;
 }
+
+export type LegacyRule = { finishedBefore: string; paidBefore: string };
+
+/** The two dates of the legacy rule (app_settings). */
+export async function getLegacyRule(): Promise<LegacyRule> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("app_settings")
+    .select("key, value")
+    .in("key", ["legacy_finished_before", "legacy_paid_before"]);
+  if (error) throw error;
+  const date = (key: string, fallback: string) => {
+    const value = data?.find((row) => row.key === key)?.value;
+    return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : fallback;
+  };
+  return {
+    finishedBefore: date("legacy_finished_before", "2026-01-01"),
+    paidBefore: date("legacy_paid_before", "2025-01-01"),
+  };
+}

@@ -47,6 +47,8 @@ const FIELD_LABELS: Record<string, string> = {
   created: "case added by hand",
   pm: "PM",
   is_legacy: "legacy tag",
+  legacy_finished_before: "legacy: finished before",
+  legacy_paid_before: "legacy: no finish date, paid before",
   poc: "progress",
   dry_cost_egp: "dry cost",
   amount_before_vat_egp: "invoice amount",

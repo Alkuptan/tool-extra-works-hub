@@ -54,7 +54,7 @@ insert into public.poc_updates (case_id, week_start, poc, source) values
 
 create temporary table os_rows (rows jsonb);
 insert into os_rows values ('[
-  {"invoice_id":"990700001","as_of":"2022-01-25","pm_name":"os old","poc":"1","contractor":"RSC Golf (agreement 1063)","fields":{"stream":"after_delivery","scope_of_work":"Swimming Pool","zone":"Golf","invoice_paid_on":"2021-06-08","actual_finish":"2022-01-25","status":"completed","notes":"Client delay","client_email":"old@client.test"}},
+  {"invoice_id":"990700001","as_of":"2022-01-25","pm_name":"os old","poc":"1","contractor":"RSC Golf (agreement 1063)","fields":{"stream":"after_delivery","scope_of_work":"Swimming Pool","zone":"Golf","invoice_paid_on":"2021-06-08","actual_finish":"2022-01-25","status":"completed","client_email":"old@client.test"}},
   {"invoice_id":"990700002","as_of":"2024-12-31","pm_name":"OS Old PM","poc":"1","fields":{"scope_of_work":"Old words","zone":"Phases","duration_days":"60","status":"completed"}},
   {"invoice_id":"990700003","as_of":"2024-06-01","pm_name":"Nobody Known","poc":"1","fields":{"scope_of_work":"Landscape","status":"completed","actual_finish":"2024-06-01"}},
   {"invoice_id":"990700004","as_of":"2024-12-31","pm_name":"","poc":"0.4","fields":{"status":"completed"}},
@@ -106,21 +106,81 @@ select pg_temp.ok((select status = 'fees' and scope_of_work = 'Design fees' from
   'a fees invoice gets no status and no progress');
 select pg_temp.ok((select o -> 'skipped' @> '[{"invoice":"990799999","why":"not in the register"}]' from os_out),
   'an invoice the register does not have is reported');
-select pg_temp.ok((select count(*) from change_log where note = 'Old sheet test' and record_id = 'af333333-0000-4000-8000-000000000001') = 9,
+select pg_temp.ok((select count(*) from change_log where note = 'Old sheet test' and record_id = 'af333333-0000-4000-8000-000000000001') = 7,
   'every filled field is in the change history');
-select pg_temp.ok((select client_email = 'old@client.test' and notes = E'Client delay\nContractor (old sheet): RSC Golf (agreement 1063)'
+select pg_temp.ok((select client_email = 'old@client.test' and notes = 'Contractor (old sheet): RSC Golf (agreement 1063)'
                    from cases where id = 'af333333-0000-4000-8000-000000000001'),
-  'its notes and client email come in; the contractor is kept in the notes when there is no agreement');
+  'its client email comes in; the contractor is kept in the notes when there is no agreement');
 
--- the Legacy tag
-select pg_temp.ok((select bool_and(is_legacy) from cases where id in
-                    ('af333333-0000-4000-8000-000000000001', 'af333333-0000-4000-8000-000000000002',
-                     'af333333-0000-4000-8000-000000000003', 'af333333-0000-4000-8000-000000000005')),
-  'closed cases and the fees invoice from an old sheet are tagged legacy');
-select pg_temp.ok((select not is_legacy from cases where id = 'af333333-0000-4000-8000-000000000004'),
-  'a case still on hold is not legacy');
-select pg_temp.ok((select is_legacy from case_overview where id = 'af333333-0000-4000-8000-000000000001'),
+-- ================= notes from every sheet
+select pg_temp.ok((
+    select (o ->> 'added')::int = 2 and (o ->> 'not_in_register')::int = 1
+    from (select public.append_sheet_notes('GS', '[
+      {"invoice_id":"990700001","note":"Client to supply material"},
+      {"invoice_id":"990700002","note":"Hold due to design"},
+      {"invoice_id":"990799999","note":"Nobody"}]'::jsonb, 'AD 2024', 'Notes test', true) as o) x),
+  'notes are added to the cases a sheet lists');
+select pg_temp.ok((select notes = E'Contractor (old sheet): RSC Golf (agreement 1063)\n[AD 2024] Client to supply material'
+                   from cases where id = 'af333333-0000-4000-8000-000000000001'),
+  'a note goes under what the case already has, labelled with its sheet');
+select pg_temp.ok((
+    select (o ->> 'added')::int = 1 and (o ->> 'already_there')::int = 1
+    from (select public.append_sheet_notes('GS', '[
+      {"invoice_id":"990700001","note":"client to supply MATERIAL"},
+      {"invoice_id":"990700002","note":"Resumed in May"}]'::jsonb, 'AD 2025', 'Notes test', true) as o) x),
+  'the same words are not added twice');
+select pg_temp.ok((select notes = E'[AD 2024] Hold due to design\n[AD 2025] Resumed in May' from cases where id = 'af333333-0000-4000-8000-000000000002'),
+  'a new note from a later sheet is added under the earlier one');
+
+-- ================= the legacy rule: two dates
+select pg_temp.ok((select not bool_or(is_legacy) from cases where id::text like 'af333333-%'),
+  'filling from an old sheet does not tag anything by itself');
+insert into public.cases (id, finance_system, invoice_id, unit_code, stream, category, status, record_class, amount_before_vat_egp, actual_finish, invoice_paid_on) values
+  ('af333333-0000-4000-8000-000000000011', 'GS', 990700011, 'OS-11', 'after_delivery', 'works', 'completed', 'active', 1, '2025-12-31', '2025-01-10'),
+  ('af333333-0000-4000-8000-000000000012', 'GS', 990700012, 'OS-12', 'after_delivery', 'works', 'completed', 'active', 1, '2026-01-01', '2024-01-10'),
+  ('af333333-0000-4000-8000-000000000013', 'GS', 990700013, 'OS-13', 'after_delivery', 'works', 'completed', 'active', 1, null, '2024-12-31'),
+  ('af333333-0000-4000-8000-000000000014', 'GS', 990700014, 'OS-14', 'after_delivery', 'works', 'completed', 'active', 1, null, '2025-06-01'),
+  ('af333333-0000-4000-8000-000000000015', 'RE', 990700015, 'OS-15', 'before_delivery', 'works', 'not_started', 'active', 1, null, '2020-01-01'),
+  ('af333333-0000-4000-8000-000000000016', 'GS', 990700016, 'OS-16', 'after_delivery', 'works', 'completed', 'active', 1, '2025-03-01', '2025-01-10');
+set local role authenticated;
+select pg_temp.act_as('af111111-0000-4000-8000-000000000001');
+select public.set_case_legacy('af333333-0000-4000-8000-000000000016', false, 'still looked after');
+create temporary table rule_out as select public.apply_legacy_rule('2026-01-01', '2025-01-01', 'Rule test') as o;
+select pg_temp.ok((select is_legacy from cases where id = 'af333333-0000-4000-8000-000000000011')
+              and (select not is_legacy from cases where id = 'af333333-0000-4000-8000-000000000012'),
+  'a closed case is legacy when it finished before the date, and not on or after it');
+select pg_temp.ok((select is_legacy from cases where id = 'af333333-0000-4000-8000-000000000013')
+              and (select not is_legacy from cases where id = 'af333333-0000-4000-8000-000000000014'),
+  'with no finish date it is judged by when it was paid, against its own date');
+select pg_temp.ok((select not is_legacy from cases where id = 'af333333-0000-4000-8000-000000000015'),
+  'an open case is never legacy by the rule, however old (a Before Delivery case without a PM stays current)');
+select pg_temp.ok((select not is_legacy and legacy_manual from cases where id = 'af333333-0000-4000-8000-000000000016'),
+  'a case set by hand keeps what was chosen');
+select pg_temp.ok((select is_legacy from cases where id = 'af333333-0000-4000-8000-000000000001')
+              and (select is_legacy from cases where id = 'af333333-0000-4000-8000-000000000003')
+              and (select not is_legacy from cases where id = 'af333333-0000-4000-8000-000000000004')
+              and (select not is_legacy from cases where id = 'af333333-0000-4000-8000-000000000005'),
+  'the old-sheet cases follow the same rule: closed and old is legacy; a hold, or a case with no date at all, is not');
+select pg_temp.ok((select is_legacy from case_overview where id = 'af333333-0000-4000-8000-000000000011'),
   'the case list carries the tag');
+select pg_temp.ok((select (o ->> 'tagged')::int >= 3 from rule_out)
+              and (select value #>> '{}' = '2026-01-01' from app_settings where key = 'legacy_finished_before')
+              and (select count(*) from change_log where note = 'Rule test' and field = 'legacy rule applied') = 1,
+  'applying the rule reports how many changed, keeps the dates, and leaves one line in the history');
+-- moving the date on a year tags the next year's cases; moving it back untags them
+select public.apply_legacy_rule('2027-01-01', '2026-01-01', 'A year on');
+select pg_temp.ok((select is_legacy from cases where id = 'af333333-0000-4000-8000-000000000012')
+              and (select is_legacy from cases where id = 'af333333-0000-4000-8000-000000000014'),
+  'moving the dates on tags the next year''s cases');
+select public.apply_legacy_rule('2026-01-01', '2025-01-01', 'Back again');
+select pg_temp.ok((select not is_legacy from cases where id = 'af333333-0000-4000-8000-000000000012')
+              and (select not is_legacy from cases where id = 'af333333-0000-4000-8000-000000000014'),
+  'moving them back untags them');
+select pg_temp.refused($$select public.apply_legacy_rule('2026-01-01', '2026-06-01', 'Wrong order')$$,
+  '"paid before" cannot be later than "finished before"');
+select pg_temp.refused($$select public.apply_legacy_rule('2026-01-01', '2025-01-01', ' ')$$, 'the rule needs a note');
+reset role;
+select pg_temp.act_as(null);
 
 -- a second run changes nothing
 select pg_temp.ok((select jsonb_array_length(o -> 'changes') = 0
@@ -158,6 +218,8 @@ select pg_temp.refused($$select public.log_case_entry('af333333-0000-4000-8000-0
   'a PM cannot log an update on a legacy case');
 select pg_temp.refused($$select public.set_case_legacy('af333333-0000-4000-8000-000000000006', false, 'not legacy')$$,
   'a PM cannot remove the tag');
+select pg_temp.refused($$select public.apply_legacy_rule('2026-01-01', '2025-01-01', 'PM tries')$$,
+  'a PM cannot change the legacy rule');
 select public.record_poc('af333333-0000-4000-8000-000000000007', 0.3, 'site visit');
 select pg_temp.ok((select poc = 0.3 from poc_updates where case_id = 'af333333-0000-4000-8000-000000000007'),
   'the same PM works normally on a case that is not legacy');
@@ -176,5 +238,7 @@ select pg_temp.ok((select not is_legacy from cases where id = 'af333333-0000-400
   'an admin removes the tag, with a note in the history');
 select pg_temp.refused($$select public.apply_old_sheet('GS', '[]'::jsonb, 'As an admin', true)$$,
   'the old-sheet fill cannot be called from the app, even by an admin');
+select pg_temp.refused($$select public.append_sheet_notes('GS', '[]'::jsonb, 'AD 2024', 'As an admin', true)$$,
+  'nor can the notes pass');
 
 rollback;

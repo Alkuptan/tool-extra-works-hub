@@ -248,3 +248,18 @@ export const setLegacySchema = z.object({
   legacy: z.boolean(),
   note: z.string().trim().min(3, "Say why in a few words (at least 3 letters).").max(500),
 });
+
+/**
+ * The legacy rule: a closed case is legacy when it finished before the first
+ * date, or has no finish date and was paid before the second.
+ */
+export const legacyRuleSchema = z
+  .object({
+    finishedBefore: z.iso.date('Choose the "finished before" date.'),
+    paidBefore: z.iso.date('Choose the "paid before" date.'),
+    note: z.string().trim().min(3, "Say why in a few words (at least 3 letters).").max(500),
+  })
+  .refine((v) => v.paidBefore <= v.finishedBefore, {
+    message: '"Paid before" cannot be later than "finished before".',
+    path: ["paidBefore"],
+  });

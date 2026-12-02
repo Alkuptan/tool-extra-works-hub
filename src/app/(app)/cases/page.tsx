@@ -17,11 +17,11 @@ import { CaseFilters } from "@/features/cases/components/case-filters";
 import { caseCell } from "@/features/cases/components/case-cell";
 import { ColumnChooser } from "@/features/cases/components/column-chooser";
 import { PmAssign } from "@/features/cases/components/pm-assign";
-import { LegacyTag } from "@/features/cases/components/legacy";
+import { LegacyRule, LegacyTag } from "@/features/cases/components/legacy";
 import { canCreateCase } from "@/features/cases/permissions";
 import { SortHead } from "@/features/cases/components/sort-head";
 import { STATUS_LABELS, STREAM_LABELS, isPmLocked } from "@/features/cases/labels";
-import { listCases } from "@/features/cases/queries";
+import { getLegacyRule, listCases } from "@/features/cases/queries";
 import { LIST_STATUSES, PAGE_SIZE, caseFiltersSchema, type SortKey } from "@/features/cases/schema";
 import { listActivePmOptions, listPmsWithOpenCases } from "@/features/project-managers/queries";
 
@@ -73,10 +73,11 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
   const filters = caseFiltersSchema.parse(picked);
 
   const admin = canCreateCase(user);
-  const [{ rows, total }, pms, cookieStore, assignable] = await Promise.all([
+  const [{ rows, total }, pms, cookieStore, legacyRule, assignable] = await Promise.all([
     listCases(filters),
     listPmsWithOpenCases(filters.pm),
     cookies(),
+    getLegacyRule(),
     // the PM column is clickable for an admin: assign, share or unassign
     admin ? listActivePmOptions() : Promise.resolve([]),
   ]);
@@ -125,6 +126,10 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
         <ColumnChooser current={columnKeys} />
         {admin ? (
           <>
+            <LegacyRule
+              finishedBefore={legacyRule.finishedBefore}
+              paidBefore={legacyRule.paidBefore}
+            />
             <Button asChild size="sm" variant="outline">
               <Link href={href({}).replace("/cases", "/cases/bulk")}>Edit in bulk</Link>
             </Button>

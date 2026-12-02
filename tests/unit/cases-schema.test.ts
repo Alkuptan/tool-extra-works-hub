@@ -257,4 +257,12 @@ describe("legacy", () => {
     );
     expect(setLegacySchema.safeParse({ caseId, legacy: true, note: " " }).success).toBe(false);
   });
+  it("the rule takes two dates, the second not later than the first, and a note", async () => {
+    const { legacyRuleSchema } = await import("@/features/cases/schema");
+    const ok = { finishedBefore: "2027-01-01", paidBefore: "2026-01-01", note: "end of 2026" };
+    expect(legacyRuleSchema.safeParse(ok).success).toBe(true);
+    expect(legacyRuleSchema.safeParse({ ...ok, paidBefore: "2027-06-01" }).success).toBe(false);
+    expect(legacyRuleSchema.safeParse({ ...ok, finishedBefore: "1-1-2027" }).success).toBe(false);
+    expect(legacyRuleSchema.safeParse({ ...ok, note: "" }).success).toBe(false);
+  });
 });

@@ -1,12 +1,15 @@
 -- 0033_old_sheet_fill
 -- (1) The Legacy tag: old, closed cases kept for the record. Everyone who
---     could see them still can; only an admin can change them.
+--     could see them still can; only an admin can change them. Which cases
+--     are legacy follows two dates the admin moves.
 -- (2) Filling the register from OLD planning workbooks (2024, 2025).
 -- docs/SPEC.md → "Legacy cases", "Old planning sheets"; plan 023.
 -- Additive only; no new table.
 
 -- ---------------------------------------------------------------- the tag
 alter table public.cases add column if not exists is_legacy boolean not null default false;
+-- set by hand on this case: the rule below then leaves it alone
+alter table public.cases add column if not exists legacy_manual boolean not null default false;
 create index if not exists cases_is_legacy_idx on public.cases (is_legacy) where is_legacy;
 
 -- ---------------------------------------------------------------- only an admin changes a legacy case
@@ -66,29 +69,99 @@ begin
   if p_legacy is null then raise exception 'Say legacy or not.' using errcode = '23514'; end if;
   select is_legacy into v_old from cases where id = p_case_id for update;
   if not found then raise exception 'Case not found.' using errcode = 'P0002'; end if;
-  if v_old = p_legacy then return; end if;
-  update cases set is_legacy = p_legacy where id = p_case_id;
+  if v_old = p_legacy then
+    update cases set legacy_manual = true where id = p_case_id;
+    return;
+  end if;
+  update cases set is_legacy = p_legacy, legacy_manual = true where id = p_case_id;
   perform public.write_change('cases', p_case_id, 'is_legacy', v_old::text, p_legacy::text, p_note);
 end
 $$;
 revoke execute on function public.set_case_legacy(uuid, boolean, text) from public, anon;
 grant execute on function public.set_case_legacy(uuid, boolean, text) to authenticated;
 
--- ---------------------------------------------------------------- which cases start as legacy
--- * every invoice already classed historic;
--- * Before Delivery (OD Real Estate) works that are closed and that nobody
---   holds: the old BD data. A BD case without a PM that is still open is
---   current or coming work and is NOT touched.
--- The closed cases of the old After Delivery workbooks are tagged when those
--- workbooks are loaded (apply_old_sheet below).
+-- ---------------------------------------------------------------- the legacy rule: two dates the admin moves
+-- A closed case (completed, cancelled, void) or a fees invoice is legacy when
+--   * it finished before "finished before" (its actual finish, else iGouna's
+--     completion date); or
+--   * it has no finish date at all and was paid before "paid before" (its
+--     invoice paid date, else its invoice date). Many old cases never had a
+--     finish date typed, so they are judged by when they were paid, with a
+--     date of their own to keep that guess on the safe side.
+-- An open case is never legacy by the rule. A case tagged or untagged by hand
+-- keeps what was chosen.
+create or replace function public.legacy_by_rule(c public.cases, p_finished_before date, p_paid_before date)
+returns boolean
+language sql immutable
+as $$
+  select (c.category = 'fees' or c.status in ('completed', 'cancelled', 'void'))
+     and case
+           when coalesce(c.actual_finish, c.igouna_completion_date) is not null
+             then coalesce(c.actual_finish, c.igouna_completion_date) < p_finished_before
+           else coalesce(c.invoice_paid_on, c.invoice_date) < p_paid_before
+         end is true
+$$;
+
+insert into public.app_settings (key, value) values
+  ('legacy_finished_before', '"2026-01-01"'),
+  ('legacy_paid_before', '"2025-01-01"')
+on conflict (key) do nothing;
+
+-- Set the two dates and re-tag every case that was not tagged by hand.
+-- An admin from the screen, or the owner's script (no signed-in person).
+create or replace function public.apply_legacy_rule(p_finished_before date, p_paid_before date, p_note text)
+returns jsonb
+language plpgsql security definer
+set search_path = public
+as $$
+declare
+  v_tagged integer;
+  v_untagged integer;
+begin
+  if auth.uid() is not null and not public.is_admin() then
+    raise exception 'Only an admin can change the legacy rule.' using errcode = '42501';
+  end if;
+  if p_finished_before is null or p_paid_before is null then
+    raise exception 'Both dates are needed.' using errcode = '23514';
+  end if;
+  if p_paid_before > p_finished_before then
+    raise exception '"Paid before" cannot be later than "finished before".' using errcode = '23514';
+  end if;
+  if p_note is null or char_length(btrim(p_note)) < 3 then
+    raise exception 'A note is required.' using errcode = '23514';
+  end if;
+
+  update app_settings set value = to_jsonb(p_finished_before::text), updated_by = auth.uid(), updated_at = now()
+  where key = 'legacy_finished_before' and value is distinct from to_jsonb(p_finished_before::text);
+  update app_settings set value = to_jsonb(p_paid_before::text), updated_by = auth.uid(), updated_at = now()
+  where key = 'legacy_paid_before' and value is distinct from to_jsonb(p_paid_before::text);
+
+  with changed as (
+    update cases c set is_legacy = public.legacy_by_rule(c, p_finished_before, p_paid_before)
+    where not c.legacy_manual
+      and c.is_legacy is distinct from public.legacy_by_rule(c, p_finished_before, p_paid_before)
+    returning c.is_legacy
+  )
+  select count(*) filter (where is_legacy), count(*) filter (where not is_legacy)
+  into v_tagged, v_untagged from changed;
+
+  -- one line in the history for the whole change (not one per case)
+  insert into change_log (table_name, record_id, record_label, field, old_value, new_value, note, changed_by)
+  values ('app_settings', md5('app_settings:legacy_rule')::uuid, 'Legacy rule', 'legacy rule applied', null,
+          format('finished before %s, or no finish date and paid before %s: %s tagged, %s untagged',
+                 p_finished_before, p_paid_before, v_tagged, v_untagged),
+          btrim(p_note), auth.uid());
+
+  return jsonb_build_object('tagged', v_tagged, 'untagged', v_untagged,
+                            'legacy', (select count(*) from cases where is_legacy));
+end
+$$;
+revoke execute on function public.apply_legacy_rule(date, date, text) from public, anon;
+grant execute on function public.apply_legacy_rule(date, date, text) to authenticated, service_role;
+
+-- the first tagging, with the starting dates
 update public.cases c set is_legacy = true
-where not c.is_legacy
-  and (c.record_class = 'historic'
-       or (c.finance_system = 'RE' and c.category = 'works'
-           and c.status in ('completed', 'cancelled', 'void')
-           and not exists (select 1 from public.assignments a
-                           where a.case_id = c.id and a.to_date is null
-                             and a.assignment_type in ('current', 'shared'))));
+where not c.is_legacy and public.legacy_by_rule(c, '2026-01-01', '2025-01-01');
 
 -- ---------------------------------------------------------------- the tag on the case list
 -- case_overview exactly as it stands (0011 … 0028), with is_legacy appended.
@@ -828,7 +901,7 @@ with (security_invoker = true) as
 -- Unlike the live sheet update (0026 / 0032), old data never competes with
 -- what the tool already holds:
 --   * a field is filled only where the tool's value is empty (scope, zone,
---     dates, durations, notes, client email, handover email status);
+--     dates, durations, client email, handover email status);
 --   * a status is taken only when the sheet closes the case (completed,
 --     cancelled, void) and the tool still has it open; Hold and Fees are
 --     left alone;
@@ -838,8 +911,9 @@ with (security_invoker = true) as
 --   * a PM is set only on a case that never had one, dated the same way and
 --     marked as inferred;
 --   * the sheet's contractor goes into the notes when the register has no
---     agreement for the case;
---   * a case that ends closed, or is a fees invoice, is tagged legacy.
+--     agreement for the case.
+-- Notes come in separately, from every sheet (append_sheet_notes below), and
+-- the legacy tag follows the rule above once the data is in.
 -- Every change is in the change history. Service key only.
 
 create or replace function public.apply_old_sheet(p_system text, p_rows jsonb, p_note text, p_apply boolean)
@@ -862,8 +936,7 @@ declare
   v_fields constant text[] := array[
     'stream', 'scope_of_work', 'zone', 'invoice_paid_on', 'actual_start', 'actual_finish',
     'contractual_duration_days', 'duration_days', 'handover_email_status', 'status',
-    'notes', 'client_email'];
-  v_status case_status;
+    'client_email'];
   v_contractor text;
 begin
   perform public.assert_service_caller();
@@ -961,21 +1034,6 @@ begin
         end if;
       end if;
     end if;
-
-    -- a case from an old workbook that is closed (or is a fees invoice) is legacy
-    select status into v_status from cases where id = v_case.id;
-    if not v_case.is_legacy
-       and (v_case.category = 'fees' or v_status in ('completed', 'cancelled', 'void')
-            -- in a report the status has not been written yet
-            or (not p_apply and (r -> 'fields' ->> 'status') in ('completed', 'cancelled', 'void')
-                and v_status in ('unassigned', 'not_started', 'in_progress'))) then
-      v_changes := v_changes || jsonb_build_object('case', v_case.case_ref, 'field', 'legacy', 'old', 'false', 'new', 'true');
-      if p_apply then
-        update cases set is_legacy = true where id = v_case.id;
-        insert into change_log (table_name, record_id, field, old_value, new_value, note)
-        values ('cases', v_case.id, 'is_legacy', 'false', 'true', btrim(p_note));
-      end if;
-    end if;
   end loop;
 
   return jsonb_build_object('applied', p_apply, 'changes', v_changes, 'skipped', v_skipped);
@@ -983,3 +1041,56 @@ end
 $$;
 revoke execute on function public.apply_old_sheet(text, jsonb, text, boolean) from public, anon, authenticated;
 grant execute on function public.apply_old_sheet(text, jsonb, text, boolean) to service_role;
+
+-- ---------------------------------------------------------------- notes from every sheet
+-- Keeps what was written in the Notes columns of ANY planning workbook, old
+-- or current, on the case it belongs to. A note is added under what the case
+-- already has, labelled with its workbook, unless the case's notes already
+-- contain those words. Nothing is ever removed. Service key only.
+create or replace function public.append_sheet_notes(p_system text, p_rows jsonb, p_label text, p_note text, p_apply boolean)
+returns jsonb
+language plpgsql security definer
+set search_path = public
+as $$
+declare
+  r jsonb;
+  v_id uuid;
+  v_ref text;
+  v_old text;
+  v_new text;
+  v_text text;
+  v_added integer := 0;
+  v_kept integer := 0;
+  v_missing integer := 0;
+begin
+  perform public.assert_service_caller();
+  if p_system is null or p_system not in ('GS', 'RE') then
+    raise exception 'Unknown finance system.' using errcode = '23514';
+  end if;
+  if char_length(btrim(coalesce(p_label, ''))) < 2 or char_length(btrim(coalesce(p_note, ''))) < 3 then
+    raise exception 'A label and a note are required.' using errcode = '23514';
+  end if;
+  for r in select * from jsonb_array_elements(p_rows) loop
+    v_text := nullif(btrim(coalesce(r ->> 'note', '')), '');
+    if v_text is null then continue; end if;
+    select id, case_ref, notes into v_id, v_ref, v_old from cases
+    where finance_system = p_system and invoice_id = nullif(r ->> 'invoice_id', '')::bigint
+    for update;
+    if not found then v_missing := v_missing + 1; continue; end if;
+    if position(lower(v_text) in lower(coalesce(v_old, ''))) > 0 then
+      v_kept := v_kept + 1;
+      continue;
+    end if;
+    v_new := left(concat_ws(E'\n', nullif(btrim(coalesce(v_old, '')), ''), '[' || btrim(p_label) || '] ' || v_text), 5000);
+    v_added := v_added + 1;
+    if p_apply then
+      update cases set notes = v_new where id = v_id;
+      insert into change_log (table_name, record_id, field, old_value, new_value, note)
+      values ('cases', v_id, 'notes', v_old, v_new, btrim(p_note));
+    end if;
+  end loop;
+  return jsonb_build_object('applied', p_apply, 'added', v_added, 'already_there', v_kept, 'not_in_register', v_missing);
+end
+$$;
+revoke execute on function public.append_sheet_notes(text, jsonb, text, text, boolean) from public, anon, authenticated;
+grant execute on function public.append_sheet_notes(text, jsonb, text, text, boolean) to service_role;
