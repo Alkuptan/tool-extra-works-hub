@@ -119,3 +119,64 @@ export function splitNames(names: string | null | undefined): string[] {
     .map((name) => name.trim())
     .filter(Boolean);
 }
+
+/** The contractors' side of one case this month: their agreements rolled into one line. */
+export type ContractorSide = {
+  /** Value-weighted progress the agreements started the month with, 0–1. */
+  start: number;
+  /** Value-weighted progress their targets ask for. */
+  target: number;
+  /** Value-weighted progress invoiced now. */
+  now: number;
+  agreements: number;
+  /** One line per agreement, for the cell's hover text. */
+  detail: string;
+};
+
+/**
+ * Contractor targets grouped by case. A case can have several agreements
+ * (even several contractors); their progress is weighted by agreement value.
+ */
+export function contractorSideByCase(
+  rows: {
+    case_id: string | null;
+    contractor: string | null;
+    agreement_ref: string | null;
+    current_poc: number | string | null;
+    final_pct: number | string | null;
+    progress_now: number | string | null;
+    value_egp: number | string | null;
+  }[],
+): Map<string, ContractorSide> {
+  const grouped = new Map<string, typeof rows>();
+  for (const row of rows) {
+    if (!row.case_id) continue;
+    grouped.set(row.case_id, [...(grouped.get(row.case_id) ?? []), row]);
+  }
+  const pct = (value: number) => `${Math.round(value * 1000) / 10}%`;
+  const out = new Map<string, ContractorSide>();
+  for (const [caseId, list] of grouped) {
+    const figures = list.map((row) => ({
+      figures: contractorTargetFigures(row),
+      value: num(row.value_egp),
+      row,
+    }));
+    const totals = totalFigures(figures);
+    // agreements with no value still count, evenly
+    const even = (pick: (f: ProgressFigures) => number) =>
+      figures.reduce((sum, f) => sum + pick(f.figures), 0) / figures.length;
+    out.set(caseId, {
+      start: totals.start ?? even((f) => f.start),
+      target: totals.target ?? even((f) => f.target),
+      now: totals.now ?? even((f) => f.now),
+      agreements: list.length,
+      detail: figures
+        .map(
+          (f) =>
+            `${f.row.contractor ?? "Contractor"}${f.row.agreement_ref ? ` (${f.row.agreement_ref})` : ""}: target ${pct(f.figures.target)}, invoiced ${pct(f.figures.now)}`,
+        )
+        .join("\n"),
+    });
+  }
+  return out;
+}

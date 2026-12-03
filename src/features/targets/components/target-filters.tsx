@@ -26,17 +26,19 @@ export function TargetFilters({
   return (
     <form method="get" action={path} className="flex flex-wrap items-end gap-3">
       <input type="hidden" name="month" value={month.slice(0, 7)} />
-      <div className="flex w-56 flex-col gap-1">
-        <Label htmlFor="filter-pm">PM</Label>
-        <NativeSelect id="filter-pm" name="pm" defaultValue={pm}>
-          <option value="">Every PM</option>
-          {pms.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </NativeSelect>
-      </div>
+      {pms.length > 0 ? (
+        <div className="flex w-56 flex-col gap-1">
+          <Label htmlFor="filter-pm">PM</Label>
+          <NativeSelect id="filter-pm" name="pm" defaultValue={pm}>
+            <option value="">Every PM</option>
+            {pms.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+      ) : null}
       <div className="flex w-64 flex-col gap-1">
         <Label htmlFor="filter-contractor">Contractor</Label>
         <NativeSelect id="filter-contractor" name="contractor" defaultValue={contractor}>

@@ -300,6 +300,11 @@ test.describe("project manager", () => {
     await expect(page.getByRole("link", { name: /Welcome email to send/ })).toBeVisible();
     await page.goto("/my-cases");
     await expect(page.locator("thead")).toContainText("Achieved this month");
+    // their own targets as a list, with the contractor's beside them
+    await page.goto("/targets");
+    await expect(page.getByRole("heading", { name: "My targets" })).toBeVisible();
+    await expect(page.locator("thead").first()).toContainText("Contractor target");
+    await expect(page.getByText("Enter the requirement")).toHaveCount(0);
     await page.goto("/help");
     await expect(page.getByText("Update the progress, every week")).toBeVisible();
   });

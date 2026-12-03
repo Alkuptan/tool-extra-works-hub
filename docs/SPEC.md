@@ -661,6 +661,12 @@ case in the list (cases, invoice amount, weighted progress, target, achieved).
 The month starts from the figure its issued target was worked out from, or
 else the last progress dated before the 1st.
 
+**My targets** (plan 024): a PM opens the Targets list too, as "My targets":
+the same columns and totals for their own cases only, once the month is
+issued, without the admin's controls or the finance figures. For everyone,
+the list also shows the contractor's target and invoiced progress on the same
+case (weighted by agreement value when a case has several agreements).
+
 **Targets and Contractor targets lists** (plan 022): both can be narrowed to
 one PM and / or one contractor, and both show, per row and as totals under the
 headings: progress at the start of the month, the target, progress now, the
