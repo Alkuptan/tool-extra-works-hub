@@ -14,6 +14,7 @@ export function TargetFilters({
   contractor,
   pms,
   contractors,
+  hidePm = false,
 }: {
   /** "/targets" or "/contractor-targets". */
   path: string;
@@ -22,11 +23,13 @@ export function TargetFilters({
   contractor: string;
   pms: string[];
   contractors: string[];
+  /** A PM's own list has nobody else to choose. */
+  hidePm?: boolean;
 }) {
   return (
     <form method="get" action={path} className="flex flex-wrap items-end gap-3">
       <input type="hidden" name="month" value={month.slice(0, 7)} />
-      {pms.length > 0 ? (
+      {hidePm ? null : (
         <div className="flex w-56 flex-col gap-1">
           <Label htmlFor="filter-pm">PM</Label>
           <NativeSelect id="filter-pm" name="pm" defaultValue={pm}>
@@ -38,7 +41,7 @@ export function TargetFilters({
             ))}
           </NativeSelect>
         </div>
-      ) : null}
+      )}
       <div className="flex w-64 flex-col gap-1">
         <Label htmlFor="filter-contractor">Contractor</Label>
         <NativeSelect id="filter-contractor" name="contractor" defaultValue={contractor}>

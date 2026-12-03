@@ -203,7 +203,8 @@ export default async function TargetsPage({
         month={month}
         pm={pm}
         contractor={contractor}
-        pms={pmView ? [] : pmOptions}
+        pms={pmOptions}
+        hidePm={pmView}
         contractors={contractorOptions}
       />
 
