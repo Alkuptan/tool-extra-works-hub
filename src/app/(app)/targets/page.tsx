@@ -14,6 +14,7 @@ import { MonthPicker } from "@/features/targets/components/month-picker";
 import { OverrideCell } from "@/features/targets/components/override-cell";
 import { RequirementForm } from "@/features/targets/components/requirement-form";
 import { TargetFilters } from "@/features/targets/components/target-filters";
+import { TargetsExport } from "@/features/targets/components/targets-export";
 import {
   contractorSideByCase,
   contractorTargetFigures,
@@ -127,6 +128,31 @@ export default async function TargetsPage({
         }
       >
         <MonthPicker month={month} />
+        <TargetsExport
+          monthLabel={monthLabel.format(new Date(`${month}T00:00:00Z`))}
+          perPm={!pmView}
+          rows={shown.map(({ t, figures, value }) => {
+            const side = contractorSide.get(t.case_id ?? "");
+            return {
+              pm: t.pm_names ?? "Unassigned",
+              unit: t.unit_code ?? "",
+              caseRef: t.case_ref ?? "",
+              scope: t.scope ?? "",
+              stream: t.stream ? STREAM_LABELS[t.stream] : "",
+              contractor: t.contractor ?? "",
+              deadline: t.deadline_date ?? "",
+              invoiceEgp: value,
+              start: figures.start,
+              toAdd: figures.target - figures.start,
+              target: figures.target,
+              now: figures.now,
+              targetEgp: figures.targetEgp,
+              achievedEgp: figures.achievedEgp,
+              contractorTarget: side ? side.target : null,
+              contractorNow: side ? side.now : null,
+            };
+          })}
+        />
         <Badge variant={issued ? "default" : "secondary"}>
           {issued ? "Issued" : generated ? "Draft" : "Not generated"}
         </Badge>

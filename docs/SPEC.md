@@ -667,6 +667,12 @@ issued, without the admin's controls or the finance figures. For everyone,
 the list also shows the contractor's target and invoiced progress on the same
 case (weighted by agreement value when a case has several agreements).
 
+**Targets as Excel** (plan 025): "Download Excel" on the Targets list gives
+the cases listed (it follows the month and the filters) as a workbook made in
+the browser. A PM gets their own list with a total row. An admin or viewer
+gets a summary by PM, every case on one sheet sorted by PM, and one sheet per
+PM. Same columns as the screen; progress as percentages, amounts in EGP.
+
 **Targets and Contractor targets lists** (plan 022): both can be narrowed to
 one PM and / or one contractor, and both show, per row and as totals under the
 headings: progress at the start of the month, the target, progress now, the

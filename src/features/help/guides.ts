@@ -41,6 +41,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "Once the admin issues the month, My targets lists each of your cases: progress at the start of the month, what to add, the target, the progress now and the difference (green when you are at or above the target, red when below), then the same in EGP.",
           "Contractor target and Contractor now show the contractor's own target on the same case and their progress from their invoices; hover to see each agreement. Contractor targets in the menu has the full list.",
           "The grey row under the headings totals your cases. Change the month at the top to look back.",
+          "Download Excel gives you the same list as a spreadsheet, with a total row, to work the figures in.",
         ],
       },
       {
@@ -145,6 +146,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "Finance: type the month's figures from finance, and upload the two deferred files when finance closes the month.",
           "Targets: enter the revenue requirement, generate, adjust and issue. PMs see their targets once issued.",
           "The Targets list shows, per case, the progress at the start of the month, the target, the progress now and the difference, the contractor's target and progress on the same case, then the target, achieved and difference in EGP. Each PM sees the same list for their own cases. Choose a PM or a contractor and press Show; the grey row under the headings totals what is listed.",
+          "Download Excel on Targets gives one workbook for the cases listed: a summary by PM, every case on one sheet, and a sheet per PM. Filter first to export one PM or one contractor.",
           "Contractor targets: upload the contractor progress template, then generate after the PM targets. Its figures are the contractor's own progress from their invoices; the PM's figure is shown beside it to compare. The same PM and contractor filters and totals apply.",
         ],
       },
