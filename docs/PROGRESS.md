@@ -488,4 +488,11 @@ nothing was due at go-live (every case at 100% was already Completed).
 - Old, closed cases get a **Legacy** tag: seen as before, changed only by
   an admin; it follows two dates the admin moves on All cases (DECISIONS
   0045). Notes from every planning sheet are kept on their cases.
-- Not live yet (migration 0033); the data is applied after the deploy.
+- **Live** 2026-12-02: deploy 46935310495 applied migration 0033; the three
+  old workbooks and the notes of all five sheets were applied (10,672 legacy
+  cases).
+
+## 2026-12-03 — A PM sees their targets as a list (plan 024)
+
+- Targets opens to PMs as "My targets" for their own cases; the list also
+  shows the contractor's target and progress on each case. No database change.

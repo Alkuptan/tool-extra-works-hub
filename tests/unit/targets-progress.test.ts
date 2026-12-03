@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  contractorSideByCase,
   contractorTargetFigures,
   pmTargetFigures,
   splitNames,
@@ -109,5 +110,60 @@ describe("totals of the rows in view", () => {
   it("splits a list of PM names", () => {
     expect(splitNames("Nouran, Ahmed Ali ,")).toEqual(["Nouran", "Ahmed Ali"]);
     expect(splitNames(null)).toEqual([]);
+  });
+});
+
+describe("the contractors' side of a case", () => {
+  it("rolls a case's agreements into one line, weighted by their value", () => {
+    const side = contractorSideByCase([
+      {
+        case_id: "a",
+        contractor: "RSC Golf",
+        agreement_ref: "1455",
+        current_poc: 0.2,
+        final_pct: 0.6,
+        progress_now: 0.5,
+        value_egp: 3000,
+      },
+      {
+        case_id: "a",
+        contractor: "Maintenance",
+        agreement_ref: "88",
+        current_poc: 0,
+        final_pct: 1,
+        progress_now: 0.1,
+        value_egp: 1000,
+      },
+      {
+        case_id: "b",
+        contractor: "Wahid",
+        agreement_ref: null,
+        current_poc: 0.3,
+        final_pct: 0.3,
+        progress_now: 0.4,
+        value_egp: 0,
+      },
+      {
+        case_id: null,
+        contractor: "x",
+        agreement_ref: null,
+        current_poc: 0,
+        final_pct: 1,
+        progress_now: 0,
+        value_egp: 1,
+      },
+    ]);
+    expect(side.size).toBe(2);
+    const a = side.get("a")!;
+    expect(a.agreements).toBe(2);
+    close(a.target, 0.7);
+    close(a.now, 0.4);
+    expect(a.detail).toBe(
+      "RSC Golf (1455): target 60%, invoiced 50%\nMaintenance (88): target 100%, invoiced 10%",
+    );
+    // an agreement with no value still shows its own figures
+    const b = side.get("b")!;
+    close(b.target, 0.3);
+    close(b.now, 0.4);
   });
 });

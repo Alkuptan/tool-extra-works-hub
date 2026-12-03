@@ -14,7 +14,14 @@ import { MonthPicker } from "@/features/targets/components/month-picker";
 import { OverrideCell } from "@/features/targets/components/override-cell";
 import { RequirementForm } from "@/features/targets/components/requirement-form";
 import { TargetFilters } from "@/features/targets/components/target-filters";
-import { pmTargetFigures, splitNames, totalFigures } from "@/features/targets/progress";
+import {
+  contractorSideByCase,
+  contractorTargetFigures,
+  pmTargetFigures,
+  splitNames,
+  totalFigures,
+} from "@/features/targets/progress";
+import { listContractorTargets } from "@/features/contractor-targets/queries";
 import {
   getActuals,
   getRequirements,
@@ -38,7 +45,7 @@ export default async function TargetsPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const user = await requireRolePage("admin", "member");
+  const user = await requireRolePage("admin", "member", "project_manager");
   const raw = await searchParams;
   const month = monthFromParam(
     Array.isArray(raw.month) ? raw.month[0] : raw.month,
@@ -47,9 +54,12 @@ export default async function TargetsPage({
   const admin = user.role === "admin";
 
   const finance = await canSeeFinance();
-  const [state, targets, requirements, actuals] = await Promise.all([
+  const pmView = user.role === "project_manager";
+  const [state, targets, contractorRows, requirements, actuals] = await Promise.all([
     getTargetMonth(month),
+    // RLS: a PM gets the targets of their own cases, once the month is issued
     listMonthTargets(month),
+    listContractorTargets(month),
     finance ? getRequirements(month) : Promise.resolve({} as Record<string, number>),
     finance ? getActuals(month) : Promise.resolve(null),
   ]);
@@ -70,6 +80,14 @@ export default async function TargetsPage({
     .filter((t) => !contractor || t.contractor === contractor)
     .map((t) => ({ t, figures: pmTargetFigures(t), value: Number(t.amount_before_vat_egp ?? 0) }));
   const sums = totalFigures(shown);
+  // The contractors' targets on the same cases, beside the PM's.
+  const contractorSide = contractorSideByCase(contractorRows);
+  const shownCases = new Set(shown.map(({ t }) => t.case_id));
+  const contractorSums = totalFigures(
+    contractorRows
+      .filter((r) => r.case_id && shownCases.has(r.case_id))
+      .map((r) => ({ figures: contractorTargetFigures(r), value: Number(r.value_egp ?? 0) })),
+  );
   const signed = (value: number | null, digits = 1) =>
     value === null ? "—" : `${value > 0 ? "+" : ""}${formatPercent(value, digits)}`;
   const tone = (value: number | null) =>
@@ -101,8 +119,12 @@ export default async function TargetsPage({
   return (
     <div className="space-y-6 pb-10">
       <PageHeader
-        title="Targets"
-        description="Each case's progress to add this month, deadlines first, then raised to meet the requirement. EGP before VAT."
+        title={pmView ? "My targets" : "Targets"}
+        description={
+          pmView
+            ? "Your cases' targets for the month, against the progress now, with the contractor's target on the same case. EGP before VAT."
+            : "Each case's progress to add this month, deadlines first, then raised to meet the requirement. EGP before VAT."
+        }
       >
         <MonthPicker month={month} />
         <Badge variant={issued ? "default" : "secondary"}>
@@ -182,14 +204,17 @@ export default async function TargetsPage({
         pm={pm}
         contractor={contractor}
         pms={pmOptions}
+        hidePm={pmView}
         contractors={contractorOptions}
       />
 
-      <ScrollTable minWidth={1730 + extraCols * 150}>
+      <ScrollTable minWidth={1950 + extraCols * 150}>
         <colgroup>
-          {[150, 150, 170, 110, 80, 90, 80, 80, 80, 80, 120, 120, 120].map((width, index) => (
-            <col key={index} style={{ width: `${width}px` }} />
-          ))}
+          {[150, 150, 170, 110, 80, 90, 80, 80, 80, 110, 110, 120, 120, 120, 120].map(
+            (width, index) => (
+              <col key={index} style={{ width: `${width}px` }} />
+            ),
+          )}
           {actuals?.available ? <col style={{ width: "120px" }} /> : null}
           {admin && !issued ? <col style={{ width: "170px" }} /> : null}
         </colgroup>
@@ -213,6 +238,15 @@ export default async function TargetsPage({
             </TableHead>
             <TableHead className="text-right" title="Now minus target">
               Difference
+            </TableHead>
+            <TableHead
+              className="text-right"
+              title="The progress the contractor's own target asks for on this case"
+            >
+              Contractor target
+            </TableHead>
+            <TableHead className="text-right" title="The contractor's progress from their invoices">
+              Contractor now
             </TableHead>
             <TableHead className="text-right">Target EGP</TableHead>
             <TableHead className="text-right" title="Value gained since the start of the month">
@@ -251,6 +285,12 @@ export default async function TargetsPage({
               {signed(sums.diff)}
             </TableHead>
             <TableHead className="h-8 text-right text-foreground tabular-nums">
+              {formatPercent(contractorSums.target, 1)}
+            </TableHead>
+            <TableHead className="h-8 text-right text-foreground tabular-nums">
+              {formatPercent(contractorSums.now, 1)}
+            </TableHead>
+            <TableHead className="h-8 text-right text-foreground tabular-nums">
               {formatEgp(sums.targetEgp)}
             </TableHead>
             <TableHead className="h-8 text-right text-foreground tabular-nums">
@@ -269,11 +309,13 @@ export default async function TargetsPage({
           {shown.length === 0 ? (
             <TableRow>
               <TableCell
-                colSpan={13 + extraCols}
+                colSpan={15 + extraCols}
                 className="h-24 text-center text-muted-foreground"
               >
                 {targets.length === 0
-                  ? "No targets for this month yet."
+                  ? pmView
+                    ? "No targets issued for this month on your cases yet."
+                    : "No targets for this month yet."
                   : "No targets match this PM and contractor."}
               </TableCell>
             </TableRow>
@@ -327,6 +369,35 @@ export default async function TargetsPage({
                 <TableCell className={cn("text-right tabular-nums", tone(figures.diff))}>
                   {signed(figures.diff)}
                 </TableCell>
+                {(() => {
+                  const side = contractorSide.get(t.case_id ?? "");
+                  if (!side) {
+                    return (
+                      <>
+                        <TableCell className="text-right text-muted-foreground">—</TableCell>
+                        <TableCell className="text-right text-muted-foreground">—</TableCell>
+                      </>
+                    );
+                  }
+                  return (
+                    <>
+                      <TableCell className="text-right tabular-nums" title={side.detail}>
+                        {formatPercent(side.target, 1)}
+                        {side.agreements > 1 ? (
+                          <div className="text-xs text-muted-foreground">
+                            {side.agreements} agreements
+                          </div>
+                        ) : null}
+                      </TableCell>
+                      <TableCell
+                        className={cn("text-right tabular-nums", tone(side.now - side.target))}
+                        title={side.detail}
+                      >
+                        {formatPercent(side.now, 1)}
+                      </TableCell>
+                    </>
+                  );
+                })()}
                 <TableCell className="text-right tabular-nums">
                   {formatEgp(figures.targetEgp)}
                 </TableCell>

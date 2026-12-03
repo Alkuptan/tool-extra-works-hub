@@ -67,7 +67,7 @@ export const NAV_ITEMS: NavItem[] = [
     countKey: "dueEmails",
   },
   { href: "/newsletters", label: "Newsletters", icon: Newspaper },
-  { href: "/targets", label: "Targets", icon: Target, roles: ["admin", "member"] },
+  { href: "/targets", label: "Targets", icon: Target },
   { href: "/contractor-targets", label: "Contractor targets", icon: Handshake },
   { href: "/import", label: "Import", icon: Upload, roles: ["admin"] },
   {
