@@ -97,8 +97,8 @@ const PM_SPELLINGS: Record<string, string> = {
 };
 
 /**
- * Everyone the "Assigned PM" cell names: "A / B" is two people sharing the
- * case, in the order written. Used when the owner asks for the PMs to follow
+ * Everyone the "Assigned PM" cell names, in the order written: "A / B" is
+ * the PM, then the former PM. Used when the owner asks for the PMs to follow
  * the sheet (load-sheet-update --reassign-pms).
  */
 export function sheetPmNames(cell: unknown): string[] {
