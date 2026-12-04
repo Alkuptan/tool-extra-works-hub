@@ -4,6 +4,7 @@ import {
   days,
   isoDate,
   pickBook,
+  sheetPmNames,
   sheetStatus,
   sheetStream,
   toRow,
@@ -54,6 +55,16 @@ describe("bulk save", () => {
 });
 
 describe("planning sheet rows", () => {
+  it("reads everyone the Assigned PM cell names, fixing a known misspelling", () => {
+    expect(sheetPmNames("Clara Ayman")).toEqual(["Clara Ayman"]);
+    expect(sheetPmNames("Mostafa Essam /Engy Fakhry")).toEqual(["Mostafa Essam", "Engy Fakhry"]);
+    expect(sheetPmNames("Moahmed Moatasem / Engy Fakhry")).toEqual([
+      "Mohamed Moatasem",
+      "Engy Fakhry",
+    ]);
+    expect(sheetPmNames(null)).toEqual([]);
+    expect(sheetPmNames(" A / a /A ")).toEqual(["A", "a"]);
+  });
   it("tells the After Delivery workbook from the Before Delivery one by its tabs", () => {
     expect(pickBook(["Dashboard", "Main ", "Lists"])).toMatchObject({
       tab: "Main ",

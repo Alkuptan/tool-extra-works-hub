@@ -90,3 +90,22 @@ export function pickBook(tabs: string[]): Book | null {
   if (planning) return { label: "Before Delivery", tab: planning, headerRow: 2, system: "RE" };
   return null;
 }
+
+/** Misspellings of PM names seen in the planning sheets, as "theirs (lower case) → ours". */
+const PM_SPELLINGS: Record<string, string> = {
+  "moahmed moatasem": "Mohamed Moatasem",
+};
+
+/**
+ * Everyone the "Assigned PM" cell names: "A / B" is two people sharing the
+ * case, in the order written. Used when the owner asks for the PMs to follow
+ * the sheet (load-sheet-update --reassign-pms).
+ */
+export function sheetPmNames(cell: unknown): string[] {
+  const names = String(cell ?? "")
+    .split("/")
+    .map((name) => name.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .map((name) => PM_SPELLINGS[name.toLowerCase()] ?? name);
+  return [...new Set(names)];
+}

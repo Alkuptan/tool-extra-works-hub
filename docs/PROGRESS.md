@@ -502,3 +502,9 @@ nothing was due at go-live (every case at 100% was already Completed).
 
 - "Download Excel" on Targets: a PM's own list; for the admin a summary by
   PM, every case, and a sheet per PM. Made in the browser; no database change.
+
+## 2026-12-04 — Updated sheets compared; PMs as in the sheet (plan 026)
+
+- The updated AD sheet changed one case (11287); the BD sheet none. 37 AD and
+  6 BD invoices are not in the register (need an iGouna import).
+- A rule and a loader option to move open cases' PMs to what the sheet says.

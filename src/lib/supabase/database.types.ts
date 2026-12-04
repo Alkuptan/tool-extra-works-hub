@@ -4244,6 +4244,15 @@ export type Database = {
         };
         Returns: undefined;
       };
+      reassign_from_sheet: {
+        Args: {
+          p_apply: boolean;
+          p_note: string;
+          p_rows: Json;
+          p_system: string;
+        };
+        Returns: Json;
+      };
       record_poc: {
         Args: { p_case_id: string; p_poc: number; p_reason?: string };
         Returns: number;
