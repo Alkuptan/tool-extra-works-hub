@@ -279,12 +279,17 @@ test.describe("admin", () => {
       .getByLabel("Template", { exact: true })
       .selectOption({ label: "Building works: core and shell only" });
     await page.getByLabel("Work starts on").fill("2027-01-01");
-    await page.getByLabel("Total duration").selectOption("120");
+    await page.getByLabel("Contractual duration").selectOption("120");
     await page.getByRole("button", { name: "Fill the schedule" }).click();
     const names = page.getByPlaceholder("Activity, e.g. Concrete Works");
-    await expect(names).toHaveCount(7);
+    await expect(names).toHaveCount(8);
     await expect(names.first()).toHaveValue("Mobilization");
-    await expect(names.last()).toHaveValue("External Painting");
+    await expect(names.last()).toHaveValue("Handing Over");
+    // mobilization is the 30 days before the start, outside the 120 days
+    const dates = page.locator('main aside li input[type="date"]');
+    await expect(dates.nth(0)).toHaveValue("2026-12-02");
+    await expect(dates.nth(1)).toHaveValue("2026-12-31");
+    await expect(dates.last()).toHaveValue("2027-05-01");
   });
 
   test("downloads a full copy of the data as one workbook", async ({ page }) => {

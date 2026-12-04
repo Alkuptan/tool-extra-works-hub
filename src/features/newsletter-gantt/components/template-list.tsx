@@ -15,11 +15,7 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  buildFromTemplate,
-  type ScheduleTemplate,
-  type TemplateActivity,
-} from "@/lib/newsletter/schedule-template";
+import { buildFromTemplate, type ScheduleTemplate } from "@/lib/newsletter/schedule-template";
 import { diffCalendarDays, fromIsoDate } from "@/lib/newsletter/dates";
 import { deleteScheduleTemplate, saveScheduleTemplate } from "../actions";
 import { saveScheduleTemplateSchema } from "../schema";
@@ -30,6 +26,9 @@ interface Draft {
   products: string;
   durations: string;
   mobilizationDays: string;
+  handoverDaysShort: string;
+  handoverDaysLong: string;
+  handoverLongFrom: string;
   activities: { name: string; share: string }[];
 }
 
@@ -40,6 +39,9 @@ function toDraft(template: ScheduleTemplate): Draft {
     products: template.products.join(", "),
     durations: template.durations.join(", "),
     mobilizationDays: String(template.mobilizationDays),
+    handoverDaysShort: String(template.handoverDaysShort),
+    handoverDaysLong: String(template.handoverDaysLong),
+    handoverLongFrom: String(template.handoverLongFrom),
     activities: template.activities.map((a) => ({ name: a.name, share: String(a.share) })),
   };
 }
@@ -49,6 +51,9 @@ const EMPTY: Draft = {
   products: "",
   durations: "60, 90, 120",
   mobilizationDays: "30",
+  handoverDaysShort: "7",
+  handoverDaysLong: "14",
+  handoverLongFrom: "150",
   activities: [{ name: "", share: "" }],
 };
 
@@ -67,6 +72,9 @@ function toPayload(draft: Draft) {
     products: splitList(draft.products),
     durations: splitList(draft.durations).map((part) => Number(part)),
     mobilizationDays: Number(draft.mobilizationDays),
+    handoverDaysShort: Number(draft.handoverDaysShort),
+    handoverDaysLong: Number(draft.handoverDaysLong),
+    handoverLongFrom: Number(draft.handoverLongFrom),
     activities: draft.activities
       .filter((a) => a.name.trim() || a.share.trim())
       .map((a) => ({ name: a.name, share: Number(a.share) })),
@@ -74,12 +82,8 @@ function toPayload(draft: Draft) {
 }
 
 /** How many days each bar gets for one total duration: what the admin is really setting. */
-function daysFor(
-  mobilizationDays: number,
-  activities: TemplateActivity[],
-  total: number,
-): { name: string; days: number }[] {
-  const bars = buildFromTemplate({ mobilizationDays, activities }, "2026-01-01", total) ?? [];
+function daysFor(template: ScheduleTemplate, total: number): { name: string; days: number }[] {
+  const bars = buildFromTemplate(template, "2026-01-01", total) ?? [];
   return bars.map((bar) => ({
     name: bar.name,
     days: diffCalendarDays(fromIsoDate(bar.startDate)!, fromIsoDate(bar.finishDate)!) + 1,
@@ -88,18 +92,24 @@ function daysFor(
 
 function TemplateSummary({ template }: { template: ScheduleTemplate }) {
   const total = template.durations[Math.floor((template.durations.length - 1) / 2)];
-  const example = total ? daysFor(template.mobilizationDays, template.activities, total) : [];
+  const example = total ? daysFor(template, total) : [];
   return (
     <div className="space-y-1 text-xs">
       <p className="text-muted-foreground">
         {template.products.length > 0
           ? `Offered first for: ${template.products.join(", ")}.`
           : "Offered for any kind of work."}{" "}
-        Total durations: {template.durations.map((d) => `${d} days`).join(", ")}.
+        Contractual durations: {template.durations.map((d) => `${d} days`).join(", ")}. Mobilization
+        is the {template.mobilizationDays} days before the start and is not counted in them. Handing
+        over is the last{" "}
+        {template.handoverDaysShort === template.handoverDaysLong
+          ? `${template.handoverDaysShort} days`
+          : `${template.handoverDaysShort} days, or ${template.handoverDaysLong} from a duration of ${template.handoverLongFrom} days`}
+        .
       </p>
       {total && (
         <p>
-          <span className="text-muted-foreground">At {total} days: </span>
+          <span className="text-muted-foreground">At {total} days, in days: </span>
           {example.map((bar) => `${bar.name} ${bar.days}`).join(" · ")}
         </p>
       )}
@@ -178,7 +188,7 @@ function TemplateForm({ initial, onDone }: { initial: Draft; onDone: () => void 
         </div>
         <div className="space-y-1">
           <Label htmlFor={`td-${key}`} className="text-xs">
-            Total durations to offer, in days, separated by commas
+            Contractual durations to offer, in days, separated by commas
           </Label>
           <Input
             id={`td-${key}`}
@@ -189,7 +199,7 @@ function TemplateForm({ initial, onDone }: { initial: Draft; onDone: () => void 
         </div>
         <div className="space-y-1">
           <Label htmlFor={`tm-${key}`} className="text-xs">
-            Mobilization, in days (0 for none)
+            Mobilization before the start, in days (0 for none)
           </Label>
           <Input
             id={`tm-${key}`}
@@ -203,10 +213,46 @@ function TemplateForm({ initial, onDone }: { initial: Draft; onDone: () => void 
         </div>
       </div>
 
+      <div className="space-y-1">
+        <p className="text-xs font-medium">Handing over, the last days of the duration</p>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <Input
+            type="number"
+            min={0}
+            max={90}
+            value={draft.handoverDaysShort}
+            onChange={(event) => setDraft({ ...draft, handoverDaysShort: event.target.value })}
+            aria-label="Handing over days for a shorter duration"
+            className="h-8 w-20"
+          />
+          <span>days, or</span>
+          <Input
+            type="number"
+            min={0}
+            max={90}
+            value={draft.handoverDaysLong}
+            onChange={(event) => setDraft({ ...draft, handoverDaysLong: event.target.value })}
+            aria-label="Handing over days for a longer duration"
+            className="h-8 w-20"
+          />
+          <span>days when the duration is at least</span>
+          <Input
+            type="number"
+            min={1}
+            max={1500}
+            value={draft.handoverLongFrom}
+            onChange={(event) => setDraft({ ...draft, handoverLongFrom: event.target.value })}
+            aria-label="Duration the longer handing over starts from"
+            className="h-8 w-24"
+          />
+          <span>days (0 for no handing over)</span>
+        </div>
+      </div>
+
       <div className="space-y-1.5">
         <p className="text-xs font-medium">
-          Activities after mobilization, in order, with each one&apos;s share of the days that are
-          left
+          Activities between the start and handing over, in order, with each one&apos;s share of the
+          days
         </p>
         <ul className="space-y-1.5">
           {draft.activities.map((activity, index) => (

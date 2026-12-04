@@ -554,3 +554,11 @@ nothing was due at go-live (every case at 100% was already Completed).
 - A single photo fills the photo area, full width under a time schedule.
 - Layout: "Photos only" can be chosen when a timeline is built; the timeline
   is kept and comes back on switching.
+- **Live** 2026-12-04: deploy 47408461503 (plans 029 and 030, migration 0036).
+
+## 2026-12-04 — Template durations, handing over, photos side by side (plan 031)
+
+- A template's duration is the contractual one: mobilization is the days
+  before the start. Handing Over closes every schedule (7 days, 14 from 150).
+- Two photos without a timeline can sit side by side. A newsletter comes off
+  hold from the Units list. Migration 0037.

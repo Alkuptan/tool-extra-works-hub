@@ -8,14 +8,19 @@
 
 import { describe, expect, it } from "vitest";
 import { diffCalendarDays, fromIsoDate } from "@/lib/newsletter/dates";
+import { photoGridShape } from "@/lib/newsletter/layout";
 import {
   buildFromTemplate,
+  handoverDaysFor,
   shareDays,
   templatesForScope,
 } from "@/lib/newsletter/schedule-template";
 
 const CORE_AND_SHELL = {
   mobilizationDays: 30,
+  handoverDaysShort: 7,
+  handoverDaysLong: 14,
+  handoverLongFrom: 150,
   activities: [
     { name: "Scaffolding/Dismantling and Demolishing Works", share: 10 },
     { name: "Earth Works", share: 12 },
@@ -51,16 +56,34 @@ describe("shareDays", () => {
 });
 
 describe("buildFromTemplate", () => {
-  it("runs from the start date to the total duration later", () => {
-    const bars = buildFromTemplate(CORE_AND_SHELL, "2027-01-01", 120)!;
-    expect(bars[0]).toMatchObject({ name: "Mobilization", startDate: "2027-01-01" });
-    expect(days(bars[0].startDate, bars[0].finishDate)).toBe(29);
-    expect(bars.at(-1)!.name).toBe("External Painting");
-    expect(days("2027-01-01", bars.at(-1)!.finishDate)).toBe(120);
-    expect(bars).toHaveLength(7);
+  it("puts mobilization before the start: it is not part of the contractual duration", () => {
+    const bars = buildFromTemplate(CORE_AND_SHELL, "2027-01-31", 120)!;
+    expect(bars[0]).toEqual({
+      name: "Mobilization",
+      startDate: "2027-01-01",
+      finishDate: "2027-01-30",
+      tone: "normal",
+    });
+    expect(bars[1].startDate).toBe("2027-01-31");
+    // the contractual finish: 120 days after the start
+    expect(days("2027-01-31", bars.at(-1)!.finishDate)).toBe(120);
   });
 
-  it("starts every activity the day after the one before it ends", () => {
+  it("ends with handing over: 7 days for a shorter job, 14 from 150 days", () => {
+    const short = buildFromTemplate(CORE_AND_SHELL, "2027-01-01", 120)!;
+    const long = buildFromTemplate(CORE_AND_SHELL, "2027-01-01", 150)!;
+    const length = (bar: { startDate: string; finishDate: string }) =>
+      days(bar.startDate, bar.finishDate) + 1;
+    expect(short.at(-1)!.name).toBe("Handing Over");
+    expect(length(short.at(-1)!)).toBe(7);
+    expect(length(long.at(-1)!)).toBe(14);
+    expect(handoverDaysFor(CORE_AND_SHELL, 149)).toBe(7);
+    expect(handoverDaysFor(CORE_AND_SHELL, 150)).toBe(14);
+    // mobilization, six activities, handing over
+    expect(short).toHaveLength(8);
+  });
+
+  it("starts every bar the day after the one before it ends", () => {
     const bars = buildFromTemplate(CORE_AND_SHELL, "2027-03-15", 150)!;
     for (let i = 1; i < bars.length; i++) {
       expect(days(bars[i - 1].finishDate, bars[i].startDate)).toBe(1);
@@ -68,10 +91,10 @@ describe("buildFromTemplate", () => {
     }
   });
 
-  it("keeps mobilization fixed while the activities stretch with the total", () => {
+  it("keeps mobilization fixed while the activities stretch with the duration", () => {
     const short = buildFromTemplate(CORE_AND_SHELL, "2027-01-01", 90)!;
     const long = buildFromTemplate(CORE_AND_SHELL, "2027-01-01", 150)!;
-    expect(short[0].finishDate).toBe(long[0].finishDate);
+    expect(short[0]).toEqual(long[0]);
     const concrete = (bars: typeof short) => {
       const bar = bars.find((b) => b.name === "Concrete Works")!;
       return days(bar.startDate, bar.finishDate) + 1;
@@ -79,24 +102,49 @@ describe("buildFromTemplate", () => {
     expect(concrete(long)).toBeGreaterThan(concrete(short));
   });
 
-  it("never lets mobilization take more than half of a short job", () => {
-    const bars = buildFromTemplate(CORE_AND_SHELL, "2027-01-01", 20)!;
-    expect(days(bars[0].startDate, bars[0].finishDate) + 1).toBe(10);
-    expect(days("2027-01-01", bars.at(-1)!.finishDate)).toBe(20);
+  it("never lets handing over take more than half of a very short job", () => {
+    const bars = buildFromTemplate(CORE_AND_SHELL, "2027-01-01", 9)!;
+    const last = bars.at(-1)!;
+    expect(days(last.startDate, last.finishDate) + 1).toBe(5);
+    expect(days("2027-01-01", last.finishDate)).toBe(9);
   });
 
-  it("leaves mobilization out when the template has none", () => {
-    const bars = buildFromTemplate({ ...CORE_AND_SHELL, mobilizationDays: 0 }, "2027-01-01", 60)!;
+  it("leaves mobilization or handing over out when the template has none", () => {
+    const bars = buildFromTemplate(
+      { ...CORE_AND_SHELL, mobilizationDays: 0, handoverDaysShort: 0 },
+      "2027-01-01",
+      60,
+    )!;
     expect(bars[0].name).toBe("Scaffolding/Dismantling and Demolishing Works");
     expect(bars[0].startDate).toBe("2027-01-01");
+    expect(bars.at(-1)!.name).toBe("External Painting");
+    expect(days("2027-01-01", bars.at(-1)!.finishDate)).toBe(60);
   });
 
   it("refuses an unreadable start date, a zero duration and an empty template", () => {
     expect(buildFromTemplate(CORE_AND_SHELL, "soon", 120)).toBeNull();
     expect(buildFromTemplate(CORE_AND_SHELL, "2027-01-01", 0)).toBeNull();
     expect(
-      buildFromTemplate({ mobilizationDays: 0, activities: [] }, "2027-01-01", 120),
+      buildFromTemplate(
+        { ...CORE_AND_SHELL, mobilizationDays: 0, activities: [] },
+        "2027-01-01",
+        120,
+      ),
     ).toBeNull();
+  });
+});
+
+describe("photoGridShape", () => {
+  it("stacks two photos unless side by side is chosen", () => {
+    expect(photoGridShape(2)).toEqual({ columns: 1, rows: 2 });
+    expect(photoGridShape(2, "stacked")).toEqual({ columns: 1, rows: 2 });
+    expect(photoGridShape(2, "side_by_side")).toEqual({ columns: 2, rows: 1 });
+  });
+
+  it("leaves every other count as it was", () => {
+    expect(photoGridShape(1, "side_by_side")).toEqual({ columns: 1, rows: 1 });
+    expect(photoGridShape(4, "side_by_side")).toEqual({ columns: 2, rows: 2 });
+    expect(photoGridShape(6, "side_by_side")).toEqual({ columns: 2, rows: 3 });
   });
 });
 

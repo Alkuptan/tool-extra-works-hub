@@ -191,15 +191,24 @@ export const PHOTO_SLOTS = {
   withoutSchedule: 6,
 } as const;
 
+/** How two photos share the photo layout. */
+export type PhotoSplit = "stacked" | "side_by_side";
+
 /**
  * The photo grid's shape for a given number of photos.
  *
  * Never leaves an empty box: two photos fill the side as one column of two,
  * three or four make a 2×2, five or six make a 2×3.
  */
-export function photoGridShape(count: number): { columns: number; rows: number } {
+export function photoGridShape(
+  count: number,
+  /** How two photos sit: one above the other (the default) or side by side. */
+  split: PhotoSplit | null = null,
+): { columns: number; rows: number } {
   if (count <= 1) return { columns: 1, rows: 1 };
-  if (count === 2) return { columns: 1, rows: 2 };
+  if (count === 2) {
+    return split === "side_by_side" ? { columns: 2, rows: 1 } : { columns: 1, rows: 2 };
+  }
   if (count <= 4) return { columns: 2, rows: 2 };
   return { columns: 2, rows: 3 };
 }

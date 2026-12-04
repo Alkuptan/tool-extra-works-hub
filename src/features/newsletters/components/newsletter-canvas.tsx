@@ -174,6 +174,7 @@ export function NewsletterCanvas({
               width={right.width}
               height={LAYOUT.withoutSchedule.photos.height - theme.gaps.belowLogo}
               gap={LAYOUT.withoutSchedule.photos.gap}
+              split={view.photoSplit ?? null}
               showDivider
               theme={theme}
             />

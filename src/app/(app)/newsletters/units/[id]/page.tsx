@@ -59,6 +59,7 @@ import { UnitNav } from "@/features/newsletter-units/components/unit-nav";
 import { SchedulePlanPicker } from "@/features/newsletter-units/components/schedule-plan-picker";
 import { formatDate } from "@/lib/format";
 import { HoldBox } from "@/features/newsletter-units/components/hold-box";
+import { PhotoSplitPicker } from "@/features/newsletter-units/components/photo-split-picker";
 import { PaneJump, PaneSection } from "@/features/newsletter-units/components/pane-section";
 import { Button } from "@/components/ui/button";
 
@@ -410,6 +411,14 @@ export default async function UnitPage({
             hint={`${unit.unit_photos.filter((photo) => photo.is_selected).length} in use of ${unit.unit_photos.length}`}
             tone={unit.unit_photos.some((photo) => photo.is_selected) ? undefined : "attention"}
           >
+            {/* Only two photos on the photo layout have an arrangement to choose. */}
+            {view.ganttRows.length === 0 && view.photos.length === 2 && (
+              <PhotoSplitPicker
+                unitId={unit.id}
+                split={view.photoSplit === "side_by_side" ? "side_by_side" : "stacked"}
+                canEdit={canEdit}
+              />
+            )}
             <PhotoPicker
               unitId={unit.id}
               unitCode={unit.unit_code}

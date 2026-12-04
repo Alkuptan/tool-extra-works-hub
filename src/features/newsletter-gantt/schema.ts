@@ -106,7 +106,25 @@ export const saveScheduleTemplateSchema = z.object({
   activities: z
     .array(templateActivitySchema)
     .min(1, "A template needs at least one activity.")
-    .max(39, "Thirty-nine activities is the most a schedule can hold after mobilization."),
+    .max(
+      38,
+      "Thirty-eight activities is the most a schedule can hold between mobilization and handing over.",
+    ),
+  handoverDaysShort: z
+    .number()
+    .int("Handing over is a whole number of days.")
+    .min(0, "Handing over cannot be less than zero days.")
+    .max(90, "Handing over can be 90 days at most."),
+  handoverDaysLong: z
+    .number()
+    .int("Handing over is a whole number of days.")
+    .min(0, "Handing over cannot be less than zero days.")
+    .max(90, "Handing over can be 90 days at most."),
+  handoverLongFrom: z
+    .number()
+    .int("Give the duration the longer handing over starts from as whole days.")
+    .min(1, "The longer handing over starts from a duration of at least one day.")
+    .max(1500, "That duration is too long."),
 });
 export type SaveScheduleTemplateInput = z.infer<typeof saveScheduleTemplateSchema>;
 

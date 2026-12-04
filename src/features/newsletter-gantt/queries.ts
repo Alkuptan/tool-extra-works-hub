@@ -141,7 +141,9 @@ export async function listScheduleTemplates(): Promise<ScheduleTemplate[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("schedule_templates")
-    .select("id, name, products, durations, mobilization_days, activities")
+    .select(
+      "id, name, products, durations, mobilization_days, activities, handover_days_short, handover_days_long, handover_long_from",
+    )
     .order("sort_order")
     .order("name");
   if (error) throw error;
@@ -152,5 +154,8 @@ export async function listScheduleTemplates(): Promise<ScheduleTemplate[]> {
     durations: [...row.durations].sort((a, b) => a - b),
     mobilizationDays: row.mobilization_days,
     activities: readActivities(row.activities),
+    handoverDaysShort: row.handover_days_short,
+    handoverDaysLong: row.handover_days_long,
+    handoverLongFrom: row.handover_long_from,
   }));
 }
