@@ -147,10 +147,13 @@ export function GanttEditor({
     setPauseOpen(false);
     setPauseStart("");
     setPauseFinish("");
+    const parts = [
+      `${result.pushed} later activit${result.pushed === 1 ? "y" : "ies"} moved`,
+      result.split > 0 ? `${result.split} split in two around the hold` : "",
+      result.restarted > 0 ? "mobilization starts again after it" : "",
+    ].filter(Boolean);
     toast.success(
-      `${result.days} day${result.days === 1 ? "" : "s"} of hold added: ${result.pushed} later activit${result.pushed === 1 ? "y" : "ies"} moved${
-        result.stretched > 0 ? `, ${result.stretched} under way made longer` : ""
-      }. Check the dates, then save.`,
+      `${result.days} day${result.days === 1 ? "" : "s"} of hold added: ${parts.join(", ")}. Check the dates, then save.`,
     );
   }
 
@@ -437,9 +440,10 @@ export function GanttEditor({
           </div>
           <p className="text-muted-foreground text-xs">
             Activities that start on or after the first day move later by the length of the hold,
-            keeping their own length. One that is under way keeps its start and finishes later.
-            Earlier ones are not touched. The hold appears as its own bar; you can change anything
-            afterwards, and nothing is kept until you save.
+            keeping their own length. One that is under way is split in two: the part before the
+            hold stays, and the rest starts the day after the hold ends. A hold during mobilization
+            makes mobilization start again after it. Earlier ones are not touched. You can change
+            anything afterwards, and nothing is kept until you save.
           </p>
           <div className="flex gap-2">
             <Button size="sm" onClick={applyPause}>

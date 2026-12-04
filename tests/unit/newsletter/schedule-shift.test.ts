@@ -143,7 +143,7 @@ describe("putting a hold into a schedule", () => {
     )!;
     expect(result.days).toBe(10);
     expect(result.pushed).toBe(5);
-    expect(result.stretched).toBe(0);
+    expect(result.split).toBe(0);
     const names = result.activities.map((a) => a.name);
     expect(names.slice(0, 4)).toEqual([
       "Mobilization",
@@ -171,23 +171,76 @@ describe("putting a hold into a schedule", () => {
     expect(result.activities.at(-1)!.finishDate).toBe("2026-10-04");
   });
 
-  it("an activity under way keeps its start and finishes later", () => {
-    // the hold starts in the middle of Concrete Works (24 Jun – 21 Jul)
+  it("an activity under way is split in two around the hold", () => {
+    // the hold starts in the middle of Concrete Works (24 Jun – 21 Jul, 28 days)
     const result = insertPause(
       CY_11_SCHEDULE,
       { startIso: "2026-07-01", finishIso: "2026-07-07" },
       bar,
     )!;
     expect(result.days).toBe(7);
-    expect(result.stretched).toBe(1);
+    expect(result.split).toBe(1);
+    expect(result.restarted).toBe(0);
     expect(result.pushed).toBe(3);
-    const concrete = result.activities.find((a) => a.name === "Concrete Works")!;
-    expect(concrete).toMatchObject({ startDate: "2026-06-24", finishDate: "2026-07-28" });
+    const names = result.activities.map((a) => a.name);
+    expect(names.slice(3, 7)).toEqual([
+      "Concrete Works",
+      "Hold",
+      "Concrete Works (cont.)",
+      "Block Works",
+    ]);
+    // the part done before the hold: 24–30 June (7 days)
+    expect(result.activities[3]).toMatchObject({
+      startDate: "2026-06-24",
+      finishDate: "2026-06-30",
+    });
+    // the rest from the day after the hold: 8–28 July (21 days), 28 in all
+    expect(result.activities[5]).toMatchObject({
+      startDate: "2026-07-08",
+      finishDate: "2026-07-28",
+    });
+    expect(days("2026-06-24", "2026-06-30") + 1 + days("2026-07-08", "2026-07-28") + 1).toBe(28);
+    // what follows moves by the length of the hold
     const block = result.activities.find((a) => a.name === "Block Works")!;
     expect(block).toMatchObject({ startDate: "2026-07-29", finishDate: "2026-08-27" });
-    // the hold bar sits just before the first activity it pushed
-    const at = result.activities.findIndex((a) => a.name === "Hold");
-    expect(result.activities[at + 1]!.name).toBe("Block Works");
+  });
+
+  it("a hold during mobilization makes mobilization start again after it", () => {
+    // Mobilization is 30 Mar – 28 Apr (30 days); the hold is 10–19 April
+    const result = insertPause(
+      CY_11_SCHEDULE,
+      { startIso: "2026-04-10", finishIso: "2026-04-19" },
+      bar,
+    )!;
+    expect(result.restarted).toBe(1);
+    expect(result.split).toBe(0);
+    expect(result.pushed).toBe(6);
+    expect(result.activities[0]!.name).toBe("Hold");
+    // the whole of it starts the day after the hold ends, same 30 days
+    const mobilization = result.activities.find((a) => a.name === "Mobilization")!;
+    expect(mobilization).toMatchObject({ startDate: "2026-04-20", finishDate: "2026-05-19" });
+    expect(days(mobilization.startDate, mobilization.finishDate)).toBe(29);
+    // everything after it moves by the same 21 days, so the sequence is kept
+    const scaffolding = result.activities.find((a) => a.name === "Scaffolding/Dismantling")!;
+    expect(scaffolding.startDate).toBe("2026-05-20");
+    expect(days("2026-04-29", scaffolding.startDate)).toBe(21);
+    expect(days(mobilization.finishDate, scaffolding.startDate)).toBe(1);
+    expect(result.activities.some((a) => a.name.includes("(cont.)"))).toBe(false);
+  });
+
+  it("a hold before mobilization pushes mobilization to after it", () => {
+    const result = insertPause(
+      CY_11_SCHEDULE,
+      { startIso: "2026-03-25", finishIso: "2026-04-03" },
+      bar,
+    )!;
+    expect(result.days).toBe(10);
+    expect(result.pushed).toBe(7);
+    expect(result.activities[0]!.name).toBe("Hold");
+    const mobilization = result.activities[1]!;
+    expect(mobilization).toMatchObject({ name: "Mobilization", startDate: "2026-04-09" });
+    // it begins after the hold has ended
+    expect(mobilization.startDate > "2026-04-03").toBe(true);
   });
 
   it("a hold after everything is simply added at the end; a one-day hold is one day", () => {
@@ -197,7 +250,7 @@ describe("putting a hold into a schedule", () => {
       bar,
     )!;
     expect(late.days).toBe(1);
-    expect(late.pushed + late.stretched).toBe(0);
+    expect(late.pushed + late.split + late.restarted).toBe(0);
     expect(late.activities.at(-1)!.name).toBe("Hold");
     expect(late.activities.slice(0, -1)).toEqual(CY_11_SCHEDULE);
   });

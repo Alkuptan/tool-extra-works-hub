@@ -80,7 +80,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "Tick the quotations to include. Add photos with Add photos, or connect the site photos folder once and pick from the unit's folder.",
           "The newsletter on the right always fits its side of the screen; use − / Fit / + above it to zoom in for a closer look.",
           "A quotation whose case is on hold shows an on hold mark in the list of quotations, and the Hold box tells you when cases are on hold but the newsletter does not say so.",
-          "Time schedules: Add a hold puts a hold (or any stoppage) into the bars from one day to another and moves every later activity by its length; an activity under way keeps its start and finishes later. Check the dates and save.",
+          "Time schedules: Add a hold puts a hold (or any stoppage) into the bars from one day to another and moves every later activity by its length. An activity the hold cuts through is split in two: the part before the hold stays, and the rest (marked cont.) starts the day after the hold ends. A hold during mobilization makes mobilization start again after it. Check the dates and save.",
           "Area of Concern: each line is one point and is printed starting with a capital letter.",
           "Site photos folder: click its title to fold it away; its pictures scroll inside their own short window.",
           "Photos: tick Use on the ones for the newsletter, move one earlier or later with the arrows, and remove one with the bin on its corner. To clear out several, press Remove several, click the photos to go (or Mark the … not in use), then Remove … marked and confirm.",

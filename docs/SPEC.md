@@ -830,8 +830,11 @@ sent that day, and "Last sent" shows the date.
   newsletter is not; the Units list notes "N cases on hold".
 - **A hold in the time schedule** (plan 028): "Add a hold" inserts a bar from
   one day to another and moves what comes after it by its length (both days
-  counted): later activities start later with the same length, one under way
-  finishes later, earlier ones are untouched. Nothing is kept until saved.
+  counted): later activities start later with the same length; one under way
+  is split in two, the part before the hold staying and the rest ("… (cont.)")
+  starting the day after the hold ends; mobilization caught by a hold is not
+  split but starts again after it, and what follows moves as far; earlier
+  activities are untouched. Nothing is kept until saved.
 - **Area of Concern** (plan 028): each point is printed with a capital first
   letter.
 - **Site photos folder** (plan 028): the section folds away, and its pictures
