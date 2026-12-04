@@ -113,7 +113,7 @@ export const ATTENTION_CHECKS = [
     owner: "admin",
     label: "No client email",
     why: "The welcome, handover and newsletter emails have nobody to go to.",
-    fix: "Units: Client names and emails (the template), or the unit's own page.",
+    fix: "Open the case and press Add client email (or the same button on the unit's newsletter page). For many at once: Units, Client names and emails (the template).",
   },
   {
     key: "no_paid_date",

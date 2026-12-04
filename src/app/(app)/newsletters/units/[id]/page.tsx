@@ -20,6 +20,8 @@ import { QuotationTickList } from "@/features/newsletter-units/components/quotat
 import { PocEditor } from "@/features/newsletter-units/components/poc-editor";
 import { UnitDetailsForm } from "@/features/newsletter-units/components/unit-details-form";
 import { ClientEditor } from "@/features/newsletter-units/components/client-editor";
+import { UnitClientDialog } from "@/features/units/components/unit-client-dialog";
+import { getUnitClientByCode } from "@/features/units/queries";
 import { UnitMailPanel } from "@/features/newsletter-mail/components/unit-mail-panel";
 import { getMailSettings } from "@/features/newsletter-mail/queries";
 import { ccFor } from "@/features/teams/cc";
@@ -86,6 +88,8 @@ export default async function UnitPage({
   // everything, and the PM when someone else (the admin) prepares it.
   const copies = ccFor(unit.assigned_pm, ccContext, user.email);
   const canEdit = canWriteUnit(user, { mine: true });
+  // The admin adds the client's email from here too: it is kept on the unit.
+  const unitClient = user.role === "admin" ? await getUnitClientByCode(unit.unit_code) : null;
 
   // Needs the edition id, so it cannot join the batch above. Skipped entirely
   // when no cycle is open, because then there is nothing to have been sent in.
@@ -236,6 +240,14 @@ export default async function UnitPage({
               A unit can have more than one client. Tick the ones to name on the page and set what
               each is called. Your choice is remembered.
             </p>
+            {unitClient ? (
+              <UnitClientDialog
+                unitId={unitClient.id}
+                unitCode={unitClient.unitCode}
+                clientName={unitClient.clientName ?? unit.client_name}
+                clientEmails={unitClient.clientEmails ?? unit.client_emails}
+              />
+            ) : null}
             <ClientEditor
               unitId={unit.id}
               rawNames={unit.client_name}
