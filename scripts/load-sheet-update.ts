@@ -6,7 +6,7 @@
  *    headings on its third row) for the OD Real Estate cases it lists.
  * Which one is told from the tabs the workbook has.
  *
- *   pnpm load-sheet-update[:local] -- --file "<workbook>" [--apply] [--reassign-pms]
+ *   pnpm load-sheet-update[:local] -- --file "<workbook>" [--apply] [--reassign-pms [--one-name-only]]
  *
  * Without --apply it only reports what would change. The rules live in the
  * database (0026 / 0032 apply_sheet_update_for): a blank never wipes a stored value,
@@ -69,7 +69,9 @@ async function main() {
         invoice_id: String(r["Invoice #"] ?? "").replace(/[^0-9]/g, ""),
         pm_names: sheetPmNames(r["Assigned PM"]),
       }))
-      .filter((r) => r.invoice_id && r.pm_names.length > 0);
+      .filter((r) => r.invoice_id && r.pm_names.length > 0)
+      // --one-name-only: leave the cells that name two people for a separate decision
+      .filter((r) => !args.includes("--one-name-only") || r.pm_names.length === 1);
     const note = `PM as in the planning sheet (${file!.split(/[\\/]/).pop()}), ${new Date().toISOString().slice(0, 10)}`;
     const moves: { case: string; unit: string | null; old: string; new: string }[] = [];
     const left: { invoice: string; why: string }[] = [];
