@@ -33,7 +33,11 @@ import { stageForUnit } from "@/lib/newsletter/stage";
 import { areaOfConcernBullets } from "@/lib/newsletter/area-of-concern";
 import type { Stage } from "@/lib/newsletter/types";
 import { GanttEditor } from "@/features/newsletter-gantt/components/gantt-editor";
-import { listReusableSchedules, type ReusableSchedule } from "@/features/newsletter-gantt/queries";
+import {
+  listReusableSchedules,
+  listScheduleTemplates,
+  type ReusableSchedule,
+} from "@/features/newsletter-gantt/queries";
 import { PhotoPicker } from "@/features/newsletter-photos/components/photo-picker";
 import {
   PHOTO_SLOTS_WITHOUT_SCHEDULE,
@@ -100,6 +104,7 @@ export default async function UnitPage({
   // "Unit Extension" can be copied here and re-dated. Only fetched for people
   // who can actually edit — a viewer has nothing to copy it into.
   const reusableByScope = new Map<string, ReusableSchedule[]>();
+  const scheduleTemplates = canEdit ? await listScheduleTemplates() : [];
   if (canEdit) {
     const scopes = unit.quotations
       .filter((q) => q.include_in_newsletter)
@@ -386,6 +391,7 @@ export default async function UnitPage({
                       plannedStartDate={quotation.planned_start_date}
                       maxContractualDate={quotation.max_contractual_date}
                       hasSchedule={quotation.gantt_schedules !== null}
+                      templates={scheduleTemplates}
                       reusable={reusableByScope.get(
                         quotation.scope_of_work.trim().toLocaleLowerCase(),
                       )}

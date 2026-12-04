@@ -12,13 +12,19 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, Copy, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, LayoutTemplate, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { comfortableBarCount } from "@/lib/newsletter/gantt-geometry";
+import { addCalendarDays, diffCalendarDays, fromIsoDate, toIsoDate } from "@/lib/newsletter/dates";
 import { insertPause, shiftActivityDates } from "@/lib/newsletter/schedule-shift";
+import {
+  buildFromTemplate,
+  templatesForScope,
+  type ScheduleTemplate,
+} from "@/lib/newsletter/schedule-template";
 import { deleteGanttSchedule, saveGanttSchedule } from "../actions";
 import { saveGanttScheduleSchema, type GanttTone } from "../schema";
 
@@ -62,6 +68,8 @@ export interface GanttEditorProps {
   hasSchedule: boolean;
   /** Schedules on other units doing the same kind of work. */
   reusable?: ReusableOption[];
+  /** The timeline templates (Newsletters → Templates). */
+  templates?: ScheduleTemplate[];
 }
 
 export function GanttEditor({
@@ -74,6 +82,7 @@ export function GanttEditor({
   maxContractualDate,
   hasSchedule,
   reusable = [],
+  templates = [],
 }: GanttEditorProps) {
   const [open, setOpen] = useState(false);
   const [rowLabel, setRowLabel] = useState(initialRowLabel || scopeOfWork);
@@ -102,6 +111,62 @@ export function GanttEditor({
     setCopyOpen(false);
     toast.success(
       `Copied ${source.activities.length} bars from ${source.unitDisplayName} and moved them to start ${copyStart}. Adjust anything that does not fit, then save.`,
+    );
+  }
+
+  // Filling the schedule from a template: a kind of work, a total duration.
+  const offered = templatesForScope(templates, scopeOfWork);
+  // The quotation's own duration, when it has both dates: usually the right total.
+  const ownDays = (() => {
+    const from = plannedStartDate ? fromIsoDate(plannedStartDate) : null;
+    const to = maxContractualDate ? fromIsoDate(maxContractualDate) : null;
+    if (!from || !to) return null;
+    const days = diffCalendarDays(from, to);
+    return days >= 1 ? days : null;
+  })();
+  const [templateOpen, setTemplateOpen] = useState(false);
+  const [templateId, setTemplateId] = useState((offered.own[0] ?? offered.others[0])?.id ?? "");
+  const [templateStart, setTemplateStart] = useState(plannedStartDate ?? "");
+  // "own" = the quotation's own duration, "other" = typed, otherwise a number.
+  const [templateTotal, setTemplateTotal] = useState(ownDays ? "own" : "");
+  const [templateOther, setTemplateOther] = useState("");
+  const template = templates.find((option) => option.id === templateId) ?? null;
+  const templateDays =
+    templateTotal === "own"
+      ? ownDays
+      : templateTotal === "other"
+        ? Number(templateOther) || null
+        : Number(templateTotal) ||
+          // Nothing chosen yet: the middle of what the template offers.
+          (template
+            ? (template.durations[Math.floor((template.durations.length - 1) / 2)] ?? null)
+            : null);
+  const templateFinish = (() => {
+    const from = templateStart ? fromIsoDate(templateStart) : null;
+    if (!from || !templateDays || templateDays < 1) return null;
+    return toIsoDate(addCalendarDays(from, Math.round(templateDays)));
+  })();
+
+  function applyTemplate() {
+    if (!template) return;
+    if (!templateStart) {
+      setProblem("Choose the date this unit's work starts.");
+      return;
+    }
+    if (!templateDays || templateDays < 1 || templateDays > 1500) {
+      setProblem("Give the total duration in days, between 1 and 1,500.");
+      return;
+    }
+    const bars = buildFromTemplate(template, templateStart, templateDays);
+    if (!bars) {
+      setProblem("That template has no activities to lay out.");
+      return;
+    }
+    setProblem(null);
+    setActivities(bars);
+    setTemplateOpen(false);
+    toast.success(
+      `${bars.length} bars filled in from "${template.name}": ${Math.round(templateDays)} days, finishing ${templateFinish}. Adjust anything that does not fit, then save.`,
     );
   }
 
@@ -225,6 +290,13 @@ export function GanttEditor({
             : `Build a time schedule for ${quoteNumber}`}
         </Button>
         {/* Worth knowing before opening the editor: there is something to copy. */}
+        {!hasSchedule && templates.length > 0 && (
+          <p className="text-muted-foreground text-xs">
+            {offered.own.length > 0
+              ? `${offered.own.length} ${scopeOfWork} template${offered.own.length === 1 ? "" : "s"} ready to use.`
+              : "Templates are ready to use."}
+          </p>
+        )}
         {!hasSchedule && reusable.length > 0 && (
           <p className="text-muted-foreground text-xs">
             {reusable.length} existing {scopeOfWork || "similar"} schedule
@@ -243,6 +315,122 @@ export function GanttEditor({
           Close
         </Button>
       </div>
+
+      {/* Fill the bars from a template: the kind of work and a total duration. */}
+      {templates.length > 0 && !templateOpen && (
+        <Button variant="secondary" size="sm" onClick={() => setTemplateOpen(true)}>
+          <LayoutTemplate className="mr-1 h-3.5 w-3.5" />
+          Use a template
+        </Button>
+      )}
+
+      {templateOpen && (
+        <div className="bg-muted/40 space-y-2 rounded border p-2">
+          <p className="text-xs font-medium">Fill the schedule from a template</p>
+          <div className="space-y-1">
+            <Label htmlFor={`tpl-${quotationId}`} className="text-xs">
+              Template
+            </Label>
+            <select
+              id={`tpl-${quotationId}`}
+              value={templateId}
+              onChange={(event) => {
+                setTemplateId(event.target.value);
+                // A number from the last template may not be offered by this one.
+                if (templateTotal !== "own" && templateTotal !== "other") setTemplateTotal("");
+              }}
+              className="border-input bg-background h-8 w-full rounded-md border px-2 text-sm"
+            >
+              {offered.own.length > 0 && (
+                <optgroup label={`For ${scopeOfWork}`}>
+                  {offered.own.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.name}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              <optgroup label={offered.own.length > 0 ? "Other templates" : "Templates"}>
+                {offered.others.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.name}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+          </div>
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="space-y-1">
+              <Label htmlFor={`tpl-start-${quotationId}`} className="text-xs">
+                Work starts on
+              </Label>
+              <Input
+                id={`tpl-start-${quotationId}`}
+                type="date"
+                value={templateStart}
+                onChange={(event) => setTemplateStart(event.target.value)}
+                className="h-8 w-[9.5rem]"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor={`tpl-total-${quotationId}`} className="text-xs">
+                Total duration
+              </Label>
+              <select
+                id={`tpl-total-${quotationId}`}
+                value={templateTotal || String(templateDays ?? "")}
+                onChange={(event) => setTemplateTotal(event.target.value)}
+                className="border-input bg-background h-8 rounded-md border px-2 text-sm"
+              >
+                {ownDays && <option value="own">{ownDays} days (this quotation&apos;s own)</option>}
+                {(template?.durations ?? []).map((days) => (
+                  <option key={days} value={String(days)}>
+                    {days} days
+                  </option>
+                ))}
+                <option value="other">Other…</option>
+              </select>
+            </div>
+            {templateTotal === "other" && (
+              <div className="space-y-1">
+                <Label htmlFor={`tpl-other-${quotationId}`} className="text-xs">
+                  Days
+                </Label>
+                <Input
+                  id={`tpl-other-${quotationId}`}
+                  type="number"
+                  min={1}
+                  max={1500}
+                  value={templateOther}
+                  onChange={(event) => setTemplateOther(event.target.value)}
+                  className="h-8 w-24"
+                />
+              </div>
+            )}
+          </div>
+          {template && (
+            <p className="text-muted-foreground text-xs">
+              {template.mobilizationDays > 0
+                ? `Mobilization for ${template.mobilizationDays} days, then `
+                : ""}
+              {template.activities.map((activity) => activity.name).join(", ")}, sharing the days
+              that are left{templateFinish ? `. Finishes ${templateFinish}` : ""}.
+              {activities.length > 0
+                ? ` This replaces the ${activities.length} bar${activities.length === 1 ? "" : "s"} here.`
+                : ""}{" "}
+              Nothing is kept until you save.
+            </p>
+          )}
+          <div className="flex gap-2">
+            <Button size="sm" onClick={applyTemplate} disabled={!template}>
+              Fill the schedule
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setTemplateOpen(false)}>
+              Cancel
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Reuse a schedule from another unit doing the same kind of work. */}
       {reusable.length > 0 && !copyOpen && (

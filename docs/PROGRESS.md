@@ -542,3 +542,13 @@ nothing was due at go-live (every case at 100% was already Completed).
 
 - Folding sections with a status line, quick jumps, tidy photo tiles and a
   separate "Remove several" mode; the pane no longer scrolls sideways.
+- A hold splits the activity it cuts through and restarts mobilization;
+  client names separate on ; , / \ or a spaced dash.
+
+## 2026-12-04 — Timeline templates and one photo (plan 030)
+
+- Templates tab: eleven timeline templates by kind of work, with total
+  durations to choose from; building works in full build and core and shell
+  only. "Use a template" in a quotation's schedule fills the bars. The admin
+  changes templates; everyone uses them. Migration 0036.
+- A single photo fills the photo area, full width under a time schedule.

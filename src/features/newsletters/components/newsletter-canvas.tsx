@@ -153,7 +153,8 @@ export function NewsletterCanvas({
               // A short schedule ends higher up, so the photos get the space.
               height={blocks.photosHeight}
               gap={LAYOUT.withSchedule.photos.gap}
-              columns={2}
+              // One photo takes the whole width rather than half of it.
+              columns={Math.min(2, Math.max(1, view.photos.length))}
               theme={theme}
             />
           </>

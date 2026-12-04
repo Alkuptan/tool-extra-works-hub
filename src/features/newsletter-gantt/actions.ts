@@ -12,7 +12,14 @@
 import { revalidatePath } from "next/cache";
 import { ValidationError, fromError, toResult, type Result } from "@/lib/errors";
 import { assertCanWriteCase, checkEditRate } from "@/features/newsletter-units/guard";
-import { deleteGanttScheduleSchema, saveGanttScheduleSchema } from "./schema";
+import { requireRole } from "@/lib/supabase/dal";
+import { createClient } from "@/lib/supabase/server";
+import {
+  deleteGanttScheduleSchema,
+  deleteScheduleTemplateSchema,
+  saveGanttScheduleSchema,
+  saveScheduleTemplateSchema,
+} from "./schema";
 
 /**
  * Confirm the caller may edit this case's newsletter, and return its unit and
@@ -119,6 +126,101 @@ export async function deleteGanttSchedule(input: unknown): Promise<Result<null>>
 
     revalidatePath("/newsletters/units");
     revalidatePath(`/newsletters/units/${unitId}`);
+    return toResult(null);
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/** Every screen that offers the templates. */
+function revalidateTemplates() {
+  revalidatePath("/newsletters/templates");
+  revalidatePath("/newsletters/units/[id]", "page");
+}
+
+/**
+ * Add a timeline template or change one (plan 030).
+ *
+ * Admin-only: one template is offered on every unit doing that kind of work.
+ * Schedules already built from it are not touched — a template only fills in
+ * the bars at the moment someone uses it.
+ */
+export async function saveScheduleTemplate(input: unknown): Promise<Result<{ id: string }>> {
+  try {
+    const user = await requireRole("admin");
+    const supabase = await createClient();
+    await checkEditRate(supabase, "schedule-template");
+    const parsed = saveScheduleTemplateSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const { id, name, products, durations, mobilizationDays, activities } = parsed.data;
+
+    const { data: clash, error: clashError } = await supabase
+      .from("schedule_templates")
+      .select("id")
+      .ilike("name", name.replace(/[%_\\]/g, "\\$&"))
+      .limit(5);
+    if (clashError) throw clashError;
+    if ((clash ?? []).some((row) => row.id !== id)) {
+      throw new ValidationError([], "Another template already has that name.");
+    }
+
+    const row = {
+      name,
+      products: [...new Set(products)],
+      durations: [...new Set(durations)].sort((a, b) => a - b),
+      mobilization_days: mobilizationDays,
+      activities,
+      updated_by: user.id,
+    };
+    if (id) {
+      const { data, error } = await supabase
+        .from("schedule_templates")
+        .update(row)
+        .eq("id", id)
+        .select("id");
+      if (error) throw error;
+      if (!data || data.length === 0) {
+        throw new ValidationError([], "That template is no longer there. Refresh the page.");
+      }
+      revalidateTemplates();
+      return toResult({ id });
+    }
+
+    // A new one goes to the end of the list.
+    const { data: last, error: lastError } = await supabase
+      .from("schedule_templates")
+      .select("sort_order")
+      .order("sort_order", { ascending: false })
+      .limit(1);
+    if (lastError) throw lastError;
+    const { data: created, error } = await supabase
+      .from("schedule_templates")
+      .insert({ ...row, sort_order: (last?.[0]?.sort_order ?? 0) + 10 })
+      .select("id")
+      .single();
+    if (error) throw error;
+    revalidateTemplates();
+    return toResult({ id: created.id });
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/** Remove a timeline template. Schedules built from it stay as they are. */
+export async function deleteScheduleTemplate(input: unknown): Promise<Result<null>> {
+  try {
+    await requireRole("admin");
+    const supabase = await createClient();
+    await checkEditRate(supabase, "schedule-template");
+    const parsed = deleteScheduleTemplateSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const { error } = await supabase.from("schedule_templates").delete().eq("id", parsed.data.id);
+    if (error) throw error;
+    revalidateTemplates();
     return toResult(null);
   } catch (err) {
     return fromError(err);

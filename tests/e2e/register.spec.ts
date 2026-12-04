@@ -260,6 +260,33 @@ test.describe("admin", () => {
     await expect(page.getByRole("button", { name: /client email/i }).first()).toBeVisible();
   });
 
+  test("the timeline templates are listed and fill a quotation's schedule", async ({ page }) => {
+    await page.goto("/newsletters/templates");
+    await expect(
+      page.getByRole("heading", { name: "Building works: core and shell only" }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Add a template" })).toBeVisible();
+
+    await page.goto("/newsletters/units");
+    await page.locator('main a[href^="/newsletters/units/"]').first().click();
+    await page.waitForURL(/\/newsletters\/units\/.+/);
+    await page
+      .getByRole("button", { name: /Build a time schedule for|Edit schedule/ })
+      .first()
+      .click();
+    await page.getByRole("button", { name: "Use a template" }).first().click();
+    await page
+      .getByLabel("Template", { exact: true })
+      .selectOption({ label: "Building works: core and shell only" });
+    await page.getByLabel("Work starts on").fill("2027-01-01");
+    await page.getByLabel("Total duration").selectOption("120");
+    await page.getByRole("button", { name: "Fill the schedule" }).click();
+    const names = page.getByPlaceholder("Activity, e.g. Concrete Works");
+    await expect(names).toHaveCount(7);
+    await expect(names.first()).toHaveValue("Mobilization");
+    await expect(names.last()).toHaveValue("External Painting");
+  });
+
   test("downloads a full copy of the data as one workbook", async ({ page }) => {
     await page.goto("/data-feeds");
     const [download] = await Promise.all([

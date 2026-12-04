@@ -60,3 +60,54 @@ export type SaveGanttScheduleInput = z.infer<typeof saveGanttScheduleSchema>;
 export const deleteGanttScheduleSchema = z.object({
   quotationId: z.guid(),
 });
+
+/**
+ * A timeline template (plan 030): the activities of one kind of work with their
+ * share of the working days. Admin-only to change.
+ */
+export const templateActivitySchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Every activity needs a name.")
+    .max(300, "That activity name is too long — 300 characters at most."),
+  share: z
+    .number("Give every activity a share.")
+    .positive("An activity's share must be more than zero.")
+    .max(1000, "That share is too large."),
+});
+
+export const saveScheduleTemplateSchema = z.object({
+  /** Missing = a new template. */
+  id: z.guid().optional(),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Give the template a name.")
+    .max(120, "That name is too long — 120 characters at most."),
+  products: z
+    .array(z.string().trim().min(1).max(120))
+    .max(30, "Thirty products is the most one template can be offered for."),
+  durations: z
+    .array(
+      z
+        .number()
+        .int("A duration is a whole number of days.")
+        .min(1, "A duration is at least one day.")
+        .max(1500, "A duration can be 1,500 days at most."),
+    )
+    .min(1, "Give at least one total duration, in days.")
+    .max(12, "Twelve durations is the most one template can offer."),
+  mobilizationDays: z
+    .number()
+    .int("Mobilization is a whole number of days.")
+    .min(0, "Mobilization cannot be less than zero days.")
+    .max(365, "Mobilization can be 365 days at most."),
+  activities: z
+    .array(templateActivitySchema)
+    .min(1, "A template needs at least one activity.")
+    .max(39, "Thirty-nine activities is the most a schedule can hold after mobilization."),
+});
+export type SaveScheduleTemplateInput = z.infer<typeof saveScheduleTemplateSchema>;
+
+export const deleteScheduleTemplateSchema = z.object({ id: z.guid() });

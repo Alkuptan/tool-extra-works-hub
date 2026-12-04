@@ -2561,6 +2561,50 @@ export type Database = {
         };
         Relationships: [];
       };
+      schedule_templates: {
+        Row: {
+          activities: Json;
+          durations: number[];
+          id: string;
+          mobilization_days: number;
+          name: string;
+          products: string[];
+          sort_order: number;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          activities?: Json;
+          durations?: number[];
+          id?: string;
+          mobilization_days?: number;
+          name: string;
+          products?: string[];
+          sort_order?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          activities?: Json;
+          durations?: number[];
+          id?: string;
+          mobilization_days?: number;
+          name?: string;
+          products?: string[];
+          sort_order?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "schedule_templates_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       target_months: {
         Row: {
           generated_at: string | null;
