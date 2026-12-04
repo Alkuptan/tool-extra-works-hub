@@ -247,11 +247,20 @@ export function UnitTable({
                     aria-label={`Mark ${row.displayName} as sent`}
                   />
                 ) : row.holdReason ? (
-                  <span
-                    className="rounded bg-black px-1.5 py-0.5 text-xs font-medium text-white"
-                    title={row.holdReason}
-                  >
-                    On hold
+                  // Not chased, but the ON HOLD page can still be sent and ticked.
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className="rounded bg-black px-1.5 py-0.5 text-xs font-medium text-white"
+                      title={row.holdReason}
+                    >
+                      On hold
+                    </span>
+                    <Checkbox
+                      checked={row.sentThisCycle}
+                      disabled={!row.canWrite || pending || !editionId}
+                      onCheckedChange={(checked) => toggleSent(row, checked === true)}
+                      aria-label={`Mark ${row.displayName} as sent`}
+                    />
                   </span>
                 ) : (
                   // Nothing is owed for finished or not-yet-started work, so there

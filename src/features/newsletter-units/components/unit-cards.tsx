@@ -30,6 +30,7 @@ const VERDICT_STYLES: Record<string, string> = {
   COMPLETED: "bg-muted text-muted-foreground",
   "AT RISK": "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200",
   "NOT DUE": "bg-muted text-muted-foreground",
+  "ON HOLD": "bg-black text-white",
 };
 
 function shortDate(iso: string | null): string {
@@ -178,12 +179,22 @@ export function UnitCards({
                   Sent
                 </label>
               ) : row.holdReason ? (
-                <span
-                  className="ml-auto rounded bg-black px-1.5 py-0.5 text-xs font-medium text-white"
-                  title={row.holdReason}
-                >
-                  On hold
-                </span>
+                // Not chased, but the ON HOLD page can still be sent and ticked.
+                <label className="ml-auto flex cursor-pointer items-center gap-1.5 text-xs">
+                  <span
+                    className="rounded bg-black px-1.5 py-0.5 font-medium text-white"
+                    title={row.holdReason}
+                  >
+                    On hold
+                  </span>
+                  <Checkbox
+                    checked={row.sentThisCycle}
+                    disabled={!row.canWrite || pending || !editionId}
+                    onCheckedChange={(checked) => toggleSent(row, checked === true)}
+                    aria-label={`Mark ${row.displayName} as sent`}
+                  />
+                  Sent
+                </label>
               ) : (
                 <span className="text-muted-foreground ml-auto text-xs">nothing owed</span>
               )}

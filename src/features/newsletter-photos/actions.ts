@@ -22,6 +22,7 @@ import {
 } from "@/features/newsletter-units/guard";
 import {
   deletePhotoSchema,
+  deletePhotosSchema,
   clearUnitPhotosSchema,
   registerPhotosSchema,
   reorderPhotosSchema,
@@ -203,6 +204,60 @@ export async function deleteUnitPhoto(input: unknown): Promise<Result<null>> {
     revalidatePath(`/newsletters/units/${photo.unit_id}`);
     revalidatePath("/newsletters/units");
     return toResult(null);
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/**
+ * Remove several photos of one unit at once, rows and files together: the
+ * same as removing them one by one, without a wait for each.
+ */
+export async function deleteUnitPhotos(input: unknown): Promise<Result<{ removed: number }>> {
+  try {
+    const parsed = deletePhotosSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const { unitId, photoIds } = parsed.data;
+    const { supabase } = await assertCanWriteUnit(unitId, "photo-delete");
+
+    // Only this unit's photos: an id from another unit is simply not found.
+    const { data: photos, error } = await supabase
+      .from("unit_photos")
+      .select("id, storage_path")
+      .eq("unit_id", unitId)
+      .in("id", photoIds);
+    if (error) throw error;
+    if (!photos || photos.length === 0) return toResult({ removed: 0 });
+
+    // Rows first, as for a single photo: a leftover file is invisible clutter,
+    // a leftover row would be a broken image.
+    const { error: deleteError } = await supabase
+      .from("unit_photos")
+      .delete()
+      .eq("unit_id", unitId)
+      .in(
+        "id",
+        photos.map((photo) => photo.id),
+      );
+    if (deleteError) throw deleteError;
+    const paths = photos
+      .map((photo) => photo.storage_path)
+      .filter((path): path is string => Boolean(path));
+    if (paths.length > 0) {
+      const { error: removeError } = await supabase.storage.from(BUCKET).remove(paths);
+      if (removeError) {
+        log.error("photo rows deleted but files remain", removeError, {
+          unitId,
+          files: paths.length,
+        });
+      }
+    }
+
+    revalidatePath(`/newsletters/units/${unitId}`);
+    revalidatePath("/newsletters/units");
+    return toResult({ removed: photos.length });
   } catch (err) {
     return fromError(err);
   }

@@ -66,3 +66,14 @@ describe("patches and hold", () => {
     expect(setUnitHoldSchema.safeParse({ unitId, hold: false, reason: "" }).success).toBe(true);
   });
 });
+
+describe("removing several photos at once", () => {
+  it("needs the unit and at least one photo", async () => {
+    const { deletePhotosSchema } = await import("@/features/newsletter-photos/schema");
+    const unitId = "33333333-0000-4000-8000-000000000001";
+    const photo = "44444444-0000-4000-8000-000000000001";
+    expect(deletePhotosSchema.safeParse({ unitId, photoIds: [photo] }).success).toBe(true);
+    expect(deletePhotosSchema.safeParse({ unitId, photoIds: [] }).success).toBe(false);
+    expect(deletePhotosSchema.safeParse({ unitId, photoIds: ["x"] }).success).toBe(false);
+  });
+});

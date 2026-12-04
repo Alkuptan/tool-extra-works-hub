@@ -76,7 +76,9 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         steps: [
           "On the Units list, Progress narrows it to units above 0% (work has started) or at 0%.",
           "Open the unit. The left side has the controls and scrolls on its own; the right side shows the newsletter as the client will see it, as of today.",
+          "Client: the name in grey is what the cases say. Press Tab in the empty box to take it, then change it if you need to, or just type another name.",
           "Tick the quotations to include. Add photos with Add photos, or connect the site photos folder once and pick from the unit's folder.",
+          "To clear out old photos, press Mark the … not in use (or tick Remove on the ones to go), then Remove … marked and confirm. They go together in one step.",
           "Download the JPG, PDF or PowerPoint, or open the prepared email in Outlook and send it.",
           "Tick Sent on the Units list when it has gone. That is recorded on the case as an update sent.",
         ],
@@ -85,9 +87,9 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         title: "Put a unit's newsletter on hold",
         where: { label: "Newsletters", href: "/newsletters/units" },
         steps: [
-          "On the unit's page, under the progress, type the reason and press Put the newsletter on hold. The Units list then shows On hold and stops asking for it to be sent.",
-          "It marks the newsletter only. The cases, their dates and their targets stay as they are. To put a case itself on hold, use Requests on the case page.",
-          "Press Take off hold when newsletters start again.",
+          "On the unit's page, under the progress, type the reason and press Put the newsletter on hold. The Status on the newsletter the client gets then reads ON HOLD, and the Units list shows On hold and stops asking for it to be sent (you can still send it and tick Sent).",
+          "It changes the newsletter only. The cases, their dates and their targets stay as they are; the reason is for the team and is not printed. To put a case itself on hold, use Requests on the case page.",
+          "Press Take off hold when work is back to normal.",
         ],
       },
     ],

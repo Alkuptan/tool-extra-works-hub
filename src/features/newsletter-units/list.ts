@@ -46,6 +46,7 @@ export interface UnitListFilters {
 /** Worst first, which is what "sort by status" means to a person. */
 const verdictRank = rankBy([
   "AT RISK",
+  "ON HOLD",
   "BEHIND",
   "ON TRACK",
   "AHEAD",

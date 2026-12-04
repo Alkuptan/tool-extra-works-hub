@@ -154,8 +154,26 @@ export function UnitDetailsForm({
           placeholder={casesClientName ?? "Mona Ibrahim; Youssef Hakim"}
           disabled={!canEdit || pending}
           onChange={(event) => setClientName(event.target.value)}
+          // Tab on the empty box takes the greyed-out name, ready to edit;
+          // a second Tab moves on as usual.
+          onKeyDown={(event) => {
+            if (
+              event.key === "Tab" &&
+              !event.shiftKey &&
+              clientName.trim() === "" &&
+              casesClientName?.trim()
+            ) {
+              event.preventDefault();
+              setClientName(casesClientName.trim());
+            }
+          }}
           className="h-8"
         />
+        {canEdit && clientName.trim() === "" && casesClientName?.trim() ? (
+          <p className="text-muted-foreground text-xs">
+            Press Tab to use the name in grey, or type another.
+          </p>
+        ) : null}
         <p className="text-muted-foreground text-xs">
           Leave empty to use the client names on the cases. Several owners: separate them with a
           semicolon, then choose who is named below. Titles belong there too, not here.

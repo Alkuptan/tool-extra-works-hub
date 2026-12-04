@@ -35,7 +35,11 @@ export function HoldBox({
         toast.error(result.error);
         return;
       }
-      toast.success(hold ? "Newsletter on hold. The cases are not changed." : "Hold taken off.");
+      toast.success(
+        hold
+          ? "Newsletter on hold: its Status now reads ON HOLD. The cases are not changed."
+          : "Hold taken off.",
+      );
       setReason("");
     });
   }
@@ -51,8 +55,9 @@ export function HoldBox({
         </p>
       ) : (
         <p className="text-muted-foreground text-xs">
-          Not on hold. A hold here marks this newsletter only: the cases, their dates and targets
-          stay as they are. To hold a case, use Requests on its page.
+          Not on hold. A hold here changes this newsletter only: its Status reads ON HOLD on the
+          page the client gets. The cases, their dates and targets stay as they are; to hold a case,
+          use Requests on its page. The reason is for the team and is not printed.
         </p>
       )}
       {canEdit ? (

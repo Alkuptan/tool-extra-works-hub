@@ -520,3 +520,8 @@ nothing was due at go-live (every case at 100% was already Completed).
 
 - A welcome email is due only for a case's first PM (migration 0035): the 89
   hand-overs no longer show under "Welcome email to send".
+
+## 2026-12-04 — Newsletter: hold on the page, photos together, Tab for the name (plan 028)
+
+- A newsletter on hold reads ON HOLD on the page the client gets; several
+  photos can be removed in one step; Tab takes the greyed-out client name.
