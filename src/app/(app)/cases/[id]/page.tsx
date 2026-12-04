@@ -173,7 +173,8 @@ export default async function CasePage({
     onEmails ? getSurveyLink() : Promise.resolve(""),
     onEmails ? listCaseEmails(id) : Promise.resolve([]),
   ]);
-  const copies = onEmails ? ccFor(c.pm_names, await getCcContext()).cc : [];
+  // The PM is copied too when someone else (the admin) prepares the email.
+  const copies = onEmails ? ccFor(c.pm_names, await getCcContext(), user.email).cc : [];
   const welcomeRow = emailStatus.find((e) => e.kind === "welcome");
   const handoverRow = emailStatus.find((e) => e.kind === "handover");
   const companions =

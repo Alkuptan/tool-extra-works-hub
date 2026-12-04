@@ -15,6 +15,7 @@ export function HoldBox({
   unitId,
   reason: savedReason,
   since,
+  casesOnHold = [],
   canEdit,
 }: {
   unitId: string;
@@ -22,6 +23,8 @@ export function HoldBox({
   reason: string | null;
   /** The day it was put on hold, as shown (e.g. "12 Nov 2026"). */
   since: string | null;
+  /** Quotations of this unit whose case is on hold on its own page. */
+  casesOnHold?: string[];
   canEdit: boolean;
 }) {
   const [reason, setReason] = useState("");
@@ -35,7 +38,11 @@ export function HoldBox({
         toast.error(result.error);
         return;
       }
-      toast.success(hold ? "Newsletter on hold. The cases are not changed." : "Hold taken off.");
+      toast.success(
+        hold
+          ? "Newsletter on hold: its Status now reads ON HOLD. The cases are not changed."
+          : "Hold taken off.",
+      );
       setReason("");
     });
   }
@@ -51,10 +58,20 @@ export function HoldBox({
         </p>
       ) : (
         <p className="text-muted-foreground text-xs">
-          Not on hold. A hold here marks this newsletter only: the cases, their dates and targets
-          stay as they are. To hold a case, use Requests on its page.
+          Not on hold. A hold here changes this newsletter only: its Status reads ON HOLD on the
+          page the client gets. The cases, their dates and targets stay as they are; to hold a case,
+          use Requests on its page. The reason is for the team and is not printed.
         </p>
       )}
+      {!holding && casesOnHold.length > 0 ? (
+        <p className="rounded border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+          {casesOnHold.length === 1
+            ? `Quotation ${casesOnHold[0]} is on hold on its case page`
+            : `${casesOnHold.length} quotations are on hold on their case pages (${casesOnHold.join(", ")})`}
+          , but this newsletter does not say so. Put the newsletter on hold here if the client
+          should read ON HOLD.
+        </p>
+      ) : null}
       {canEdit ? (
         holding ? (
           <Button size="sm" disabled={pending} onClick={() => run(false)}>

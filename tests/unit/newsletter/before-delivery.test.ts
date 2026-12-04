@@ -91,6 +91,22 @@ describe("Before Delivery newsletters (docs/SPEC.md thing 17)", () => {
     });
     expect(view.ganttRows).toHaveLength(0);
     expect(view.verdict).toBe("AT RISK");
+    // a newsletter put on hold says so on the page, whatever the schedule says
+    const held = buildNewsletterView({
+      unit: { displayName: "Cyan 1", clientName: null, onHold: true },
+      quotations: [figuresForCase(q({}), "A PM", "before_delivery")],
+      footerLabel: "Weekly",
+      footerDate: new Date(2026, 10, 12),
+      beforeDelivery: { contractualDelivery: new Date(2027, 0, 1), verdict: "AT RISK" },
+    });
+    expect(held.verdict).toBe("ON HOLD");
+    const heldAfterDelivery = buildNewsletterView({
+      unit: { displayName: "Cyan 1", clientName: null, onHold: true },
+      quotations: [figuresForCase(q({}), "A PM", "after_delivery")],
+      footerLabel: "Weekly",
+      footerDate: new Date(2026, 10, 12),
+    });
+    expect(heldAfterDelivery.verdict).toBe("ON HOLD");
     expect(finishCardLabel(view)).toBe("Expected Finish");
     expect(thirdPanel(view).heading).toBe("Delivery");
     expect(thirdPanel(view).value).toBe("1");
@@ -108,5 +124,30 @@ describe("live newsletters are dated today in El Gouna", () => {
     // 23:30 UTC on 11 Nov is already 12 Nov in Cairo (UTC+2).
     const d = newsletterToday(new Date(Date.UTC(2026, 10, 11, 23, 30)));
     expect([d.getFullYear(), d.getMonth(), d.getDate()]).toEqual([2026, 10, 12]);
+  });
+});
+
+describe("concern points", () => {
+  it("each point starts with a capital letter, however it was typed", async () => {
+    const { capitaliseConcern } = await import("@/lib/newsletter/area-of-concern");
+    expect(capitaliseConcern("waiting for the client's tiles")).toBe(
+      "Waiting for the client's tiles",
+    );
+    expect(capitaliseConcern("  pending approval ")).toBe("Pending approval");
+    expect(capitaliseConcern("Already fine")).toBe("Already fine");
+    expect(capitaliseConcern("- access blocked")).toBe("- Access blocked");
+    expect(capitaliseConcern("3 days lost to rain")).toBe("3 days lost to rain");
+    expect(capitaliseConcern("")).toBe("");
+    const view = buildNewsletterView({
+      unit: {
+        displayName: "Cyan 1",
+        clientName: null,
+        concernsOverride: ["client to choose the paint", "  ", "delivery of pumps delayed"],
+      },
+      quotations: [],
+      footerLabel: "Weekly",
+      footerDate: new Date(2026, 10, 12),
+    });
+    expect(view.concerns).toEqual(["Client to choose the paint", "Delivery of pumps delayed"]);
   });
 });

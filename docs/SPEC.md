@@ -624,6 +624,8 @@ copied on each other's emails; a leader is not copied on their own. Teams
 (name, leader, leader's email) and the list are set on the Project managers
 page; a PM's team is chosen there too. The newsletter's Email tab keeps the
 wording only; the email templates no longer have a CC box.
+The case's PM is copied too when someone else (the admin) prepares the email;
+a PM preparing their own is the sender and is not copied (plan 028).
 
 **A unit's client** (plan 019, DECISIONS 0039): client name and emails can be
 set on the unit (Units → the unit, or Units → Client names and emails: download
@@ -801,12 +803,34 @@ sent that day, and "Last sent" shows the date.
   PM's Microsoft account is a dev-team item (PROJECT.md → graduation triggers).
 - The Units list has a **Progress** filter: any, above 0% (work has started),
   or at 0%.
-- **Newsletter hold**, under the progress figure (plan 022, replacing the
-  case hold of plan 018): the PM (own units) or an admin marks the unit's
-  newsletter as on hold with a reason, or takes the mark off. It is a mark on
-  the newsletter only: the Units list shows "On hold" and stops asking for a
-  send. The cases keep their status, dates and targets; a case is put on hold
-  on its own page, through Requests.
+- **Newsletter hold**, under the progress figure (plans 022 and 028,
+  replacing the case hold of plan 018): the PM (own units) or an admin puts
+  the unit's newsletter on hold with a reason, or takes it off. It changes the
+  newsletter only: the Status on the page the client gets reads ON HOLD
+  (unless the work is finished, which reads COMPLETED), the Units list shows
+  "On hold" and stops asking for a send, though it can still be sent and
+  ticked. The reason is for the team and is not printed. The cases keep their
+  status, dates and targets; a case is put on hold on its own page, through
+  Requests.
+- **Removing photos** (plan 028): one at a time with the bin, or several
+  together: tick Remove on each, or "Mark the N not in use" / "Mark all", then
+  "Remove N marked" and confirm.
+- **Client name** (plan 028): the box shows the cases' client name in grey;
+  Tab in the empty box takes it for editing.
+- **Preview** (plan 028): the newsletter on the unit page is sized to the
+  width of its side, so it never scrolls sideways; − / Fit / + zoom it (a
+  zoomed preview scrolls inside its own frame). Exports are always full size.
+- **Cases on hold** (plan 028): a quotation whose case is on hold is marked in
+  the quotation list; the Hold box warns when cases are on hold and the
+  newsletter is not; the Units list notes "N cases on hold".
+- **A hold in the time schedule** (plan 028): "Add a hold" inserts a bar from
+  one day to another and moves what comes after it by its length (both days
+  counted): later activities start later with the same length, one under way
+  finishes later, earlier ones are untouched. Nothing is kept until saved.
+- **Area of Concern** (plan 028): each point is printed with a capital first
+  letter.
+- **Site photos folder** (plan 028): the section folds away, and its pictures
+  scroll inside a short window of their own.
 
 **Before Delivery units** use the photos-only page (up to six photos, no
 Gantt). The date cards show **Start** (the Before Delivery window start),

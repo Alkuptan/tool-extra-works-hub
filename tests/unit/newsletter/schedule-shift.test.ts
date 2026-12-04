@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import { addCalendarDays, fromIsoDate, toIsoDate } from "@/lib/newsletter/dates";
 import {
   earliestStart,
+  insertPause,
   scheduleSpanDays,
   shiftActivityDates,
 } from "@/lib/newsletter/schedule-shift";
@@ -127,5 +128,84 @@ describe("refusing to mangle anything", () => {
 
   it("handles an empty schedule", () => {
     expect(shiftActivityDates([], "2027-01-11")).toEqual([]);
+  });
+});
+
+describe("putting a hold into a schedule", () => {
+  const bar = (startDate: string, finishDate: string) => ({ name: "Hold", startDate, finishDate });
+
+  it("pushes what starts on or after the hold, and leaves what finished before it", () => {
+    // a 10-day hold from 27 May (the day Excavation was to start) to 5 June
+    const result = insertPause(
+      CY_11_SCHEDULE,
+      { startIso: "2026-05-27", finishIso: "2026-06-05" },
+      bar,
+    )!;
+    expect(result.days).toBe(10);
+    expect(result.pushed).toBe(5);
+    expect(result.stretched).toBe(0);
+    const names = result.activities.map((a) => a.name);
+    expect(names.slice(0, 4)).toEqual([
+      "Mobilization",
+      "Scaffolding/Dismantling",
+      "Hold",
+      "Excavation and Foundation",
+    ]);
+    // untouched before the hold
+    expect(result.activities[0]).toEqual(CY_11_SCHEDULE[0]);
+    expect(result.activities[1]).toEqual(CY_11_SCHEDULE[1]);
+    // the hold itself
+    expect(result.activities[2]).toMatchObject({
+      startDate: "2026-05-27",
+      finishDate: "2026-06-05",
+    });
+    // every later activity: ten days later, same length, same gaps
+    for (let i = 2; i < CY_11_SCHEDULE.length; i++) {
+      const before = CY_11_SCHEDULE[i]!;
+      const after = result.activities[i + 1]!;
+      expect(days(before.startDate, after.startDate)).toBe(10);
+      expect(days(before.finishDate, after.finishDate)).toBe(10);
+    }
+    // work restarts the day after the hold ends
+    expect(result.activities[3]!.startDate).toBe("2026-06-06");
+    expect(result.activities.at(-1)!.finishDate).toBe("2026-10-04");
+  });
+
+  it("an activity under way keeps its start and finishes later", () => {
+    // the hold starts in the middle of Concrete Works (24 Jun – 21 Jul)
+    const result = insertPause(
+      CY_11_SCHEDULE,
+      { startIso: "2026-07-01", finishIso: "2026-07-07" },
+      bar,
+    )!;
+    expect(result.days).toBe(7);
+    expect(result.stretched).toBe(1);
+    expect(result.pushed).toBe(3);
+    const concrete = result.activities.find((a) => a.name === "Concrete Works")!;
+    expect(concrete).toMatchObject({ startDate: "2026-06-24", finishDate: "2026-07-28" });
+    const block = result.activities.find((a) => a.name === "Block Works")!;
+    expect(block).toMatchObject({ startDate: "2026-07-29", finishDate: "2026-08-27" });
+    // the hold bar sits just before the first activity it pushed
+    const at = result.activities.findIndex((a) => a.name === "Hold");
+    expect(result.activities[at + 1]!.name).toBe("Block Works");
+  });
+
+  it("a hold after everything is simply added at the end; a one-day hold is one day", () => {
+    const late = insertPause(
+      CY_11_SCHEDULE,
+      { startIso: "2026-12-01", finishIso: "2026-12-01" },
+      bar,
+    )!;
+    expect(late.days).toBe(1);
+    expect(late.pushed + late.stretched).toBe(0);
+    expect(late.activities.at(-1)!.name).toBe("Hold");
+    expect(late.activities.slice(0, -1)).toEqual(CY_11_SCHEDULE);
+  });
+
+  it("changes nothing when the dates are missing or the wrong way round", () => {
+    expect(insertPause(CY_11_SCHEDULE, { startIso: "", finishIso: "2026-06-05" }, bar)).toBeNull();
+    expect(
+      insertPause(CY_11_SCHEDULE, { startIso: "2026-06-05", finishIso: "2026-06-01" }, bar),
+    ).toBeNull();
   });
 });

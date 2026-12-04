@@ -21,6 +21,8 @@ export type ScheduleVerdict =
   | "ON TRACK"
   | "BEHIND"
   | "COMPLETED"
+  // The PM put the unit's newsletter on hold: the page says so to the client.
+  | "ON HOLD"
   // Before Delivery only (the hub's Before Delivery status, docs/SPEC.md thing 17)
   | "AT RISK"
   | "NOT DUE";

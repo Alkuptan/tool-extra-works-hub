@@ -123,7 +123,12 @@ function latestDelivery(ticked: readonly QuotationRow[]): Date | null {
  * the same way the newsletter itself works them out.
  */
 export function unitFigures(
-  unit: { delivery: Delivery; assigned_pm: string | null; poc_override: number | null },
+  unit: {
+    delivery: Delivery;
+    assigned_pm: string | null;
+    poc_override: number | null;
+    hold_reason?: string | null;
+  },
   ticked: readonly QuotationRow[],
   asOf: Date,
 ) {
@@ -132,11 +137,15 @@ export function unitFigures(
     asOf,
     { pocOverridePercent: unit.poc_override },
   );
-  if (unit.delivery !== "before_delivery") return figures;
-  return {
-    ...figures,
-    verdict: figures.isComplete ? ("COMPLETED" as const) : beforeDeliveryVerdict(ticked),
-  };
+  // The same word the page prints: finished wins, then a hold, then the schedule.
+  const verdict: ScheduleVerdict | null = figures.isComplete
+    ? "COMPLETED"
+    : unit.hold_reason
+      ? "ON HOLD"
+      : unit.delivery === "before_delivery"
+        ? beforeDeliveryVerdict(ticked)
+        : figures.verdict;
+  return { ...figures, verdict };
 }
 
 /**
@@ -228,6 +237,7 @@ export function unitToNewsletterView(unit: UnitDetail, options: ToViewOptions): 
       // behave as "no override" — a wrong figure on a client's page with
       // nothing on screen to explain it.
       pocOverridePercent: unit.poc_override,
+      onHold: Boolean(unit.hold_reason),
     },
     quotations: included.map((q) => figuresForCase(q, unit.assigned_pm, unit.delivery)),
     ganttRows: unit.delivery === "before_delivery" ? [] : toGanttRows(unit, includedIds),

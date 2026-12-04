@@ -10,7 +10,7 @@
  */
 
 import { aggregateQuotations } from "./aggregate";
-import { areaOfConcernBullets } from "./area-of-concern";
+import { capitaliseConcern, areaOfConcernBullets } from "./area-of-concern";
 import { stageForUnit } from "./stage";
 import type {
   BeforeDeliveryFacts,
@@ -75,6 +75,8 @@ export interface UnitOverrides {
   stageOverride?: Stage | null;
   /** Shown instead of the sheet's money-weighted progress, when set. */
   pocOverridePercent?: number | null;
+  /** The unit's newsletter is on hold: the Status pill reads ON HOLD. */
+  onHold?: boolean;
 }
 
 export interface BuildNewsletterInput {
@@ -115,12 +117,21 @@ export function buildNewsletterView(input: BuildNewsletterInput): NewsletterView
 
   return {
     ...figures,
-    verdict: bd ? (figures.isComplete ? "COMPLETED" : bd.verdict) : figures.verdict,
+    // A newsletter put on hold says so, unless the work is in fact finished.
+    verdict: figures.isComplete
+      ? "COMPLETED"
+      : input.unit.onHold
+        ? "ON HOLD"
+        : bd
+          ? bd.verdict
+          : figures.verdict,
     beforeDelivery: bd ? { contractualDelivery: bd.contractualDelivery } : null,
     displayName: input.unit.displayName,
     clientName: input.unit.clientName,
     // An override of [] is meaningful — the owner clearing the box must clear it.
-    concerns: input.unit.concernsOverride ?? derivedConcerns,
+    concerns: (input.unit.concernsOverride ?? derivedConcerns)
+      .map(capitaliseConcern)
+      .filter((concern) => concern.length > 0),
     stage: stageForUnit(
       input.quotations.map((q) => q.projectStatus),
       input.unit.stageOverride ?? null,

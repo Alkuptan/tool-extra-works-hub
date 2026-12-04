@@ -13,7 +13,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { FolderOpen, RefreshCw } from "lucide-react";
+import { ChevronDown, ChevronRight, FolderOpen, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Check } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -63,6 +63,8 @@ export function FolderBrowser({
   const [stage, setStage] = useState<Stage>({ kind: "looking" });
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [shown, setShown] = useState(PAGE);
+  // The section can be folded away; open to begin with.
+  const [open, setOpen] = useState(true);
   const [busy, setBusy] = useState(false);
   /*
     On by default. This is a bi-weekly job: each cycle's photos supersede the
@@ -216,7 +218,16 @@ export function FolderBrowser({
   return (
     <div className="space-y-3 rounded-md border p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="text-sm font-semibold">Site photos folder</h3>
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          title={open ? "Hide the folder" : "Show the folder"}
+          className="flex items-center gap-1 text-sm font-semibold hover:underline"
+        >
+          {open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+          Site photos folder
+        </button>
         {stage.kind === "ready" && (
           <span className="text-muted-foreground text-xs">
             {stage.path} · {stage.photos.length} photo{stage.photos.length === 1 ? "" : "s"}
@@ -247,90 +258,96 @@ export function FolderBrowser({
         </div>
       </div>
 
-      {stage.kind === "no-folder" && (
-        <p className="text-muted-foreground text-sm">
-          Press Connect and pick the shared site photos folder (the one OneDrive keeps on this
-          computer) once. From then on, opening a unit shows that unit&apos;s photos here.
-        </p>
-      )}
-
-      {stage.kind === "needs-permission" && (
-        <div className="space-y-2">
-          <p className="text-muted-foreground text-sm">
-            The browser needs permission to read that folder again. It asks once per restart.
-          </p>
-          <Button size="sm" onClick={() => void grant(stage.handle)}>
-            Allow reading the folder
-          </Button>
-        </div>
-      )}
-
-      {stage.kind === "looking" && (
-        <p className="text-muted-foreground text-sm">Looking for {unitCode}…</p>
-      )}
-
-      {stage.kind === "not-found" && (
-        <p className="text-muted-foreground text-sm">
-          No folder called <strong>{stage.folderName}</strong> in there. Its folder may be named
-          differently — use <strong>Add photos</strong> above to pick the files by hand.
-        </p>
-      )}
-
-      {stage.kind === "ready" && stage.photos.length === 0 && (
-        <p className="text-muted-foreground text-sm">That folder has no pictures in it.</p>
-      )}
-
-      {stage.kind === "ready" && stage.photos.length > 0 && (
+      {open && (
         <>
-          <div className="grid grid-cols-3 gap-1.5">
-            {stage.photos.slice(0, shown).map((photo) => (
-              <Thumb
-                key={photo.name}
-                photo={photo}
-                checked={chosen.has(photo.name)}
-                disabled={!canEdit || busy}
-                registerUrl={(url) => urls.current.push(url)}
-                onToggle={(on) =>
-                  setChosen((current) => {
-                    const next = new Set(current);
-                    if (on) next.add(photo.name);
-                    else next.delete(photo.name);
-                    return next;
-                  })
-                }
-              />
-            ))}
-          </div>
+          {stage.kind === "no-folder" && (
+            <p className="text-muted-foreground text-sm">
+              Press Connect and pick the shared site photos folder (the one OneDrive keeps on this
+              computer) once. From then on, opening a unit shows that unit&apos;s photos here.
+            </p>
+          )}
 
-          <div className="flex flex-wrap items-center gap-2">
-            {shown < stage.photos.length && (
-              <Button variant="ghost" size="sm" onClick={() => setShown((n) => n + PAGE)}>
-                Show {Math.min(PAGE, stage.photos.length - shown)} more
+          {stage.kind === "needs-permission" && (
+            <div className="space-y-2">
+              <p className="text-muted-foreground text-sm">
+                The browser needs permission to read that folder again. It asks once per restart.
+              </p>
+              <Button size="sm" onClick={() => void grant(stage.handle)}>
+                Allow reading the folder
               </Button>
-            )}
-            <span className="text-muted-foreground text-xs">
-              {chosen.size} chosen of {stage.photos.length}
-            </span>
-            <label className="flex cursor-pointer items-center gap-1.5 text-xs">
-              <Checkbox
-                checked={replace}
-                disabled={busy}
-                onCheckedChange={(checked) => setReplace(checked === true)}
-                aria-label="Replace this unit's photos"
-              />
-              Replace what is there
-            </label>
-            {canEdit && (
-              <Button
-                size="sm"
-                className="ml-auto"
-                disabled={busy || chosen.size === 0}
-                onClick={() => void upload()}
-              >
-                {busy ? `Adding… ${progress}` : `Add ${chosen.size} to this unit`}
-              </Button>
-            )}
-          </div>
+            </div>
+          )}
+
+          {stage.kind === "looking" && (
+            <p className="text-muted-foreground text-sm">Looking for {unitCode}…</p>
+          )}
+
+          {stage.kind === "not-found" && (
+            <p className="text-muted-foreground text-sm">
+              No folder called <strong>{stage.folderName}</strong> in there. Its folder may be named
+              differently — use <strong>Add photos</strong> above to pick the files by hand.
+            </p>
+          )}
+
+          {stage.kind === "ready" && stage.photos.length === 0 && (
+            <p className="text-muted-foreground text-sm">That folder has no pictures in it.</p>
+          )}
+
+          {stage.kind === "ready" && stage.photos.length > 0 && (
+            <>
+              {/* A short window with its own scroll, so a full folder does not push
+              the rest of the pane out of reach. */}
+              <div className="grid max-h-64 grid-cols-3 gap-1.5 overflow-y-auto pr-1">
+                {stage.photos.slice(0, shown).map((photo) => (
+                  <Thumb
+                    key={photo.name}
+                    photo={photo}
+                    checked={chosen.has(photo.name)}
+                    disabled={!canEdit || busy}
+                    registerUrl={(url) => urls.current.push(url)}
+                    onToggle={(on) =>
+                      setChosen((current) => {
+                        const next = new Set(current);
+                        if (on) next.add(photo.name);
+                        else next.delete(photo.name);
+                        return next;
+                      })
+                    }
+                  />
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {shown < stage.photos.length && (
+                  <Button variant="ghost" size="sm" onClick={() => setShown((n) => n + PAGE)}>
+                    Show {Math.min(PAGE, stage.photos.length - shown)} more
+                  </Button>
+                )}
+                <span className="text-muted-foreground text-xs">
+                  {chosen.size} chosen of {stage.photos.length}
+                </span>
+                <label className="flex cursor-pointer items-center gap-1.5 text-xs">
+                  <Checkbox
+                    checked={replace}
+                    disabled={busy}
+                    onCheckedChange={(checked) => setReplace(checked === true)}
+                    aria-label="Replace this unit's photos"
+                  />
+                  Replace what is there
+                </label>
+                {canEdit && (
+                  <Button
+                    size="sm"
+                    className="ml-auto"
+                    disabled={busy || chosen.size === 0}
+                    onClick={() => void upload()}
+                  >
+                    {busy ? `Adding… ${progress}` : `Add ${chosen.size} to this unit`}
+                  </Button>
+                )}
+              </div>
+            </>
+          )}
         </>
       )}
     </div>

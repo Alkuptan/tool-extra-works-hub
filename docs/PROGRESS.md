@@ -527,3 +527,12 @@ nothing was due at go-live (every case at 100% was already Completed).
 
 - An "Add client email" button for the admin on the case page and the unit's
   newsletter page; saves on the unit like the Units screen. No database change.
+
+## 2026-12-04 — Newsletter: hold on the page, photos together, Tab for the name (plan 028)
+
+- A newsletter on hold reads ON HOLD on the page the client gets; several
+  photos can be removed in one step; Tab takes the greyed-out client name.
+- Also: the preview fits its zone with zoom; the PM is copied when the admin
+  prepares an email; cases on hold show on the newsletter page; "Add a hold"
+  in the time schedule moves later activities; concern points are capitalised;
+  the site photos folder folds away.

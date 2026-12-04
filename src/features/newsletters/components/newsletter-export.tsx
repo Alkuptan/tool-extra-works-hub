@@ -10,7 +10,7 @@
  * reach the Cloudflare Worker bundle.
  */
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { SLIDE_HEIGHT_PX, SLIDE_WIDTH_PX } from "@/lib/newsletter/layout";
@@ -19,6 +19,10 @@ import type { NewsletterView } from "@/lib/newsletter/view-model";
 import { NEWSLETTER_CANVAS_ATTR, NewsletterCanvas } from "./newsletter-canvas";
 
 type Format = "jpg" | "pdf" | "pptx";
+
+const ZOOM_MIN = 0.5;
+const ZOOM_MAX = 3;
+const ZOOM_STEP = 0.25;
 
 const LABELS: Record<Format, string> = {
   jpg: "Download JPG",
@@ -35,6 +39,7 @@ const LABELS: Record<Format, string> = {
 export function NewsletterExport({
   view,
   previewScale = 1,
+  fit = false,
   theme,
   /** Recording what was sent needs both — omit either and nothing is recorded. */
   editionId,
@@ -42,13 +47,37 @@ export function NewsletterExport({
 }: {
   view: NewsletterView;
   previewScale?: number;
+  /**
+   * Size the preview to the width it is given, so it never needs scrolling
+   * sideways, with zoom buttons for a closer look. `previewScale` is then only
+   * the size used before the width is known.
+   */
+  fit?: boolean;
   /** The resolved design. Omitted means the original. */
   theme?: NewsletterTheme;
   editionId?: string | null;
   unitId?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState<Format | null>(null);
+  const [available, setAvailable] = useState<number | null>(null);
+  const [zoom, setZoom] = useState(1);
+
+  // Follow the width of the zone the preview sits in.
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!fit || !frame) return;
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width;
+      if (width) setAvailable(width);
+    });
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [fit]);
+
+  const fitted = fit && available !== null ? Math.min(1, available / SLIDE_WIDTH_PX) : previewScale;
+  const scale = fitted * (fit ? zoom : 1);
 
   async function run(format: Format) {
     if (busy) return;
@@ -116,29 +145,78 @@ export function NewsletterExport({
         ))}
       </div>
 
+      {fit ? (
+        <div className="flex items-center gap-1.5 text-xs" role="group" aria-label="Zoom">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-7 w-7 p-0"
+            aria-label="Zoom out"
+            disabled={zoom <= ZOOM_MIN}
+            onClick={() =>
+              setZoom((z) => Math.max(ZOOM_MIN, Math.round((z - ZOOM_STEP) * 100) / 100))
+            }
+          >
+            −
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-7 px-2"
+            disabled={zoom === 1}
+            onClick={() => setZoom(1)}
+          >
+            Fit
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-7 w-7 p-0"
+            aria-label="Zoom in"
+            disabled={zoom >= ZOOM_MAX}
+            onClick={() =>
+              setZoom((z) => Math.min(ZOOM_MAX, Math.round((z + ZOOM_STEP) * 100) / 100))
+            }
+          >
+            +
+          </Button>
+          <span className="text-muted-foreground tabular-nums">{Math.round(scale * 100)}%</span>
+        </div>
+      ) : null}
+
       {/* The canvas itself always renders at full size — the wrapper reserves
-          the scaled footprint so the page does not gain a scrollbar. */}
-      {/* overflow hidden matters: the inner box keeps its full 1280 × 720 layout
-          size and is only scaled visually, so without clipping it overhangs its
-          container and swallows clicks on whatever is beside it. */}
+          the scaled footprint so the page does not gain a scrollbar. Fitted,
+          the frame is as wide as its zone; zoomed in, it scrolls inside itself. */}
       <div
-        style={{
-          width: SLIDE_WIDTH_PX * previewScale,
-          height: SLIDE_HEIGHT_PX * previewScale,
-          overflow: "hidden",
-        }}
-        className="bg-white shadow-sm"
+        ref={frameRef}
+        className={fit ? "w-full overflow-auto" : undefined}
+        style={fit && zoom > 1 ? { maxHeight: "80vh" } : undefined}
       >
+        {/* overflow hidden matters: the inner box keeps its full 1280 × 720 layout
+            size and is only scaled visually, so without clipping it overhangs its
+            container and swallows clicks on whatever is beside it. */}
         <div
-          ref={containerRef}
           style={{
-            width: SLIDE_WIDTH_PX,
-            height: SLIDE_HEIGHT_PX,
-            transform: `scale(${previewScale})`,
-            transformOrigin: "top left",
+            width: SLIDE_WIDTH_PX * scale,
+            height: SLIDE_HEIGHT_PX * scale,
+            overflow: "hidden",
           }}
+          className="bg-white shadow-sm"
         >
-          <NewsletterCanvas view={view} theme={theme} />
+          <div
+            ref={containerRef}
+            style={{
+              width: SLIDE_WIDTH_PX,
+              height: SLIDE_HEIGHT_PX,
+              transform: `scale(${scale})`,
+              transformOrigin: "top left",
+            }}
+          >
+            <NewsletterCanvas view={view} theme={theme} />
+          </div>
         </div>
       </div>
     </div>

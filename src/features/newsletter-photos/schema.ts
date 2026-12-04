@@ -58,6 +58,12 @@ export const deletePhotoSchema = z.object({
 });
 export type DeletePhotoInput = z.infer<typeof deletePhotoSchema>;
 
+/** Remove several of a unit's photos in one go. */
+export const deletePhotosSchema = z.object({
+  unitId: z.guid(),
+  photoIds: z.array(z.guid()).min(1, "Choose at least one photo.").max(300),
+});
+
 /** Clear a unit's photos before adding this cycle's. */
 export const clearUnitPhotosSchema = z.object({
   unitId: z.guid(),

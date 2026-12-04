@@ -21,6 +21,7 @@ import { useRouter } from "next/navigation";
 import { FolderBrowser } from "./folder-browser";
 import {
   deleteUnitPhoto,
+  deleteUnitPhotos,
   registerUnitPhotos,
   reorderUnitPhotos,
   setPhotoSelected,
@@ -166,6 +167,40 @@ export function PhotoPicker({
     });
   }
 
+  // Removing many at once: tick "Remove" on the ones to go (or take all the
+  // unticked ones), then one press removes them together.
+  const [marked, setMarked] = useState<Set<string>>(new Set());
+  const [confirming, setConfirming] = useState(false);
+  const markedHere = photos.filter((photo) => marked.has(photo.id));
+  const unused = photos.filter((photo) => !photo.isSelected);
+
+  function mark(photo: PickablePhoto, on: boolean) {
+    setConfirming(false);
+    setMarked((current) => {
+      const next = new Set(current);
+      if (on) next.add(photo.id);
+      else next.delete(photo.id);
+      return next;
+    });
+  }
+
+  function removeMarked() {
+    const ids = markedHere.map((photo) => photo.id);
+    if (ids.length === 0) return;
+    startTransition(async () => {
+      const result = await deleteUnitPhotos({ unitId, photoIds: ids });
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      const n = result.data.removed;
+      toast.success(`${n} photo${n === 1 ? "" : "s"} removed.`);
+      setMarked(new Set());
+      setConfirming(false);
+      router.refresh();
+    });
+  }
+
   function remove(photo: PickablePhoto) {
     startTransition(async () => {
       const result = await deleteUnitPhoto({ photoId: photo.id });
@@ -227,6 +262,80 @@ export function PhotoPicker({
         />
       )}
 
+      {canEdit && photos.length > 1 ? (
+        <div className="flex flex-wrap items-center gap-2 rounded border border-dashed p-2 text-xs">
+          <span className="text-muted-foreground">Remove several:</span>
+          {unused.length > 0 ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-7"
+              disabled={pending}
+              onClick={() => {
+                setConfirming(false);
+                setMarked(new Set(unused.map((photo) => photo.id)));
+              }}
+            >
+              Mark the {unused.length} not in use
+            </Button>
+          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-7"
+            disabled={pending}
+            onClick={() => {
+              setConfirming(false);
+              setMarked(new Set(photos.map((photo) => photo.id)));
+            }}
+          >
+            Mark all
+          </Button>
+          {markedHere.length > 0 ? (
+            <>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-7"
+                disabled={pending}
+                onClick={() => {
+                  setMarked(new Set());
+                  setConfirming(false);
+                }}
+              >
+                Clear marks
+              </Button>
+              {confirming ? (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  className="h-7"
+                  disabled={pending}
+                  onClick={removeMarked}
+                >
+                  {pending ? "Removing…" : `Yes, remove ${markedHere.length} for good`}
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  className="h-7"
+                  disabled={pending}
+                  onClick={() => setConfirming(true)}
+                >
+                  Remove {markedHere.length} marked
+                </Button>
+              )}
+            </>
+          ) : null}
+        </div>
+      ) : null}
+
       {photos.length === 0 ? (
         <p className="text-muted-foreground text-xs">No photos yet.</p>
       ) : (
@@ -275,6 +384,17 @@ export function PhotoPicker({
                     />
                     Use
                   </label>
+                  {canEdit && photos.length > 1 ? (
+                    <label className="flex cursor-pointer items-center gap-1 text-xs text-muted-foreground">
+                      <Checkbox
+                        checked={marked.has(photo.id)}
+                        disabled={pending}
+                        onCheckedChange={(checked) => mark(photo, checked === true)}
+                        aria-label="Mark this photo to remove"
+                      />
+                      Remove
+                    </label>
+                  ) : null}
                   {canEdit && (
                     <span className="flex">
                       <Button
