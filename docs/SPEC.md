@@ -525,7 +525,9 @@ registration — a dev-team item (PROJECT.md → graduation triggers).
   note.
 - **Welcome email** — due once a PM is assigned and the case is Not started,
   for assignments made from the day this feature goes live (the 253 cases
-  already waiting with a PM were welcomed outside the tool).
+  already waiting with a PM were welcomed outside the tool). Not due on a case
+  handed over from one PM to another (it has an earlier PM on its history):
+  the welcome is for a case's first PM.
   Body as the current welcome mail; the **key points** start from the
   template's defaults for the case's scope and the PM edits them for this
   quotation before preparing.

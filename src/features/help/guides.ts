@@ -65,7 +65,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
       {
         title: "Send the client emails",
         steps: [
-          "On the case, open Client emails. The welcome email is due when the case is given to you; the handover email when it reaches 100%.",
+          "On the case, open Client emails. The welcome email is due when a case gets its first PM (not when a case is handed over to you from another PM); the handover email when it reaches 100%.",
           "Press Open in Outlook, check the message, add your signature and send it from your own mailbox. Your team leader is copied by itself.",
           "Then press Mark as sent. Marking the handover email sent is what completes the case.",
         ],

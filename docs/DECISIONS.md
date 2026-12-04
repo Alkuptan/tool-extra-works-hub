@@ -497,3 +497,12 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
   counts). A case with no finish date and no paid or invoice date is never
   tagged by the rule (tag it by hand). The tag is recalculated when the admin
   applies the rule, not continuously.
+
+## 0046 — A welcome email is for a case's first PM only
+
+- **What:** `case_email_status` (0035): a welcome email is not due on a case
+  that has an earlier PM on its history.
+- **Why:** The owner, 2026-12-04: 89 open cases were handed over to follow
+  the planning sheets and each showed a welcome email to send.
+- **Forecloses:** Chasing a fresh welcome when a client's PM changes. A PM
+  can still prepare and mark one sent from the case page if they want to.

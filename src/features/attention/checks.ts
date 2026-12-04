@@ -91,7 +91,7 @@ export const ATTENTION_CHECKS = [
     key: "welcome_email_due",
     owner: "pm",
     label: "Welcome email to send",
-    why: "The case was given to a PM and the client has not had the welcome email.",
+    why: "The case was given to its first PM and the client has not had the welcome email. A case handed over from another PM is not listed.",
     fix: "The case page, Client emails: open it in Outlook, send it, then Mark as sent.",
   },
   {
