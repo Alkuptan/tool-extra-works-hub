@@ -240,7 +240,11 @@ export function unitToNewsletterView(unit: UnitDetail, options: ToViewOptions): 
       onHold: Boolean(unit.hold_reason),
     },
     quotations: included.map((q) => figuresForCase(q, unit.assigned_pm, unit.delivery)),
-    ganttRows: unit.delivery === "before_delivery" ? [] : toGanttRows(unit, includedIds),
+    // "Photos only" is a choice: a timeline that is built is kept, not shown.
+    ganttRows:
+      unit.delivery === "before_delivery" || unit.schedule_plan === "photos_only"
+        ? []
+        : toGanttRows(unit, includedIds),
     beforeDelivery:
       unit.delivery === "before_delivery"
         ? {

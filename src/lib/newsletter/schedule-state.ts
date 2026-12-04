@@ -33,9 +33,11 @@ export const SCHEDULE_STATE_LABELS: Record<ScheduleState, string> = {
 /**
  * Work out a unit's schedule state.
  *
- * Order matters: an out-of-date timeline is reported ahead of everything else,
- * because it is the only one of these that puts a WRONG page in front of a
- * client rather than simply leaving work undone.
+ * Order matters. "Photos only" is the owner's choice and comes first: the
+ * newsletter then shows photos even when a timeline is built (it is kept, not
+ * shown), so its dates cannot mislead anyone. After that an out-of-date timeline
+ * is reported ahead of the rest, because it is the only one that puts a WRONG
+ * page in front of a client rather than simply leaving work undone.
  */
 export function scheduleStateOf({
   plan,
@@ -48,9 +50,9 @@ export function scheduleStateOf({
   /** At least one of those no longer matches its quotation's dates. */
   hasDrift: boolean;
 }): ScheduleState {
+  if (plan === "photos_only") return "photos-only";
   if (hasDrift) return "out-of-date";
   if (schedulesBuilt > 0) return "has-timeline";
-  if (plan === "photos_only") return "photos-only";
   if (plan === "timeline") return "needs-timeline";
   return "undecided";
 }

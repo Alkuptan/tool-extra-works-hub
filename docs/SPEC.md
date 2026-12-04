@@ -855,6 +855,11 @@ sent that day, and "Last sent" shows the date.
   adds, changes or removes one, and that is in the Activity log. Changing a
   template never changes a schedule already built. Copying a schedule from
   another unit stays.
+- **Photos only with a timeline built** (plan 030): once a quotation has a
+  timeline, Layout offers "With the timeline" or "Photos only". Photos only
+  sends the photo layout (up to six photos); the timeline is kept, not shown,
+  and comes back on switching. Such a unit counts as photos only on the Units
+  list and is not chased for an out-of-date timeline.
 - **One photo** (plan 030): a single photo fills the whole photo area, in the
   photo layout and, across the full width, under a time schedule.
 - **Area of Concern** (plan 028): each point is printed with a capital first

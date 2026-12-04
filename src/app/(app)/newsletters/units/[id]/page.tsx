@@ -235,15 +235,15 @@ export default async function UnitPage({
             id="nl-layout"
             title="Layout"
             hint={
-              unit.schedule_plan === "timeline"
-                ? "With a timeline"
-                : unit.schedule_plan === "photos_only"
-                  ? "Photos only"
+              unit.schedule_plan === "photos_only"
+                ? "Photos only"
+                : unit.schedule_plan === "timeline" || view.ganttRows.length > 0
+                  ? "With a timeline"
                   : "Not chosen yet"
             }
-            tone={unit.schedule_plan ? undefined : "attention"}
+            tone={unit.schedule_plan || view.ganttRows.length > 0 ? undefined : "attention"}
             // once chosen it is rarely touched again, so it starts folded
-            defaultOpen={!unit.schedule_plan}
+            defaultOpen={!unit.schedule_plan && view.ganttRows.length === 0}
           >
             <SchedulePlanPicker
               unitId={unit.id}
@@ -366,6 +366,8 @@ export default async function UnitPage({
                 <p className="text-muted-foreground text-xs">
                   Build the bars once per quotation. They are saved and come back every cycle. A
                   ticked quotation with no bars puts the whole unit on the photo layout.
+                  {unit.schedule_plan === "photos_only" &&
+                    " Layout is set to Photos only, so the bars are kept but not shown."}
                 </p>
                 {ticked.length === 0 ? (
                   <p className="text-muted-foreground text-xs">

@@ -552,3 +552,5 @@ nothing was due at go-live (every case at 100% was already Completed).
   only. "Use a template" in a quotation's schedule fills the bars. The admin
   changes templates; everyone uses them. Migration 0036.
 - A single photo fills the photo area, full width under a time schedule.
+- Layout: "Photos only" can be chosen when a timeline is built; the timeline
+  is kept and comes back on switching.

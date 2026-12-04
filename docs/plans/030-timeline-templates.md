@@ -41,3 +41,13 @@ Checked: unit tests for the day sharing and layout; database checks for who
 may read and change; in a browser as admin (list, change, add, remove, fill a
 schedule at 120 days and save) and as a project manager (reads, no buttons);
 one photo in both layouts.
+
+## Added the same day: photos only with a timeline built
+
+Asked: "allow me to change to photos only mode even if a quotation has a
+timeline". The unit's existing `schedule_plan` now decides: "photos_only"
+empties the Gantt rows in `unitToNewsletterView`, so page, exports and email
+follow, and `scheduleStateOf` reports photos only first. The Layout picker
+offers the two layouts once a timeline exists. No unit on live was both
+photos only and holding a timeline (checked: 59 photos-only units, none), so
+no newsletter changes by itself. No database change for this part.
