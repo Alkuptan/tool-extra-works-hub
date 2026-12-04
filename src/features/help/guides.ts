@@ -75,7 +75,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         where: { label: "Newsletters", href: "/newsletters/units" },
         steps: [
           "On the Units list, Progress narrows it to units above 0% (work has started) or at 0%.",
-          "Open the unit. The left side has the controls and scrolls on its own; the right side shows the newsletter as the client will see it, as of today.",
+          "Open the unit. The left side has the controls in sections you can fold: click a section's title to close or open it; the line beside the title says where it stands (for example 2 of 3 on the newsletter, or 4 in use of 7). The small buttons at the top jump straight to a section. The right side shows the newsletter as the client will see it, as of today.",
           "Client: the name in grey is what the cases say. Press Tab in the empty box to take it, then change it if you need to, or just type another name.",
           "Tick the quotations to include. Add photos with Add photos, or connect the site photos folder once and pick from the unit's folder.",
           "The newsletter on the right always fits its side of the screen; use − / Fit / + above it to zoom in for a closer look.",
@@ -83,7 +83,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "Time schedules: Add a hold puts a hold (or any stoppage) into the bars from one day to another and moves every later activity by its length; an activity under way keeps its start and finishes later. Check the dates and save.",
           "Area of Concern: each line is one point and is printed starting with a capital letter.",
           "Site photos folder: click its title to fold it away; its pictures scroll inside their own short window.",
-          "To clear out old photos, press Mark the … not in use (or tick Remove on the ones to go), then Remove … marked and confirm. They go together in one step.",
+          "Photos: tick Use on the ones for the newsletter, move one earlier or later with the arrows, and remove one with the bin on its corner. To clear out several, press Remove several, click the photos to go (or Mark the … not in use), then Remove … marked and confirm.",
           "Download the JPG, PDF or PowerPoint, or open the prepared email in Outlook and send it.",
           "When you prepare the email for a unit whose PM is someone else, that PM is copied on it as well as their team leader; a PM preparing their own email is not copied on it.",
           "Tick Sent on the Units list when it has gone. That is recorded on the case as an update sent.",

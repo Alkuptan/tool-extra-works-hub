@@ -112,8 +112,6 @@ export function PocEditor({
 
   return (
     <div className="space-y-3">
-      <h2 className="text-sm font-semibold">Progress (POC)</h2>
-
       <p className="text-muted-foreground text-xs">
         The newsletter shows <strong>{shown}%</strong>.
       </p>

@@ -812,9 +812,14 @@ sent that day, and "Last sent" shows the date.
   ticked. The reason is for the team and is not printed. The cases keep their
   status, dates and targets; a case is put on hold on its own page, through
   Requests.
-- **Removing photos** (plan 028): one at a time with the bin, or several
-  together: tick Remove on each, or "Mark the N not in use" / "Mark all", then
-  "Remove N marked" and confirm.
+- **The controls pane** (plan 029): sections that fold (Layout, Details and
+  concerns, Clients named, Quotations, Progress, Hold, Time schedules,
+  Photos), each with a short status beside its title, and a row of quick
+  jumps kept in sight. It is a little wider than before and never scrolls
+  sideways.
+- **Removing photos** (plans 028 and 029): one at a time with the bin on the
+  photo's corner, or several together: "Remove several", click the photos (or
+  "Mark the N not in use" / "Mark all"), then "Remove N marked" and confirm.
 - **Client name** (plan 028): the box shows the cases' client name in grey;
   Tab in the empty box takes it for editing.
 - **Preview** (plan 028): the newsletter on the unit page is sized to the

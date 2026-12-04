@@ -171,6 +171,8 @@ export function PhotoPicker({
   // unticked ones), then one press removes them together.
   const [marked, setMarked] = useState<Set<string>>(new Set());
   const [confirming, setConfirming] = useState(false);
+  // "Remove several" is a mode of its own, so the tiles stay uncluttered.
+  const [selecting, setSelecting] = useState(false);
   const markedHere = photos.filter((photo) => marked.has(photo.id));
   const unused = photos.filter((photo) => !photo.isSelected);
 
@@ -197,6 +199,7 @@ export function PhotoPicker({
       toast.success(`${n} photo${n === 1 ? "" : "s"} removed.`);
       setMarked(new Set());
       setConfirming(false);
+      setSelecting(false);
       router.refresh();
     });
   }
@@ -210,8 +213,7 @@ export function PhotoPicker({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold">Photos</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-muted-foreground text-xs">
           {selected.length} of {maxSlots} slot{maxSlots === 1 ? "" : "s"} used
         </span>
@@ -262,44 +264,62 @@ export function PhotoPicker({
         />
       )}
 
-      {canEdit && photos.length > 1 ? (
-        <div className="flex flex-wrap items-center gap-2 rounded border border-dashed p-2 text-xs">
-          <span className="text-muted-foreground">Remove several:</span>
-          {unused.length > 0 ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-7"
-              disabled={pending}
-              onClick={() => {
-                setConfirming(false);
-                setMarked(new Set(unused.map((photo) => photo.id)));
-              }}
-            >
-              Mark the {unused.length} not in use
-            </Button>
-          ) : null}
+      {canEdit && photos.length > 1 && !selecting ? (
+        <div>
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className="h-7"
+            className="h-7 text-xs"
             disabled={pending}
-            onClick={() => {
-              setConfirming(false);
-              setMarked(new Set(photos.map((photo) => photo.id)));
-            }}
+            onClick={() => setSelecting(true)}
           >
-            Mark all
+            <Trash2 className="mr-1 h-3.5 w-3.5" />
+            Remove several…
           </Button>
-          {markedHere.length > 0 ? (
-            <>
+        </div>
+      ) : null}
+
+      {canEdit && selecting ? (
+        <div className="space-y-2 rounded border border-dashed p-2 text-xs">
+          <p className="text-muted-foreground">
+            Click the photos to remove, or mark a group. {markedHere.length} marked.
+          </p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {unused.length > 0 ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 text-xs"
+                disabled={pending}
+                onClick={() => {
+                  setConfirming(false);
+                  setMarked(new Set(unused.map((photo) => photo.id)));
+                }}
+              >
+                Mark the {unused.length} not in use
+              </Button>
+            ) : null}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-7 text-xs"
+              disabled={pending}
+              onClick={() => {
+                setConfirming(false);
+                setMarked(new Set(photos.map((photo) => photo.id)));
+              }}
+            >
+              Mark all
+            </Button>
+            {markedHere.length > 0 ? (
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7"
+                className="h-7 text-xs"
                 disabled={pending}
                 onClick={() => {
                   setMarked(new Set());
@@ -308,12 +328,16 @@ export function PhotoPicker({
               >
                 Clear marks
               </Button>
-              {confirming ? (
+            ) : null}
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {markedHere.length > 0 ? (
+              confirming ? (
                 <Button
                   type="button"
                   variant="destructive"
                   size="sm"
-                  className="h-7"
+                  className="h-7 text-xs"
                   disabled={pending}
                   onClick={removeMarked}
                 >
@@ -324,15 +348,29 @@ export function PhotoPicker({
                   type="button"
                   variant="destructive"
                   size="sm"
-                  className="h-7"
+                  className="h-7 text-xs"
                   disabled={pending}
                   onClick={() => setConfirming(true)}
                 >
                   Remove {markedHere.length} marked
                 </Button>
-              )}
-            </>
-          ) : null}
+              )
+            ) : null}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 text-xs"
+              disabled={pending}
+              onClick={() => {
+                setSelecting(false);
+                setMarked(new Set());
+                setConfirming(false);
+              }}
+            >
+              Done
+            </Button>
+          </div>
         </div>
       ) : null}
 
@@ -346,12 +384,17 @@ export function PhotoPicker({
               ? photos.filter((p, i) => p.isSelected && i <= index).length
               : null;
             const willShow = slot !== null && slot <= maxSlots;
+            const isMarked = marked.has(photo.id);
 
             return (
               <li
                 key={photo.id}
-                className={`space-y-1 rounded border p-1.5 ${
-                  photo.isSelected && !willShow ? "border-amber-400" : ""
+                className={`min-w-0 overflow-hidden rounded border ${
+                  isMarked
+                    ? "border-destructive ring-destructive/40 ring-2"
+                    : photo.isSelected && !willShow
+                      ? "border-amber-400"
+                      : ""
                 }`}
               >
                 <div className="relative">
@@ -361,74 +404,86 @@ export function PhotoPicker({
                   <img
                     src={photo.url}
                     alt={photo.description || "Site photo"}
-                    className="aspect-[4/3] w-full rounded object-cover"
+                    className={`aspect-[4/3] w-full object-cover ${isMarked ? "opacity-60" : ""}`}
                   />
                   {photo.isSelected && (
                     <span
-                      className={`absolute top-1 left-1 rounded px-1.5 py-0.5 text-xs font-semibold ${
+                      className={`absolute top-1 left-1 rounded px-1.5 py-0.5 text-[11px] leading-none font-semibold ${
                         willShow ? "bg-primary text-primary-foreground" : "bg-amber-500 text-white"
                       }`}
                     >
                       {willShow ? slot : "extra"}
                     </span>
                   )}
+                  {selecting ? (
+                    // In "remove several" the whole picture is the switch.
+                    <button
+                      type="button"
+                      aria-pressed={isMarked}
+                      aria-label="Mark this photo to remove"
+                      disabled={pending}
+                      onClick={() => mark(photo, !isMarked)}
+                      className="absolute inset-0 flex items-start justify-end p-1"
+                    >
+                      <span
+                        className={`flex size-5 items-center justify-center rounded border ${
+                          isMarked
+                            ? "border-destructive bg-destructive text-white"
+                            : "border-input bg-background/90"
+                        }`}
+                      >
+                        {isMarked ? <Trash2 className="size-3" /> : null}
+                      </span>
+                    </button>
+                  ) : canEdit ? (
+                    <button
+                      type="button"
+                      aria-label="Remove photo"
+                      title="Remove this photo"
+                      disabled={pending}
+                      onClick={() => remove(photo)}
+                      className="bg-background/90 hover:bg-destructive absolute top-1 right-1 flex size-6 items-center justify-center rounded border hover:text-white disabled:opacity-50"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
+                  ) : null}
                 </div>
 
-                <div className="flex items-center justify-between gap-1">
-                  <label className="flex cursor-pointer items-center gap-1.5 text-xs">
+                {/* One tidy row under the picture: use it, and where it sits. */}
+                <div className="flex items-center justify-between gap-1 px-1.5 py-1">
+                  <label className="flex min-w-0 cursor-pointer items-center gap-1.5 text-xs">
                     <Checkbox
                       checked={photo.isSelected}
-                      disabled={!canEdit || pending}
+                      disabled={!canEdit || pending || selecting}
                       onCheckedChange={(checked) => toggle(photo, checked === true)}
                       aria-label={`Use this photo on the newsletter`}
                     />
-                    Use
+                    <span className="truncate">Use</span>
                   </label>
-                  {canEdit && photos.length > 1 ? (
-                    <label className="flex cursor-pointer items-center gap-1 text-xs text-muted-foreground">
-                      <Checkbox
-                        checked={marked.has(photo.id)}
-                        disabled={pending}
-                        onCheckedChange={(checked) => mark(photo, checked === true)}
-                        aria-label="Mark this photo to remove"
-                      />
-                      Remove
-                    </label>
-                  ) : null}
-                  {canEdit && (
-                    <span className="flex">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6"
+                  {canEdit && !selecting ? (
+                    <span className="flex shrink-0">
+                      <button
+                        type="button"
                         aria-label="Move earlier"
-                        disabled={pending}
+                        title="Move earlier"
+                        disabled={pending || index === 0}
                         onClick={() => move(index, -1)}
+                        className="hover:bg-muted flex size-6 items-center justify-center rounded disabled:opacity-30"
                       >
-                        <ArrowLeft className="h-3 w-3" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6"
+                        <ArrowLeft className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
                         aria-label="Move later"
-                        disabled={pending}
+                        title="Move later"
+                        disabled={pending || index === photos.length - 1}
                         onClick={() => move(index, 1)}
+                        className="hover:bg-muted flex size-6 items-center justify-center rounded disabled:opacity-30"
                       >
-                        <ArrowRight className="h-3 w-3" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6"
-                        aria-label="Remove photo"
-                        disabled={pending}
-                        onClick={() => remove(photo)}
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
+                        <ArrowRight className="size-3.5" />
+                      </button>
                     </span>
-                  )}
+                  ) : null}
                 </div>
               </li>
             );

@@ -55,6 +55,7 @@ import { UnitNav } from "@/features/newsletter-units/components/unit-nav";
 import { SchedulePlanPicker } from "@/features/newsletter-units/components/schedule-plan-picker";
 import { formatDate } from "@/lib/format";
 import { HoldBox } from "@/features/newsletter-units/components/hold-box";
+import { PaneJump, PaneSection } from "@/features/newsletter-units/components/pane-section";
 import { Button } from "@/components/ui/button";
 
 export const metadata = { title: "Unit" };
@@ -147,6 +148,12 @@ export default async function UnitPage({
       : [{ pmName: unit.assigned_pm, ccEmails: [...copies.pms, ...copies.leaders] }],
   );
 
+  // Quotations whose case is on hold on its own page.
+  const casesOnHold = unit.quotations
+    .filter((q) => q.project_status.trim().toLowerCase() === "hold")
+    .map((q) => String(q.quote_number ?? q.case_ref ?? ""))
+    .filter(Boolean);
+
   // Only ticked quotations get a schedule editor: an untitled bar chart for a
   // quotation that is not on the newsletter is just noise.
   const ticked = unit.quotations
@@ -203,149 +210,221 @@ export default async function UnitPage({
         Two panes, each with its own scroll on a wide screen: working down the
         controls on the left never moves the newsletter on the right.
       */}
-      <div className="grid gap-6 xl:h-[calc(100dvh-16rem)] xl:grid-cols-[20rem_1fr] xl:grid-rows-[minmax(0,1fr)]">
-        <aside className="space-y-6 pb-10 xl:min-h-0 xl:overflow-y-auto xl:pr-3">
-          <SchedulePlanPicker
-            unitId={unit.id}
-            plan={(unit.schedule_plan as "photos_only" | "timeline" | null) ?? null}
-            schedulesBuilt={
-              unit.quotations.filter((q) => q.include_in_newsletter && q.gantt_schedules).length
+      <div className="grid gap-6 xl:h-[calc(100dvh-16rem)] xl:grid-cols-[23rem_1fr] xl:grid-rows-[minmax(0,1fr)]">
+        {/* Sections that fold away, a row of quick jumps kept in sight, and
+            nothing wider than the pane: it only ever scrolls up and down. */}
+        <aside className="min-w-0 space-y-2 overflow-x-hidden pb-10 xl:min-h-0 xl:overflow-y-auto xl:pr-2">
+          <PaneJump
+            sections={[
+              { id: "nl-layout", label: "Layout" },
+              { id: "nl-details", label: "Details" },
+              { id: "nl-clients", label: "Clients" },
+              { id: "nl-quotations", label: "Quotations" },
+              { id: "nl-progress", label: "Progress" },
+              { id: "nl-hold", label: "Hold" },
+              ...(canEdit ? [{ id: "nl-schedules", label: "Schedules" }] : []),
+              { id: "nl-photos", label: "Photos" },
+            ]}
+          />
+          <PaneSection
+            id="nl-layout"
+            title="Layout"
+            hint={
+              unit.schedule_plan === "timeline"
+                ? "With a timeline"
+                : unit.schedule_plan === "photos_only"
+                  ? "Photos only"
+                  : "Not chosen yet"
             }
-            canEdit={canEdit}
-          />
-
-          <UnitDetailsForm
-            unitId={unit.id}
-            displayName={unit.display_name}
-            clientName={unit.client_name_saved}
-            casesClientName={unit.client_name_saved ? null : unit.client_name}
-            stageOverride={(unit.stage_override as Stage | null) ?? null}
-            // What the stage would be on automatic, so the choice is informed.
-            derivedStage={stageForUnit(
-              unit.quotations.filter((q) => q.include_in_newsletter).map((q) => q.project_status),
-            )}
-            concerns={view.concerns}
-            concernsAreOverridden={unit.concerns_override !== null}
-            // What the sheet says now, so a divergence from the carried-forward
-            // text can be pointed out rather than quietly ignored.
-            sheetConcerns={areaOfConcernBullets(
-              unit.quotations.filter((q) => q.include_in_newsletter).map((q) => q.notes),
-            )}
-            canEdit={canEdit}
-          />
-
-          <div className="space-y-2">
-            <h2 className="text-sm font-semibold">Who the newsletter names</h2>
-            <p className="text-muted-foreground text-xs">
-              A unit can have more than one client. Tick the ones to name on the page and set what
-              each is called. Your choice is remembered.
-            </p>
-            {unitClient ? (
-              <UnitClientDialog
-                unitId={unitClient.id}
-                unitCode={unitClient.unitCode}
-                clientName={unitClient.clientName ?? unit.client_name}
-                clientEmails={unitClient.clientEmails ?? unit.client_emails}
-              />
-            ) : null}
-            <ClientEditor
+            tone={unit.schedule_plan ? undefined : "attention"}
+            // once chosen it is rarely touched again, so it starts folded
+            defaultOpen={!unit.schedule_plan}
+          >
+            <SchedulePlanPicker
               unitId={unit.id}
-              rawNames={unit.client_name}
-              rawEmails={unit.client_emails}
-              storedTitles={(unit.client_titles as Record<string, string> | null) ?? {}}
-              storedShown={unit.client_shown}
+              plan={(unit.schedule_plan as "photos_only" | "timeline" | null) ?? null}
+              schedulesBuilt={
+                unit.quotations.filter((q) => q.include_in_newsletter && q.gantt_schedules).length
+              }
               canEdit={canEdit}
             />
-          </div>
+          </PaneSection>
 
-          <QuotationTickList quotations={quotations} canEdit={canEdit} />
+          <PaneSection id="nl-details" title="Details and concerns" hint={unit.display_name}>
+            <UnitDetailsForm
+              unitId={unit.id}
+              displayName={unit.display_name}
+              clientName={unit.client_name_saved}
+              casesClientName={unit.client_name_saved ? null : unit.client_name}
+              stageOverride={(unit.stage_override as Stage | null) ?? null}
+              // What the stage would be on automatic, so the choice is informed.
+              derivedStage={stageForUnit(
+                unit.quotations.filter((q) => q.include_in_newsletter).map((q) => q.project_status),
+              )}
+              concerns={view.concerns}
+              concernsAreOverridden={unit.concerns_override !== null}
+              // What the sheet says now, so a divergence from the carried-forward
+              // text can be pointed out rather than quietly ignored.
+              sheetConcerns={areaOfConcernBullets(
+                unit.quotations.filter((q) => q.include_in_newsletter).map((q) => q.notes),
+              )}
+              canEdit={canEdit}
+            />
+          </PaneSection>
+
+          <PaneSection
+            id="nl-clients"
+            title="Clients named"
+            hint={unit.client_emails ? "Email on file" : "No client email"}
+            tone={unit.client_emails ? undefined : "attention"}
+          >
+            <div className="space-y-2">
+              <p className="text-muted-foreground text-xs">
+                A unit can have more than one client. Tick the ones to name on the page and set what
+                each is called. Your choice is remembered.
+              </p>
+              {unitClient ? (
+                <UnitClientDialog
+                  unitId={unitClient.id}
+                  unitCode={unitClient.unitCode}
+                  clientName={unitClient.clientName ?? unit.client_name}
+                  clientEmails={unitClient.clientEmails ?? unit.client_emails}
+                />
+              ) : null}
+              <ClientEditor
+                unitId={unit.id}
+                rawNames={unit.client_name}
+                rawEmails={unit.client_emails}
+                storedTitles={(unit.client_titles as Record<string, string> | null) ?? {}}
+                storedShown={unit.client_shown}
+                canEdit={canEdit}
+              />
+            </div>
+          </PaneSection>
+
+          <PaneSection
+            id="nl-quotations"
+            title="Quotations"
+            hint={`${ticked.length} of ${unit.quotations.length} on the newsletter`}
+            tone={ticked.length === 0 ? "attention" : undefined}
+          >
+            <QuotationTickList quotations={quotations} canEdit={canEdit} />
+          </PaneSection>
 
           {/*
             Under the quotation list on purpose: the sheet's figure is derived
             from exactly those ticks, so the thing it is computed from is
             directly above the choice about whether to use it.
           */}
-          <PocEditor
-            unitId={unit.id}
-            sheetPercent={view.sheetProgressPercent}
-            savedOverride={unit.poc_override}
-            canEdit={canEdit}
-          />
+          <PaneSection
+            id="nl-progress"
+            title="Progress"
+            hint={`${view.progressPercent}%${unit.poc_override !== null ? " (typed)" : ""}`}
+          >
+            <PocEditor
+              unitId={unit.id}
+              sheetPercent={view.sheetProgressPercent}
+              savedOverride={unit.poc_override}
+              canEdit={canEdit}
+            />
+          </PaneSection>
 
           {/* Straight under the progress: a mark on the newsletter only (0031). */}
-          <HoldBox
-            unitId={unit.id}
-            reason={unit.hold_reason}
-            since={unit.hold_since ? formatDate(unit.hold_since) : null}
-            casesOnHold={unit.quotations
-              .filter((q) => q.project_status.trim().toLowerCase() === "hold")
-              .map((q) => String(q.quote_number ?? q.case_ref ?? ""))
-              .filter(Boolean)}
-            canEdit={canEdit}
-          />
+          <PaneSection
+            id="nl-hold"
+            title="Hold"
+            hint={
+              unit.hold_reason
+                ? "Newsletter on hold"
+                : casesOnHold.length > 0
+                  ? `${casesOnHold.length} case${casesOnHold.length === 1 ? "" : "s"} on hold`
+                  : "Not on hold"
+            }
+            tone={!unit.hold_reason && casesOnHold.length > 0 ? "attention" : undefined}
+          >
+            <HoldBox
+              unitId={unit.id}
+              reason={unit.hold_reason}
+              since={unit.hold_since ? formatDate(unit.hold_since) : null}
+              casesOnHold={casesOnHold}
+              canEdit={canEdit}
+            />
+          </PaneSection>
 
           {canEdit && (
-            <div className="space-y-2">
-              <h2 className="text-sm font-semibold">Time schedules</h2>
-              <p className="text-muted-foreground text-xs">
-                Build the bars once per quotation. They are saved and come back every cycle. A
-                ticked quotation with no bars puts the whole unit on the photo layout.
-              </p>
-              {ticked.length === 0 ? (
+            <PaneSection
+              id="nl-schedules"
+              title="Time schedules"
+              hint={`${ticked.filter((q) => q.gantt_schedules).length} of ${ticked.length} built`}
+            >
+              <div className="space-y-2">
                 <p className="text-muted-foreground text-xs">
-                  Tick a quotation above to give it a schedule.
+                  Build the bars once per quotation. They are saved and come back every cycle. A
+                  ticked quotation with no bars puts the whole unit on the photo layout.
                 </p>
-              ) : (
-                ticked.map((quotation) => (
-                  <GanttEditor
-                    key={quotation.id}
-                    quotationId={quotation.id}
-                    quoteNumber={quotation.quote_number}
-                    scopeOfWork={quotation.scope_of_work}
-                    initialRowLabel={quotation.gantt_schedules?.row_label ?? ""}
-                    initialActivities={(quotation.gantt_schedules?.gantt_activities ?? [])
-                      .slice()
-                      .sort((a, b) => a.sort_order - b.sort_order)
-                      .map((activity) => ({
-                        name: activity.name,
-                        startDate: activity.start_date,
-                        finishDate: activity.finish_date,
-                        tone: activity.tone,
-                      }))}
-                    plannedStartDate={quotation.planned_start_date}
-                    maxContractualDate={quotation.max_contractual_date}
-                    hasSchedule={quotation.gantt_schedules !== null}
-                    reusable={reusableByScope.get(
-                      quotation.scope_of_work.trim().toLocaleLowerCase(),
-                    )}
-                  />
-                ))
-              )}
-            </div>
+                {ticked.length === 0 ? (
+                  <p className="text-muted-foreground text-xs">
+                    Tick a quotation above to give it a schedule.
+                  </p>
+                ) : (
+                  ticked.map((quotation) => (
+                    <GanttEditor
+                      key={quotation.id}
+                      quotationId={quotation.id}
+                      quoteNumber={quotation.quote_number}
+                      scopeOfWork={quotation.scope_of_work}
+                      initialRowLabel={quotation.gantt_schedules?.row_label ?? ""}
+                      initialActivities={(quotation.gantt_schedules?.gantt_activities ?? [])
+                        .slice()
+                        .sort((a, b) => a.sort_order - b.sort_order)
+                        .map((activity) => ({
+                          name: activity.name,
+                          startDate: activity.start_date,
+                          finishDate: activity.finish_date,
+                          tone: activity.tone,
+                        }))}
+                      plannedStartDate={quotation.planned_start_date}
+                      maxContractualDate={quotation.max_contractual_date}
+                      hasSchedule={quotation.gantt_schedules !== null}
+                      reusable={reusableByScope.get(
+                        quotation.scope_of_work.trim().toLocaleLowerCase(),
+                      )}
+                    />
+                  ))
+                )}
+              </div>
+            </PaneSection>
           )}
 
-          <PhotoPicker
-            unitId={unit.id}
-            unitCode={unit.unit_code}
-            displayName={unit.display_name}
-            canEdit={canEdit}
-            // The Gantt layout has room for two along the bottom; without a
-            // schedule the photos take the whole right-hand side.
-            maxSlots={
-              view.ganttRows.length > 0 ? PHOTO_SLOTS_WITH_SCHEDULE : PHOTO_SLOTS_WITHOUT_SCHEDULE
-            }
-            photos={unit.unit_photos
-              .slice()
-              .sort(
-                (a, b) => a.sort_order - b.sort_order || a.created_at.localeCompare(b.created_at),
-              )
-              .map((photo) => ({
-                id: photo.id,
-                url: `/photo/${photo.id}`,
-                description: photo.description,
-                isSelected: photo.is_selected,
-              }))}
-          />
+          <PaneSection
+            id="nl-photos"
+            title="Photos"
+            hint={`${unit.unit_photos.filter((photo) => photo.is_selected).length} in use of ${unit.unit_photos.length}`}
+            tone={unit.unit_photos.some((photo) => photo.is_selected) ? undefined : "attention"}
+          >
+            <PhotoPicker
+              unitId={unit.id}
+              unitCode={unit.unit_code}
+              displayName={unit.display_name}
+              canEdit={canEdit}
+              // The Gantt layout has room for two along the bottom; without a
+              // schedule the photos take the whole right-hand side.
+              maxSlots={
+                view.ganttRows.length > 0 ? PHOTO_SLOTS_WITH_SCHEDULE : PHOTO_SLOTS_WITHOUT_SCHEDULE
+              }
+              photos={unit.unit_photos
+                .slice()
+                .sort(
+                  (a, b) => a.sort_order - b.sort_order || a.created_at.localeCompare(b.created_at),
+                )
+                .map((photo) => ({
+                  id: photo.id,
+                  url: `/photo/${photo.id}`,
+                  description: photo.description,
+                  isSelected: photo.is_selected,
+                }))}
+            />
+          </PaneSection>
 
           <Button variant="outline" size="sm" asChild>
             <Link href="/newsletters/units">Back to all units</Link>

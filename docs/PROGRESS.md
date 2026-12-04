@@ -536,3 +536,9 @@ nothing was due at go-live (every case at 100% was already Completed).
   prepares an email; cases on hold show on the newsletter page; "Add a hold"
   in the time schedule moves later activities; concern points are capitalised;
   the site photos folder folds away.
+- **Live** 2026-12-04: deploy 47395391501 (plans 027 and 028).
+
+## 2026-12-04 — The newsletter controls pane, tidied (plan 029)
+
+- Folding sections with a status line, quick jumps, tidy photo tiles and a
+  separate "Remove several" mode; the pane no longer scrolls sideways.

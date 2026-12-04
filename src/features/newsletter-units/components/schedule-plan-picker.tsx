@@ -40,7 +40,6 @@ export function SchedulePlanPicker({
   if (schedulesBuilt > 0) {
     return (
       <div className="space-y-1">
-        <h2 className="text-sm font-semibold">Timeline</h2>
         <p className="text-muted-foreground text-xs">
           {schedulesBuilt === 1
             ? "One quotation has a timeline"
@@ -73,7 +72,6 @@ export function SchedulePlanPicker({
 
   return (
     <div className="space-y-2">
-      <h2 className="text-sm font-semibold">Timeline</h2>
       <p className="text-muted-foreground text-xs">No timeline built yet. Which is it?</p>
       <div className="flex flex-col gap-1">
         {CHOICES.map((choice) => (

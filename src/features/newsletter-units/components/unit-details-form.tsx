@@ -129,8 +129,6 @@ export function UnitDetailsForm({
 
   return (
     <div className="space-y-4">
-      <h2 className="text-sm font-semibold">Unit details</h2>
-
       <div className="space-y-1">
         <Label htmlFor={`name-${unitId}`} className="text-xs">
           Name on the newsletter
