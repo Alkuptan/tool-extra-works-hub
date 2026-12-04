@@ -520,3 +520,10 @@ nothing was due at go-live (every case at 100% was already Completed).
 
 - A welcome email is due only for a case's first PM (migration 0035): the 89
   hand-overs no longer show under "Welcome email to send".
+- **Live** 2026-12-04: deploy 47384732282 applied migration 0035 (welcome
+  emails due went from 71 to 11).
+
+## 2026-12-04 — Client email from the case and newsletter pages (plan 027)
+
+- An "Add client email" button for the admin on the case page and the unit's
+  newsletter page; saves on the unit like the Units screen. No database change.

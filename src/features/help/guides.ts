@@ -129,6 +129,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         where: { label: "Units", href: "/units" },
         steps: [
           "Units → Client names and emails: download the template, fill it in Excel, upload it, check the preview and apply.",
+          "The quick way for one unit: open any of its cases, or its newsletter page, and press Add client email (Client email once it has one). Type the name and the emails, separated by a semicolon, and save.",
           "What you set on a unit is used on all its cases, the emails and the newsletter, and imports never replace it. Clear it on the unit's page to follow iGouna again.",
         ],
       },

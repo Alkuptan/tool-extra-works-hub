@@ -769,6 +769,12 @@ workbook first. A note is added under what the case already has, labelled
 with its workbook, unless the case already holds those words. Nothing is
 removed.
 
+**Client email from where it is missed** (plan 027): on a case page and on a
+unit's newsletter page the admin has an "Add client email" button ("Client
+email" once there is one). It opens the unit's client name and emails and
+saves them on the unit, exactly as the Units screen does, so every case of the
+unit, the emails and the newsletter take them. A note is optional there.
+
 **Storage reset** (plan 019): the admin can remove old newsletter photos. Per
 unit it keeps the photos ticked for its newsletter now and those on its last
 newsletter recorded as sent; the rest are deleted for good, after a count and
