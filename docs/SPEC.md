@@ -755,8 +755,9 @@ are not taken.
 **PMs as in the sheet** (plan 026): the sheet update never replaces a PM who
 holds a case. When the owner asks, `pnpm load-sheet-update -- --file …
 --reassign-pms` brings the PMs of open works cases in line with the sheet:
-one name hands the case over (the earlier PM stays on its history); two names
-share it. Closed, legacy and fees cases are not touched; a name not in the PM
+the case is handed over to the PM the sheet names (the earlier PM stays on
+its history). Where a cell names two people ("A / B"), A is the PM and B the
+former PM, so only A holds the case. Closed, legacy and fees cases are not touched; a name not in the PM
 list changes nothing and is reported. Report-only without `--apply`.
 
 **Notes from every sheet** (plan 023): the notes columns (notes, hold reason,

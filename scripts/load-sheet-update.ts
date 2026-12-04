@@ -16,7 +16,8 @@
  *
  * With --reassign-pms it does one thing instead: brings the PMs of OPEN cases
  * in line with the sheet (0034 reassign_from_sheet), handing a case over where
- * the sheet names someone else and sharing it where the sheet names two. Only
+ * the sheet names someone else. Where a cell names two people ("A / B"), A is
+ * the PM and B the former PM. Only
  * when the owner asks for it: the normal run never replaces a PM.
  *
  * Uses the service key, so it bypasses RLS — run it from the owner's machine
@@ -67,7 +68,8 @@ async function main() {
       .map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k.trim(), v])))
       .map((r) => ({
         invoice_id: String(r["Invoice #"] ?? "").replace(/[^0-9]/g, ""),
-        pm_names: sheetPmNames(r["Assigned PM"]),
+        // "A / B" is the PM, then the former PM (the owner, 2026-12-04): only A holds the case
+        pm_names: sheetPmNames(r["Assigned PM"]).slice(0, 1),
       }))
       .filter((r) => r.invoice_id && r.pm_names.length > 0);
     const note = `PM as in the planning sheet (${file!.split(/[\\/]/).pop()}), ${new Date().toISOString().slice(0, 10)}`;

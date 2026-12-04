@@ -508,3 +508,8 @@ nothing was due at go-live (every case at 100% was already Completed).
 - The updated AD sheet changed one case (11287); the BD sheet none. 37 AD and
   6 BD invoices are not in the register (need an iGouna import).
 - A rule and a loader option to move open cases' PMs to what the sheet says.
+- **Live** 2026-12-04: deploy 47377118074 applied migration 0034 (with the
+  Targets Excel download). Applied on live: 78 open cases handed over where
+  the sheet names one PM (69 of them to Clara Ayman). Where a cell names
+  two people the first is the PM and the second the former PM (the owner):
+  11 more cases handed over to the first name; 46 already matched.
