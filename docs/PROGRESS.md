@@ -513,3 +513,10 @@ nothing was due at go-live (every case at 100% was already Completed).
   the sheet names one PM (69 of them to Clara Ayman). Where a cell names
   two people the first is the PM and the second the former PM (the owner):
   11 more cases handed over to the first name; 46 already matched.
+- 11 more cases handed over where a cell names two people (the first is the
+  PM); every open case's PM now matches the sheets.
+
+## 2026-12-04 — No welcome email on a hand-over
+
+- A welcome email is due only for a case's first PM (migration 0035): the 89
+  hand-overs no longer show under "Welcome email to send".

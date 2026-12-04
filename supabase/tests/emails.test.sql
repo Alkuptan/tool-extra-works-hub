@@ -51,6 +51,13 @@ insert into public.cases (id, finance_system, invoice_id, quotation_id, unit_cod
 insert into public.assignments (case_id, pm_id, assignment_type, from_date)
 select id, 'b8222222-0000-4000-8000-000000000002', 'current', current_date
 from public.cases where id::text like 'b8333333-%';
+-- 5: handed over today from one PM to another, not started → no welcome email (0035)
+insert into public.cases (id, finance_system, invoice_id, quotation_id, unit_code, client_name, client_email, stream,
+                          category, status, scope_of_work, amount_before_vat_egp) values
+  ('b8333333-0000-4000-8000-000000000005', 'GS', 991000005, 992000005, 'MAIL-U5', 'Mr. Karim', 'k@example.com', 'after_delivery', 'works', 'not_started', 'Landscape', 100000);
+insert into public.assignments (case_id, pm_id, assignment_type, from_date, to_date) values
+  ('b8333333-0000-4000-8000-000000000005', 'b8222222-0000-4000-8000-000000000004', 'previous', current_date - 30, current_date),
+  ('b8333333-0000-4000-8000-000000000005', 'b8222222-0000-4000-8000-000000000002', 'current', current_date, null);
 
 set local role authenticated;
 
@@ -65,6 +72,8 @@ select pg_temp.refused($$select public.pm_update_case('b8333333-0000-4000-8000-0
 
 select pg_temp.ok((select email_state = 'due' from case_email_status where case_id = 'b8333333-0000-4000-8000-000000000001' and kind = 'welcome'),
   'a case assigned today and not started has its welcome email due');
+select pg_temp.ok((select count(*) from case_email_status where case_id = 'b8333333-0000-4000-8000-000000000005' and kind = 'welcome') = 0,
+  'a case handed over from another PM is not owed a welcome email');
 select pg_temp.ok((select count(*) = 2 from case_email_status where unit_code = 'MAIL-U2' and kind = 'handover' and email_state = 'due'),
   'both cases at 100% have their handover due; the one at 60% does not');
 
