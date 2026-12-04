@@ -536,3 +536,21 @@ nothing was due at go-live (every case at 100% was already Completed).
   prepares an email; cases on hold show on the newsletter page; "Add a hold"
   in the time schedule moves later activities; concern points are capitalised;
   the site photos folder folds away.
+- **Live** 2026-12-04: deploy 47395391501 (plans 027 and 028).
+
+## 2026-12-04 — The newsletter controls pane, tidied (plan 029)
+
+- Folding sections with a status line, quick jumps, tidy photo tiles and a
+  separate "Remove several" mode; the pane no longer scrolls sideways.
+- A hold splits the activity it cuts through and restarts mobilization;
+  client names separate on ; , / \ or a spaced dash.
+
+## 2026-12-04 — Timeline templates and one photo (plan 030)
+
+- Templates tab: eleven timeline templates by kind of work, with total
+  durations to choose from; building works in full build and core and shell
+  only. "Use a template" in a quotation's schedule fills the bars. The admin
+  changes templates; everyone uses them. Migration 0036.
+- A single photo fills the photo area, full width under a time schedule.
+- Layout: "Photos only" can be chosen when a timeline is built; the timeline
+  is kept and comes back on switching.

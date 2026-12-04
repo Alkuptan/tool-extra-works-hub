@@ -25,6 +25,7 @@ export const AREA_LABELS: Record<string, string> = {
   monthly_sales_targets: "Sales target",
   monthly_gross_profit: "Gross profit",
   mail_settings: "Newsletter email",
+  schedule_templates: "Timeline template",
   email_templates: "Email template",
   project_managers: "Project manager",
   profiles: "User",

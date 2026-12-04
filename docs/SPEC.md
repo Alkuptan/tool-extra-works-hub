@@ -96,6 +96,8 @@ Employees only. Three roles.
 | Export newsletters (JPG, PDF, PowerPoint) and prepare the covering email    |            all            |         own units          |     export only (all units)      |
 | See newsletters                                                             |            all            |         own units          |               all                |
 | Edit newsletter designs, email wording and Cc rules                         |            yes            |             no             |                no                |
+| See the timeline templates (use them on a unit one may edit)                |            all            |            all             |               all                |
+| Add, change or remove a timeline template                                   |            yes            |             no             |                no                |
 | Put a unit in Patch 1 or Patch 2; mark its newsletter sent                  |            all            |         own units          |                no                |
 | See the storage used                                                        |            yes            |             no             |                no                |
 | See Due actions (what open cases still need, by whose move)                 |            all            |         own cases          |               all                |
@@ -812,9 +814,14 @@ sent that day, and "Last sent" shows the date.
   ticked. The reason is for the team and is not printed. The cases keep their
   status, dates and targets; a case is put on hold on its own page, through
   Requests.
-- **Removing photos** (plan 028): one at a time with the bin, or several
-  together: tick Remove on each, or "Mark the N not in use" / "Mark all", then
-  "Remove N marked" and confirm.
+- **The controls pane** (plan 029): sections that fold (Layout, Details and
+  concerns, Clients named, Quotations, Progress, Hold, Time schedules,
+  Photos), each with a short status beside its title, and a row of quick
+  jumps kept in sight. It is a little wider than before and never scrolls
+  sideways.
+- **Removing photos** (plans 028 and 029): one at a time with the bin on the
+  photo's corner, or several together: "Remove several", click the photos (or
+  "Mark the N not in use" / "Mark all"), then "Remove N marked" and confirm.
 - **Client name** (plan 028): the box shows the cases' client name in grey;
   Tab in the empty box takes it for editing.
 - **Preview** (plan 028): the newsletter on the unit page is sized to the
@@ -825,8 +832,36 @@ sent that day, and "Last sent" shows the date.
   newsletter is not; the Units list notes "N cases on hold".
 - **A hold in the time schedule** (plan 028): "Add a hold" inserts a bar from
   one day to another and moves what comes after it by its length (both days
-  counted): later activities start later with the same length, one under way
-  finishes later, earlier ones are untouched. Nothing is kept until saved.
+  counted): later activities start later with the same length; one under way
+  is split in two, the part before the hold staying and the rest ("… (cont.)")
+  starting the day after the hold ends; mobilization caught by a hold is not
+  split but starts again after it, and what follows moves as far; earlier
+  activities are untouched. Nothing is kept until saved.
+- **Timeline templates** (plan 030): the Templates tab lists one template per
+  kind of work: the products (scopes of work) it is offered first for, the
+  total durations it offers, the days of mobilization (30 in the first set),
+  and the activities in order, each with a share of the days left after
+  mobilization. In a quotation's schedule editor, "Use a template" asks for
+  the template (the quotation's own product first), the start date (the
+  planned start) and the total duration (the quotation's own when it has both
+  dates, one of the template's, or any number of days), and fills the bars:
+  mobilization, then each activity for its share, one after another, finishing
+  exactly the total duration after the start. It replaces the bars in the
+  editor; nothing is kept until saved and every bar stays editable. The
+  building products (BUA, Unit Extension, Outdoor Room, Roof Room) have two
+  versions: **full build**, and **core and shell only** (scaffolding and
+  demolishing, earth works, concrete, block, plaster, external painting; no
+  insulation and no MEP). Everyone signed in sees the templates; only an admin
+  adds, changes or removes one, and that is in the Activity log. Changing a
+  template never changes a schedule already built. Copying a schedule from
+  another unit stays.
+- **Photos only with a timeline built** (plan 030): once a quotation has a
+  timeline, Layout offers "With the timeline" or "Photos only". Photos only
+  sends the photo layout (up to six photos); the timeline is kept, not shown,
+  and comes back on switching. Such a unit counts as photos only on the Units
+  list and is not chased for an out-of-date timeline.
+- **One photo** (plan 030): a single photo fills the whole photo area, in the
+  photo layout and, across the full width, under a time schedule.
 - **Area of Concern** (plan 028): each point is printed with a capital first
   letter.
 - **Site photos folder** (plan 028): the section folds away, and its pictures

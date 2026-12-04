@@ -506,3 +506,17 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
   the planning sheets and each showed a welcome email to send.
 - **Forecloses:** Chasing a fresh welcome when a client's PM changes. A PM
   can still prepare and mark one sent from the case page if they want to.
+
+## 0047 — Time schedules start from templates the admin keeps
+
+- **What:** `schedule_templates` (0036): per kind of work, mobilization days
+  and activities with a share of the remaining days; a schedule is filled
+  from a template, a start date and a total duration. Building works have a
+  full build and a core and shell only version.
+- **Why:** The owner, 2026-12-04: a template per product with different total
+  durations, not a copy of some earlier unit's schedule. Built schedules
+  showed mobilization fixed at 30 days and the rest keeping proportions.
+- **Forecloses:** Activities that overlap inside a template (they run one
+  after another; a PM moves a bar after filling). A template is used at the
+  moment of filling only: changing it later does not move schedules already
+  built. Copying another unit's schedule stays available.

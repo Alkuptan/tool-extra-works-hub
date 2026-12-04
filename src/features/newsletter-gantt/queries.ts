@@ -3,10 +3,10 @@ import "server-only";
 /**
  * Finding a schedule worth reusing.
  *
- * A "Unit Extension" schedule built once carries the shape of that work. Rather
- * than a fixed template the tool imposes, the owner picks a real schedule from a
- * unit they have already done and re-dates it — so the library grows out of their
- * own work and stays theirs to change.
+ * A "Unit Extension" schedule built once carries the shape of that work, so the
+ * owner can pick a real schedule from a unit they have already done and re-date
+ * it. Beside that, the timeline templates the admin keeps (plan 030) fill a
+ * schedule for a kind of work and a total duration.
  *
  * Runs through the RLS-scoped client, so a project manager can only reuse
  * schedules from units they can already see.
@@ -14,6 +14,7 @@ import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 import { suggestDisplayName } from "@/lib/newsletter/display-name";
+import type { ScheduleTemplate, TemplateActivity } from "@/lib/newsletter/schedule-template";
 
 export interface ReusableSchedule {
   quotationId: string;
@@ -118,4 +119,38 @@ export async function listReusableSchedules(
     });
   }
   return candidates;
+}
+
+/** What is stored as a template's activities, read defensively: it is JSON. */
+function readActivities(value: unknown): TemplateActivity[] {
+  if (!Array.isArray(value)) return [];
+  const activities: TemplateActivity[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const { name, share } = item as { name?: unknown; share?: unknown };
+    if (typeof name !== "string" || !name.trim()) continue;
+    const weight = typeof share === "number" ? share : Number(share);
+    if (!Number.isFinite(weight) || weight <= 0) continue;
+    activities.push({ name: name.trim(), share: weight });
+  }
+  return activities;
+}
+
+/** The timeline templates, in the admin's order. Everyone signed in may read them. */
+export async function listScheduleTemplates(): Promise<ScheduleTemplate[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("schedule_templates")
+    .select("id, name, products, durations, mobilization_days, activities")
+    .order("sort_order")
+    .order("name");
+  if (error) throw error;
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    name: row.name,
+    products: row.products,
+    durations: [...row.durations].sort((a, b) => a - b),
+    mobilizationDays: row.mobilization_days,
+    activities: readActivities(row.activities),
+  }));
 }

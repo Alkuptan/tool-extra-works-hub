@@ -62,6 +62,8 @@ old workbooks fill gaps only, dated in the past, with `pnpm load-old-sheets`
 (plan 023, DECISIONS 0044); `pnpm load-sheet-notes` keeps every sheet's notes.
 Old closed cases carry a Legacy tag (`cases.is_legacy`), set by two dates the
 admin moves on All cases; only an admin changes them (DECISIONS 0045).
+Newsletter time schedules are filled from timeline templates the admin keeps
+on the Templates tab (plan 030, DECISIONS 0047; `schedule_templates`).
 
 ## The five commands
 

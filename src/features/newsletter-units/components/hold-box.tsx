@@ -49,7 +49,6 @@ export function HoldBox({
 
   return (
     <div className="space-y-2">
-      <h2 className="text-sm font-semibold">Newsletter hold</h2>
       {holding ? (
         <p className="text-xs">
           <span className="rounded bg-black px-1.5 py-0.5 font-medium text-white">On hold</span>

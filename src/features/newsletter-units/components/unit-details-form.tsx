@@ -129,8 +129,6 @@ export function UnitDetailsForm({
 
   return (
     <div className="space-y-4">
-      <h2 className="text-sm font-semibold">Unit details</h2>
-
       <div className="space-y-1">
         <Label htmlFor={`name-${unitId}`} className="text-xs">
           Name on the newsletter
@@ -175,8 +173,9 @@ export function UnitDetailsForm({
           </p>
         ) : null}
         <p className="text-muted-foreground text-xs">
-          Leave empty to use the client names on the cases. Several owners: separate them with a
-          semicolon, then choose who is named below. Titles belong there too, not here.
+          Leave empty to use the client names on the cases. Several owners: separate them with ; , /
+          \ or a dash between spaces, then choose who is named below. Titles belong there too, not
+          here.
         </p>
       </div>
 

@@ -9,6 +9,7 @@ export default async function NewslettersLayout({ children }: { children: React.
   const tabs = [
     { href: "/newsletters/units", label: "Units" },
     { href: "/newsletters/mail", label: "Email" },
+    { href: "/newsletters/templates", label: "Templates" },
     ...(admin
       ? [
           { href: "/newsletters/design", label: "Design" },

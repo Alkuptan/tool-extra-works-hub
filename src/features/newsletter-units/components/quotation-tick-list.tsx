@@ -58,7 +58,6 @@ export function QuotationTickList({
   return (
     <div className="space-y-3">
       <div className="flex items-baseline justify-between">
-        <h2 className="text-sm font-semibold">Quotations on this newsletter</h2>
         <span className="text-muted-foreground text-xs">
           {includedCount} of {quotations.length} ·{" "}
           {Math.round(includedValue).toLocaleString("en-US")} LE

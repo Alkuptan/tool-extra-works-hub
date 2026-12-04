@@ -78,60 +78,120 @@ export function scheduleSpanDays(activities: readonly DatedActivity[]): number |
   return diffCalendarDays(from, to);
 }
 
+/** Mobilization is not work that can be half done: after a hold it starts again. */
+function isMobilization(name: string | undefined): boolean {
+  return /mobili[sz]/i.test(name ?? "");
+}
+
 /**
- * Put a pause (a hold, a client delay, a stoppage) into a schedule and push
- * what comes after it.
+ * Put a pause (a hold, a client delay, a stoppage) into a schedule and move
+ * what it touches.
  *
  * The pause runs from `startIso` to `finishIso`, both days included, so it is
- * `finish − start + 1` days long. For that many days:
- *   - an activity that starts on or after the pause starts later, same length;
- *   - an activity under way when the pause starts keeps its start and finishes
- *     later (its work was interrupted);
- *   - an activity that finished before the pause is left alone.
- * The pause itself is returned as a new bar, placed before the first activity
- * it pushed. Returns null when the dates cannot be read or are the wrong way
- * round — nothing is changed rather than guessed.
+ * `finish − start + 1` days long.
+ *   - An activity that starts on or after the pause starts later by that many
+ *     days, keeping its length.
+ *   - An activity under way when the pause starts is SPLIT in two: the part
+ *     done before the pause stays where it is, and the rest becomes a second
+ *     bar that starts the day after the pause ends. Its total working length
+ *     is unchanged.
+ *   - Mobilization is the exception: a pause during it means mobilizing again,
+ *     so the whole of it moves to start the day after the pause ends, and
+ *     everything after it moves by the same amount.
+ *   - An activity that finished before the pause is left alone.
+ * The pause itself is returned as a new bar, placed before the first bar that
+ * comes after it. Returns null when the dates cannot be read or are the wrong
+ * way round — nothing is changed rather than guessed.
  */
-export function insertPause<T extends DatedActivity>(
+export function insertPause<T extends DatedActivity & { name?: string }>(
   activities: readonly T[],
   pause: { startIso: string; finishIso: string },
   makeBar: (startDate: string, finishDate: string) => T,
-): { activities: T[]; days: number; pushed: number; stretched: number } | null {
+  /** Names the second half of a split activity; by default "<name> (cont.)". */
+  continuedName: (name: string) => string = (name) => `${name} (cont.)`,
+): { activities: T[]; days: number; pushed: number; split: number; restarted: number } | null {
   const pauseStart = fromIsoDate(pause.startIso);
   const pauseFinish = fromIsoDate(pause.finishIso);
   if (!pauseStart || !pauseFinish) return null;
   const days = diffCalendarDays(pauseStart, pauseFinish) + 1;
   if (days < 1) return null;
+  const resume = addCalendarDays(pauseFinish, 1);
+
+  const underWay = (a: T) => {
+    const start = fromIsoDate(a.startDate);
+    const finish = fromIsoDate(a.finishDate);
+    return Boolean(
+      start &&
+      finish &&
+      start.getTime() < pauseStart.getTime() &&
+      finish.getTime() >= pauseStart.getTime(),
+    );
+  };
+  // A mobilization caught by the pause starts again after it; what follows
+  // moves by as much as the mobilization did, so the sequence is kept.
+  const mobilizing = activities.filter((a) => underWay(a) && isMobilization(a.name));
+  const earliestMobStart = mobilizing
+    .map((a) => fromIsoDate(a.startDate)!)
+    .sort((a, b) => a.getTime() - b.getTime())[0];
+  const shift = earliestMobStart ? diffCalendarDays(earliestMobStart, resume) : days;
 
   let pushed = 0;
-  let stretched = 0;
-  let insertAt: number | null = null;
-  const moved = activities.map((activity, index) => {
+  let split = 0;
+  let restarted = 0;
+  const out: { activity: T; after: boolean }[] = [];
+  for (const activity of activities) {
     const start = fromIsoDate(activity.startDate);
     const finish = fromIsoDate(activity.finishDate);
-    if (!start || !finish) return activity;
+    if (!start || !finish) {
+      out.push({ activity, after: false });
+      continue;
+    }
+    const later = (date: Date) => toIsoDate(addCalendarDays(date, shift));
     if (start.getTime() >= pauseStart.getTime()) {
       pushed += 1;
-      if (insertAt === null) insertAt = index;
-      return {
-        ...activity,
-        startDate: toIsoDate(addCalendarDays(start, days)),
-        finishDate: toIsoDate(addCalendarDays(finish, days)),
-      };
+      out.push({
+        activity: { ...activity, startDate: later(start), finishDate: later(finish) },
+        after: true,
+      });
+    } else if (finish.getTime() >= pauseStart.getTime()) {
+      if (isMobilization(activity.name)) {
+        restarted += 1;
+        out.push({
+          activity: { ...activity, startDate: later(start), finishDate: later(finish) },
+          after: true,
+        });
+      } else {
+        split += 1;
+        // the part done before the pause…
+        out.push({
+          activity: { ...activity, finishDate: toIsoDate(addCalendarDays(pauseStart, -1)) },
+          after: false,
+        });
+        // …and the rest, from the day work comes back
+        out.push({
+          activity: {
+            ...activity,
+            ...(activity.name === undefined ? {} : { name: continuedName(activity.name) }),
+            startDate: later(pauseStart),
+            finishDate: later(finish),
+          },
+          after: true,
+        });
+      }
+    } else {
+      out.push({ activity, after: false });
     }
-    if (finish.getTime() >= pauseStart.getTime()) {
-      stretched += 1;
-      return { ...activity, finishDate: toIsoDate(addCalendarDays(finish, days)) };
-    }
-    return activity;
-  });
+  }
 
   const bar = makeBar(toIsoDate(pauseStart), toIsoDate(pauseFinish));
-  const at = insertAt ?? moved.length;
+  const first = out.findIndex((item) => item.after);
+  const at = first === -1 ? out.length : first;
+  const list = out.map((item) => item.activity);
   return {
-    activities: [...moved.slice(0, at), bar, ...moved.slice(at)],
+    activities: [...list.slice(0, at), bar, ...list.slice(at)],
     days,
     pushed,
-    stretched,
+    split,
+    restarted,
   };
 }
