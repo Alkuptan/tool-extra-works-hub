@@ -82,8 +82,9 @@ export default async function UnitPage({
     getCcContext(),
     unitSentDates(id),
   ]);
-  // One CC rule for every email: the PM's team leader + the list copied on everything.
-  const copies = ccFor(unit.assigned_pm, ccContext);
+  // One CC rule for every email: the PM's team leader + the list copied on
+  // everything, and the PM when someone else (the admin) prepares it.
+  const copies = ccFor(unit.assigned_pm, ccContext, user.email);
   const canEdit = canWriteUnit(user, { mine: true });
 
   // Needs the edition id, so it cannot join the batch above. Skipped entirely
@@ -135,10 +136,11 @@ export default async function UnitPage({
       unitName: unit.display_name,
       editionDate: newsletterToday(),
     },
-    // the "rule" for this unit's PM is their team leader(s); none = no leader set
-    copies.leaderMissing || !unit.assigned_pm
+    // the "rule" for this unit's PM: the PM (when someone else prepares the
+    // email) and their team leader(s); nothing to copy = no rule
+    !unit.assigned_pm || (copies.leaderMissing && copies.pms.length === 0)
       ? []
-      : [{ pmName: unit.assigned_pm, ccEmails: copies.leaders }],
+      : [{ pmName: unit.assigned_pm, ccEmails: [...copies.pms, ...copies.leaders] }],
   );
 
   // Only ticked quotations get a schedule editor: an untitled bar chart for a
@@ -263,6 +265,10 @@ export default async function UnitPage({
             unitId={unit.id}
             reason={unit.hold_reason}
             since={unit.hold_since ? formatDate(unit.hold_since) : null}
+            casesOnHold={unit.quotations
+              .filter((q) => q.project_status.trim().toLowerCase() === "hold")
+              .map((q) => String(q.quote_number ?? q.case_ref ?? ""))
+              .filter(Boolean)}
             canEdit={canEdit}
           />
 
@@ -336,11 +342,12 @@ export default async function UnitPage({
 
         <section className="min-w-0 space-y-3 pb-10 xl:min-h-0 xl:overflow-y-auto">
           <h2 className="text-sm font-semibold">Newsletter</h2>
-          {/* Shown at three-quarter size so the whole page is visible beside the
-              controls on a laptop. The exports are always full size. */}
+          {/* Fitted to the width of this side, so nothing scrolls sideways; the
+              zoom buttons give a closer look. The exports are always full size. */}
           <NewsletterExport
             view={view}
             previewScale={0.74}
+            fit
             theme={theme}
             editionId={edition?.id}
             unitId={unit.id}

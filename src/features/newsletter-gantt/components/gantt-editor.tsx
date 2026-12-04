@@ -18,7 +18,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { comfortableBarCount } from "@/lib/newsletter/gantt-geometry";
-import { shiftActivityDates } from "@/lib/newsletter/schedule-shift";
+import { insertPause, shiftActivityDates } from "@/lib/newsletter/schedule-shift";
 import { deleteGanttSchedule, saveGanttSchedule } from "../actions";
 import { saveGanttScheduleSchema, type GanttTone } from "../schema";
 
@@ -115,6 +115,43 @@ export function GanttEditor({
       ...current,
       { name: "", startDate: start, finishDate: finish, tone: "normal" },
     ]);
+  }
+
+  // A hold (or any pause) put into the schedule: what comes after it moves.
+  const [pauseOpen, setPauseOpen] = useState(false);
+  const [pauseName, setPauseName] = useState("Hold");
+  const [pauseStart, setPauseStart] = useState("");
+  const [pauseFinish, setPauseFinish] = useState("");
+
+  function applyPause() {
+    if (!pauseStart || !pauseFinish) {
+      setProblem("Choose the first and the last day of the hold.");
+      return;
+    }
+    const result = insertPause(
+      activities,
+      { startIso: pauseStart, finishIso: pauseFinish },
+      (startDate, finishDate): ActivityDraft => ({
+        name: pauseName.trim() || "Hold",
+        startDate,
+        finishDate,
+        tone: "attention",
+      }),
+    );
+    if (!result) {
+      setProblem("The last day of the hold cannot be before its first day.");
+      return;
+    }
+    setProblem(null);
+    setActivities(result.activities);
+    setPauseOpen(false);
+    setPauseStart("");
+    setPauseFinish("");
+    toast.success(
+      `${result.days} day${result.days === 1 ? "" : "s"} of hold added: ${result.pushed} later activit${result.pushed === 1 ? "y" : "ies"} moved${
+        result.stretched > 0 ? `, ${result.stretched} under way made longer` : ""
+      }. Check the dates, then save.`,
+    );
   }
 
   function update(index: number, patch: Partial<ActivityDraft>) {
@@ -357,6 +394,64 @@ export function GanttEditor({
         </p>
       )}
 
+      {pauseOpen && (
+        <div className="space-y-2 rounded border border-dashed p-2">
+          <p className="text-xs font-medium">Add a hold and push what comes after it</p>
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="space-y-1">
+              <Label htmlFor={`pause-name-${quotationId}`} className="text-xs">
+                Called
+              </Label>
+              <Input
+                id={`pause-name-${quotationId}`}
+                value={pauseName}
+                onChange={(event) => setPauseName(event.target.value)}
+                className="h-8 w-40"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor={`pause-start-${quotationId}`} className="text-xs">
+                First day of the hold
+              </Label>
+              <Input
+                id={`pause-start-${quotationId}`}
+                type="date"
+                value={pauseStart}
+                onChange={(event) => setPauseStart(event.target.value)}
+                className="h-8 w-[9.5rem]"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor={`pause-finish-${quotationId}`} className="text-xs">
+                Last day of the hold
+              </Label>
+              <Input
+                id={`pause-finish-${quotationId}`}
+                type="date"
+                value={pauseFinish}
+                min={pauseStart || undefined}
+                onChange={(event) => setPauseFinish(event.target.value)}
+                className="h-8 w-[9.5rem]"
+              />
+            </div>
+          </div>
+          <p className="text-muted-foreground text-xs">
+            Activities that start on or after the first day move later by the length of the hold,
+            keeping their own length. One that is under way keeps its start and finishes later.
+            Earlier ones are not touched. The hold appears as its own bar; you can change anything
+            afterwards, and nothing is kept until you save.
+          </p>
+          <div className="flex gap-2">
+            <Button size="sm" onClick={applyPause}>
+              Add the hold and move the dates
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setPauseOpen(false)}>
+              Cancel
+            </Button>
+          </div>
+        </div>
+      )}
+
       {problem && <p className="text-destructive text-xs">{problem}</p>}
 
       <div className="flex flex-wrap gap-2">
@@ -364,6 +459,11 @@ export function GanttEditor({
           <Plus className="mr-1 h-3.5 w-3.5" />
           Add activity
         </Button>
+        {activities.length > 0 && !pauseOpen && (
+          <Button variant="outline" size="sm" onClick={() => setPauseOpen(true)}>
+            Add a hold
+          </Button>
+        )}
         <Button size="sm" onClick={save} disabled={pending}>
           {pending ? "Saving…" : "Save schedule"}
         </Button>

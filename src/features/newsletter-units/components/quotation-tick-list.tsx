@@ -84,6 +84,14 @@ export function QuotationTickList({
                     new
                   </span>
                 )}
+                {quotation.projectStatus.trim().toLowerCase() === "hold" && (
+                  <span
+                    className="rounded bg-black px-1.5 py-0.5 text-xs font-medium text-white"
+                    title="This case is on hold on its own page (a case hold, through Requests)."
+                  >
+                    on hold
+                  </span>
+                )}
                 {quotation.missingFromSheet && (
                   <span
                     className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200"

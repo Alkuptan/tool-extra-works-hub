@@ -88,6 +88,8 @@ export default async function UnitsPage({
     ),
     needsNewsletter: row.needsNewsletter,
     holdReason: row.unit.hold_reason,
+    casesOnHold: row.unit.quotations.filter((q) => q.project_status.trim().toLowerCase() === "hold")
+      .length,
     canWrite: canWriteUnit(user, { mine: true }),
   }));
 

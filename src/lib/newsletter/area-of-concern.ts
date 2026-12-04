@@ -49,3 +49,16 @@ export function areaOfConcernBullets(notes: readonly (string | null | undefined)
 
   return bullets;
 }
+
+/**
+ * A concern as it is printed: its first letter a capital. Each point on the
+ * page is its own bullet, so each starts like a sentence however it was typed.
+ * Leading marks (a dash, a quote, a bracket) are left where they are.
+ */
+export function capitaliseConcern(text: string): string {
+  const trimmed = text.trim();
+  // the first letter or digit: a point that opens with a number is left as typed
+  const at = trimmed.search(/[\p{L}\p{N}]/u);
+  if (at < 0 || !/\p{L}/u.test(trimmed.charAt(at))) return trimmed;
+  return trimmed.slice(0, at) + trimmed.charAt(at).toLocaleUpperCase() + trimmed.slice(at + 1);
+}

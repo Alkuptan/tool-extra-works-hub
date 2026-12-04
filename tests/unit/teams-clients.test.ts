@@ -33,6 +33,26 @@ describe("who is copied on an email", () => {
   it("a leader is not copied on their own email", () => {
     expect(ccFor("Leader One", context).cc).toEqual(["pmo@x.test", "head@x.test"]);
   });
+  it("the PM is copied when someone else prepares the email, not when they send their own", () => {
+    // the admin prepares it: the PM first, then the leader, then the list
+    expect(ccFor("Nouran", context, "admin@x.test").cc).toEqual([
+      "nouran@x.test",
+      "lead1@x.test",
+      "pmo@x.test",
+      "head@x.test",
+    ]);
+    // the PM prepares their own: they are the sender
+    expect(ccFor("Nouran", context, "Nouran@X.test").cc).toEqual([
+      "lead1@x.test",
+      "pmo@x.test",
+      "head@x.test",
+    ]);
+    // a shared case prepared by one of its PMs copies the other
+    expect(ccFor("Nouran / Atya", context, "nouran@x.test").pms).toEqual(["atya@x.test"]);
+    // nobody is listed twice
+    const cc = ccFor("Leader One", context, "admin@x.test").cc;
+    expect(cc.filter((a) => a.toLowerCase() === "lead1@x.test")).toHaveLength(1);
+  });
   it("a shared case copies both leaders, once each", () => {
     expect(splitPmNames("Nouran / Atya")).toEqual(["Nouran", "Atya"]);
     expect(ccFor("Nouran / Atya", context).leaders).toEqual(["lead1@x.test", "lead2@x.test"]);

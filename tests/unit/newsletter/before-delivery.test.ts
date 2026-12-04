@@ -126,3 +126,28 @@ describe("live newsletters are dated today in El Gouna", () => {
     expect([d.getFullYear(), d.getMonth(), d.getDate()]).toEqual([2026, 10, 12]);
   });
 });
+
+describe("concern points", () => {
+  it("each point starts with a capital letter, however it was typed", async () => {
+    const { capitaliseConcern } = await import("@/lib/newsletter/area-of-concern");
+    expect(capitaliseConcern("waiting for the client's tiles")).toBe(
+      "Waiting for the client's tiles",
+    );
+    expect(capitaliseConcern("  pending approval ")).toBe("Pending approval");
+    expect(capitaliseConcern("Already fine")).toBe("Already fine");
+    expect(capitaliseConcern("- access blocked")).toBe("- Access blocked");
+    expect(capitaliseConcern("3 days lost to rain")).toBe("3 days lost to rain");
+    expect(capitaliseConcern("")).toBe("");
+    const view = buildNewsletterView({
+      unit: {
+        displayName: "Cyan 1",
+        clientName: null,
+        concernsOverride: ["client to choose the paint", "  ", "delivery of pumps delayed"],
+      },
+      quotations: [],
+      footerLabel: "Weekly",
+      footerDate: new Date(2026, 10, 12),
+    });
+    expect(view.concerns).toEqual(["Client to choose the paint", "Delivery of pumps delayed"]);
+  });
+});

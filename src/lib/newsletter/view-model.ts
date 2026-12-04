@@ -10,7 +10,7 @@
  */
 
 import { aggregateQuotations } from "./aggregate";
-import { areaOfConcernBullets } from "./area-of-concern";
+import { capitaliseConcern, areaOfConcernBullets } from "./area-of-concern";
 import { stageForUnit } from "./stage";
 import type {
   BeforeDeliveryFacts,
@@ -129,7 +129,9 @@ export function buildNewsletterView(input: BuildNewsletterInput): NewsletterView
     displayName: input.unit.displayName,
     clientName: input.unit.clientName,
     // An override of [] is meaningful — the owner clearing the box must clear it.
-    concerns: input.unit.concernsOverride ?? derivedConcerns,
+    concerns: (input.unit.concernsOverride ?? derivedConcerns)
+      .map(capitaliseConcern)
+      .filter((concern) => concern.length > 0),
     stage: stageForUnit(
       input.quotations.map((q) => q.projectStatus),
       input.unit.stageOverride ?? null,
