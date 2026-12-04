@@ -80,7 +80,8 @@ export function ClientEditor({
     return (
       <p className="text-muted-foreground text-sm">
         No client on this unit&apos;s cases yet. Type the name in the field above — separate several
-        people with a semicolon, like <code className="text-xs">Mona Ibrahim; Youssef Hakim</code>.
+        people with a semicolon, comma, slash or a dash between spaces, like{" "}
+        <code className="text-xs">Mona Ibrahim; Youssef Hakim</code>.
       </p>
     );
   }

@@ -173,8 +173,9 @@ export function UnitDetailsForm({
           </p>
         ) : null}
         <p className="text-muted-foreground text-xs">
-          Leave empty to use the client names on the cases. Several owners: separate them with a
-          semicolon, then choose who is named below. Titles belong there too, not here.
+          Leave empty to use the client names on the cases. Several owners: separate them with ; , /
+          \ or a dash between spaces, then choose who is named below. Titles belong there too, not
+          here.
         </p>
       </div>
 

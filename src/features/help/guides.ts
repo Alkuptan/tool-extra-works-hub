@@ -77,6 +77,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "On the Units list, Progress narrows it to units above 0% (work has started) or at 0%.",
           "Open the unit. The left side has the controls in sections you can fold: click a section's title to close or open it; the line beside the title says where it stands (for example 2 of 3 on the newsletter, or 4 in use of 7). The small buttons at the top jump straight to a section. The right side shows the newsletter as the client will see it, as of today.",
           "Client: the name in grey is what the cases say. Press Tab in the empty box to take it, then change it if you need to, or just type another name.",
+          "Several clients on one unit: separate the names with ; , / \\ or a dash that has a space on each side. A hyphenated name such as Abdel-Rahman stays one name.",
           "Tick the quotations to include. Add photos with Add photos, or connect the site photos folder once and pick from the unit's folder.",
           "The newsletter on the right always fits its side of the screen; use − / Fit / + above it to zoom in for a closer look.",
           "A quotation whose case is on hold shows an on hold mark in the list of quotations, and the Hold box tells you when cases are on hold but the newsletter does not say so.",

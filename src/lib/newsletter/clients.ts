@@ -22,15 +22,16 @@ export function isClientTitle(value: string): value is ClientTitle {
 }
 
 /**
- * How names are separated inside one cell.
+ * How names are separated inside one cell: a semicolon, a comma, a slash, a
+ * backslash, a new line, or a dash with a space on each side.
  *
- * Semicolon, slash and newline — deliberately NOT the comma. Egyptian and Arabic
- * names are written "Gasser El Sayed Ibrahim" but a person filling a spreadsheet
- * may well type "Ibrahim, Gasser", and splitting that produces two clients who
- * do not exist. A comma is too ambiguous to guess from, so it stays part of the
- * name and the owner separates people with a semicolon.
+ * The comma was left out at first, because "Ibrahim, Gasser" (one person,
+ * surname first) would become two. The owner asked for it (2026-12-04): their
+ * cells list people, not surnames-first, and a name typed that way can simply
+ * be retyped. A dash only separates when it stands between spaces, so a
+ * hyphenated name like "Abdel-Rahman" stays one name.
  */
-const NAME_SEPARATORS = /[;/\n\r]+/;
+const NAME_SEPARATORS = /[;,/\\\n\r]+|\s+[-–—]+\s+/;
 
 /** Emails cannot contain any of these, so a comma is safe here. */
 const EMAIL_SEPARATORS = /[;,\s\n\r]+/;

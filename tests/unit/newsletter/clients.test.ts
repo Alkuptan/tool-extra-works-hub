@@ -41,10 +41,28 @@ describe("splitting the sheet's Client Name cell", () => {
     ]);
   });
 
-  it("NEVER splits on a comma", () => {
-    // "Ibrahim, Gasser" is one person written surname-first. Splitting it would
-    // invent a second client and print a name nobody is called.
-    expect(parseClientNames("Ibrahim, Gasser El Sayed")).toEqual(["Ibrahim, Gasser El Sayed"]);
+  it("also splits on a comma, a backslash and a dash between spaces", () => {
+    expect(parseClientNames("Mona Ibrahim, Youssef Hakim")).toEqual([
+      "Mona Ibrahim",
+      "Youssef Hakim",
+    ]);
+    expect(parseClientNames("Mona Ibrahim \\ Youssef Hakim")).toEqual([
+      "Mona Ibrahim",
+      "Youssef Hakim",
+    ]);
+    expect(parseClientNames("Mona Ibrahim - Youssef Hakim – Sara Adel")).toEqual([
+      "Mona Ibrahim",
+      "Youssef Hakim",
+      "Sara Adel",
+    ]);
+  });
+
+  it("keeps a hyphenated name as one person", () => {
+    expect(parseClientNames("Karim Abdel-Rahman")).toEqual(["Karim Abdel-Rahman"]);
+    expect(parseClientNames("Karim Abdel-Rahman - Mona El-Sayed")).toEqual([
+      "Karim Abdel-Rahman",
+      "Mona El-Sayed",
+    ]);
   });
 
   it("tidies stray spacing rather than trusting the typist", () => {
