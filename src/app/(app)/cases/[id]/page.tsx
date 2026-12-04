@@ -16,6 +16,9 @@ import {
 import { formatDate, formatDateTime, formatEgp, formatPercent } from "@/lib/format";
 import { PmAssign } from "@/features/cases/components/pm-assign";
 import { LegacySwitch, LegacyTag } from "@/features/cases/components/legacy";
+import { CaseClientEmail } from "@/features/cases/components/case-client-email";
+import { UnitClientDialog } from "@/features/units/components/unit-client-dialog";
+import { getUnitClientByCode } from "@/features/units/queries";
 import { CaseEditForm } from "@/features/cases/components/case-edit-form";
 import { PocInput } from "@/features/cases/components/poc-input";
 import { EditableField } from "@/features/cases/components/editable-field";
@@ -180,6 +183,8 @@ export default async function CasePage({
   const scopeKey = (c.scope_of_work ?? c.service ?? "").toLowerCase();
   const closed = c.record_class === "historic" || c.status === "cancelled" || c.status === "void";
   const legacy = c.is_legacy === true;
+  // The admin adds the client's email from here: it is kept on the unit.
+  const unitClient = admin ? await getUnitClientByCode(c.unit_code) : null;
   const mayRecord = isWorks && !closed && canRecordPoc(user, holds, legacy);
   const mayEdit = canEditCase(user, holds, legacy);
   const handedOverFrom = assignments.filter((a) => a.assignment_type === "previous");
@@ -216,6 +221,16 @@ export default async function CasePage({
         description={`${FINANCE_SYSTEM_LABELS[c.finance_system ?? ""] ?? ""} · invoice ${c.invoice_id} · quotation ${c.quotation_id ?? "—"}`}
       >
         <StatusBadge status={c.status} schedule={c.schedule_status} />
+        {admin && unitClient ? (
+          <UnitClientDialog
+            unitId={unitClient.id}
+            unitCode={unitClient.unitCode}
+            clientName={unitClient.clientName ?? c.client_name}
+            clientEmails={unitClient.clientEmails ?? c.client_email}
+          />
+        ) : admin ? (
+          <CaseClientEmail caseId={id} email={c.client_email} />
+        ) : null}
         {legacy ? <LegacyTag /> : null}
         {admin ? <LegacySwitch caseId={id} legacy={legacy} /> : null}
         {c.record_class && c.record_class !== "active" ? (

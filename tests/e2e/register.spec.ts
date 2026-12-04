@@ -225,6 +225,41 @@ test.describe("admin", () => {
     await expect(page.locator("tbody")).toContainText(UNIT);
   });
 
+  test("an admin adds the client email from a case page, and from the newsletter page", async ({
+    page,
+  }) => {
+    // a case whose unit is in the Units list: saved on the unit
+    await page.goto("/cases?q=DEMO-02");
+    await page.locator("tbody tr").first().getByRole("link").first().click();
+    await page.waitForURL(/\/cases\/[0-9a-f-]{36}/);
+    await page.waitForLoadState("networkidle");
+    await page
+      .getByRole("button", { name: /client email/i })
+      .first()
+      .click();
+    await expect(page.getByRole("heading", { name: "Client of unit DEMO-02" })).toBeVisible();
+    await page.getByLabel("Client emails").fill("owner@example.test; second@example.test");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText(/Saved on unit DEMO-02 and its \d+ case/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Client email", exact: true })).toBeVisible();
+
+    // the case made by hand has no unit record: saved on the case itself
+    await page.goto(`/cases?q=${UNIT}`);
+    await page.locator("tbody tr").first().getByRole("link").first().click();
+    await page.waitForURL(/\/cases\/[0-9a-f-]{36}/);
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: "Add client email" }).click();
+    await page.getByLabel("Client emails").fill("byhand@example.test");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText("Client email saved on this case.")).toBeVisible();
+
+    // the same button on the unit's newsletter page
+    await page.goto("/newsletters/units");
+    await page.locator('main a[href^="/newsletters/units/"]').first().click();
+    await page.waitForURL(/\/newsletters\/units\/.+/);
+    await expect(page.getByRole("button", { name: /client email/i }).first()).toBeVisible();
+  });
+
   test("downloads a full copy of the data as one workbook", async ({ page }) => {
     await page.goto("/data-feeds");
     const [download] = await Promise.all([

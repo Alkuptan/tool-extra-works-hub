@@ -87,3 +87,29 @@ export async function getUnitClientsSheet(): Promise<
     own: r.own,
   }));
 }
+
+/** A unit's own client record, found by its code (for the quick "client email" dialog). */
+export async function getUnitClientByCode(unitCode: string | null): Promise<{
+  id: string;
+  unitCode: string;
+  clientName: string | null;
+  clientEmails: string | null;
+} | null> {
+  if (!unitCode?.trim()) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("units")
+    .select("id, unit_code, client_name, client_emails")
+    .eq("unit_code", unitCode)
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data
+    ? {
+        id: data.id,
+        unitCode: data.unit_code,
+        clientName: data.client_name,
+        clientEmails: data.client_emails,
+      }
+    : null;
+}
