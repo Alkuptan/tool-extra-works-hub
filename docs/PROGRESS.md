@@ -496,6 +496,12 @@ nothing was due at go-live (every case at 100% was already Completed).
 
 - Targets opens to PMs as "My targets" for their own cases; the list also
   shows the contractor's target and progress on each case. No database change.
+- **Live** 2026-12-03: deploy 47109624669 (bundle 2,480 of 3,072 KiB).
+
+## 2026-12-03 — Targets as Excel (plan 025)
+
+- "Download Excel" on Targets: a PM's own list; for the admin a summary by
+  PM, every case, and a sheet per PM. Made in the browser; no database change.
 
 ## 2026-12-04 — Updated sheets compared; PMs as in the sheet (plan 026)
 
