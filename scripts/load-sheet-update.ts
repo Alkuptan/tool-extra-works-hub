@@ -6,7 +6,7 @@
  *    headings on its third row) for the OD Real Estate cases it lists.
  * Which one is told from the tabs the workbook has.
  *
- *   pnpm load-sheet-update[:local] -- --file "<workbook>" [--apply]
+ *   pnpm load-sheet-update[:local] -- --file "<workbook>" [--apply] [--reassign-pms]
  *
  * Without --apply it only reports what would change. The rules live in the
  * database (0026 / 0032 apply_sheet_update_for): a blank never wipes a stored value,
@@ -14,13 +14,18 @@
  * never entered or left, and every change lands in the change history.
  * Unit codes, money and notes are not taken from the sheet.
  *
+ * With --reassign-pms it does one thing instead: brings the PMs of OPEN cases
+ * in line with the sheet (0034 reassign_from_sheet), handing a case over where
+ * the sheet names someone else and sharing it where the sheet names two. Only
+ * when the owner asks for it: the normal run never replaces a PM.
+ *
  * Uses the service key, so it bypasses RLS — run it from the owner's machine
  * or session only, never from the deployed app.
  */
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
 import * as XLSX from "xlsx";
-import { pickBook, toRow, type SheetRow } from "./sheet-update-rows";
+import { pickBook, sheetPmNames, toRow, type SheetRow } from "./sheet-update-rows";
 
 const args = process.argv.slice(2);
 const arg = (name: string) => {
@@ -28,6 +33,7 @@ const arg = (name: string) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const APPLY = args.includes("--apply");
+const REASSIGN = args.includes("--reassign-pms");
 const file = arg("file");
 if (!file) {
   console.error('Usage: --file "<workbook>" [--apply]');
@@ -55,6 +61,45 @@ async function main() {
     range: book.headerRow,
   });
   console.log(`${book.label} workbook, tab "${book.tab.trim()}".`);
+
+  if (REASSIGN) {
+    const wanted = raw
+      .map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k.trim(), v])))
+      .map((r) => ({
+        invoice_id: String(r["Invoice #"] ?? "").replace(/[^0-9]/g, ""),
+        pm_names: sheetPmNames(r["Assigned PM"]),
+      }))
+      .filter((r) => r.invoice_id && r.pm_names.length > 0);
+    const note = `PM as in the planning sheet (${file!.split(/[\\/]/).pop()}), ${new Date().toISOString().slice(0, 10)}`;
+    const moves: { case: string; unit: string | null; old: string; new: string }[] = [];
+    const left: { invoice: string; why: string }[] = [];
+    for (let i = 0; i < wanted.length; i += 200) {
+      const { data, error } = await db.rpc("reassign_from_sheet", {
+        p_system: book.system,
+        p_rows: wanted.slice(i, i + 200),
+        p_note: note,
+        p_apply: APPLY,
+      });
+      if (error) throw error;
+      const out = data as { changes: typeof moves; skipped: typeof left };
+      moves.push(...out.changes);
+      left.push(...out.skipped);
+    }
+    const byMove = new Map<string, number>();
+    for (const m of moves) {
+      const key = `${m.old}  →  ${m.new}`;
+      byMove.set(key, (byMove.get(key) ?? 0) + 1);
+    }
+    console.log(`${moves.length} open cases ${APPLY ? "re-assigned" : "would be re-assigned"}:`);
+    for (const [move, n] of [...byMove].sort((a, b) => b[1] - a[1]))
+      console.log(`  ${n} × ${move}`);
+    if (args.includes("--list")) {
+      for (const m of moves) console.log(`  ${m.case}  ${m.unit ?? ""}: ${m.old} => ${m.new}`);
+    }
+    console.log(`${left.length} left alone:`);
+    for (const s of left) console.log(`  invoice ${s.invoice}: ${s.why}`);
+    return;
+  }
   // headings carry stray spaces ("Progress % Current ")
   const rows = raw
     .map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k.trim(), v])))
