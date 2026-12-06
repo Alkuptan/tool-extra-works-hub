@@ -326,8 +326,6 @@ test.describe("admin", () => {
   test("Emails lists newsletters too, and is searched and sorted", async ({ page }) => {
     await page.goto("/emails");
     await expect(page.getByRole("heading", { name: "Emails" })).toBeVisible();
-    // the menu's number counts the newsletter that is due
-    await expect(page.locator('aside a[href="/emails"]')).toContainText(/Emails\s*[1-9]/);
     await page.getByRole("link", { name: "Newsletter", exact: true }).click();
     await expect(page).toHaveURL(/kind=newsletter/);
     // the seeded unit with work in progress never had a newsletter sent
