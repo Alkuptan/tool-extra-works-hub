@@ -134,6 +134,14 @@ which the server never receives; they land on /login with no password set.
 And on the free plan "Forgot password" emails reach only the owner. Use the
 Users screen's copy-a-link invite / "New sign-in link" (DECISIONS 0034).
 
+### A rule asked once per row must be cheap for a PM with hundreds of cases
+
+`pm_holds_unit` matched every case the PM holds on each call; RLS calls it per
+row of `newsletter_units`, `unit_photos` and `edition_units`. With two PMs
+holding 300–600 cases the newsletter pages passed the 8-second limit on the
+cloud and failed (0040 asks from the unit's side, through an index). Time any
+per-row rule as a PM holding ~600 cases, not as the seeded PM with two.
+
 ### Working from a cloud session (Claude Code on the web)
 
 - The session's own environment holds the CLOUD keys, and they win over
