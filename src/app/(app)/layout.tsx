@@ -8,6 +8,7 @@ import { UserMenu } from "@/components/shell/user-menu";
 import { countWaitingRequests } from "@/features/requests/queries";
 import { canSeeFinance } from "@/features/finance/queries";
 import { countDueEmails } from "@/features/client-emails/queries";
+import { countDueNewsletters } from "@/features/newsletter-units/status";
 
 /**
  * THE auth gate. Every route in the (app) group renders inside this layout,
@@ -28,8 +29,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     // Finance shows for admins, and for viewers only when an admin has switched it on.
     user.role !== "project_manager" ? canSeeFinance() : Promise.resolve(false),
   ]);
+  // The newsletters due take longer to work out (every unit is scored), so
+  // they are not waited for: the number beside Emails grows when they arrive.
   const counts = {
-    ...(admin ? { waitingRequests, dueEmails } : {}),
+    ...(admin ? { waitingRequests, dueEmails, more: { dueEmails: countDueNewsletters() } } : {}),
     flags: { finance },
   };
 

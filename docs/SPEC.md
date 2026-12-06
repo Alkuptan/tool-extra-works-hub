@@ -853,8 +853,9 @@ screen lists them with the welcome and handover emails: Due (how long past
 the due day, and the last one sent) and Sent (every newsletter recorded as
 sent), with an All / Welcome / Work handover / Newsletter choice. The Emails
 list is **searched** by typing (case, unit, client, PM) and **sorted** by
-clicking a heading. The count on the menu stays the welcome and handover
-emails only.
+clicking a heading. The number beside Emails in the admin's menu is the
+welcome and handover emails due plus the newsletters due; the newsletter part
+is added a moment after the page shows, so no page waits for it.
 
 **The cycle is the day** (2026-11-16, plan 018): nobody opens or changes
 cycles. The tool keeps one record per day by itself; the "Sent" tick means

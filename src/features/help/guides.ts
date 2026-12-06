@@ -190,6 +190,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "Sent lists what went out: each welcome and handover email, and every newsletter ticked as sent, with its date.",
           "All, Welcome, Work handover and Newsletter narrow the list. Type in Search to find a case, unit, client or PM; click a heading to sort by it, and again to reverse.",
           "Click a line to open the case's emails, or the unit's newsletter page.",
+          "The number beside Emails in the menu is everything due: welcome and handover emails plus newsletters. The newsletter part appears a moment after the page.",
         ],
       },
       {

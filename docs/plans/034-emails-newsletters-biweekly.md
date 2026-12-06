@@ -17,5 +17,10 @@ sent; the list should be searchable and sortable.
   top is newsletters due, not every unit that has none ticked today.
 
 No migration, no permission change (the Emails screen stays admin and viewer;
-units follow their own RLS). The menu's count stays the two client emails:
-counting newsletters there would score every unit on every page.
+units follow their own RLS).
+
+**Menu number (same day, asked by the owner):** the number beside Emails adds
+the newsletters due. Scoring every unit is slow, so the layout does not wait
+for it: it passes the promise to the menu (`NavCount`, React `use` inside
+`Suspense`), which shows the two client emails at once and adds the
+newsletters when they arrive. `countDueNewsletters` never throws.
