@@ -396,10 +396,11 @@ test.describe("viewer", () => {
     expect(await headings(page)).toEqual(STANDARD);
     await expect(page.getByRole("link", { name: "Add a case" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Edit in bulk" })).toHaveCount(0);
+    // the bounce lands on the register a moment after the skeleton (plan 036)
     await page.goto("/cases/bulk");
-    await expect(page).not.toHaveURL(/\/cases\/bulk/);
+    await page.waitForURL((url) => url.pathname === "/cases");
     await page.goto("/cases/new");
-    await expect(page).not.toHaveURL(/\/cases\/new/);
+    await page.waitForURL((url) => url.pathname === "/cases");
     // a case page has no editable boxes for a viewer
     await page.goto(`/cases?q=${UNIT}`);
     await page.locator("tbody tr td a").first().click();
@@ -413,7 +414,7 @@ test.describe("viewer", () => {
     await page.goto("/units");
     await expect(page.getByRole("link", { name: "Unit dates sheet" })).toHaveCount(0);
     await page.goto("/units/dates");
-    await expect(page).not.toHaveURL(/\/units\/dates/);
+    await page.waitForURL((url) => url.pathname === "/cases");
     await page.goto("/help");
     await expect(page.getByText("You can see everything except margin and dry cost")).toBeVisible();
   });
@@ -451,7 +452,7 @@ test.describe("project manager", () => {
     await page.goto("/cases/bulk");
     await expect(page).toHaveURL(/\/my-cases/);
     await page.goto("/activity");
-    await expect(page).not.toHaveURL(/\/activity/);
+    await page.waitForURL((url) => url.pathname === "/my-cases");
     await page.goto("/attention");
     await expect(page.getByRole("heading", { name: "Due actions" })).toBeVisible();
     await expect(page.getByRole("heading", { name: /^My actions/ })).toBeVisible();

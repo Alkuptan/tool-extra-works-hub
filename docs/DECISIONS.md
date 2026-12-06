@@ -566,3 +566,21 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
   reads went from 3–4 s to 0.2–0.4 s, with identical rows visible.
 - **Forecloses:** Writing a new per-row function call into a read rule on a
   large table. Time new rules as a PM holding ~600 cases.
+
+## 0051 — The Worker runs near the database (Smart Placement), and a screen shows before its data
+
+**What:** `wrangler.jsonc` sets `placement.mode = "smart"`. The `(app)` group
+has a `loading.tsx` skeleton, and the menu's numbers (waiting requests, due
+emails, the Finance switch) are read inside `<Suspense>` instead of before the
+layout renders.
+
+**Why:** measured on a full-size copy, a screen spends 0.1–0.5 s in the
+database but makes 5–20 separate trips to it (the case page: 20). A Worker
+runs where the browser is, so each trip paid the distance to Supabase. Smart
+Placement lets Cloudflare run it where those trips are shortest. The skeleton
+makes a click answer at once.
+
+**Forecloses:** nothing; removing the `placement` block puts it back. Smart
+Placement needs some traffic before it settles, so the gain shows after a
+while, not on the first request. A failed menu count now logs and shows no
+number instead of failing the page.

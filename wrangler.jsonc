@@ -33,6 +33,11 @@
       "service": "tool-extra-works-hub",
     },
   ],
+  // Run the Worker near the database, not near the browser: a page makes 5–20
+  // trips to Supabase and each one paid the distance (DECISIONS 0051).
+  "placement": {
+    "mode": "smart",
+  },
   "observability": {
     "enabled": true,
   },

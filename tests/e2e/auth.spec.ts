@@ -69,6 +69,11 @@ test("member cannot access /admin/users", async ({ page }) => {
 
   await page.goto("/admin/users");
   await page.waitForLoadState();
+  // A role guard's bounce now arrives a moment after the screen's skeleton
+  // (plan 036), so give it time to land before reading where we are.
+  await page
+    .waitForURL((url) => ["/cases"].includes(url.pathname), { timeout: 10_000 })
+    .catch(() => undefined);
 
   const path = new URL(page.url()).pathname;
   if (path.startsWith("/admin")) {

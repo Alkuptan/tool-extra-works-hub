@@ -1,13 +1,51 @@
+import { Suspense, cache } from "react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { currentUser } from "@/lib/supabase/dal";
-import { SHELL_CONFIG } from "@/components/shell/nav-config";
+import { SHELL_CONFIG, type NavCounts } from "@/components/shell/nav-config";
+import { log } from "@/lib/log";
+import type { Role } from "@/lib/supabase/dal";
 import { Nav } from "@/components/shell/nav";
 import { MobileNav } from "@/components/shell/mobile-nav";
 import { UserMenu } from "@/components/shell/user-menu";
 import { countWaitingRequests } from "@/features/requests/queries";
 import { canSeeFinance } from "@/features/finance/queries";
 import { countDueEmails } from "@/features/client-emails/queries";
+
+/**
+ * The numbers and switches the menu shows. Asked once per page view and not
+ * waited for: the page and the menu appear first, the numbers arrive after.
+ * A failed count never takes the page down — the menu just shows none.
+ */
+const navCounts = cache(async (role: Role): Promise<NavCounts> => {
+  const admin = role === "admin";
+  try {
+    const [waitingRequests, dueEmails, finance] = await Promise.all([
+      admin ? countWaitingRequests() : Promise.resolve(undefined),
+      admin ? countDueEmails() : Promise.resolve(undefined),
+      // Finance shows for admins, and for viewers only when an admin has switched it on.
+      role !== "project_manager" ? canSeeFinance() : Promise.resolve(false),
+    ]);
+    // The newsletters due are not counted here: that read is too heavy to run
+    // on every page (it slowed the whole tool down). The Emails screen lists them.
+    return { ...(admin ? { waitingRequests, dueEmails } : {}), flags: { finance } };
+  } catch (error) {
+    log.error("nav.counts_failed", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return firstCounts(role);
+  }
+});
+
+/** What the menu shows until the counts arrive. */
+function firstCounts(role: Role): NavCounts {
+  return { flags: { finance: role === "admin" } };
+}
+
+async function MenuWithCounts({ role, mobile }: { role: Role; mobile?: boolean }) {
+  const counts = await navCounts(role);
+  return mobile ? <MobileNav role={role} counts={counts} /> : <Nav role={role} counts={counts} />;
+}
 
 /**
  * THE auth gate. Every route in the (app) group renders inside this layout,
@@ -19,23 +57,7 @@ import { countDueEmails } from "@/features/client-emails/queries";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   if (!user) redirect("/login");
-  // The admin's menu shows how many requests wait for a decision.
-  // Asked together, not one after another: every page waits for these.
-  const admin = user.role === "admin";
-  const [waitingRequests, dueEmails, finance] = await Promise.all([
-    admin ? countWaitingRequests() : Promise.resolve(undefined),
-    admin ? countDueEmails() : Promise.resolve(undefined),
-    // Finance shows for admins, and for viewers only when an admin has switched it on.
-    user.role !== "project_manager" ? canSeeFinance() : Promise.resolve(false),
-  ]);
-  // The newsletters due take longer to work out (every unit is scored), so
-  // they are not waited for: the number beside Emails grows when they arrive.
-  const counts = {
-    // The newsletters due are not counted here: that read is too heavy to run
-    // on every page (it slowed the whole tool down). The Emails screen lists them.
-    ...(admin ? { waitingRequests, dueEmails } : {}),
-    flags: { finance },
-  };
+  const first = firstCounts(user.role);
 
   return (
     <div className="flex h-dvh flex-col">
@@ -48,14 +70,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <div className="flex flex-1 overflow-hidden">
         <aside className="hidden w-60 shrink-0 overflow-y-auto border-r md:block">
           {/* Role computed here, server-side; nav components only receive it. */}
-          <Nav role={user.role} counts={counts} />
+          <Suspense fallback={<Nav role={user.role} counts={first} />}>
+            <MenuWithCounts role={user.role} />
+          </Suspense>
         </aside>
         <main className="flex-1 overflow-y-auto">
           {/* pb-20 keeps content clear of the fixed mobile bottom bar. */}
           <div className="mx-auto w-full max-w-6xl px-4 py-6 pb-20 md:px-6 md:pb-6">{children}</div>
         </main>
       </div>
-      <MobileNav role={user.role} counts={counts} />
+      <Suspense fallback={<MobileNav role={user.role} counts={first} />}>
+        <MenuWithCounts role={user.role} mobile />
+      </Suspense>
     </div>
   );
 }

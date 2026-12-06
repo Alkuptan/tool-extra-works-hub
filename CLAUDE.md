@@ -79,6 +79,10 @@ Due actions rows open where the action is; no welcome email and no planned
 duration / paid date asked on Before Delivery cases; a sign-in link's Continue
 is a posted button (plan 035). Read rules use `my_case_ids()` (DECISIONS 0050).
 
+Speed (plan 036, DECISIONS 0051): the Worker runs near the database (Smart
+Placement), screens show a skeleton at once (`(app)/loading.tsx`), menu counts
+arrive after the page. Step 2 (fewer trips per screen) is listed in the plan.
+
 ## The five commands
 
 | Skill          | When                                                                      |
