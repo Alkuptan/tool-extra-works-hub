@@ -5,6 +5,7 @@
  * single unit's design is changed on that unit's own page instead.
  */
 
+import { LoadProblem, isNextSignal } from "@/components/load-problem";
 import { newsletterToday } from "@/lib/newsletter/dates";
 import Link from "next/link";
 import { requireRolePage } from "@/lib/supabase/dal";
@@ -25,12 +26,17 @@ export const metadata = { title: "Design" };
 export default async function DesignPage() {
   await requireRolePage("admin");
 
-  const [overridesByKind, edition, ownDesign, preview] = await Promise.all([
+  const loaded = await Promise.all([
     getTemplateOverrides(),
     latestEdition(),
     unitsWithOwnDesign(),
     pickPreviewUnitIds(),
-  ]);
+  ]).catch((error: unknown) => ({ error }));
+  if ("error" in loaded) {
+    if (isNextSignal(loaded.error)) throw loaded.error;
+    return <LoadProblem what="The newsletter designs" error={loaded.error} />;
+  }
+  const [overridesByKind, edition, ownDesign, preview] = loaded;
 
   const footerLabel = edition?.footer_label ?? "Bi-Weekly Newsletter";
   const footerDate = newsletterToday();
@@ -47,10 +53,17 @@ export default async function DesignPage() {
     });
   }
 
+  // The three previews are read together, and a preview that cannot be read
+  // leaves its design without one rather than failing the page.
+  const previews = await Promise.all(
+    [preview.timeline, preview.photos, preview.before_delivery].map((unitId) =>
+      previewFor(unitId).catch(() => undefined),
+    ),
+  );
   const previewByKind: Partial<Record<TemplateKind, NewsletterView>> = {
-    timeline: await previewFor(preview.timeline),
-    photos: await previewFor(preview.photos),
-    before_delivery: await previewFor(preview.before_delivery),
+    timeline: previews[0],
+    photos: previews[1],
+    before_delivery: previews[2],
   };
 
   return (
