@@ -843,6 +843,19 @@ unit it keeps the photos ticked for its newsletter now and those on its last
 newsletter recorded as sent; the rest are deleted for good, after a count and
 typing REMOVE.
 
+**Every newsletter is bi-weekly** (2026-12-06, plan 034): a unit's next
+newsletter is due 14 days after the latest one recorded as sent, counted by
+the day in Cairo; a unit that never had one sent is due now. Only units that
+can produce a newsletter are asked for one (work started, not finished, a
+quotation ticked, not on hold). The Units list shows "due now" or "next
+<date>" under Last sent, and counts the newsletters due. The **Emails**
+screen lists them with the welcome and handover emails: Due (how long past
+the due day, and the last one sent) and Sent (every newsletter recorded as
+sent), with an All / Welcome / Work handover / Newsletter choice. The Emails
+list is **searched** by typing (case, unit, client, PM) and **sorted** by
+clicking a heading. The count on the menu stays the welcome and handover
+emails only.
+
 **The cycle is the day** (2026-11-16, plan 018): nobody opens or changes
 cycles. The tool keeps one record per day by itself; the "Sent" tick means
 sent that day, and "Last sent" shows the date.

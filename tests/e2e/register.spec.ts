@@ -323,6 +323,26 @@ test.describe("admin", () => {
     await expect(dates.last()).toHaveValue("2027-05-01");
   });
 
+  test("Emails lists newsletters too, and is searched and sorted", async ({ page }) => {
+    await page.goto("/emails");
+    await expect(page.getByRole("heading", { name: "Emails" })).toBeVisible();
+    await page.getByRole("link", { name: "Newsletter", exact: true }).click();
+    await expect(page).toHaveURL(/kind=newsletter/);
+    // the seeded unit with work in progress never had a newsletter sent
+    const row = page.locator("tbody tr").filter({ hasText: "DEMO-02" });
+    await expect(row).toContainText("Newsletter");
+    await expect(row).toContainText("never sent");
+    await page.getByLabel("Search").fill("no such unit");
+    await expect(page.getByText("Nothing matches the search.")).toBeVisible();
+    await page.getByLabel("Search").fill("demo-02");
+    await expect(row).toHaveCount(1);
+    await page.getByRole("button", { name: "Sort by Unit" }).click();
+    await expect(page.getByRole("button", { name: /^Sorted by Unit/ })).toBeVisible();
+    await page.getByRole("link", { name: "Sent", exact: true }).click();
+    await expect(page).toHaveURL(/state=sent/);
+    await expect(page.getByRole("button", { name: /Sorted by Sent on/ })).toBeVisible();
+  });
+
   test("the unit dates sheet downloads, and an untouched upload changes no dates", async ({
     page,
   }) => {

@@ -581,3 +581,10 @@ nothing was due at go-live (every case at 100% was already Completed).
 - A case with no After / Before Delivery takes it from the dates; cases that
   have it are left alone. Migration 0039.
 - **Live** 2026-12-06: deploy 47648330513 (plans 032 and 033, migrations 0038 and 0039).
+
+## 2026-12-06 — Newsletters on Emails, bi-weekly (plan 034)
+
+- Emails (Due / Sent) lists each unit's newsletter with the welcome and
+  handover emails; the list is searched by typing and sorted by its headings.
+- A newsletter is due 14 days after the last one sent; the Units list shows
+  "due now" or the next date.

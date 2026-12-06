@@ -71,6 +71,9 @@ Units → Unit dates sheet: the admin's own sheet of delivery / readiness /
 handover dates; a unit with cases left out becomes a legacy unit
 (`units.is_legacy_unit`); a case with no stream takes it from the dates
 (plan 033, DECISIONS 0049).
+Newsletters are bi-weekly: due 14 days after the last one sent
+(`src/lib/newsletter/due.ts`); Emails (Due / Sent) lists them too, with
+search and sortable headings (plan 034).
 
 ## The five commands
 

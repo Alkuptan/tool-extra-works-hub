@@ -11,7 +11,8 @@
  * has no filtering of its own to forget.
  */
 
-import { newsletterToday } from "@/lib/newsletter/dates";
+import { newsletterToday, toIsoDate } from "@/lib/newsletter/dates";
+import { newsletterDue } from "@/lib/newsletter/due";
 import { requireSessionPage } from "@/lib/supabase/dal";
 import { latestEdition, listUnitFacets } from "@/features/newsletter-units/queries";
 import { listFilteredUnits, type UnitListFilters } from "@/features/newsletter-units/list";
@@ -59,6 +60,7 @@ export default async function UnitsPage({
   }
   const suffix = query.size > 0 ? `?${query}` : "";
 
+  const today = toIsoDate(newsletterToday());
   const rows: UnitRow[] = units.map((row) => ({
     id: row.unit.id,
     displayName: row.unit.display_name,
@@ -80,6 +82,9 @@ export default async function UnitsPage({
     quotesTotal: row.unit.quotations.length,
     lastReleased: row.lastReleased,
     lastSent: row.lastSent,
+    // bi-weekly: due 14 days after the latest one sent, or now if none was
+    nextDue: newsletterDue(row.lastSent, today).dueOn,
+    dueNow: newsletterDue(row.lastSent, today).isDue,
     sentThisCycle: Boolean(
       edition &&
       row.unit.edition_units?.some(
@@ -93,7 +98,7 @@ export default async function UnitsPage({
     canWrite: canWriteUnit(user, { mine: true }),
   }));
 
-  const owed = rows.filter((r) => r.needsNewsletter && !r.sentThisCycle).length;
+  const owed = rows.filter((r) => r.needsNewsletter && r.dueNow && !r.sentThisCycle).length;
 
   // A page at a time: the whole list is worked out (filters and sorts need it),
   // but only one page is sent to the browser.
@@ -127,7 +132,9 @@ export default async function UnitsPage({
               : `${units.length} of ${all.length} units`}
           </p>
           <p className="text-muted-foreground text-xs">
-            {owed === 0 ? "nothing outstanding here" : `${owed} still to send`}
+            {owed === 0
+              ? "no newsletter due here"
+              : `${owed} due (every 14 days from the last one sent)`}
           </p>
         </div>
       </div>

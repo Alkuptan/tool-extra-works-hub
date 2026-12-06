@@ -151,6 +151,11 @@ export function UnitCards({
             <div className="text-muted-foreground grid grid-cols-2 gap-1 text-xs">
               <span>Released: {shortDate(row.lastReleased)}</span>
               <span>Sent: {shortDate(row.lastSent)}</span>
+              {row.needsNewsletter && !row.sentThisCycle ? (
+                <span className={`col-span-2 ${row.dueNow ? "text-destructive" : ""}`}>
+                  {row.dueNow ? "Newsletter due now" : `Next newsletter: ${shortDate(row.nextDue)}`}
+                </span>
+              ) : null}
             </div>
 
             <div className="flex flex-wrap items-center gap-2 border-t pt-2">

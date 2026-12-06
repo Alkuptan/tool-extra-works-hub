@@ -105,6 +105,14 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "Press Take off hold when work is back to normal.",
         ],
       },
+      {
+        title: "When a newsletter is due",
+        where: { label: "Newsletters", href: "/newsletters/units" },
+        steps: [
+          "Every newsletter is bi-weekly: the next one is due 14 days after the last one you ticked as sent. A unit that never had one is due now.",
+          "On the Units list, under Last sent, a unit says due now or the date of the next one. The line at the top right counts the newsletters due.",
+        ],
+      },
     ],
   },
   admin: {
@@ -172,6 +180,16 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         where: { label: "Users", href: "/admin/users" },
         steps: [
           "Invite a colleague and send them the one-time link it shows. New sign-in link does the same for someone who forgot their password.",
+        ],
+      },
+      {
+        title: "Emails and newsletters: due and sent",
+        where: { label: "Emails", href: "/emails" },
+        steps: [
+          "Due lists the welcome and handover emails waiting, and every unit whose newsletter is due: 14 days after its last one sent, or never sent. Waiting is how many days past the due day; Last newsletter is the date of the last one sent.",
+          "Sent lists what went out: each welcome and handover email, and every newsletter ticked as sent, with its date.",
+          "All, Welcome, Work handover and Newsletter narrow the list. Type in Search to find a case, unit, client or PM; click a heading to sort by it, and again to reverse.",
+          "Click a line to open the case's emails, or the unit's newsletter page.",
         ],
       },
       {
