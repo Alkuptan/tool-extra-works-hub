@@ -438,6 +438,13 @@ test.describe("project manager", () => {
         "Current progress",
       ]);
     }
+    // the search narrows the list; a page past the end starts again instead of failing
+    await page.getByLabel("Search my cases").fill("no-such-case-zzz");
+    await page.getByRole("button", { name: "Search" }).click();
+    await expect(page.getByText("No case of yours matches the search.")).toBeVisible();
+    await page.goto("/my-cases?page=999");
+    await expect(page.getByRole("heading", { name: "My cases" })).toBeVisible();
+    await expect(page.getByLabel("Search my cases")).toBeVisible();
     await page.goto("/cases");
     await expect(page).toHaveURL(/\/my-cases/);
     await page.goto("/cases/bulk");

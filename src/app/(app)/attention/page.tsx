@@ -27,6 +27,9 @@ const first = (value: string | string[] | undefined) => (Array.isArray(value) ? 
  * decides): their actions, then what waits on the admin. An admin sees every
  * case: their own actions, then the PMs'.
  */
+/** The most cases one list shows at a time: a longer one is too heavy a page. */
+const MOST_SHOWN = 200;
+
 export default async function AttentionPage({
   searchParams,
 }: {
@@ -205,7 +208,7 @@ export default async function AttentionPage({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {shown.map((c) => (
+            {shown.slice(0, MOST_SHOWN).map((c) => (
               <TableRow key={c.id}>
                 <TableCell className="truncate">
                   <Link href={`/cases/${c.id}`} className="font-medium hover:underline">
@@ -239,6 +242,12 @@ export default async function AttentionPage({
           </TableBody>
         </ScrollTable>
       )}
+      {shown.length > MOST_SHOWN ? (
+        <p className="text-sm text-muted-foreground">
+          Showing the first {MOST_SHOWN} of {shown.length.toLocaleString("en-GB")}. The rest appear
+          as these are dealt with.
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -16,7 +16,15 @@ import {
 import { caseCell } from "@/features/cases/components/case-cell";
 import { ColumnChooser } from "@/features/cases/components/column-chooser";
 import { PocInput } from "@/features/cases/components/poc-input";
-import { listMonthProgress, listMyCases } from "@/features/cases/queries";
+import {
+  MY_CASES_PAGE_SIZE,
+  listMonthGains,
+  listMonthProgress,
+  listMyCaseFigures,
+  listMyCases,
+} from "@/features/cases/queries";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { listMonthTargets } from "@/features/targets/queries";
 import { listEmailStatus } from "@/features/client-emails/queries";
 import { EMAIL_KINDS } from "@/features/client-emails/schema";
@@ -31,15 +39,40 @@ function currentWeekStart(): string {
   return `${cairo.getFullYear()}-${pad(cairo.getMonth() + 1)}-${pad(cairo.getDate())}`;
 }
 
-export default async function MyCasesPage() {
+/** How many "emails to send" lines the page lists before pointing to Due actions. */
+const DUE_EMAILS_SHOWN = 10;
+
+export default async function MyCasesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string | string[]; page?: string | string[] }>;
+}) {
   await requireRolePage("project_manager", "admin");
+  const params = await searchParams;
+  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  const q = (one(params.q) ?? "").trim().slice(0, 80);
+  const asked = Number.parseInt(one(params.page) ?? "1", 10);
+  const askedPage = Number.isFinite(asked) && asked > 0 ? asked : 1;
   const month = currentMonthInCairo();
-  const [cases, targets, dueEmails, cookieStore] = await Promise.all([
-    listMyCases(),
-    listMonthTargets(month),
-    listEmailStatus({ state: "due" }),
-    cookies(),
-  ]);
+  // The list comes a page at a time (a PM can hold hundreds of cases); the
+  // totals still cover every open case, from a few figures per case.
+  const [{ rows: cases, total, page }, figures, gains, targets, dueEmails, cookieStore] =
+    await Promise.all([
+      listMyCases({ q, page: askedPage }),
+      listMyCaseFigures(),
+      listMonthGains(),
+      listMonthTargets(month),
+      listEmailStatus({ state: "due" }),
+      cookies(),
+    ]);
+  const pages = Math.max(1, Math.ceil(total / MY_CASES_PAGE_SIZE));
+  const pageHref = (target: number) => {
+    const next = new URLSearchParams();
+    if (q) next.set("q", q);
+    if (target > 1) next.set("page", String(target));
+    const text = next.toString();
+    return text ? `/my-cases?${text}` : "/my-cases";
+  };
   // The same standard columns as All cases (or this person's own choice),
   // then the three that make this the PM's working page.
   const progress = await listMonthProgress(cases.map((c) => c.id!));
@@ -50,18 +83,16 @@ export default async function MyCasesPage() {
   const targetByCase = new Map(
     targets.filter((t) => t.month_status === "issued").map((t) => [t.case_id, t]),
   );
-  const monthTotal = cases.reduce(
-    (sum, c) => sum + Number(targetByCase.get(c.id!)?.final_egp ?? 0),
+  // The totals row: every open case, whatever page or search is showing.
+  const monthTotal = figures.reduce(
+    (sum, c) => sum + Number(targetByCase.get(c.id)?.final_egp ?? 0),
     0,
   );
-  // The totals row: every case in the list.
-  const sum = (pick: (c: (typeof cases)[number]) => number) =>
-    cases.reduce((total, c) => total + pick(c), 0);
-  const totalAmount = sum((c) => Number(c.amount_before_vat_egp ?? 0));
-  const totalAchieved = sum((c) => progress.get(c.id!)?.achievedEgp ?? 0);
-  const earned = sum((c) => Number(c.poc_current ?? 0) * Number(c.amount_before_vat_egp ?? 0));
+  const totalAmount = figures.reduce((sum, c) => sum + c.amount, 0);
+  const totalAchieved = figures.reduce((sum, c) => sum + (gains.get(c.id) ?? 0), 0);
+  const earned = figures.reduce((sum, c) => sum + c.poc * c.amount, 0);
   const weekStart = currentWeekStart();
-  const notUpdated = cases.filter((c) => !c.poc_week_start || c.poc_week_start < weekStart).length;
+  const notUpdated = figures.filter((c) => !c.pocWeekStart || c.pocWeekStart < weekStart).length;
 
   return (
     <div className="space-y-6 pb-10">
@@ -81,7 +112,7 @@ export default async function MyCasesPage() {
         <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-4">
           <p className="text-sm font-medium">Emails to send ({dueEmails.length})</p>
           <ul className="mt-2 flex flex-col gap-1 text-sm">
-            {dueEmails.map((e) => (
+            {dueEmails.slice(0, DUE_EMAILS_SHOWN).map((e) => (
               <li key={`${e.case_id}-${e.kind}`}>
                 <Link href={`/cases/${e.case_id}`} className="font-medium hover:underline">
                   {e.case_ref}
@@ -91,9 +122,38 @@ export default async function MyCasesPage() {
               </li>
             ))}
           </ul>
+          {dueEmails.length > DUE_EMAILS_SHOWN ? (
+            <p className="mt-2 text-sm text-muted-foreground">
+              and {dueEmails.length - DUE_EMAILS_SHOWN} more —{" "}
+              <Link href="/attention" className="font-medium hover:underline">
+                see Due actions
+              </Link>
+            </p>
+          ) : null}
         </div>
       ) : null}
-      {cases.length === 0 ? (
+      {figures.length > 0 ? (
+        <form action="/my-cases" className="flex flex-wrap items-center gap-2">
+          <Input
+            name="q"
+            defaultValue={q}
+            placeholder="Search case, unit or client"
+            aria-label="Search my cases"
+            className="max-w-md"
+          />
+          <Button type="submit" variant="secondary">
+            Search
+          </Button>
+          {q ? (
+            <Button asChild variant="ghost">
+              <Link href="/my-cases">Clear</Link>
+            </Button>
+          ) : null}
+        </form>
+      ) : null}
+      {figures.length > 0 && cases.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No case of yours matches the search.</p>
+      ) : cases.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           No open cases are assigned to you. If that looks wrong, ask the admin to check that your
           login is linked to your name in the project managers list.
@@ -139,7 +199,7 @@ export default async function MyCasesPage() {
                   )}
                 >
                   {index === 0
-                    ? `${cases.length} case${cases.length === 1 ? "" : "s"}`
+                    ? `${figures.length} case${figures.length === 1 ? "" : "s"}`
                     : column.key === "amount"
                       ? formatEgp(totalAmount)
                       : ""}
@@ -244,6 +304,26 @@ export default async function MyCasesPage() {
           </TableBody>
         </ScrollTable>
       )}
+      {total > MY_CASES_PAGE_SIZE ? (
+        <div className="flex items-center justify-between">
+          <p className="text-sm text-muted-foreground">
+            Page {page} of {pages} · {total} case{total === 1 ? "" : "s"}
+            {q ? " match the search" : ""} · the totals cover all your open cases
+          </p>
+          <div className="flex gap-2">
+            {page > 1 ? (
+              <Button asChild variant="outline" size="sm">
+                <Link href={pageHref(page - 1)}>Previous</Link>
+              </Button>
+            ) : null}
+            {page < pages ? (
+              <Button asChild variant="outline" size="sm">
+                <Link href={pageHref(page + 1)}>Next</Link>
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

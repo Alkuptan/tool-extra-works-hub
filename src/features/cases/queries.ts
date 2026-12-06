@@ -187,18 +187,99 @@ export async function listCases(
 }
 
 /** A project manager's open works cases — RLS limits the rows to their own. */
-export async function listMyCases(): Promise<CaseListRow[]> {
+/** How many cases My cases shows at a time: a full list is too heavy a page. */
+export const MY_CASES_PAGE_SIZE = 50;
+
+function myCasesText(q: string | undefined): string {
+  return (q ?? "").replace(/[^\p{L}\p{N} \-_/]/gu, "").trim();
+}
+
+/**
+ * One page of the signed-in person's open works cases (RLS decides whose),
+ * with the number that match the search.
+ */
+export async function listMyCases(
+  options: { q?: string; page?: number } = {},
+): Promise<{ rows: CaseListRow[]; total: number; page: number }> {
   const supabase = await createClient();
-  const { data, error } = await supabase
+  const page = Math.max(1, options.page ?? 1);
+  let query = supabase
     .from("case_overview")
-    .select(LIST_COLUMNS)
+    .select(LIST_COLUMNS, { count: "exact" })
     .eq("category", "works")
     .neq("record_class", "historic")
-    .in("status", OPEN_STATUSES)
+    .in("status", OPEN_STATUSES);
+  const text = myCasesText(options.q);
+  if (text) {
+    query = query.or(
+      [`case_ref.ilike.*${text}*`, `unit_code.ilike.*${text}*`, `client_name.ilike.*${text}*`].join(
+        ",",
+      ),
+    );
+  }
+  const { data, error, count } = await query
     .order("unit_code", { ascending: true })
-    .limit(500);
+    .order("id", { ascending: true })
+    .range((page - 1) * MY_CASES_PAGE_SIZE, page * MY_CASES_PAGE_SIZE - 1);
+  // A page past the end (an old link, or cases since closed): start again.
+  if (error?.code === "PGRST103" && page > 1) return listMyCases({ q: options.q, page: 1 });
   if (error) throw error;
-  return (data ?? []) as unknown as CaseListRow[];
+  return { rows: (data ?? []) as unknown as CaseListRow[], total: count ?? 0, page };
+}
+
+export type MyCaseFigures = {
+  id: string;
+  amount: number;
+  poc: number;
+  pocWeekStart: string | null;
+};
+
+/** The few figures of every open case of mine, for the totals (read in pages). */
+export async function listMyCaseFigures(): Promise<MyCaseFigures[]> {
+  const supabase = await createClient();
+  const all: MyCaseFigures[] = [];
+  for (let from = 0; from < 20000; from += 1000) {
+    const { data, error } = await supabase
+      .from("case_overview")
+      .select("id, amount_before_vat_egp, poc_current, poc_week_start")
+      .eq("category", "works")
+      .neq("record_class", "historic")
+      .in("status", OPEN_STATUSES)
+      .order("id", { ascending: true })
+      .range(from, from + 999);
+    if (error) throw error;
+    for (const row of data ?? []) {
+      if (!row.id) continue;
+      all.push({
+        id: row.id,
+        amount: Number(row.amount_before_vat_egp ?? 0),
+        poc: Number(row.poc_current ?? 0),
+        pocWeekStart: row.poc_week_start,
+      });
+    }
+    if ((data ?? []).length < 1000) break;
+  }
+  return all;
+}
+
+/** EGP gained this month by each case that gained anything (read in pages). */
+export async function listMonthGains(): Promise<Map<string, number>> {
+  const supabase = await createClient();
+  const byCase = new Map<string, number>();
+  for (let from = 0; from < 20000; from += 1000) {
+    const { data, error } = await supabase
+      .from("case_month_progress")
+      .select("case_id, achieved_egp")
+      .gt("achieved_egp", 0)
+      .order("case_id", { ascending: true })
+      .range(from, from + 999);
+    if (error) throw error;
+    for (const row of data ?? []) {
+      if (row.case_id) byCase.set(row.case_id, Number(row.achieved_egp ?? 0));
+    }
+    if ((data ?? []).length < 1000) break;
+  }
+  return byCase;
 }
 
 export type MonthProgress = {
