@@ -11,6 +11,7 @@
  * has no filtering of its own to forget.
  */
 
+import { LoadProblem, isNextSignal } from "@/components/load-problem";
 import { newsletterToday, toIsoDate } from "@/lib/newsletter/dates";
 import { newsletterDue } from "@/lib/newsletter/due";
 import { requireSessionPage } from "@/lib/supabase/dal";
@@ -43,11 +44,16 @@ export default async function UnitsPage({
   const filters = await searchParams;
   const view: ViewMode = filters.view === "cards" ? "cards" : "table";
 
-  const [{ units, all, showFinished, sort }, facets, edition] = await Promise.all([
+  const loaded = await Promise.all([
     listFilteredUnits(filters),
     listUnitFacets(),
     latestEdition(),
-  ]);
+  ]).catch((error: unknown) => ({ error }));
+  if ("error" in loaded) {
+    if (isNextSignal(loaded.error)) throw loaded.error;
+    return <LoadProblem what="The newsletter units list" error={loaded.error} />;
+  }
+  const [{ units, all, showFinished, sort }, facets, edition] = loaded;
 
   /*
     Links carry the current filters, so opening a unit from "needs photos" lands

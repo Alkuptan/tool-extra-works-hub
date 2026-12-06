@@ -1,3 +1,4 @@
+import { LoadProblem, isNextSignal } from "@/components/load-problem";
 import Link from "next/link";
 import { requireRolePage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
@@ -36,10 +37,15 @@ export default async function EmailsPage({
     kindRaw === "welcome" || kindRaw === "handover" || kindRaw === "newsletter"
       ? kindRaw
       : undefined;
-  const [emails, newsletters] = await Promise.all([
+  const loaded = await Promise.all([
     kind === "newsletter" ? Promise.resolve([]) : listEmailStatus({ state, kind }),
     kind === undefined || kind === "newsletter" ? listNewsletterStatus(state) : Promise.resolve([]),
-  ]);
+  ]).catch((error: unknown) => ({ error }));
+  if ("error" in loaded) {
+    if (isNextSignal(loaded.error)) throw loaded.error;
+    return <LoadProblem what="The emails list" error={loaded.error} />;
+  }
+  const [emails, newsletters] = loaded;
   const rows: EmailRow[] = [
     ...emails.map((r): EmailRow => ({
       key: `${r.case_id}-${r.kind}`,

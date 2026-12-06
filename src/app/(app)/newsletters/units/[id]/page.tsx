@@ -5,6 +5,7 @@
  * actions re-check with the same helpers, and RLS backstops both.
  */
 
+import { LoadProblem, isNextSignal } from "@/components/load-problem";
 import { newsletterToday } from "@/lib/newsletter/dates";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -79,17 +80,30 @@ export default async function UnitPage({
 
   // RLS already hides other people's units, so a missing row here means either
   // "gone" or "not yours" — both are a 404 to the person looking.
-  const unit = await getUnit(id);
+  const first = await getUnit(id).then(
+    (found) => ({ found }),
+    (error: unknown) => ({ error }),
+  );
+  if ("error" in first) {
+    if (isNextSignal(first.error)) throw first.error;
+    return <LoadProblem what="This unit's newsletter" error={first.error} />;
+  }
+  const unit = first.found;
   if (!unit) notFound();
 
-  const [edition, templates, neighbours, mailSettings, ccContext, sentDates] = await Promise.all([
+  const loaded = await Promise.all([
     latestEdition(),
     getTemplateOverrides(),
     unitNeighbours(id, filters),
     getMailSettings(),
     getCcContext(),
     unitSentDates(id),
-  ]);
+  ]).catch((error: unknown) => ({ error }));
+  if ("error" in loaded) {
+    if (isNextSignal(loaded.error)) throw loaded.error;
+    return <LoadProblem what="This unit's newsletter" error={loaded.error} />;
+  }
+  const [edition, templates, neighbours, mailSettings, ccContext, sentDates] = loaded;
   // One CC rule for every email: the PM's team leader + the list copied on
   // everything, and the PM when someone else (the admin) prepares it.
   const copies = ccFor(unit.assigned_pm, ccContext, user.email);
