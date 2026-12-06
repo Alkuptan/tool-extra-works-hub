@@ -211,8 +211,39 @@ test.describe("admin", () => {
         await expect(page.getByLabel("PM", { exact: true })).toBeVisible();
         await expect(page.getByLabel("Contractor", { exact: true })).toBeVisible();
         await expect(page.locator("thead").first()).toContainText("Achieved EGP");
+        // After / Before Delivery narrows the list and stays chosen
+        await page.locator("#filter-stream").selectOption("before_delivery");
+        await page.getByRole("button", { name: "Show" }).click();
+        await expect(page).toHaveURL(/stream=before_delivery/);
+        await expect(page.locator("#filter-stream")).toHaveValue("before_delivery");
+      } else {
+        await expect(page.locator("#filter-stream")).toHaveCount(0);
       }
     }
+  });
+
+  test("an admin links two cases of a unit as a sequence of works, and removes it", async ({
+    page,
+  }) => {
+    // the seeded unit DEMO-02 has two cases: the second follows the first
+    await page.goto("/cases/33333333-0000-4000-8000-000000000002");
+    await page.getByRole("button", { name: "Follow another case" }).click();
+    await page.getByLabel("Follows").selectOption("33333333-0000-4000-8000-000000000001");
+    await page.getByLabel("How").selectOption("FS");
+    await page.getByLabel(/^Why/).fill("e2e: second works after the first");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText(/Sequence saved/)).toBeVisible();
+    await expect(
+      page.getByText(/finish to start, no gap\. No mobilization is added\./),
+    ).toBeVisible();
+    await expect(page.getByText("follows GS-900001", { exact: true })).toHaveCount(2);
+    await page.goto("/cases/33333333-0000-4000-8000-000000000001");
+    await expect(page.getByText(/Followed by/)).toContainText("GS-900002");
+    await page.goto("/cases/33333333-0000-4000-8000-000000000002");
+    await page.getByRole("button", { name: "Change", exact: true }).click();
+    await page.getByRole("button", { name: "Remove the sequence" }).click();
+    await expect(page.getByText(/Sequence removed/)).toBeVisible();
+    await expect(page.getByText("follows GS-900001", { exact: true })).toHaveCount(0);
   });
 
   test("Due actions lists the new case under what it is missing", async ({ page }) => {
@@ -332,6 +363,10 @@ test.describe("viewer", () => {
     await page.locator("tbody tr td a").first().click();
     await page.waitForURL(/\/cases\/[0-9a-f-]{36}$/);
     await expect(page.locator('main button[title^="Change"]')).toHaveCount(0);
+    // nor the sequence of works control
+    await page.goto("/cases/33333333-0000-4000-8000-000000000002");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Follow another case" })).toHaveCount(0);
     await page.goto("/help");
     await expect(page.getByText("You can see everything except margin and dry cost")).toBeVisible();
   });

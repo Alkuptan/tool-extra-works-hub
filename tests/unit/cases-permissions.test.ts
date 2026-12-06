@@ -91,3 +91,13 @@ describe("adding a case by hand", () => {
     expect(canCreateCase({ role: "admin", is_active: false })).toBe(false);
   });
 });
+
+describe("sequence of works", () => {
+  it("only an admin links two cases or removes the link", async () => {
+    const { canSetSequence } = await import("@/features/cases/permissions");
+    expect(canSetSequence(admin)).toBe(true);
+    expect(canSetSequence(pm)).toBe(false);
+    expect(canSetSequence(viewer)).toBe(false);
+    expect(canSetSequence({ role: "admin", is_active: false })).toBe(false);
+  });
+});

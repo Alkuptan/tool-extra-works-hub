@@ -108,6 +108,7 @@ Employees only. Three roles.
 | See a legacy case                                                           |            all            |         own cases          |               all                |
 | Change a legacy case (progress, fields, requests, updates, client emails)   |            yes            |             no             |                no                |
 | Tag a case as legacy, or remove the tag (with a note)                       |            yes            |             no             |                no                |
+| Link two cases of a unit as a sequence of works, or remove the link         |            yes            |             no             |                no                |
 | Upload contractor progress; generate, edit and issue contractor targets     |            yes            |             no             |                no                |
 | See contractor targets and progress                                         |            all            |         own cases          |               all                |
 | Create and revoke data feed links for other teams                           |            yes            |             no             |                no                |
@@ -186,9 +187,9 @@ Nobody types them. "Today" is Cairo time.
 
 | Field                      | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Planned start              | A date set by hand (admin, with a note) wins. Otherwise: base = invoice paid date + 30 days. Unit not in the unit list: base. Before Delivery: the later of base and 6 months before the unit's contractual delivery date. After Delivery, unit handed over: the later of base and handover date + 30. After Delivery, not yet handed over: handover date + 30, or today + 30 if that has passed                                                                                                                                                        |
+| Planned start              | A date set by hand (admin, with a note) wins. Then a sequence of works (below). Otherwise: base = invoice paid date + 30 days. Unit not in the unit list: base. Before Delivery: the later of base and 6 months before the unit's contractual delivery date. After Delivery, unit handed over: the later of base and handover date + 30. After Delivery, not yet handed over: handover date + 30, or today + 30 if that has passed                                                                                                                      |
 | Duration                   | The longest agreement period for the quotation; else the scope's default (Outdoor Room 60, Unit Extension / Roof Room / Landscape Works 70, Swimming Pool / Arch. Modifications 80, SOG 15, Shutters / Jetty 25); else contractual duration − 30, at least 30. Never above the contractual duration                                                                                                                                                                                                                                                     |
-| Planned finish             | A date set by hand wins. After Delivery: planned start + duration. Before Delivery: contract finish − 30 days                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Planned finish             | A date set by hand wins. Then a sequence of works (below). After Delivery: planned start + duration. Before Delivery: contract finish − 30 days                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Contract finish            | After Delivery: planned start + contractual duration. Before Delivery: contractual delivery date                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | Max Planned                | Later of revised finish and planned finish                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | Max Contractual            | Later of contractual revised finish and contract finish                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -204,6 +205,31 @@ Nobody types them. "Today" is Cairo time.
 Acceptance: for 50 sampled cases the results equal the AD workbook on the same
 date (the owner provides the workbook in `brief/data`). Where they differ, the
 workbook's formula is checked and the rule above corrected with the owner.
+
+#### Sequence of works (plan 032)
+
+Two cases of the same unit can be linked so that one **follows** the other.
+An admin sets it on the following case's page: the case it follows, the kind
+of link, a gap in days (0 for none, minus for an overlap) and a note. A case
+follows one case at a time; two cases cannot follow each other in a circle.
+
+| Kind             | The following case                                    |
+| ---------------- | ----------------------------------------------------- |
+| Finish to start  | starts the day after the other finishes, plus the gap |
+| Start to start   | starts when the other starts, plus the gap            |
+| Finish to finish | finishes when the other finishes, plus the gap        |
+| Start to finish  | finishes when the other starts, plus the gap          |
+
+The other case's dates are its current ones: its actual start or finish when
+it has one, otherwise its planned start and its planned finish as revised
+(Max Planned: a hold or a revised date moves it), never the contractual
+finish. The following case's other date is its own duration away. **No
+mobilization is added**: the 30 days after payment, the handover + 30 and the
+Before Delivery rules do not apply to a linked date. The dates are worked out
+on read, so the following case moves by itself whenever the first one moves.
+A date set by hand on the following case still wins. Setting, changing and
+removing a link are kept in the case's history. Everyone who sees the case
+sees what it follows and what follows it.
 
 #### Before Delivery status (roadmap item 3)
 
@@ -403,13 +429,15 @@ Excluded: Hold, VOID, Cancelled, Completed, Fees, historic cases.
      started) to Max Planned; the target POC is where that line is at the end of
      the month. A case at or past Max Planned owes its whole remainder.
    - Before Delivery: the remaining scope (1 − POC) spread evenly over the
-     months from this one to the month of the unit's contractual delivery; a
-     case whose delivery month has passed owes its whole remainder.
+     months from this one to the month of the case's planned finish as revised
+     (Max Planned: a hold, a revised date or a sequence of works moves it); a
+     case whose month has passed owes its whole remainder. A case with no
+     planned finish is measured to the unit's contractual delivery date.
 2. **Finance requirement second.** The admin enters the revenue required for
    the month, per stream (After / Before Delivery), **before VAT**. If the
    deadline total is below it, targets are raised on cases that can take more
    — started (progress above 0 or In progress), not on hold, scope remaining —
-   nearest deadline first (Max Planned for AD, contractual delivery for BD),
+   late and nearest deadline first (Max Planned for both streams),
    each up to 100%, until the requirement is met. No cap on one month.
 3. If every eligible case is at 100% and the total is still short, the **gap**
    is shown in EGP.

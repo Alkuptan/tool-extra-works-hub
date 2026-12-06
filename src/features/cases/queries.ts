@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/database.types";
 import { OPEN_STATUSES } from "./labels";
-import { PAGE_SIZE, type CaseFilters } from "./schema";
+import { PAGE_SIZE, type CaseFilters, type CaseLinkRelation } from "./schema";
 
 export type CaseOverview = Tables<"case_overview">;
 export type Agreement = Tables<"agreements"> & {
@@ -332,4 +332,97 @@ export async function getLegacyRule(): Promise<LegacyRule> {
     finishedBefore: date("legacy_finished_before", "2026-01-01"),
     paidBefore: date("legacy_paid_before", "2025-01-01"),
   };
+}
+
+/** The case this one follows (sequence of works), with how and by how many days. */
+export type CaseLink = {
+  predecessorId: string;
+  predecessorRef: string;
+  predecessorScope: string | null;
+  relation: CaseLinkRelation;
+  lagDays: number;
+};
+
+/** A case of the same unit, as offered when linking a sequence of works. */
+export type UnitCaseOption = {
+  id: string;
+  caseRef: string;
+  scope: string | null;
+  plannedStart: string | null;
+  plannedFinish: string | null;
+};
+
+export async function getCaseLink(caseId: string): Promise<CaseLink | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("case_links")
+    .select("predecessor_id, relation, lag_days")
+    .eq("case_id", caseId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const { data: other, error: otherError } = await supabase
+    .from("case_overview")
+    .select("case_ref, scope_of_work")
+    .eq("id", data.predecessor_id)
+    .maybeSingle();
+  if (otherError) throw otherError;
+  return {
+    predecessorId: data.predecessor_id,
+    predecessorRef: other?.case_ref ?? "another case",
+    predecessorScope: other?.scope_of_work ?? null,
+    relation: data.relation as CaseLinkRelation,
+    lagDays: data.lag_days,
+  };
+}
+
+/** The cases whose dates follow this one. */
+export async function listFollowers(caseId: string): Promise<{ id: string; caseRef: string }[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("case_links")
+    .select("case_id")
+    .eq("predecessor_id", caseId);
+  if (error) throw error;
+  if (data.length === 0) return [];
+  const { data: rows, error: rowsError } = await supabase
+    .from("case_overview")
+    .select("id, case_ref")
+    .in(
+      "id",
+      data.map((row) => row.case_id),
+    )
+    .order("case_ref", { ascending: true });
+  if (rowsError) throw rowsError;
+  return rows.flatMap((row) => (row.id ? [{ id: row.id, caseRef: row.case_ref ?? "" }] : []));
+}
+
+/** The other works cases of the unit: the ones a sequence of works can follow. */
+export async function listUnitCaseOptions(
+  unitCode: string,
+  exceptCaseId: string,
+): Promise<UnitCaseOption[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("case_overview")
+    .select("id, case_ref, scope_of_work, planned_start, max_planned, planned_finish")
+    .eq("unit_code", unitCode)
+    .eq("category", "works")
+    .neq("id", exceptCaseId)
+    .order("case_ref", { ascending: true })
+    .limit(200);
+  if (error) throw error;
+  return data.flatMap((row) =>
+    row.id
+      ? [
+          {
+            id: row.id,
+            caseRef: row.case_ref ?? "",
+            scope: row.scope_of_work,
+            plannedStart: row.planned_start,
+            plannedFinish: row.max_planned ?? row.planned_finish,
+          },
+        ]
+      : [],
+  );
 }

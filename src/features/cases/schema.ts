@@ -263,3 +263,36 @@ export const legacyRuleSchema = z
     message: '"Paid before" cannot be later than "finished before".',
     path: ["paidBefore"],
   });
+
+/**
+ * Sequence of works (plan 032): this case's dates follow another case of the
+ * same unit. The four ways one can follow the other, in planning terms.
+ */
+export const CASE_LINK_RELATIONS = ["FS", "SS", "FF", "SF"] as const;
+export type CaseLinkRelation = (typeof CASE_LINK_RELATIONS)[number];
+export const CASE_LINK_LABELS: Record<CaseLinkRelation, string> = {
+  FS: "Finish to start: starts when the other finishes",
+  SS: "Start to start: starts when the other starts",
+  FF: "Finish to finish: finishes when the other finishes",
+  SF: "Start to finish: finishes when the other starts",
+};
+export const CASE_LINK_SHORT: Record<CaseLinkRelation, string> = {
+  FS: "finish to start",
+  SS: "start to start",
+  FF: "finish to finish",
+  SF: "start to finish",
+};
+
+export const setCaseLinkSchema = z.object({
+  caseId: z.guid(),
+  predecessorId: z.guid("Choose the case this one follows."),
+  relation: z.enum(CASE_LINK_RELATIONS, "Choose how the two cases follow each other."),
+  lagDays: z
+    .number("Give the gap as a number of days.")
+    .int("Give the gap in whole days.")
+    .min(-365, "The gap can be 365 days earlier at most.")
+    .max(730, "The gap can be 730 days at most."),
+  note: z.string().trim().min(3, "Say why in a few words (at least 3 letters).").max(500),
+});
+
+export const removeCaseLinkSchema = z.object({ caseId: z.guid() });

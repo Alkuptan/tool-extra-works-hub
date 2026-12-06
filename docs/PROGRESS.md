@@ -562,3 +562,13 @@ nothing was due at go-live (every case at 100% was already Completed).
   before the start. Handing Over closes every schedule (7 days, 14 from 150).
 - Two photos without a timeline can sit side by side. A newsletter comes off
   hold from the Units list. Migration 0037.
+- **Live** 2026-12-05: deploy 47613773323 (plan 031, migration 0037).
+
+## 2026-12-06 — Sequence of works, targets by planned finish (plan 032)
+
+- An admin links two cases of a unit as a sequence of works (four kinds, a
+  gap in days): the second case's planned dates follow the first one's
+  planned dates by themselves, with no mobilization added.
+- Before Delivery targets are measured to the planned finish as revised, not
+  the contractual delivery date. Targets has an After / Before Delivery
+  filter and marks late deadlines. Migration 0038.

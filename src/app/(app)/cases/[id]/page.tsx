@@ -16,6 +16,7 @@ import {
 import { formatDate, formatDateTime, formatEgp, formatPercent } from "@/lib/format";
 import { PmAssign } from "@/features/cases/components/pm-assign";
 import { LegacySwitch, LegacyTag } from "@/features/cases/components/legacy";
+import { SequenceOfWorks } from "@/features/cases/components/sequence";
 import { CaseClientEmail } from "@/features/cases/components/case-client-email";
 import { UnitClientDialog } from "@/features/units/components/unit-client-dialog";
 import { getUnitClientByCode } from "@/features/units/queries";
@@ -39,16 +40,20 @@ import {
   canLowerPoc,
   canRecordPoc,
   canSeeMargin,
+  canSetSequence,
   isAdmin,
 } from "@/features/cases/permissions";
 import {
   getCase,
+  getCaseLink,
   getCaseMargin,
   holdsCase,
   listAgreements,
   listAssignments,
   listChanges,
+  listFollowers,
   listPocHistory,
+  listUnitCaseOptions,
 } from "@/features/cases/queries";
 import type { AdminField } from "@/features/cases/schema";
 import { RevertButton } from "@/features/activity/components/revert-button";
@@ -144,6 +149,13 @@ export default async function CasePage({
     tab === "details" && isWorks ? listCaseRequests(id) : none,
     tab === "details" && isWorks ? listCaseHolds(id) : none,
     tab === "details" && isWorks ? getHoldTotals(id) : Promise.resolve(null),
+  ]);
+  // Sequence of works: the case this one follows, the ones following it.
+  const onSchedule = tab === "details" && isWorks;
+  const [caseLink, followers, sequenceOptions] = await Promise.all([
+    onSchedule ? getCaseLink(id) : Promise.resolve(null),
+    onSchedule ? listFollowers(id) : none,
+    onSchedule && canSetSequence(user) && c.unit_code ? listUnitCaseOptions(c.unit_code, id) : none,
   ]);
   const [pocHistory, changes] = await Promise.all([
     tab === "history" && isWorks ? listPocHistory(id) : none,
@@ -484,6 +496,15 @@ export default async function CasePage({
                 title="Schedule"
                 hint="Worked out from today's date; a date set by hand replaces the calculated one."
               >
+                <div className="col-span-full">
+                  <SequenceOfWorks
+                    caseId={id}
+                    link={caseLink}
+                    followers={followers}
+                    options={sequenceOptions}
+                    canSet={canSetSequence(user)}
+                  />
+                </div>
                 <EditableField label="Contractual schedule" {...read}>
                   <ScheduleBadge schedule={c.contractual_index} />
                 </EditableField>
@@ -506,12 +527,20 @@ export default async function CasePage({
                   {formatDate(c.planned_start)}
                   {c.planned_start_set ? (
                     <span className="block text-xs text-muted-foreground">set by hand</span>
+                  ) : caseLink ? (
+                    <span className="block text-xs text-muted-foreground">
+                      follows {caseLink.predecessorRef}
+                    </span>
                   ) : null}
                 </EditableField>
                 <EditableField label="Planned finish" {...edit("planned_finish_set")}>
                   {formatDate(c.planned_finish)}
                   {c.planned_finish_set ? (
                     <span className="block text-xs text-muted-foreground">set by hand</span>
+                  ) : caseLink ? (
+                    <span className="block text-xs text-muted-foreground">
+                      follows {caseLink.predecessorRef}
+                    </span>
                   ) : null}
                 </EditableField>
                 <EditableField label="Contract finish" {...read}>

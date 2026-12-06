@@ -45,6 +45,11 @@ export function canSetLegacy(user: Actor): boolean {
   return isAdmin(user);
 }
 
+/** Linking two cases as a sequence of works, or removing the link, is for admins. */
+export function canSetSequence(user: Actor): boolean {
+  return isAdmin(user);
+}
+
 export function canAssign(user: Actor): boolean {
   return isAdmin(user);
 }

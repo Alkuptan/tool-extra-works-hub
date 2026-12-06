@@ -526,6 +526,139 @@ export type Database = {
           },
         ];
       };
+      case_links: {
+        Row: {
+          case_id: string;
+          created_at: string;
+          created_by: string | null;
+          lag_days: number;
+          predecessor_id: string;
+          relation: string;
+        };
+        Insert: {
+          case_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          lag_days?: number;
+          predecessor_id: string;
+          relation: string;
+        };
+        Update: {
+          case_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          lag_days?: number;
+          predecessor_id?: string;
+          relation?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "case_links_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_links_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "case_email_status";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_links_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "case_margins";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_links_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "case_month_progress";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_links_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_links_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_links_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "newsletter_quotations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_links_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_links_predecessor_id_fkey";
+            columns: ["predecessor_id"];
+            isOneToOne: false;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_links_predecessor_id_fkey";
+            columns: ["predecessor_id"];
+            isOneToOne: false;
+            referencedRelation: "case_email_status";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_links_predecessor_id_fkey";
+            columns: ["predecessor_id"];
+            isOneToOne: false;
+            referencedRelation: "case_margins";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_links_predecessor_id_fkey";
+            columns: ["predecessor_id"];
+            isOneToOne: false;
+            referencedRelation: "case_month_progress";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_links_predecessor_id_fkey";
+            columns: ["predecessor_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_links_predecessor_id_fkey";
+            columns: ["predecessor_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_links_predecessor_id_fkey";
+            columns: ["predecessor_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       case_log: {
         Row: {
           case_id: string | null;
@@ -4093,6 +4226,22 @@ export type Database = {
       can_see_case: { Args: { p_case_id: string }; Returns: boolean };
       can_write_case: { Args: { p_case_id: string }; Returns: boolean };
       can_write_nl_unit: { Args: { p_unit_id: string }; Returns: boolean };
+      case_duration_days: {
+        Args: {
+          p_cd: number;
+          p_duration_days: number;
+          p_max_period: number;
+          p_scope_days: number;
+        };
+        Returns: number;
+      };
+      case_link_dates: {
+        Args: { p_lag: number; p_predecessor: string; p_relation: string };
+        Returns: {
+          link_finish: string;
+          link_start: string;
+        }[];
+      };
       case_of_schedule: { Args: { p_schedule_id: string }; Returns: string };
       change_is_revertable: {
         Args: { l: Database["public"]["Tables"]["change_log"]["Row"] };
@@ -4363,6 +4512,16 @@ export type Database = {
       sees_finance: { Args: never; Returns: boolean };
       set_case_legacy: {
         Args: { p_case_id: string; p_legacy: boolean; p_note: string };
+        Returns: undefined;
+      };
+      set_case_link: {
+        Args: {
+          p_case_id: string;
+          p_lag_days: number;
+          p_note: string;
+          p_predecessor_id: string;
+          p_relation: string;
+        };
         Returns: undefined;
       };
       set_finance_for_viewers: { Args: { p_on: boolean }; Returns: undefined };
