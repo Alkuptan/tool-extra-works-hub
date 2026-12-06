@@ -156,12 +156,18 @@ export async function listCases(
     if (error) throw error;
     const order = (ids ?? []).map((r) => r.id);
     if (order.length === 0) return { rows: [], total: count ?? 0 };
-    const { data, error: rowsError } = await supabase
-      .from("case_overview")
-      .select(LIST_COLUMNS)
-      .in("id", order);
-    if (rowsError) throw rowsError;
-    const byId = new Map(((data ?? []) as unknown as CaseListRow[]).map((r) => [r.id, r]));
+    // in batches: a long list of ids does not fit one request
+    const batches: string[][] = [];
+    for (let at = 0; at < order.length; at += 100) batches.push(order.slice(at, at + 100));
+    const parts = await Promise.all(
+      batches.map((ids) => supabase.from("case_overview").select(LIST_COLUMNS).in("id", ids)),
+    );
+    const data: CaseListRow[] = [];
+    for (const part of parts) {
+      if (part.error) throw part.error;
+      data.push(...((part.data ?? []) as unknown as CaseListRow[]));
+    }
+    const byId = new Map(data.map((r) => [r.id, r]));
     return {
       rows: order.map((id) => byId.get(id)).filter((r): r is CaseListRow => Boolean(r)),
       total: count ?? 0,

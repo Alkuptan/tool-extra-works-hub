@@ -1,6 +1,7 @@
+import { GrowOnScroll } from "@/components/grow-on-scroll";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { requireRolePage } from "@/lib/supabase/dal";
+import { requireSessionPage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,7 @@ import { canCreateCase } from "@/features/cases/permissions";
 import { SortHead } from "@/features/cases/components/sort-head";
 import { STATUS_LABELS, STREAM_LABELS, isPmLocked } from "@/features/cases/labels";
 import { getLegacyRule, listCases } from "@/features/cases/queries";
-import { LIST_STATUSES, PAGE_SIZE, caseFiltersSchema, type SortKey } from "@/features/cases/schema";
+import { LIST_STATUSES, caseFiltersSchema, type SortKey } from "@/features/cases/schema";
 import { listActivePmOptions, listPmsWithOpenCases } from "@/features/project-managers/queries";
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -43,13 +44,19 @@ function Choice({ href, on, children }: { href: string; on: boolean; children: R
   );
 }
 
+/** Rows added each time the list grows, and where it stops. */
+const STEP = 50;
+const MOST_ROWS = 500;
+
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
 export default async function CasesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  // PMs have their own list; the register is for admins and viewers.
-  const user = await requireRolePage("admin", "member");
+  // Everyone signed in: admins and viewers get the whole register, a PM gets
+  // the same list and filters over their own cases (RLS decides which).
+  const user = await requireSessionPage();
+  const isPm = user.role === "project_manager";
   const raw = await searchParams;
 
   // Each filter is validated on its own, so one bad value never drops the rest.
@@ -70,11 +77,14 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
     const one = caseFiltersSchema.shape[key].safeParse(first(raw[key]));
     if (one.success && one.data !== undefined && one.data !== "") picked[key] = one.data;
   }
-  const filters = caseFiltersSchema.parse(picked);
+  const filters = caseFiltersSchema.parse({ ...picked, page: undefined });
+  // The list grows as the person scrolls: `show` is how many rows are up.
+  const askedShow = Number.parseInt(first(raw.show) ?? "", 10);
+  const show = Math.min(MOST_ROWS, Math.max(STEP, Number.isFinite(askedShow) ? askedShow : STEP));
 
   const admin = canCreateCase(user);
   const [{ rows, total }, pms, cookieStore, legacyRule, assignable] = await Promise.all([
-    listCases(filters),
+    listCases(filters, show),
     listPmsWithOpenCases(filters.pm),
     cookies(),
     getLegacyRule(),
@@ -85,14 +95,12 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
   const columnKeys = parseColumns(cookieStore.get(COLUMNS_COOKIE)?.value);
   const columns = columnKeys.map(columnByKey);
   const totalWidth = columns.reduce((sum, c) => sum + c.width, 0);
-  const page = filters.page ?? 1;
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   function href(change: Record<string, string | undefined>): string {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(raw)) {
       const one = first(value);
-      if (one && key !== "page") params.set(key, one);
+      if (one && key !== "page" && key !== "show") params.set(key, one);
     }
     for (const [key, value] of Object.entries(change)) {
       if (value) params.set(key, value);
@@ -101,7 +109,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
     const query = params.toString();
     return query ? `/cases?${query}` : "/cases";
   }
-  const pageHref = (target: number) => href({ page: target > 1 ? String(target) : undefined });
+  const moreHref = href({ show: String(Math.min(MOST_ROWS, show + STEP)) });
 
   // Clicking a heading sorts by it; clicking the sorted heading flips the direction.
   const activeSort: SortKey = filters.sort ?? "invoice_date";
@@ -111,7 +119,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
     const flipped = activeDir === "asc" ? "desc" : "asc";
     const dir = on ? flipped : col === "delayed_days" ? "desc" : "asc";
     return {
-      href: href({ sort: col, dir, page: undefined }),
+      href: href({ sort: col, dir }),
       sorted: on ? activeDir : null,
     } as const;
   }
@@ -119,8 +127,12 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-6">
       <PageHeader
-        title="All cases"
-        description="Works cases, one per paid extra-works invoice. Amounts are in EGP before VAT."
+        title={isPm ? "All my cases" : "All cases"}
+        description={
+          isPm
+            ? "Every works case you hold, open or finished, with the same filters the admin has. Amounts are in EGP before VAT."
+            : "Works cases, one per paid extra-works invoice. Amounts are in EGP before VAT."
+        }
       >
         <Badge variant="secondary">{total.toLocaleString("en-GB")} cases</Badge>
         <ColumnChooser current={columnKeys} />
@@ -164,7 +176,14 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
           put; fixed column widths keep the layout from jumping with each
           page's data. The first column opens the case and stays in view while
           the table scrolls sideways. */}
-      <ScrollTable minWidth={totalWidth}>
+      <ScrollTable
+        minWidth={totalWidth}
+        footer={
+          rows.length < total && show < MOST_ROWS ? (
+            <GrowOnScroll href={moreHref} label="Show more" />
+          ) : null
+        }
+      >
         <colgroup>
           {columns.map((column) => (
             <col key={column.key} style={{ width: `${column.width}px` }} />
@@ -246,22 +265,16 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
           )}
         </TableBody>
       </ScrollTable>
-      <div className="flex items-center justify-between pb-10">
-        <p className="text-sm text-muted-foreground">
-          Page {page} of {pages}
+      <div className="space-y-1 pb-10">
+        <p className="text-center text-sm text-muted-foreground">
+          Showing {rows.length.toLocaleString("en-GB")} of {total.toLocaleString("en-GB")}
         </p>
-        <div className="flex gap-2">
-          {page > 1 ? (
-            <Button asChild variant="outline" size="sm">
-              <Link href={pageHref(page - 1)}>Previous</Link>
-            </Button>
-          ) : null}
-          {page < pages ? (
-            <Button asChild variant="outline" size="sm">
-              <Link href={pageHref(page + 1)}>Next</Link>
-            </Button>
-          ) : null}
-        </div>
+        {rows.length < total && show >= MOST_ROWS ? (
+          <p className="text-center text-sm text-muted-foreground">
+            The list stops at {MOST_ROWS.toLocaleString("en-GB")} rows: narrow it with the search or
+            a filter to reach the rest.
+          </p>
+        ) : null}
       </div>
     </div>
   );

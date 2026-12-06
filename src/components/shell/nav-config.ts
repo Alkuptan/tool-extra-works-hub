@@ -53,6 +53,8 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/my-cases", label: "My cases", icon: ClipboardList, roles: ["project_manager"] },
   { href: "/dashboard", label: "Dashboard", icon: BarChart3, roles: ["admin", "member"] },
   { href: "/cases", label: "All cases", icon: Briefcase, roles: ["admin", "member"] },
+  // the same list and filters, over the PM's own cases (open and finished)
+  { href: "/cases", label: "All my cases", icon: Briefcase, roles: ["project_manager"] },
   { href: "/attention", label: "Due actions", icon: TriangleAlert },
   {
     href: "/requests",

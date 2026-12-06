@@ -443,8 +443,11 @@ test.describe("project manager", () => {
     await page.goto("/my-cases?page=999");
     await expect(page.getByRole("heading", { name: "My cases" })).toBeVisible();
     await expect(page.getByLabel("Search my cases")).toBeVisible();
+    // the full list with the admin's filters, over their own cases only
     await page.goto("/cases");
-    await expect(page).toHaveURL(/\/my-cases/);
+    await expect(page.getByRole("heading", { name: "All my cases" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Status" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Edit in bulk" })).toHaveCount(0);
     await page.goto("/cases/bulk");
     await expect(page).toHaveURL(/\/my-cases/);
     await page.goto("/activity");

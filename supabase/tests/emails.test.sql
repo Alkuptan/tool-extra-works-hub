@@ -59,6 +59,13 @@ insert into public.assignments (case_id, pm_id, assignment_type, from_date, to_d
   ('b8333333-0000-4000-8000-000000000005', 'b8222222-0000-4000-8000-000000000004', 'previous', current_date - 30, current_date),
   ('b8333333-0000-4000-8000-000000000005', 'b8222222-0000-4000-8000-000000000002', 'current', current_date, null);
 
+-- 6: Before Delivery, just assigned, not started → no welcome email (0042)
+insert into public.cases (id, finance_system, invoice_id, quotation_id, unit_code, client_name, client_email, stream,
+                          category, status, scope_of_work, amount_before_vat_egp) values
+  ('b8333333-0000-4000-8000-000000000006', 'RE', 991000006, 992000006, 'MAIL-U6', 'Ms. Dina', 'd@example.com', 'before_delivery', 'works', 'not_started', 'Pool', 100000);
+insert into public.assignments (case_id, pm_id, assignment_type, from_date) values
+  ('b8333333-0000-4000-8000-000000000006', 'b8222222-0000-4000-8000-000000000002', 'current', current_date);
+
 set local role authenticated;
 
 -- ================= 100% waits for the handover email
@@ -74,6 +81,8 @@ select pg_temp.ok((select email_state = 'due' from case_email_status where case_
   'a case assigned today and not started has its welcome email due');
 select pg_temp.ok((select count(*) from case_email_status where case_id = 'b8333333-0000-4000-8000-000000000005' and kind = 'welcome') = 0,
   'a case handed over from another PM is not owed a welcome email');
+select pg_temp.ok((select count(*) from case_email_status where case_id = 'b8333333-0000-4000-8000-000000000006' and kind = 'welcome') = 0,
+  'a Before Delivery case is not owed a welcome email');
 select pg_temp.ok((select count(*) = 2 from case_email_status where unit_code = 'MAIL-U2' and kind = 'handover' and email_state = 'due'),
   'both cases at 100% have their handover due; the one at 60% does not');
 

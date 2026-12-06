@@ -74,6 +74,10 @@ handover dates; a unit with cases left out becomes a legacy unit
 Newsletters are bi-weekly: due 14 days after the last one sent
 (`src/lib/newsletter/due.ts`); Emails (Due / Sent) lists them too, with
 search and sortable headings (plan 034).
+PMs open All cases too (their own, same filters); the list grows on scroll;
+Due actions rows open where the action is; no welcome email and no planned
+duration / paid date asked on Before Delivery cases; a sign-in link's Continue
+is a posted button (plan 035). Read rules use `my_case_ids()` (DECISIONS 0050).
 
 ## The five commands
 

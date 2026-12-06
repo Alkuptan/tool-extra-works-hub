@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { formatDate, formatPercent } from "@/lib/format";
 import {
   ATTENTION_CHECKS,
+  actionHref,
   checksOwnedBy,
   sortIntoLists,
   type ActionOwner,
@@ -211,7 +212,7 @@ export default async function AttentionPage({
             {shown.slice(0, MOST_SHOWN).map((c) => (
               <TableRow key={c.id}>
                 <TableCell className="truncate">
-                  <Link href={`/cases/${c.id}`} className="font-medium hover:underline">
+                  <Link href={actionHref(active, c, isPm)} className="font-medium hover:underline">
                     {c.unit_code ?? c.case_ref ?? "—"}
                   </Link>
                 </TableCell>

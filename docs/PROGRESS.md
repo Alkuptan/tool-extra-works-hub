@@ -590,3 +590,8 @@ nothing was due at go-live (every case at 100% was already Completed).
   "due now" or the next date.
 - **Live** 2026-12-06: deploy 47653026875 (plan 034).
 - The number beside Emails in the menu adds the newsletters due.
+- Plan 035 (2026-12-06): PMs get All cases over their own cases with every
+  filter; the list grows on scroll; Due actions rows open where the action is
+  done; Before Delivery cases owe no welcome email and are not asked a planned
+  duration or paid date; sign-in links survive mail scanners. Planning sheets
+  of 2026-12-06 loaded (AD: 3 changes; BD: none; 40 invoices not in the register).
