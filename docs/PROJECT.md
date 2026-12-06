@@ -142,6 +142,16 @@ holding 300–600 cases the newsletter pages passed the 8-second limit on the
 cloud and failed (0040 asks from the unit's side, through an index). Time any
 per-row rule as a PM holding ~600 cases, not as the seeded PM with two.
 
+### A unit looked up by a function inside a view needs `OFFSET 0`
+
+`newsletter_quotations` found each case's unit with a lateral
+`select unit_id_for_code(c.unit_code)` joined to `units`. The planner folded it
+into the join and, for someone who sees many cases, tested every case against
+every unit (200,000 function calls): "57014 statement timeout" on the newsletter
+pages for the admin and big PMs, while a PM with few cases got through. 0043
+adds `OFFSET 0` so the lookup runs once per case. `select *` hid it (a different
+plan): time a view with the columns the screen really asks for.
+
 ### Working from a cloud session (Claude Code on the web)
 
 - The session's own environment holds the CLOUD keys, and they win over
