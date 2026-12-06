@@ -8,7 +8,6 @@ import { UserMenu } from "@/components/shell/user-menu";
 import { countWaitingRequests } from "@/features/requests/queries";
 import { canSeeFinance } from "@/features/finance/queries";
 import { countDueEmails } from "@/features/client-emails/queries";
-import { countDueNewsletters } from "@/features/newsletter-units/status";
 
 /**
  * THE auth gate. Every route in the (app) group renders inside this layout,
@@ -32,7 +31,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // The newsletters due take longer to work out (every unit is scored), so
   // they are not waited for: the number beside Emails grows when they arrive.
   const counts = {
-    ...(admin ? { waitingRequests, dueEmails, more: { dueEmails: countDueNewsletters() } } : {}),
+    // The newsletters due are not counted here: that read is too heavy to run
+    // on every page (it slowed the whole tool down). The Emails screen lists them.
+    ...(admin ? { waitingRequests, dueEmails } : {}),
     flags: { finance },
   };
 

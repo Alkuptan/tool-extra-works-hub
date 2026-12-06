@@ -326,8 +326,6 @@ test.describe("admin", () => {
   test("Emails lists newsletters too, and is searched and sorted", async ({ page }) => {
     await page.goto("/emails");
     await expect(page.getByRole("heading", { name: "Emails" })).toBeVisible();
-    // the menu's number counts the newsletter that is due
-    await expect(page.locator('aside a[href="/emails"]')).toContainText(/Emails\s*[1-9]/);
     await page.getByRole("link", { name: "Newsletter", exact: true }).click();
     await expect(page).toHaveURL(/kind=newsletter/);
     // the seeded unit with work in progress never had a newsletter sent
@@ -438,6 +436,13 @@ test.describe("project manager", () => {
         "Current progress",
       ]);
     }
+    // the search narrows the list; a page past the end starts again instead of failing
+    await page.getByLabel("Search my cases").fill("no-such-case-zzz");
+    await page.getByRole("button", { name: "Search" }).click();
+    await expect(page.getByText("No case of yours matches the search.")).toBeVisible();
+    await page.goto("/my-cases?page=999");
+    await expect(page.getByRole("heading", { name: "My cases" })).toBeVisible();
+    await expect(page.getByLabel("Search my cases")).toBeVisible();
     await page.goto("/cases");
     await expect(page).toHaveURL(/\/my-cases/);
     await page.goto("/cases/bulk");

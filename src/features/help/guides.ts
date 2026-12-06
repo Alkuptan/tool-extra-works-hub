@@ -31,7 +31,8 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "The red count at the top says how many cases you have not updated this week.",
           "Progress cannot go down. If a figure was typed wrongly, ask the admin to correct it.",
           "The Columns button lets you choose which columns you see. Standard view puts them back.",
-          "Achieved this month is the progress each case gained since the 1st, in % and EGP (green when it has reached its target, red when not). The grey row under the headings totals every case in the list.",
+          "Achieved this month is the progress each case gained since the 1st, in % and EGP (green when it has reached its target, red when not). The grey row under the headings totals all your open cases.",
+          "The list shows 50 cases at a time: use Next and Previous under it, or type a case, unit or client in the search box to go straight to one.",
         ],
       },
       {
