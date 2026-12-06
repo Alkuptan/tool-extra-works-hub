@@ -552,3 +552,17 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
 - **Forecloses:** Changing After / Before on cases that already have it (the
   owner chose to leave them). A partial sheet is risky by design: the preview
   names the units that would become legacy and the admin can untick it.
+
+## 0050 — A PM's rows are found from one list of their cases, not one look-up per row
+
+- **What:** The read rules on the case tables (0041) check each row against
+  `my_case_ids()`, worked out once per read, in place of calling
+  `holds_case(case_id)` for every row. `pm_holds_unit` (0040) asks from the
+  unit's side through an index. Who sees what is unchanged; write rules and
+  `holds_case` itself stay as they were.
+- **Why:** 2026-12-06: with PMs holding 200–600 cases linked to sign-ins, My
+  cases and the newsletter pages passed the cloud's 8-second limit per read
+  and failed ("This page couldn't load"). On a live-sized copy the slowest
+  reads went from 3–4 s to 0.2–0.4 s, with identical rows visible.
+- **Forecloses:** Writing a new per-row function call into a read rule on a
+  large table. Time new rules as a PM holding ~600 cases.
