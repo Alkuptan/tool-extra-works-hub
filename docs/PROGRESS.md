@@ -580,3 +580,4 @@ nothing was due at go-live (every case at 100% was already Completed).
   left out of the sheet becomes a legacy unit (already delivered).
 - A case with no After / Before Delivery takes it from the dates; cases that
   have it are left alone. Migration 0039.
+- **Live** 2026-12-06: deploy 47648330513 (plans 032 and 033, migrations 0038 and 0039).
