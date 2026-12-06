@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { navItemsFor, type NavCounts } from "@/components/shell/nav-config";
+import { NavCount } from "@/components/shell/nav-count";
 // Type-only import from the generated types file — client components must
 // never import @/lib/supabase/dal (server-only), so Role comes from here.
 import type { Enums } from "@/lib/supabase/database.types";
@@ -36,10 +37,12 @@ export function Nav({ role, counts = {} }: { role: Enums<"app_role">; counts?: N
           >
             <item.icon className="size-4" />
             {item.label}
-            {item.countKey && (counts[item.countKey] ?? 0) > 0 ? (
-              <span className="ml-auto rounded-full bg-primary px-2 text-xs text-primary-foreground tabular-nums">
-                {counts[item.countKey]}
-              </span>
+            {item.countKey ? (
+              <NavCount
+                base={counts[item.countKey] ?? 0}
+                more={counts.more?.[item.countKey]}
+                variant="badge"
+              />
             ) : null}
           </Link>
         );

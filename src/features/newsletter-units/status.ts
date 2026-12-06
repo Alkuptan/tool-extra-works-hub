@@ -1,6 +1,7 @@
 import "server-only";
 import { newsletterToday, toIsoDate } from "@/lib/newsletter/dates";
 import { newsletterDue, sentDay } from "@/lib/newsletter/due";
+import { log } from "@/lib/log";
 import { listFilteredUnits } from "./list";
 
 /** A unit's newsletter as the Emails screen lists it, due or sent. */
@@ -61,4 +62,19 @@ export async function listNewsletterStatus(state: "due" | "sent"): Promise<Newsl
         sentOn: sentDay(link.sent_at as string),
       })),
   );
+}
+
+/**
+ * How many newsletters are due, for the number beside Emails in the menu.
+ * Never throws: the menu must not break a page; a failure counts as none.
+ */
+export async function countDueNewsletters(): Promise<number> {
+  try {
+    return (await listNewsletterStatus("due")).length;
+  } catch (error) {
+    log.error("Counting the newsletters due failed", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return 0;
+  }
 }

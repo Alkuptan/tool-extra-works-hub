@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { navItemsFor, type NavCounts } from "@/components/shell/nav-config";
+import { NavCount } from "@/components/shell/nav-count";
 import type { Enums } from "@/lib/supabase/database.types";
 
 /** Mobile bottom tab bar — same items and role filtering as the sidebar. */
@@ -27,9 +28,13 @@ export function MobileNav({ role, counts = {} }: { role: Enums<"app_role">; coun
           >
             <item.icon className="size-5" />
             {item.label}
-            {item.countKey && (counts[item.countKey] ?? 0) > 0
-              ? ` (${counts[item.countKey]})`
-              : null}
+            {item.countKey ? (
+              <NavCount
+                base={counts[item.countKey] ?? 0}
+                more={counts.more?.[item.countKey]}
+                variant="text"
+              />
+            ) : null}
           </Link>
         );
       })}

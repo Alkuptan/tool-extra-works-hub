@@ -42,6 +42,8 @@ export type NavItem = {
 };
 
 export type NavCounts = Partial<Record<NonNullable<NavItem["countKey"]>, number>> & {
+  /** A slower part of a count, added to it when it arrives (the newsletters due). */
+  more?: Partial<Record<NonNullable<NavItem["countKey"]>, Promise<number>>>;
   /** Flags, not counts: e.g. finance figures are visible to this person. */
   flags?: Partial<Record<NonNullable<NavItem["flag"]>, boolean>>;
 };
