@@ -109,6 +109,7 @@ Employees only. Three roles.
 | Change a legacy case (progress, fields, requests, updates, client emails)   |            yes            |             no             |                no                |
 | Tag a case as legacy, or remove the tag (with a note)                       |            yes            |             no             |                no                |
 | Link two cases of a unit as a sequence of works, or remove the link         |            yes            |             no             |                no                |
+| Download and upload the unit dates sheet; mark a unit as legacy             |            yes            |             no             |                no                |
 | Upload contractor progress; generate, edit and issue contractor targets     |            yes            |             no             |                no                |
 | See contractor targets and progress                                         |            all            |         own cases          |               all                |
 | Create and revoke data feed links for other teams                           |            yes            |             no             |                no                |
@@ -610,6 +611,36 @@ way the planning workbook's query does:
   Each upload is kept in Import history with its counts.
 - The schedule fields (planned start, "at risk for handover") use the new
   dates at once.
+
+#### The unit dates sheet (plan 033)
+
+Besides the three source workbooks, the admin has **one sheet** of the unit
+list (Units → Unit dates sheet): Unit, Project, Contractual delivery date,
+Readiness date, Handover date, Legacy unit, Cases. It is downloaded filled
+with what the tool has, changed in Excel, and uploaded back.
+
+- **Preview, then one note**: units that would change (each date with what
+  it was), units that would be added, and units that would become legacy.
+  Units equal to what the tool has are left alone. All of it is applied, or
+  none.
+- A date from the sheet counts as typed by the admin: the source workbooks
+  do not replace it. **An empty date cell clears the date.** Project and
+  Cases are shown only, not read back.
+- A unit in the sheet that the list does not have is **added**.
+- **Legacy units.** A unit that has cases and is **not in the uploaded
+  sheet** becomes a legacy unit: already delivered, kept with no dates (this
+  covers unit codes that cases carry and the list never had). The preview
+  names them and the admin can untick it. "Yes" in the Legacy unit column
+  does the same; clearing it removes the tag. A legacy unit's cases are
+  planned as for a unit that is not in the list (payment date + 30 days).
+- **After or Before Delivery from the dates.** A works case with nothing set
+  takes it when it comes in, and after an upload: a legacy unit, or paid on
+  or after the handover → After Delivery; paid from 6 months before the
+  delivery date onwards → After Delivery; paid earlier → Before Delivery.
+  The delivery date is the contractual one, the handover date when there is
+  none. Unknown (unit not in the list, no dates, not paid) stays empty for
+  the admin. **A case that already has it set is never changed.**
+- Every change is in the history with the upload's note.
 
 ### 17. Unit newsletters (roadmap item 9)
 

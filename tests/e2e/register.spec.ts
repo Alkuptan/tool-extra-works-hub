@@ -323,6 +323,28 @@ test.describe("admin", () => {
     await expect(dates.last()).toHaveValue("2027-05-01");
   });
 
+  test("the unit dates sheet downloads, and an untouched upload changes no dates", async ({
+    page,
+  }) => {
+    await page.goto("/units");
+    await page.getByRole("link", { name: "Unit dates sheet" }).click();
+    await expect(page.getByRole("heading", { name: "Unit dates" })).toBeVisible();
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: /Download the sheet/ }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe("unit-dates.xlsx");
+    const path = await download.path();
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "unit-dates.xlsx",
+      mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      buffer: (await import("node:fs")).readFileSync(path),
+    });
+    await expect(page.getByText(/units read\. 0 would change, 0 would be added/)).toBeVisible();
+    // units that cases carry and the list does not have would become legacy: not applied here
+    await page.getByRole("button", { name: /Cancel|Close/ }).click();
+  });
+
   test("downloads a full copy of the data as one workbook", async ({ page }) => {
     await page.goto("/data-feeds");
     const [download] = await Promise.all([
@@ -367,6 +389,11 @@ test.describe("viewer", () => {
     await page.goto("/cases/33333333-0000-4000-8000-000000000002");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("button", { name: "Follow another case" })).toHaveCount(0);
+    // the unit dates sheet is the admin's
+    await page.goto("/units");
+    await expect(page.getByRole("link", { name: "Unit dates sheet" })).toHaveCount(0);
+    await page.goto("/units/dates");
+    await expect(page).not.toHaveURL(/\/units\/dates/);
     await page.goto("/help");
     await expect(page.getByText("You can see everything except margin and dry cost")).toBeVisible();
   });

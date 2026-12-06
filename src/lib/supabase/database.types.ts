@@ -3021,6 +3021,7 @@ export type Database = {
           handover_date: string | null;
           handover_notice_date: string | null;
           id: string;
+          is_legacy_unit: boolean;
           manually_edited_fields: string[];
           pm_status: string | null;
           project: string | null;
@@ -3043,6 +3044,7 @@ export type Database = {
           handover_date?: string | null;
           handover_notice_date?: string | null;
           id?: string;
+          is_legacy_unit?: boolean;
           manually_edited_fields?: string[];
           pm_status?: string | null;
           project?: string | null;
@@ -3065,6 +3067,7 @@ export type Database = {
           handover_date?: string | null;
           handover_notice_date?: string | null;
           id?: string;
+          is_legacy_unit?: boolean;
           manually_edited_fields?: string[];
           pm_status?: string | null;
           project?: string | null;
@@ -4547,6 +4550,7 @@ export type Database = {
         Args: { p_note: string; p_rows: Json };
         Returns: Json;
       };
+      set_unit_dates: { Args: { p_note: string; p_rows: Json }; Returns: Json };
       set_unit_hold: {
         Args: { p_on: boolean; p_reason: string; p_unit_id: string };
         Returns: number;
@@ -4560,6 +4564,10 @@ export type Database = {
           files: number;
         }[];
       };
+      stream_by_dates: {
+        Args: { p_paid: string; p_unit_code: string };
+        Returns: Database["public"]["Enums"]["ew_stream"];
+      };
       tidy_emails: { Args: { p: string }; Returns: string };
       todays_edition: { Args: never; Returns: string };
       unassign_case: {
@@ -4571,6 +4579,7 @@ export type Database = {
         Returns: undefined;
       };
       unit_clients_sheet: { Args: never; Returns: Json };
+      unit_dates_sheet: { Args: never; Returns: Json };
       unit_id_for_code: { Args: { p_code: string }; Returns: string };
       unit_import_apply: { Args: { p_import_id: string }; Returns: Json };
       unit_import_begin: {

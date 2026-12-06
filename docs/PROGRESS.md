@@ -572,3 +572,11 @@ nothing was due at go-live (every case at 100% was already Completed).
 - Before Delivery targets are measured to the planned finish as revised, not
   the contractual delivery date. Targets has an After / Before Delivery
   filter and marks late deadlines. Migration 0038.
+
+## 2026-12-06 — Unit dates sheet, legacy units (plan 033)
+
+- Units → Unit dates sheet: download every unit's delivery, readiness and
+  handover date, change it in Excel, upload with a preview. A unit with cases
+  left out of the sheet becomes a legacy unit (already delivered).
+- A case with no After / Before Delivery takes it from the dates; cases that
+  have it are left alone. Migration 0039.

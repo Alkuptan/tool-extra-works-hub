@@ -537,3 +537,18 @@ Holidays!A1:A6)` takes Wednesday + Thursday and only six holidays.
   link between units. Stored dates: the following case has none of its own
   until an admin sets one by hand, which then wins over the link. A long
   chain costs one lookup per step on each read.
+
+## 0049 — Unit dates come from one sheet too; a unit left out of it is a legacy unit
+
+- **What:** `set_unit_dates` (0039) applies the admin's own sheet of
+  delivery, readiness and handover dates. `units.is_legacy_unit` marks an
+  old, delivered unit kept with no dates; a unit with cases that the uploaded
+  sheet leaves out gets it. A works case with no After / Before Delivery
+  takes it from the dates (`stream_by_dates`: After from 6 months before the
+  delivery date).
+- **Why:** The owner, 2026-12-06: 3,392 units have no dates and 59 unit codes
+  on cases are not in the list, so After / Before could not be told from the
+  tool. The three source workbooks stay; this is the place to correct them.
+- **Forecloses:** Changing After / Before on cases that already have it (the
+  owner chose to leave them). A partial sheet is risky by design: the preview
+  names the units that would become legacy and the admin can untick it.

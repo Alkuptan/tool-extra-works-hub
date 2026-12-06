@@ -113,3 +113,45 @@ export async function getUnitClientByCode(unitCode: string | null): Promise<{
       }
     : null;
 }
+
+/** What the unit dates sheet starts from (admin only; others get nothing). */
+export async function getUnitDatesSheet(): Promise<{
+  units: {
+    unitCode: string;
+    project: string;
+    deliveryDate: string;
+    readinessDate: string;
+    handoverDate: string;
+    legacy: boolean;
+    cases: number;
+  }[];
+  missing: { unitCode: string; cases: number }[];
+}> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("unit_dates_sheet");
+  if (error) throw error;
+  const sheet = (data ?? { units: [], missing: [] }) as {
+    units: {
+      unit_code: string;
+      project: string | null;
+      delivery_date: string | null;
+      readiness_date: string | null;
+      handover_date: string | null;
+      legacy: boolean;
+      cases: number;
+    }[];
+    missing: { unit_code: string; cases: number }[];
+  };
+  return {
+    units: sheet.units.map((u) => ({
+      unitCode: u.unit_code,
+      project: u.project ?? "",
+      deliveryDate: u.delivery_date ?? "",
+      readinessDate: u.readiness_date ?? "",
+      handoverDate: u.handover_date ?? "",
+      legacy: u.legacy,
+      cases: Number(u.cases ?? 0),
+    })),
+    missing: sheet.missing.map((m) => ({ unitCode: m.unit_code, cases: Number(m.cases ?? 0) })),
+  };
+}

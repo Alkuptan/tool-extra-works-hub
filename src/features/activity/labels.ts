@@ -49,6 +49,8 @@ const FIELD_LABELS: Record<string, string> = {
   pm: "PM",
   is_legacy: "legacy tag",
   sequence_of_works: "sequence of works",
+  is_legacy_unit: "legacy unit",
+  unit_added: "unit added",
   legacy_finished_before: "legacy: finished before",
   legacy_paid_before: "legacy: no finish date, paid before",
   poc: "progress",

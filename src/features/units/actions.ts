@@ -10,6 +10,7 @@ import {
   beginUnitImportSchema,
   setUnitClientSchema,
   setUnitClientsSchema,
+  setUnitDatesSchema,
   stageUnitImportSchema,
   unitImportIdSchema,
   updateUnitFieldSchema,
@@ -179,6 +180,44 @@ export async function setUnitClients(
     if (error) throw toRuleError(error);
     revalidateClients();
     return toResult(data as { units: number; cases: number });
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/** The uploaded unit dates sheet: all of its changed units, or none (0039). */
+export async function setUnitDates(
+  input: unknown,
+): Promise<Result<{ units: number; added: number; legacy: number; casesSet: number }>> {
+  try {
+    const user = await requireRole("admin");
+    const parsed = setUnitDatesSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("set_unit_dates", {
+      p_rows: parsed.data.rows.map((r) => ({
+        unit_code: r.unitCode,
+        ...(r.deliveryDate === undefined ? {} : { delivery_date: r.deliveryDate }),
+        ...(r.readinessDate === undefined ? {} : { readiness_date: r.readinessDate }),
+        ...(r.handoverDate === undefined ? {} : { handover_date: r.handoverDate }),
+        legacy: r.legacy,
+      })),
+      p_note: parsed.data.note,
+    });
+    if (error) throw toRuleError(error);
+    const result = data as { units: number; added: number; legacy: number; cases_set: number };
+    log.info("Unit dates sheet applied", { userId: user.id, result });
+    revalidatePath("/units", "layout");
+    revalidatePath("/cases", "layout");
+    revalidatePath("/my-cases");
+    return toResult({
+      units: result.units,
+      added: result.added,
+      legacy: result.legacy,
+      casesSet: result.cases_set,
+    });
   } catch (err) {
     return fromError(err);
   }

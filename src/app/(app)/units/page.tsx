@@ -40,6 +40,9 @@ export default async function UnitsPage({ searchParams }: { searchParams: Promis
         {user.role === "admin" ? (
           <>
             <Button asChild variant="outline">
+              <Link href="/units/dates">Unit dates sheet</Link>
+            </Button>
+            <Button asChild variant="outline">
               <Link href="/units/clients">Client names and emails</Link>
             </Button>
             <Button asChild variant="outline">
@@ -111,7 +114,15 @@ export default async function UnitsPage({ searchParams }: { searchParams: Promis
                 <TableCell className="whitespace-nowrap">
                   {formatDate(unit.handover_date)}
                 </TableCell>
-                <TableCell>{unit.status ?? "—"}</TableCell>
+                <TableCell>
+                  {unit.is_legacy_unit ? (
+                    <Badge variant="outline" title="An old unit, already delivered">
+                      Legacy unit
+                    </Badge>
+                  ) : (
+                    (unit.status ?? "—")
+                  )}
+                </TableCell>
               </TableRow>
             ))
           )}

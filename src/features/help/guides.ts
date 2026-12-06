@@ -175,6 +175,16 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         ],
       },
       {
+        title: "Unit dates in one sheet, and legacy units",
+        where: { label: "Units", href: "/units" },
+        steps: [
+          "Units, then Unit dates sheet. Download the sheet: every unit with its contractual delivery date, readiness date, handover date, whether it is a legacy unit, and how many cases it has.",
+          "Change or add dates in Excel, add rows for new units, and upload it back. You see what would change before anything is saved, then give one note and apply. An empty date cell clears that date. Dates you set here are kept: the source files do not replace them.",
+          "A unit that has cases and is not in the sheet you upload becomes a legacy unit: already delivered, no dates. The preview names them; untick the box if you uploaded only part of the list. Writing Yes in the Legacy unit column does the same, and clearing it removes the tag.",
+          "A new case with no After / Before Delivery takes it from these dates: paid from 6 months before the delivery date onwards, after the handover, or on a legacy unit is After Delivery; paid earlier is Before Delivery. Cases that already have it set are never changed.",
+        ],
+      },
+      {
         title: "Two quotations that are a sequence of works",
         where: { label: "All cases", href: "/cases" },
         steps: [
