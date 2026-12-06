@@ -71,6 +71,10 @@ export interface UnitRow {
   quotesTotal: number;
   lastReleased: string | null;
   lastSent: string | null;
+  /** YYYY-MM-DD the next newsletter is due (14 days after the last sent); null if never sent. */
+  nextDue: string | null;
+  /** True when the next newsletter is due today or overdue. */
+  dueNow: boolean;
   sentThisCycle: boolean;
   needsNewsletter: boolean;
   /** Set when the newsletter is on hold: the reason. */
@@ -248,6 +252,11 @@ export function UnitTable({
               </td>
               <td className="text-muted-foreground p-2 text-right text-xs tabular-nums">
                 {shortDate(row.lastSent)}
+                {row.needsNewsletter && !row.sentThisCycle ? (
+                  <span className={`block ${row.dueNow ? "text-destructive" : ""}`}>
+                    {row.dueNow ? "due now" : `next ${shortDate(row.nextDue)}`}
+                  </span>
+                ) : null}
               </td>
               <td className="p-2 text-center">
                 {row.needsNewsletter ? (
