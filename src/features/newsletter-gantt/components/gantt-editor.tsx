@@ -22,6 +22,7 @@ import { addCalendarDays, diffCalendarDays, fromIsoDate, toIsoDate } from "@/lib
 import { insertPause, shiftActivityDates } from "@/lib/newsletter/schedule-shift";
 import {
   buildFromTemplate,
+  handoverDaysFor,
   templatesForScope,
   type ScheduleTemplate,
 } from "@/lib/newsletter/schedule-template";
@@ -154,7 +155,7 @@ export function GanttEditor({
       return;
     }
     if (!templateDays || templateDays < 1 || templateDays > 1500) {
-      setProblem("Give the total duration in days, between 1 and 1,500.");
+      setProblem("Give the contractual duration in days, between 1 and 1,500.");
       return;
     }
     const bars = buildFromTemplate(template, templateStart, templateDays);
@@ -166,7 +167,7 @@ export function GanttEditor({
     setActivities(bars);
     setTemplateOpen(false);
     toast.success(
-      `${bars.length} bars filled in from "${template.name}": ${Math.round(templateDays)} days, finishing ${templateFinish}. Adjust anything that does not fit, then save.`,
+      `${bars.length} bars filled in from "${template.name}": mobilization from ${bars[0].startDate}, then ${Math.round(templateDays)} days finishing ${templateFinish}. Adjust anything that does not fit, then save.`,
     );
   }
 
@@ -374,7 +375,7 @@ export function GanttEditor({
             </div>
             <div className="space-y-1">
               <Label htmlFor={`tpl-total-${quotationId}`} className="text-xs">
-                Total duration
+                Contractual duration
               </Label>
               <select
                 id={`tpl-total-${quotationId}`}
@@ -411,10 +412,13 @@ export function GanttEditor({
           {template && (
             <p className="text-muted-foreground text-xs">
               {template.mobilizationDays > 0
-                ? `Mobilization for ${template.mobilizationDays} days, then `
+                ? `Mobilization is the ${template.mobilizationDays} days before the start and is not counted in the duration. Then `
                 : ""}
-              {template.activities.map((activity) => activity.name).join(", ")}, sharing the days
-              that are left{templateFinish ? `. Finishes ${templateFinish}` : ""}.
+              {template.activities.map((activity) => activity.name).join(", ")}
+              {templateDays && handoverDaysFor(template, templateDays) > 0
+                ? `, and Handing Over for the last ${handoverDaysFor(template, templateDays)} days`
+                : ""}
+              {templateFinish ? `. Finishes ${templateFinish}` : ""}.
               {activities.length > 0
                 ? ` This replaces the ${activities.length} bar${activities.length === 1 ? "" : "s"} here.`
                 : ""}{" "}

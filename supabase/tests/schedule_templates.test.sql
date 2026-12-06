@@ -50,6 +50,16 @@ select pg_temp.ok(
   (select bool_and(mobilization_days = 30) from public.schedule_templates),
   'mobilization is 30 days in every first template');
 
+select pg_temp.ok(
+  (select bool_and(handover_days_short = 7 and handover_days_long = 14 and handover_long_from = 150)
+   from public.schedule_templates),
+  'handing over is 7 days, or 14 from a duration of 150 days, in every first template');
+select pg_temp.ok(
+  not exists (select 1 from public.schedule_templates t, jsonb_array_elements(t.activities) a
+              where lower(a ->> 'name') = 'handing over'),
+  'handing over is no longer one of the shared activities');
+select pg_temp.refused($$update public.schedule_templates set handover_days_long = 200 where name = 'Jetty'$$, 'handing over longer than 90 days');
+
 -- a project manager and a viewer read, and cannot change
 set local role authenticated;
 select pg_temp.act_as('c1111111-0000-4000-8000-000000000002');

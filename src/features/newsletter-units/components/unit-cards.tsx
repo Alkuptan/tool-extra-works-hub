@@ -12,6 +12,7 @@
  * name is the link instead.
  */
 
+import { HoldRelease } from "./hold-release";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -187,6 +188,13 @@ export function UnitCards({
                   >
                     On hold
                   </span>
+                  {row.canWrite && (
+                    <HoldRelease
+                      unitId={row.id}
+                      displayName={row.displayName}
+                      reason={row.holdReason}
+                    />
+                  )}
                   <Checkbox
                     checked={row.sentThisCycle}
                     disabled={!row.canWrite || pending || !editionId}

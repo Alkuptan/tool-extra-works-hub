@@ -696,7 +696,10 @@ async function addPhotos(
   if (photos.length === 0) return;
 
   // Never more columns than photos: one photo takes the whole width.
-  const cols = Math.min(options.columns ?? photoGridShape(photos.length).columns, photos.length);
+  const cols = Math.min(
+    options.columns ?? photoGridShape(photos.length, view.photoSplit ?? null).columns,
+    photos.length,
+  );
   const rows = Math.max(1, Math.ceil(photos.length / cols));
   const cellWidth = (right.width - box.gap * (cols - 1)) / cols;
   const cellHeight = (box.height - box.gap * (rows - 1)) / rows;

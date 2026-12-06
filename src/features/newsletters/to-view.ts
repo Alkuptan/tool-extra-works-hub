@@ -253,6 +253,7 @@ export function unitToNewsletterView(unit: UnitDetail, options: ToViewOptions): 
           }
         : null,
     photos: toPhotos(unit.unit_photos, options.photoUrl),
+    photoSplit: unit.photo_split === "side_by_side" ? "side_by_side" : null,
     footerLabel: options.footerLabel,
     footerDate: options.footerDate,
   });

@@ -2,9 +2,10 @@
  * Building a time schedule from a template.
  *
  * A template is the activities of one kind of work, each with its share of the
- * working days, plus the days of mobilization before them. Given a start date
- * and a total duration it lays the bars out one after another: mobilization
- * first, then every activity for its share of the days that are left. The
+ * working days, the days of mobilization before the work starts, and the days
+ * of handing over at its end. Given the start date and the contractual duration
+ * it lays the bars out one after another: mobilization before the start, then
+ * every activity for its share, then handing over up to the finish date. The
  * result is an ordinary schedule — every bar stays editable.
  *
  * Pure and I/O-free, so it is trivially testable and can run on either side.
@@ -23,10 +24,16 @@ export interface ScheduleTemplate {
   name: string;
   /** Scopes of work this template is offered first for. */
   products: string[];
-  /** Total durations offered, in days from the start to the finish date. */
+  /** Contractual durations offered, in days from the start to the finish date. */
   durations: number[];
+  /** Days before the start date; not part of the contractual duration. */
   mobilizationDays: number;
   activities: TemplateActivity[];
+  /** Handing over, the last days of the duration: for a shorter job… */
+  handoverDaysShort: number;
+  /** …and for one of at least `handoverLongFrom` days. */
+  handoverDaysLong: number;
+  handoverLongFrom: number;
 }
 
 export interface TemplateBar {
@@ -37,6 +44,7 @@ export interface TemplateBar {
 }
 
 export const MOBILIZATION_NAME = "Mobilization";
+export const HANDOVER_NAME = "Handing Over";
 
 /**
  * Share `days` between weights so the parts add up exactly.
@@ -72,30 +80,45 @@ export function shareDays(days: number, weights: readonly number[]): number[] {
   return parts;
 }
 
+/** The days handing over takes for a contractual duration: short, or long from a threshold. */
+export function handoverDaysFor(
+  template: Pick<ScheduleTemplate, "handoverDaysShort" | "handoverDaysLong" | "handoverLongFrom">,
+  durationDays: number,
+): number {
+  return durationDays >= template.handoverLongFrom
+    ? template.handoverDaysLong
+    : template.handoverDaysShort;
+}
+
 /**
- * The bars of `template` from `startIso`, finishing `totalDays` later.
+ * The bars of `template` for work that starts on `startIso` and has
+ * `durationDays` of contractual duration.
  *
- * `totalDays` is counted the way a quotation's duration is: from the start date
- * to the finish date, so 120 days from 1 January finishes on 1 May. Mobilization
- * never takes more than half of a short job. Returns null when the start date
- * is unreadable or there is nothing to lay out.
+ * The contractual duration does not include mobilization: mobilization is the
+ * days BEFORE the start date, ending the day before it. The duration is counted
+ * the way a quotation's is, from the start date to the finish date, so 120 days
+ * from 1 January finishes on 1 May. Handing over takes the last days of the
+ * duration (never more than half of it), and the activities share what is
+ * before it. Returns null when the start date is unreadable or there is
+ * nothing to lay out.
  */
 export function buildFromTemplate(
-  template: Pick<ScheduleTemplate, "mobilizationDays" | "activities">,
+  template: Pick<
+    ScheduleTemplate,
+    | "mobilizationDays"
+    | "activities"
+    | "handoverDaysShort"
+    | "handoverDaysLong"
+    | "handoverLongFrom"
+  >,
   startIso: string,
-  totalDays: number,
+  durationDays: number,
 ): TemplateBar[] | null {
   const start = fromIsoDate(startIso);
-  if (!start || !Number.isFinite(totalDays) || totalDays < 1) return null;
+  if (!start || !Number.isFinite(durationDays) || durationDays < 1) return null;
   const activities = template.activities.filter((a) => a.name.trim() && a.share > 0);
-  if (activities.length === 0 && template.mobilizationDays <= 0) return null;
-
-  // Day 0 is the start date and day `totalDays` the finish date.
-  const allDays = Math.round(totalDays) + 1;
-  const mobilization =
-    activities.length === 0
-      ? allDays
-      : Math.min(Math.max(0, template.mobilizationDays), Math.floor(allDays / 2));
+  const mobilization = Math.max(0, Math.round(template.mobilizationDays));
+  if (activities.length === 0 && mobilization <= 0) return null;
 
   const bars: TemplateBar[] = [];
   const bar = (name: string, from: number, length: number) => {
@@ -107,21 +130,27 @@ export function buildFromTemplate(
     });
   };
 
-  let day = 0;
-  if (mobilization > 0) {
-    bar(MOBILIZATION_NAME, 0, mobilization);
-    day = mobilization;
-  }
+  if (mobilization > 0) bar(MOBILIZATION_NAME, -mobilization, mobilization);
+  if (activities.length === 0) return bars;
+
+  // Day 0 is the start date and day `durationDays` the finish date.
+  const allDays = Math.round(durationDays) + 1;
+  const handover = Math.min(
+    Math.max(0, Math.round(handoverDaysFor(template, Math.round(durationDays)))),
+    Math.floor(allDays / 2),
+  );
   const lengths = shareDays(
-    allDays - mobilization,
+    allDays - handover,
     activities.map((a) => a.share),
   );
+  let day = 0;
   activities.forEach((activity, index) => {
     if (lengths[index] <= 0) return;
     bar(activity.name.trim(), day, lengths[index]);
     day += lengths[index];
   });
-  return bars.length > 0 ? bars : null;
+  if (handover > 0) bar(HANDOVER_NAME, allDays - handover, handover);
+  return bars;
 }
 
 /** The templates in the order to offer them for a scope of work: its own first. */

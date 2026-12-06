@@ -9,6 +9,7 @@
  * extras and the edition's date come together.
  */
 
+import type { PhotoSplit } from "./layout";
 import { aggregateQuotations } from "./aggregate";
 import { capitaliseConcern, areaOfConcernBullets } from "./area-of-concern";
 import { stageForUnit } from "./stage";
@@ -58,6 +59,8 @@ export interface NewsletterView extends NewsletterFigures {
   /** One row per quotation that has a schedule. Empty → the photo layout. */
   ganttRows: GanttRow[];
   photos: NewsletterPhoto[];
+  /** Two photos on the photo layout: stacked (default) or side by side. */
+  photoSplit?: PhotoSplit | null;
   /** "Weekly Newsletter", "Bi-Weekly Newsletter" — the owner's wording. */
   footerLabel: string;
   /** The date in the footer, and what elapsed time is measured to. */
@@ -85,6 +88,7 @@ export interface BuildNewsletterInput {
   quotations: readonly QuotationFigures[];
   ganttRows?: readonly GanttRow[];
   photos?: readonly NewsletterPhoto[];
+  photoSplit?: PhotoSplit | null;
   footerLabel: string;
   footerDate: Date;
   /**
@@ -138,6 +142,7 @@ export function buildNewsletterView(input: BuildNewsletterInput): NewsletterView
     ),
     ganttRows: [...ganttRows],
     photos: [...(input.photos ?? [])],
+    photoSplit: input.photoSplit ?? null,
     footerLabel: input.footerLabel,
     footerDate: input.footerDate,
   };

@@ -51,6 +51,8 @@ interface SerialisedView {
   stage: NewsletterView["stage"];
   ganttRows: { label: string; activities: SerialisedActivity[] }[];
   photos: { url: string; description: string }[];
+  /** Added with plan 031; absent on older snapshots (stacked). */
+  photoSplit?: "stacked" | "side_by_side" | null;
   footerLabel: string;
   footerDate: string;
   /** Before Delivery newsletters only (added with the hub). */
@@ -94,6 +96,7 @@ export function serialiseNewsletter(
         })),
       })),
       photos: view.photos.map((photo) => ({ url: photo.url, description: photo.description })),
+      photoSplit: view.photoSplit ?? null,
       footerLabel: view.footerLabel,
       footerDate: toIsoDate(view.footerDate),
       beforeDelivery: view.beforeDelivery
@@ -161,6 +164,7 @@ export function deserialiseNewsletter(
         return activities.length > 0 ? [{ label: row.label, activities }] : [];
       }),
       photos: s.photos.map((photo) => ({ url: photo.url, description: photo.description })),
+      photoSplit: s.photoSplit === "side_by_side" ? "side_by_side" : null,
       footerLabel: s.footerLabel,
       footerDate,
       beforeDelivery: s.beforeDelivery

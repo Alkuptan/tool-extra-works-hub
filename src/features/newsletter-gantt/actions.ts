@@ -155,6 +155,7 @@ export async function saveScheduleTemplate(input: unknown): Promise<Result<{ id:
       throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
     }
     const { id, name, products, durations, mobilizationDays, activities } = parsed.data;
+    const { handoverDaysShort, handoverDaysLong, handoverLongFrom } = parsed.data;
 
     const { data: clash, error: clashError } = await supabase
       .from("schedule_templates")
@@ -172,6 +173,9 @@ export async function saveScheduleTemplate(input: unknown): Promise<Result<{ id:
       durations: [...new Set(durations)].sort((a, b) => a - b),
       mobilization_days: mobilizationDays,
       activities,
+      handover_days_short: handoverDaysShort,
+      handover_days_long: handoverDaysLong,
+      handover_long_from: handoverLongFrom,
       updated_by: user.id,
     };
     if (id) {

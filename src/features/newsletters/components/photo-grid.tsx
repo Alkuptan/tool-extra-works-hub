@@ -6,7 +6,7 @@
  * so there is never an empty box.
  */
 
-import { PALETTE, photoGridShape } from "@/lib/newsletter/layout";
+import { PALETTE, photoGridShape, type PhotoSplit } from "@/lib/newsletter/layout";
 import type { NewsletterTheme } from "@/lib/newsletter/theme";
 import type { NewsletterPhoto } from "@/lib/newsletter/view-model";
 
@@ -21,6 +21,7 @@ export function PhotoGrid({
   columns,
   /** The dashed column divider — the photo layout has one, the Gantt layout not. */
   showDivider = false,
+  split = null,
   theme,
 }: {
   photos: readonly NewsletterPhoto[];
@@ -31,9 +32,11 @@ export function PhotoGrid({
   gap: number;
   columns?: number;
   showDivider?: boolean;
+  /** Two photos on the photo layout: stacked (default) or side by side. */
+  split?: PhotoSplit | null;
   theme: NewsletterTheme;
 }) {
-  const shape = photoGridShape(photos.length);
+  const shape = photoGridShape(photos.length, split);
   const cols = columns ?? shape.columns;
   const rows = Math.max(1, Math.ceil(photos.length / cols));
 

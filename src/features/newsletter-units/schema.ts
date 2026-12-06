@@ -136,6 +136,12 @@ export const setSentSchema = z.object({
   sent: z.boolean(),
 });
 
+/** How two photos share the photo layout. */
+export const setPhotoSplitSchema = z.object({
+  unitId: z.guid(),
+  split: z.enum(["stacked", "side_by_side"]),
+});
+
 /** Whether a unit is meant to carry a timeline. Null puts it back to undecided. */
 export const setSchedulePlanSchema = z.object({
   unitId: z.guid(),

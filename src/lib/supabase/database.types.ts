@@ -2254,6 +2254,7 @@ export type Database = {
           patch: string | null;
           patch_changed_at: string | null;
           paused_until: string | null;
+          photo_split: string | null;
           poc_override: number | null;
           schedule_plan: string | null;
           stage_override: Database["public"]["Enums"]["nl_stage"] | null;
@@ -2278,6 +2279,7 @@ export type Database = {
           patch?: string | null;
           patch_changed_at?: string | null;
           paused_until?: string | null;
+          photo_split?: string | null;
           poc_override?: number | null;
           schedule_plan?: string | null;
           stage_override?: Database["public"]["Enums"]["nl_stage"] | null;
@@ -2302,6 +2304,7 @@ export type Database = {
           patch?: string | null;
           patch_changed_at?: string | null;
           paused_until?: string | null;
+          photo_split?: string | null;
           poc_override?: number | null;
           schedule_plan?: string | null;
           stage_override?: Database["public"]["Enums"]["nl_stage"] | null;
@@ -2565,6 +2568,9 @@ export type Database = {
         Row: {
           activities: Json;
           durations: number[];
+          handover_days_long: number;
+          handover_days_short: number;
+          handover_long_from: number;
           id: string;
           mobilization_days: number;
           name: string;
@@ -2576,6 +2582,9 @@ export type Database = {
         Insert: {
           activities?: Json;
           durations?: number[];
+          handover_days_long?: number;
+          handover_days_short?: number;
+          handover_long_from?: number;
           id?: string;
           mobilization_days?: number;
           name: string;
@@ -2587,6 +2596,9 @@ export type Database = {
         Update: {
           activities?: Json;
           durations?: number[];
+          handover_days_long?: number;
+          handover_days_short?: number;
+          handover_long_from?: number;
           id?: string;
           mobilization_days?: number;
           name?: string;

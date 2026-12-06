@@ -839,14 +839,17 @@ sent that day, and "Last sent" shows the date.
   activities are untouched. Nothing is kept until saved.
 - **Timeline templates** (plan 030): the Templates tab lists one template per
   kind of work: the products (scopes of work) it is offered first for, the
-  total durations it offers, the days of mobilization (30 in the first set),
-  and the activities in order, each with a share of the days left after
-  mobilization. In a quotation's schedule editor, "Use a template" asks for
+  contractual durations it offers, the days of mobilization (30 in the first
+  set), the activities in order, each with a share of the days, and the days
+  of handing over (plan 031: 7, or 14 when the duration is 150 days or more;
+  the three figures are the template's own). The contractual duration does
+  not include mobilization: mobilization is the days before the start date. In a quotation's schedule editor, "Use a template" asks for
   the template (the quotation's own product first), the start date (the
   planned start) and the total duration (the quotation's own when it has both
   dates, one of the template's, or any number of days), and fills the bars:
-  mobilization, then each activity for its share, one after another, finishing
-  exactly the total duration after the start. It replaces the bars in the
+  mobilization ending the day before the start, then each activity for its
+  share, one after another, then Handing Over for the last days, finishing
+  exactly the contractual duration after the start. It replaces the bars in the
   editor; nothing is kept until saved and every bar stays editable. The
   building products (BUA, Unit Extension, Outdoor Room, Roof Room) have two
   versions: **full build**, and **core and shell only** (scaffolding and
@@ -860,6 +863,12 @@ sent that day, and "Last sent" shows the date.
   sends the photo layout (up to six photos); the timeline is kept, not shown,
   and comes back on switching. Such a unit counts as photos only on the Units
   list and is not chased for an out-of-date timeline.
+- **Two photos on the photo layout** (plan 031): the Photos section offers
+  "One above the other" (as before) or "Side by side"; kept per unit, used by
+  the page, the exports and the email picture.
+- **Taking a newsletter off hold from the Units list** (plan 031): beside the
+  On hold mark, for whoever may edit the unit; it asks first and shows the
+  reason. The Hold box on the unit's page still does the same.
 - **One photo** (plan 030): a single photo fills the whole photo area, in the
   photo layout and, across the full width, under a time schedule.
 - **Area of Concern** (plan 028): each point is printed with a capital first
