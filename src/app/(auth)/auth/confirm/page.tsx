@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = { title: "Set your password" };
@@ -34,7 +33,6 @@ export default async function ConfirmPage({
     );
   }
 
-  const params = new URLSearchParams({ token_hash: tokenHash, type, next });
   return (
     <Card>
       <CardHeader>
@@ -47,13 +45,18 @@ export default async function ConfirmPage({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Link
-          href={`/auth/callback?${params}`}
-          prefetch={false}
-          className="inline-flex h-9 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-        >
-          Continue
-        </Link>
+        {/* A form, not a link: only a person pressing the button uses the token. */}
+        <form method="post" action="/auth/callback">
+          <input type="hidden" name="token_hash" value={tokenHash} />
+          <input type="hidden" name="type" value={type} />
+          <input type="hidden" name="next" value={next} />
+          <button
+            type="submit"
+            className="inline-flex h-9 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          >
+            Continue
+          </button>
+        </form>
       </CardContent>
     </Card>
   );

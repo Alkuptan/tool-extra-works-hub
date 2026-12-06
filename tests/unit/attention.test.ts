@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ATTENTION_CHECKS,
+  actionHref,
   attentionFor,
   checksOwnedBy,
   sortIntoLists,
@@ -47,6 +48,23 @@ describe("what a case still needs", () => {
     expect(attentionFor({ ...complete, placeholder_invoice_number: true }, today)).toEqual([
       "placeholder",
     ]);
+  });
+  it("asks no planned duration or paid date of a Before Delivery case", () => {
+    const bd = { ...complete, stream: "before_delivery" };
+    expect(attentionFor({ ...bd, duration_days: null }, today)).toEqual([]);
+    expect(attentionFor({ ...bd, invoice_paid_on: null }, today)).toEqual([]);
+    expect(attentionFor({ ...bd, contractual_duration_days: null }, today)).toEqual([
+      "no_contractual_duration",
+    ]);
+  });
+  it("opens a row where its action is done", () => {
+    const c = { id: "abc", case_ref: "GS-1 2" };
+    expect(actionHref("welcome_email_due", c, true)).toBe("/cases/abc?tab=emails");
+    expect(actionHref("handover_email_due", c, false)).toBe("/cases/abc?tab=emails");
+    expect(actionHref("at_100", c, true)).toBe("/cases/abc?tab=emails");
+    expect(actionHref("stale_progress", c, true)).toBe("/my-cases?q=GS-1%202");
+    expect(actionHref("stale_progress", c, false)).toBe("/cases/abc?tab=updates");
+    expect(actionHref("no_pm", c, false)).toBe("/cases/abc");
   });
   it("progress is stale after 30 days, only while in progress", () => {
     expect(attentionFor({ ...complete, poc_week_start: "2026-10-17" }, today)).toEqual([]);

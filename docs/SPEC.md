@@ -554,6 +554,9 @@ registration — a dev-team item (PROJECT.md → graduation triggers).
   whether the email went from the draft or another way. It records who and
   when. Never edited afterwards; an admin can undo a mistaken "sent" with a
   note.
+- **No welcome email on a Before Delivery case** (the owner, 2026-12-06,
+  plan 035): those works belong to the unit's delivery. Handover emails are
+  unchanged.
 - **Welcome email** — due once a PM is assigned and the case is Not started,
   for assignments made from the day this feature goes live (the 253 cases
   already waiting with a PM were welcomed outside the tool). Not due on a case
@@ -708,6 +711,10 @@ month's figures form are removed. What was entered stays in the database.
 one hub of what is due on the open works cases, each as a count and a list,
 grouped by whose move it is.
 
+- A row opens where its action is done (plan 035): an email due opens the
+  case's Client emails, old progress opens the PM's own My cases on that case.
+  A Before Delivery case is never listed for a missing planned duration or
+  paid date: it follows the unit's delivery, not a planned start of its own.
 - The PM's: progress older than 30 days, past the contractual finish, at 100%
   but not completed, welcome email to send, handover email to send.
 - The admin's: no PM, no stream or scope, no contractual duration, no planned
@@ -1087,7 +1094,11 @@ Matching rules:
    Since 2026-11-15 (plan 017) it shows the same standard columns as All
    cases, with the same own-columns choice, followed by Last progress, Target
    this month and the progress box.
-2. **All cases** (admin/viewer first screen; changed 2026-11-15, plan 015):
+2. **All cases** — also open to a PM as **All my cases** (plan 035): the same
+   list, filters, sorting and columns over the cases they hold now; no
+   editing, bulk sheet or adding. The list grows as it is scrolled (50 rows
+   at a time, up to 500) in place of numbered pages.
+   (admin/viewer first screen; changed 2026-11-15, plan 015):
    the working list of **works cases** — fees and the historic invoices are
    left out here and stay in the data, the case page, the dashboard and the
    feeds. No finance system, category or record class filter.

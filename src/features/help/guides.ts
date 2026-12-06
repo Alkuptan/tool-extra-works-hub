@@ -33,6 +33,8 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "The Columns button lets you choose which columns you see. Standard view puts them back.",
           "Achieved this month is the progress each case gained since the 1st, in % and EGP (green when it has reached its target, red when not). The grey row under the headings totals all your open cases.",
           "The list shows 50 cases at a time: use Next and Previous under it, or type a case, unit or client in the search box to go straight to one.",
+          "All my cases (in the menu) is the full list of the cases you hold, with the filters the admin has: stream, status, schedule, dates, search, and sorting by any heading. It grows as you scroll down.",
+          "On Due actions, a row opens where the action is done: an email to send opens the case's Client emails, old progress opens My cases on that case.",
         ],
       },
       {

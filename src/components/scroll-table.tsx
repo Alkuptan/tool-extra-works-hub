@@ -17,6 +17,7 @@ export function ScrollTable({
   minWidth,
   reserve = 96,
   className,
+  footer,
   children,
 }: {
   /** Pixel width the columns need; the frame scrolls sideways below it. */
@@ -24,6 +25,8 @@ export function ScrollTable({
   /** Pixels kept free under the frame (pagination, a save bar). */
   reserve?: number;
   className?: string;
+  /** Shown under the last row, inside the frame (a "show more" marker). */
+  footer?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const frame = useRef<HTMLDivElement>(null);
@@ -58,6 +61,7 @@ export function ScrollTable({
       >
         {children}
       </table>
+      {footer ? <div className="sticky left-0">{footer}</div> : null}
     </div>
   );
 }

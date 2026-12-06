@@ -63,7 +63,7 @@ export const ATTENTION_CHECKS = [
     key: "no_planned_duration",
     owner: "admin",
     label: "No planned duration",
-    why: "Without the PM's own duration there is no planned finish or PM target.",
+    why: "Without the PM's own duration there is no planned finish or PM target. Before Delivery cases are not listed: they follow the unit's delivery.",
     fix: "Edit in bulk: Planned days.",
   },
   {
@@ -119,7 +119,7 @@ export const ATTENTION_CHECKS = [
     key: "no_paid_date",
     owner: "admin",
     label: "No invoice paid date",
-    why: "The planned start is counted from the paid date.",
+    why: "The planned start is counted from the paid date. Before Delivery cases are not listed.",
     fix: "Edit in bulk: Invoice paid on.",
   },
   {
@@ -148,7 +148,10 @@ export function attentionFor(c: AttentionCase, today: string): AttentionKey[] {
   if (!c.pm_names) found.push("no_pm");
   if (!c.stream || !(c.scope_of_work ?? "").trim()) found.push("not_set_up");
   if (!c.contractual_duration_days) found.push("no_contractual_duration");
-  if (!c.duration_days) found.push("no_planned_duration");
+  // Before Delivery works follow the unit's delivery, not a planned start of
+  // their own: no planned duration or paid date is asked of them.
+  const beforeDelivery = c.stream === "before_delivery";
+  if (!c.duration_days && !beforeDelivery) found.push("no_planned_duration");
   if (
     c.status === "in_progress" &&
     poc < 1 &&
@@ -162,7 +165,7 @@ export function attentionFor(c: AttentionCase, today: string): AttentionKey[] {
   if (c.emails_due?.includes("handover")) found.push("handover_email_due");
   if (c.request_waiting) found.push("request_waiting");
   if (!(c.client_email ?? "").trim()) found.push("no_client_email");
-  if (!c.invoice_paid_on) found.push("no_paid_date");
+  if (!c.invoice_paid_on && !beforeDelivery) found.push("no_paid_date");
   if (c.placeholder_invoice_number) found.push("placeholder");
   return found;
 }
@@ -177,6 +180,32 @@ export function sortIntoLists<T extends AttentionCase>(
     for (const key of attentionFor(c, today)) lists.get(key)?.push(c);
   }
   return ATTENTION_CHECKS.map((check) => ({ key: check.key, cases: lists.get(check.key) ?? [] }));
+}
+
+/**
+ * Where a row of a list opens: the place the action is done, not always the
+ * case's general page. `forPm` is the signed-in PM looking at their own cases.
+ */
+export function actionHref(
+  key: AttentionKey,
+  c: Pick<AttentionCase, "id" | "case_ref">,
+  forPm: boolean,
+): string {
+  switch (key) {
+    case "welcome_email_due":
+    case "handover_email_due":
+    case "at_100":
+      return `/cases/${c.id}?tab=emails`;
+    case "stale_progress":
+      // the PM types progress on My cases; anyone else reads the updates
+      return forPm && c.case_ref
+        ? `/my-cases?q=${encodeURIComponent(c.case_ref)}`
+        : `/cases/${c.id}?tab=updates`;
+    case "delayed":
+      return `/cases/${c.id}?tab=updates`;
+    default:
+      return `/cases/${c.id}`;
+  }
 }
 
 /** The checks one kind of person acts on, in the order above. */
