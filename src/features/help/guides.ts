@@ -41,6 +41,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "Once the admin issues the month, My targets lists each of your cases: progress at the start of the month, what to add, the target, the progress now and the difference (green when you are at or above the target, red when below), then the same in EGP.",
           "Contractor target and Contractor now show the contractor's own target on the same case and their progress from their invoices; hover to see each agreement. Contractor targets in the menu has the full list.",
           "The grey row under the headings totals your cases. Change the month at the top to look back.",
+          "Delivery narrows the list to After Delivery or Before Delivery. Each is listed late and nearest finish first; a deadline already passed is marked late.",
           "Download Excel gives you the same list as a spreadsheet, with a total row, to work the figures in.",
         ],
       },
@@ -160,7 +161,8 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         steps: [
           "Finance: type the month's figures from finance, and upload the two deferred files when finance closes the month.",
           "Targets: enter the revenue requirement, generate, adjust and issue. PMs see their targets once issued.",
-          "The Targets list shows, per case, the progress at the start of the month, the target, the progress now and the difference, the contractor's target and progress on the same case, then the target, achieved and difference in EGP. Each PM sees the same list for their own cases. Choose a PM or a contractor and press Show; the grey row under the headings totals what is listed.",
+          "A case on hold gets no target. A Before Delivery case is measured to its planned finish as it stands now (after a hold, a revised date or a sequence of works), not to the unit's contractual delivery date: every case gets an even slice of what is left, and the requirement is then filled on the late and nearest cases first.",
+          "The Targets list shows, per case, the progress at the start of the month, the target, the progress now and the difference, the contractor's target and progress on the same case, then the target, achieved and difference in EGP. Each PM sees the same list for their own cases. Choose After or Before Delivery, a PM or a contractor and press Show; the grey row under the headings totals what is listed.",
           "Download Excel on Targets gives one workbook for the cases listed: a summary by PM, every case on one sheet, and a sheet per PM. Filter first to export one PM or one contractor.",
           "Contractor targets: upload the contractor progress template, then generate after the PM targets. Its figures are the contractor's own progress from their invoices; the PM's figure is shown beside it to compare. The same PM and contractor filters and totals apply.",
         ],
@@ -170,6 +172,26 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         where: { label: "Users", href: "/admin/users" },
         steps: [
           "Invite a colleague and send them the one-time link it shows. New sign-in link does the same for someone who forgot their password.",
+        ],
+      },
+      {
+        title: "Unit dates in one sheet, and legacy units",
+        where: { label: "Units", href: "/units" },
+        steps: [
+          "Units, then Unit dates sheet. Download the sheet: every unit with its contractual delivery date, readiness date, handover date, whether it is a legacy unit, and how many cases it has.",
+          "Change or add dates in Excel, add rows for new units, and upload it back. You see what would change before anything is saved, then give one note and apply. An empty date cell clears that date. Dates you set here are kept: the source files do not replace them.",
+          "A unit that has cases and is not in the sheet you upload becomes a legacy unit: already delivered, no dates. The preview names them; untick the box if you uploaded only part of the list. Writing Yes in the Legacy unit column does the same, and clearing it removes the tag.",
+          "A new case with no After / Before Delivery takes it from these dates: paid from 6 months before the delivery date onwards, after the handover, or on a legacy unit is After Delivery; paid earlier is Before Delivery. Cases that already have it set are never changed.",
+        ],
+      },
+      {
+        title: "Two quotations that are a sequence of works",
+        where: { label: "All cases", href: "/cases" },
+        steps: [
+          "Open the case that comes second. Under Schedule, press Follow another case and choose the case of the same unit it follows.",
+          "Choose how: finish to start (it starts the day after the other finishes), start to start, finish to finish, or start to finish. Add a gap in days if there is one (minus for an overlap) and a short reason.",
+          "Its planned start and finish now follow the other case's planned dates as they stand (after a hold or a revised date), not its contractual finish, and no 30 days of mobilization are added. When the first case moves, the second moves by itself.",
+          "A date you set by hand on the case still wins. Change or Remove the sequence from the same place; both are kept in the history.",
         ],
       },
       {

@@ -108,6 +108,8 @@ Employees only. Three roles.
 | See a legacy case                                                           |            all            |         own cases          |               all                |
 | Change a legacy case (progress, fields, requests, updates, client emails)   |            yes            |             no             |                no                |
 | Tag a case as legacy, or remove the tag (with a note)                       |            yes            |             no             |                no                |
+| Link two cases of a unit as a sequence of works, or remove the link         |            yes            |             no             |                no                |
+| Download and upload the unit dates sheet; mark a unit as legacy             |            yes            |             no             |                no                |
 | Upload contractor progress; generate, edit and issue contractor targets     |            yes            |             no             |                no                |
 | See contractor targets and progress                                         |            all            |         own cases          |               all                |
 | Create and revoke data feed links for other teams                           |            yes            |             no             |                no                |
@@ -186,9 +188,9 @@ Nobody types them. "Today" is Cairo time.
 
 | Field                      | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Planned start              | A date set by hand (admin, with a note) wins. Otherwise: base = invoice paid date + 30 days. Unit not in the unit list: base. Before Delivery: the later of base and 6 months before the unit's contractual delivery date. After Delivery, unit handed over: the later of base and handover date + 30. After Delivery, not yet handed over: handover date + 30, or today + 30 if that has passed                                                                                                                                                        |
+| Planned start              | A date set by hand (admin, with a note) wins. Then a sequence of works (below). Otherwise: base = invoice paid date + 30 days. Unit not in the unit list: base. Before Delivery: the later of base and 6 months before the unit's contractual delivery date. After Delivery, unit handed over: the later of base and handover date + 30. After Delivery, not yet handed over: handover date + 30, or today + 30 if that has passed                                                                                                                      |
 | Duration                   | The longest agreement period for the quotation; else the scope's default (Outdoor Room 60, Unit Extension / Roof Room / Landscape Works 70, Swimming Pool / Arch. Modifications 80, SOG 15, Shutters / Jetty 25); else contractual duration − 30, at least 30. Never above the contractual duration                                                                                                                                                                                                                                                     |
-| Planned finish             | A date set by hand wins. After Delivery: planned start + duration. Before Delivery: contract finish − 30 days                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Planned finish             | A date set by hand wins. Then a sequence of works (below). After Delivery: planned start + duration. Before Delivery: contract finish − 30 days                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Contract finish            | After Delivery: planned start + contractual duration. Before Delivery: contractual delivery date                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | Max Planned                | Later of revised finish and planned finish                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | Max Contractual            | Later of contractual revised finish and contract finish                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -204,6 +206,31 @@ Nobody types them. "Today" is Cairo time.
 Acceptance: for 50 sampled cases the results equal the AD workbook on the same
 date (the owner provides the workbook in `brief/data`). Where they differ, the
 workbook's formula is checked and the rule above corrected with the owner.
+
+#### Sequence of works (plan 032)
+
+Two cases of the same unit can be linked so that one **follows** the other.
+An admin sets it on the following case's page: the case it follows, the kind
+of link, a gap in days (0 for none, minus for an overlap) and a note. A case
+follows one case at a time; two cases cannot follow each other in a circle.
+
+| Kind             | The following case                                    |
+| ---------------- | ----------------------------------------------------- |
+| Finish to start  | starts the day after the other finishes, plus the gap |
+| Start to start   | starts when the other starts, plus the gap            |
+| Finish to finish | finishes when the other finishes, plus the gap        |
+| Start to finish  | finishes when the other starts, plus the gap          |
+
+The other case's dates are its current ones: its actual start or finish when
+it has one, otherwise its planned start and its planned finish as revised
+(Max Planned: a hold or a revised date moves it), never the contractual
+finish. The following case's other date is its own duration away. **No
+mobilization is added**: the 30 days after payment, the handover + 30 and the
+Before Delivery rules do not apply to a linked date. The dates are worked out
+on read, so the following case moves by itself whenever the first one moves.
+A date set by hand on the following case still wins. Setting, changing and
+removing a link are kept in the case's history. Everyone who sees the case
+sees what it follows and what follows it.
 
 #### Before Delivery status (roadmap item 3)
 
@@ -403,13 +430,15 @@ Excluded: Hold, VOID, Cancelled, Completed, Fees, historic cases.
      started) to Max Planned; the target POC is where that line is at the end of
      the month. A case at or past Max Planned owes its whole remainder.
    - Before Delivery: the remaining scope (1 − POC) spread evenly over the
-     months from this one to the month of the unit's contractual delivery; a
-     case whose delivery month has passed owes its whole remainder.
+     months from this one to the month of the case's planned finish as revised
+     (Max Planned: a hold, a revised date or a sequence of works moves it); a
+     case whose month has passed owes its whole remainder. A case with no
+     planned finish is measured to the unit's contractual delivery date.
 2. **Finance requirement second.** The admin enters the revenue required for
    the month, per stream (After / Before Delivery), **before VAT**. If the
    deadline total is below it, targets are raised on cases that can take more
    — started (progress above 0 or In progress), not on hold, scope remaining —
-   nearest deadline first (Max Planned for AD, contractual delivery for BD),
+   late and nearest deadline first (Max Planned for both streams),
    each up to 100%, until the requirement is met. No cap on one month.
 3. If every eligible case is at 100% and the total is still short, the **gap**
    is shown in EGP.
@@ -582,6 +611,36 @@ way the planning workbook's query does:
   Each upload is kept in Import history with its counts.
 - The schedule fields (planned start, "at risk for handover") use the new
   dates at once.
+
+#### The unit dates sheet (plan 033)
+
+Besides the three source workbooks, the admin has **one sheet** of the unit
+list (Units → Unit dates sheet): Unit, Project, Contractual delivery date,
+Readiness date, Handover date, Legacy unit, Cases. It is downloaded filled
+with what the tool has, changed in Excel, and uploaded back.
+
+- **Preview, then one note**: units that would change (each date with what
+  it was), units that would be added, and units that would become legacy.
+  Units equal to what the tool has are left alone. All of it is applied, or
+  none.
+- A date from the sheet counts as typed by the admin: the source workbooks
+  do not replace it. **An empty date cell clears the date.** Project and
+  Cases are shown only, not read back.
+- A unit in the sheet that the list does not have is **added**.
+- **Legacy units.** A unit that has cases and is **not in the uploaded
+  sheet** becomes a legacy unit: already delivered, kept with no dates (this
+  covers unit codes that cases carry and the list never had). The preview
+  names them and the admin can untick it. "Yes" in the Legacy unit column
+  does the same; clearing it removes the tag. A legacy unit's cases are
+  planned as for a unit that is not in the list (payment date + 30 days).
+- **After or Before Delivery from the dates.** A works case with nothing set
+  takes it when it comes in, and after an upload: a legacy unit, or paid on
+  or after the handover → After Delivery; paid from 6 months before the
+  delivery date onwards → After Delivery; paid earlier → Before Delivery.
+  The delivery date is the contractual one, the handover date when there is
+  none. Unknown (unit not in the list, no dates, not paid) stays empty for
+  the admin. **A case that already has it set is never changed.**
+- Every change is in the history with the upload's note.
 
 ### 17. Unit newsletters (roadmap item 9)
 

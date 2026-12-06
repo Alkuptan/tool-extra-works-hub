@@ -40,7 +40,15 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="space-y-6">
-      <PageHeader title={unit.unit_code} description={unit.project ?? "No project recorded"} />
+      <PageHeader
+        title={unit.unit_code}
+        description={
+          (unit.project ?? "No project recorded") +
+          (unit.is_legacy_unit
+            ? " · Legacy unit: already delivered; its cases are After Delivery (Units → Unit dates sheet)."
+            : "")
+        }
+      />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>

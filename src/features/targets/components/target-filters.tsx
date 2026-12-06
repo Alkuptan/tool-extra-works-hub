@@ -15,6 +15,7 @@ export function TargetFilters({
   pms,
   contractors,
   hidePm = false,
+  stream,
 }: {
   /** "/targets" or "/contractor-targets". */
   path: string;
@@ -25,10 +26,22 @@ export function TargetFilters({
   contractors: string[];
   /** A PM's own list has nobody else to choose. */
   hidePm?: boolean;
+  /** Given on the PM targets page: "", "after_delivery" or "before_delivery". */
+  stream?: string;
 }) {
   return (
     <form method="get" action={path} className="flex flex-wrap items-end gap-3">
       <input type="hidden" name="month" value={month.slice(0, 7)} />
+      {stream === undefined ? null : (
+        <div className="flex w-48 flex-col gap-1">
+          <Label htmlFor="filter-stream">Delivery</Label>
+          <NativeSelect id="filter-stream" name="stream" defaultValue={stream}>
+            <option value="">After and before</option>
+            <option value="after_delivery">After Delivery</option>
+            <option value="before_delivery">Before Delivery</option>
+          </NativeSelect>
+        </div>
+      )}
       {hidePm ? null : (
         <div className="flex w-56 flex-col gap-1">
           <Label htmlFor="filter-pm">PM</Label>
@@ -56,7 +69,7 @@ export function TargetFilters({
       <Button type="submit" variant="outline">
         Show
       </Button>
-      {pm || contractor ? (
+      {pm || contractor || stream ? (
         <Button asChild variant="ghost">
           <Link href={`${path}?month=${month.slice(0, 7)}`}>Clear</Link>
         </Button>

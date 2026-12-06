@@ -72,11 +72,14 @@ export default async function TargetsPage({
   const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
   const pm = first(raw.pm) ?? "";
   const contractor = first(raw.contractor) ?? "";
+  const streamParam = first(raw.stream) ?? "";
+  const stream = STREAMS.find((value) => value === streamParam) ?? "";
   const pmOptions = [...new Set(targets.flatMap((t) => splitNames(t.pm_names)))].sort();
   const contractorOptions = [
     ...new Set(targets.map((t) => t.contractor).filter((c): c is string => Boolean(c))),
   ].sort();
   const shown = targets
+    .filter((t) => !stream || t.stream === stream)
     .filter((t) => !pm || splitNames(t.pm_names).includes(pm))
     .filter((t) => !contractor || t.contractor === contractor)
     .map((t) => ({ t, figures: pmTargetFigures(t), value: Number(t.amount_before_vat_egp ?? 0) }));
@@ -124,7 +127,7 @@ export default async function TargetsPage({
         description={
           pmView
             ? "Your cases' targets for the month, against the progress now, with the contractor's target on the same case. EGP before VAT."
-            : "Each case's progress to add this month, deadlines first, then raised to meet the requirement. EGP before VAT."
+            : "Each case's progress to add this month, late and nearest finish first, then raised to meet the requirement. EGP before VAT."
         }
       >
         <MonthPicker month={month} />
@@ -229,6 +232,7 @@ export default async function TargetsPage({
         month={month}
         pm={pm}
         contractor={contractor}
+        stream={stream}
         pms={pmOptions}
         hidePm={pmView}
         contractors={contractorOptions}
@@ -291,7 +295,7 @@ export default async function TargetsPage({
           <TableRow className="bg-muted/60 text-xs font-medium hover:bg-muted/60">
             <TableHead className="h-8 text-foreground" colSpan={4}>
               {sums.rows.toLocaleString("en-GB")} case{sums.rows === 1 ? "" : "s"}
-              {pm || contractor ? " in this view" : ""}
+              {pm || contractor || stream ? " in this view" : ""}
             </TableHead>
             <TableHead className="h-8 text-right text-foreground tabular-nums">
               {formatPercent(sums.start, 1)}
@@ -342,7 +346,7 @@ export default async function TargetsPage({
                   ? pmView
                     ? "No targets issued for this month on your cases yet."
                     : "No targets for this month yet."
-                  : "No targets match this PM and contractor."}
+                  : "No targets match this choice."}
               </TableCell>
             </TableRow>
           ) : (
@@ -365,7 +369,12 @@ export default async function TargetsPage({
                 <TableCell className="truncate" title={t.contractor ?? ""}>
                   {t.contractor ?? "—"}
                 </TableCell>
-                <TableCell className="whitespace-nowrap">{formatDate(t.deadline_date)}</TableCell>
+                <TableCell className="whitespace-nowrap">
+                  {formatDate(t.deadline_date)}
+                  {t.deadline_date && t.deadline_date < month ? (
+                    <div className="text-xs text-destructive">late</div>
+                  ) : null}
+                </TableCell>
                 <TableCell className="text-right tabular-nums">
                   {formatPercent(figures.start)}
                 </TableCell>

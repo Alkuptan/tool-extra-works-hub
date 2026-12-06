@@ -48,7 +48,7 @@ insert into public.cases (id, finance_system, invoice_id, unit_code, stream, cat
   ('f3333333-0000-4000-8000-0000000000a2', 'GS', 990800002, null, 'after_delivery', 'works', 'in_progress', 1000000, 1140000, '2026-02-01', '2026-03-15'),
   -- a3: not started, long line to Dec 31
   ('f3333333-0000-4000-8000-0000000000a3', 'GS', 990800003, null, 'after_delivery', 'works', 'not_started', 1000000, 1140000, '2026-03-01', '2026-12-31'),
-  -- b1: Before Delivery, 10% done, delivery in September: 6 months left
+  -- b1: Before Delivery, 10% done, delivery in September, planned finish in August: 5 months left
   ('f3333333-0000-4000-8000-0000000000b1', 'RE', 990800004, 'TGT-BD', 'before_delivery', 'works', 'in_progress', 600000, 684000, null, null),
   -- excluded: on hold
   ('f3333333-0000-4000-8000-0000000000c1', 'GS', 990800005, null, 'after_delivery', 'works', 'not_started', 1000000, 1140000, '2026-03-01', '2026-05-31');
@@ -80,8 +80,8 @@ select pg_temp.ok((select round(deadline_pct, 3) = 0.459 from pg_temp.t('a1')),
   'AD deadline: 60/91 of the line by month end = 66%, minus 20% done = 46 points');
 select pg_temp.ok((select round(deadline_pct, 3) = 0.5 from pg_temp.t('a2')),
   'AD past Max Planned: owes its whole remainder (50 points)');
-select pg_temp.ok((select round(deadline_pct, 3) = 0.150 from pg_temp.t('b1')),
-  'BD: 90% left over April–September (6 months) = 15 points');
+select pg_temp.ok((select round(deadline_pct, 3) = 0.180 from pg_temp.t('b1')),
+  'BD: 90% left over April–August, its planned finish (5 months) = 18 points, not to the delivery date in September');
 select pg_temp.ok((select count(*) = 0 from month_targets where month = '2026-04-01'
                    and case_id = 'f3333333-0000-4000-8000-0000000000c1'),
   'a case on hold gets no target');

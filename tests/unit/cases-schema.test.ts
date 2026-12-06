@@ -266,3 +266,26 @@ describe("legacy", () => {
     expect(legacyRuleSchema.safeParse({ ...ok, note: "" }).success).toBe(false);
   });
 });
+
+describe("sequence of works", () => {
+  it("takes a case to follow, one of the four kinds, a gap in whole days and a note", async () => {
+    const { setCaseLinkSchema, CASE_LINK_RELATIONS } = await import("@/features/cases/schema");
+    const ok = {
+      caseId: "0b8f5a52-6f5e-4c0e-9f43-1f2d6f1f0a11",
+      predecessorId: "0b8f5a52-6f5e-4c0e-9f43-1f2d6f1f0a12",
+      relation: "FS",
+      lagDays: 0,
+      note: "tiling after the pool",
+    };
+    expect(CASE_LINK_RELATIONS).toEqual(["FS", "SS", "FF", "SF"]);
+    for (const relation of CASE_LINK_RELATIONS) {
+      expect(setCaseLinkSchema.safeParse({ ...ok, relation }).success).toBe(true);
+    }
+    expect(setCaseLinkSchema.safeParse({ ...ok, lagDays: -14 }).success).toBe(true);
+    expect(setCaseLinkSchema.safeParse({ ...ok, relation: "XX" }).success).toBe(false);
+    expect(setCaseLinkSchema.safeParse({ ...ok, lagDays: 1.5 }).success).toBe(false);
+    expect(setCaseLinkSchema.safeParse({ ...ok, lagDays: 900 }).success).toBe(false);
+    expect(setCaseLinkSchema.safeParse({ ...ok, predecessorId: "" }).success).toBe(false);
+    expect(setCaseLinkSchema.safeParse({ ...ok, note: " " }).success).toBe(false);
+  });
+});

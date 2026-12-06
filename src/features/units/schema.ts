@@ -87,3 +87,24 @@ export const setUnitClientsSchema = z.object({
     .max(7000),
   note: z.string().trim().min(3, "A note is required for this upload.").max(1000),
 });
+
+/** The uploaded unit dates sheet: every changed unit, applied together. */
+const sheetDate = z
+  .string()
+  .regex(/^(\d{4}-\d{2}-\d{2})?$/, "A date in the sheet could not be read.")
+  .optional();
+export const setUnitDatesSchema = z.object({
+  rows: z
+    .array(
+      z.object({
+        unitCode: z.string().trim().min(1).max(80),
+        deliveryDate: sheetDate,
+        readinessDate: sheetDate,
+        handoverDate: sheetDate,
+        legacy: z.boolean(),
+      }),
+    )
+    .min(1, "Nothing to change.")
+    .max(7000),
+  note: z.string().trim().min(3, "A note is required for this upload.").max(1000),
+});

@@ -64,6 +64,13 @@ Old closed cases carry a Legacy tag (`cases.is_legacy`), set by two dates the
 admin moves on All cases; only an admin changes them (DECISIONS 0045).
 Newsletter time schedules are filled from timeline templates the admin keeps
 on the Templates tab (plan 030, DECISIONS 0047; `schedule_templates`).
+An admin links two cases of a unit as a sequence of works (`case_links`): the
+second one's dates follow the first, no mobilization; Before Delivery targets
+are measured to Max Planned (plan 032, DECISIONS 0048).
+Units → Unit dates sheet: the admin's own sheet of delivery / readiness /
+handover dates; a unit with cases left out becomes a legacy unit
+(`units.is_legacy_unit`); a case with no stream takes it from the dates
+(plan 033, DECISIONS 0049).
 
 ## The five commands
 

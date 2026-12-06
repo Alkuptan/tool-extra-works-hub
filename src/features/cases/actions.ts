@@ -16,7 +16,9 @@ import {
   legacyRuleSchema,
   pmUpdateCaseSchema,
   recordPocSchema,
+  removeCaseLinkSchema,
   saveColumnsSchema,
+  setCaseLinkSchema,
   setLegacySchema,
   unassignCaseSchema,
 } from "./schema";
@@ -314,6 +316,60 @@ export async function bulkSaveCases(
     revalidatePath("/dashboard");
     const out = data as { changed: number; assigned: number; added: number };
     return toResult(out);
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/**
+ * Sequence of works: make this case's dates follow another case of the same
+ * unit (plan 032). Admin only; the function re-checks and keeps the history.
+ */
+export async function setCaseLink(input: unknown): Promise<Result<null>> {
+  try {
+    await requireRole("admin");
+    const parsed = setCaseLinkSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("set_case_link", {
+      p_case_id: parsed.data.caseId,
+      p_predecessor_id: parsed.data.predecessorId,
+      p_relation: parsed.data.relation,
+      p_lag_days: parsed.data.lagDays,
+      p_note: parsed.data.note,
+    });
+    if (error) throw toRuleError(error);
+    revalidateCase(parsed.data.caseId);
+    revalidatePath("/cases/[id]", "page");
+    return toResult(null);
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/** Remove the sequence of works: the case's dates go back to its own rules. */
+export async function removeCaseLink(input: unknown): Promise<Result<null>> {
+  try {
+    await requireRole("admin");
+    const parsed = removeCaseLinkSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("case_links")
+      .delete()
+      .eq("case_id", parsed.data.caseId)
+      .select("case_id");
+    if (error) throw toRuleError(error);
+    if (!data || data.length === 0) {
+      throw new ValidationError([], "This case does not follow another one.");
+    }
+    revalidateCase(parsed.data.caseId);
+    revalidatePath("/cases/[id]", "page");
+    return toResult(null);
   } catch (err) {
     return fromError(err);
   }
