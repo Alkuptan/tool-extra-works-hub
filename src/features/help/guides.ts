@@ -43,6 +43,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         where: { label: "Targets", href: "/targets" },
         steps: [
           "Once the admin issues the month, My targets lists each of your cases: progress at the start of the month, what to add, the target, the progress now and the difference (green when you are at or above the target, red when below), then the same in EGP.",
+          'The cards on top total your target, what you achieved so far and the difference. Progress on a case that has no target this month (marked "no target", for example one given to you mid-month) counts as achieved too, so it can make up for a case that fell short.',
           "Contractor target and Contractor now show the contractor's own target on the same case and their progress from their invoices; hover to see each agreement. Contractor targets in the menu has the full list.",
           "The grey row under the headings totals your cases. Change the month at the top to look back.",
           "Delivery narrows the list to After Delivery or Before Delivery. Each is listed late and nearest finish first; a deadline already passed is marked late.",
@@ -173,8 +174,12 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         steps: [
           "Finance: type the month's figures from finance, and upload the two deferred files when finance closes the month.",
           "Targets: enter the revenue requirement, generate, adjust and issue. PMs see their targets once issued.",
-          "A case on hold gets no target. A Before Delivery case is measured to its planned finish as it stands now (after a hold, a revised date or a sequence of works), not to the unit's contractual delivery date: every case gets an even slice of what is left, and the requirement is then filled on the late and nearest cases first.",
-          "The Targets list shows, per case, the progress at the start of the month, the target, the progress now and the difference, the contractor's target and progress on the same case, then the target, achieved and difference in EGP. Each PM sees the same list for their own cases. Choose After or Before Delivery, a PM or a contractor and press Show; the grey row under the headings totals what is listed.",
+          "Every target starts from the progress the case had before the 1st of the month; what a PM types during the month is counted as achieved, it does not move the target.",
+          "After Delivery: a straight line from the start to the planned finish. Before Delivery, unit extension, outdoor room and interiors: no target until a first progress is in, then what is left in equal monthly parts up to the planned finish. Before Delivery, pools, landscape, SOG and the rest: in the six months before the unit's delivery, what is left in equal monthly parts, started or not; earlier only once the case has progress. A case past its end owes all that is left. A case on hold gets no target.",
+          "Reset and recalculate works the month out again, for every PM or only the ones you tick (the others keep their targets). You can do it after issuing too, until the month ends: the PMs see the new targets at once.",
+          "Hold target, in the Change column, keeps one case out of the targets until you press Release target; the note says why. Override types a case's target by hand.",
+          'The filters are on top (delivery, PM, contractor); the two cards under them follow the filters and show the target, what was achieved so far and the difference. A case marked "no target" gained progress this month without having a target (added mid-month): what it gained counts in the achieved figures.',
+          "The Targets list shows, per case, the progress at the start of the month, the target, the progress now and the difference, the contractor's target and progress on the same case, then the target, achieved and difference in EGP. Each PM sees the same list for their own cases.",
           "Download Excel on Targets gives one workbook for the cases listed: a summary by PM, every case on one sheet, and a sheet per PM. Filter first to export one PM or one contractor.",
           "Contractor targets: upload the contractor progress template, then generate after the PM targets. Its figures are the contractor's own progress from their invoices; the PM's figure is shown beside it to compare. The same PM and contractor filters and totals apply.",
         ],

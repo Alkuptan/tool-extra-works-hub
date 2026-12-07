@@ -37,7 +37,45 @@ export async function listMonthTargets(month: string): Promise<MonthTarget[]> {
   return rows;
 }
 
-/** The requirement per stream. Empty for anyone who may not see finance figures. */
+/**
+ * Cases that gained progress in the month and have no target in it (added or
+ * assigned mid-month): shaped like a target of nothing, so the review counts
+ * what they gained. RLS: a PM gets their own.
+ */
+export async function listExtraProgress(month: string): Promise<MonthTarget[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("month_extra_progress", { p_month: month });
+  if (error) throw error;
+  return (data ?? []).map((row) => ({
+    month,
+    generation: null,
+    case_id: row.case_id,
+    stream: row.stream,
+    amount_before_vat_egp: row.amount_before_vat_egp,
+    current_poc: row.poc_start,
+    deadline_date: null,
+    deadline_pct: 0,
+    raised_pct: 0,
+    proposal_pct: 0,
+    override_pct: null,
+    override_note: null,
+    override_by: null,
+    final_pct: 0,
+    month_status: null,
+    case_ref: row.case_ref,
+    unit_code: row.unit_code,
+    scope: row.scope,
+    case_status: row.case_status,
+    pm_names: row.pm_names,
+    pm_ids: row.pm_ids,
+    final_egp: 0,
+    poc_now: row.poc_now,
+    contractor: row.contractor,
+    target_hold: false,
+    target_hold_note: null,
+  }));
+}
+
 /** One case's target for a month. RLS: a PM gets it only once the month is issued. */
 export async function getCaseMonthTarget(
   caseId: string,
@@ -59,6 +97,7 @@ export async function getCaseMonthTarget(
   };
 }
 
+/** The requirement per stream. Empty for anyone who may not see finance figures. */
 export async function getRequirements(month: string): Promise<Record<string, number>> {
   const supabase = await createClient();
   const { data, error } = await supabase

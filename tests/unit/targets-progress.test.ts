@@ -110,6 +110,7 @@ describe("totals of the rows in view", () => {
   it("splits a list of PM names", () => {
     expect(splitNames("Nouran, Ahmed Ali ,")).toEqual(["Nouran", "Ahmed Ali"]);
     expect(splitNames(null)).toEqual([]);
+    expect(splitNames("Nouran / Ahmed Ali")).toEqual(["Nouran", "Ahmed Ali"]);
   });
 });
 
@@ -165,5 +166,33 @@ describe("the contractors' side of a case", () => {
     const b = side.get("b")!;
     close(b.target, 0.3);
     close(b.now, 0.4);
+  });
+});
+
+describe("the admin's target forms", () => {
+  it("a hold needs a note; a release does not", async () => {
+    const { targetHoldSchema, recalculateSchema } = await import("@/features/targets/schema");
+    const caseId = "7a333333-0000-4000-8000-0000000000a1";
+    expect(targetHoldSchema.safeParse({ caseId, on: true, note: " " }).success).toBe(false);
+    expect(targetHoldSchema.safeParse({ caseId, on: true, note: "Client asked" }).success).toBe(
+      true,
+    );
+    expect(targetHoldSchema.safeParse({ caseId, on: false, note: "" }).success).toBe(true);
+    // no PMs = everyone
+    expect(recalculateSchema.safeParse({ month: "2026-12-01", pmIds: [] }).success).toBe(true);
+    expect(recalculateSchema.safeParse({ month: "2026-12", pmIds: [] }).success).toBe(false);
+    expect(recalculateSchema.safeParse({ month: "2026-12-01", pmIds: ["x"] }).success).toBe(false);
+  });
+
+  it("a case with no target counts what it gained as achieved", () => {
+    const figures = pmTargetFigures({
+      current_poc: 0,
+      final_pct: 0,
+      poc_now: 0.3,
+      amount_before_vat_egp: 500000,
+    });
+    expect(figures.targetEgp).toBe(0);
+    expect(figures.achievedEgp).toBe(150000);
+    expect(figures.diffEgp).toBe(150000);
   });
 });

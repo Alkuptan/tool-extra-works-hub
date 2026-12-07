@@ -209,6 +209,10 @@ test.describe("admin", () => {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       if (path === "/targets") {
+        // the admin starts a month, or resets and recalculates one (plan 040)
+        await expect(
+          page.getByRole("button", { name: /Generate targets|Reset and recalculate/ }),
+        ).toBeVisible();
         await expect(page.getByLabel("PM", { exact: true })).toBeVisible();
         await expect(page.getByLabel("Contractor", { exact: true })).toBeVisible();
         await expect(page.locator("thead").first()).toContainText("Achieved EGP");

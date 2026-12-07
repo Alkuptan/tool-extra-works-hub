@@ -909,6 +909,87 @@ export type Database = {
           },
         ];
       };
+      case_target_holds: {
+        Row: {
+          active: boolean;
+          case_id: string;
+          note: string;
+          set_at: string;
+          set_by: string | null;
+        };
+        Insert: {
+          active?: boolean;
+          case_id: string;
+          note: string;
+          set_at?: string;
+          set_by?: string | null;
+        };
+        Update: {
+          active?: boolean;
+          case_id?: string;
+          note?: string;
+          set_at?: string;
+          set_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "case_target_holds_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_target_holds_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "case_email_status";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_target_holds_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "case_margins";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_target_holds_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "case_month_progress";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_target_holds_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_target_holds_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_target_holds_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "newsletter_quotations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_target_holds_set_by_fkey";
+            columns: ["set_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       case_targets: {
         Row: {
           amount_before_vat_egp: number;
@@ -3918,6 +3999,8 @@ export type Database = {
           raised_pct: number | null;
           scope: string | null;
           stream: Database["public"]["Enums"]["ew_stream"] | null;
+          target_hold: boolean | null;
+          target_hold_note: string | null;
           unit_code: string | null;
         };
         Relationships: [
@@ -4221,6 +4304,7 @@ export type Database = {
         };
         Returns: string;
       };
+      bd_target_group: { Args: { p_scope: string }; Returns: string };
       bulk_handover: {
         Args: { p_from_pm: string; p_note: string; p_to_pm: string };
         Returns: number;
@@ -4423,6 +4507,23 @@ export type Database = {
         };
         Returns: string;
       };
+      month_extra_progress: {
+        Args: { p_month: string };
+        Returns: {
+          amount_before_vat_egp: number;
+          case_id: string;
+          case_ref: string;
+          case_status: Database["public"]["Enums"]["case_status"];
+          contractor: string;
+          pm_ids: string[];
+          pm_names: string;
+          poc_now: number;
+          poc_start: number;
+          scope: string;
+          stream: Database["public"]["Enums"]["ew_stream"];
+          unit_code: string;
+        }[];
+      };
       my_case_ids: { Args: never; Returns: string[] };
       my_pm_ids: { Args: never; Returns: string[] };
       my_pm_scope: { Args: never; Returns: Json };
@@ -4460,6 +4561,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      poc_before: {
+        Args: { p_case_id: string; p_day: string };
+        Returns: number;
+      };
       reassign_from_sheet: {
         Args: {
           p_apply: boolean;
@@ -4468,6 +4573,10 @@ export type Database = {
           p_system: string;
         };
         Returns: Json;
+      };
+      recalculate_targets: {
+        Args: { p_month: string; p_pm_ids: string[] };
+        Returns: number;
       };
       record_poc: {
         Args: { p_case_id: string; p_poc: number; p_reason?: string };
@@ -4537,6 +4646,10 @@ export type Database = {
       };
       set_finance_for_viewers: { Args: { p_on: boolean }; Returns: undefined };
       set_survey_link: { Args: { p_link: string }; Returns: undefined };
+      set_target_hold: {
+        Args: { p_case_id: string; p_note: string; p_on: boolean };
+        Returns: undefined;
+      };
       set_target_requirement: {
         Args: {
           p_amount: number;
@@ -4575,6 +4688,10 @@ export type Database = {
       stream_by_dates: {
         Args: { p_paid: string; p_unit_code: string };
         Returns: Database["public"]["Enums"]["ew_stream"];
+      };
+      target_recalc: {
+        Args: { p_case_ids: string[]; p_month: string };
+        Returns: number;
       };
       tidy_emails: { Args: { p: string }; Returns: string };
       todays_edition: { Args: never; Returns: string };

@@ -90,6 +90,12 @@ move); a team leader reads AND acts on their team's cases: `holds_case` /
 A PM has one cases page: `/cases` is "My cases" (opens on open cases, adds the
 progress box / targets / totals); `/my-cases` only redirects (plan 039).
 
+Targets (plan 040, DECISIONS 0054): worked out from the progress before the
+1st (`poc_before`); Before Delivery by scope (`bd_target_group`); the admin
+holds a case's target (`case_target_holds`) and resets / recalculates for all
+or chosen PMs, also after issue until the month ends; the Targets cards follow
+the filters and count progress on cases with no target (`month_extra_progress`).
+
 ## The five commands
 
 | Skill          | When                                                                      |

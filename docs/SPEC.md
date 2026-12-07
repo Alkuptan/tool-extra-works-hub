@@ -78,6 +78,7 @@ Employees only. Three roles.
 | See finance deferred and the comparison                                     |            yes            |           **no**           | only if the admin switches it on |
 | Switch finance figures on / off for viewers                                 |            yes            |             no             |                no                |
 | Enter the monthly revenue requirement; generate, override and issue targets |            yes            |             no             |                no                |
+| Reset / recalculate targets (all or chosen PMs); hold a case's target       |            yes            |             no             |                no                |
 | See monthly targets                                                         |            all            |   own cases, once issued   |               all                |
 | See the requirement, the gap and actual revenue                             |            yes            |             no             |  only if finance is switched on  |
 | See the management dashboard (counts, values, sales)                        |            yes            |             no             |               yes                |
@@ -434,15 +435,26 @@ target is always the **increment** for the month (target POC − current POC),
 as a percentage and as EGP before VAT (× the case's amount before VAT).
 Excluded: Hold, VOID, Cancelled, Completed, Fees, historic cases.
 
-1. **Deadlines first.**
+1. **Dates first.** Since plan 040 (2026-12-07) every figure starts from the
+   progress the case **started the month with** (the last figure dated before
+   the 1st), not what a PM typed during the month.
    - After Delivery: straight line from the actual start (planned start if not
      started) to Max Planned; the target POC is where that line is at the end of
      the month. A case at or past Max Planned owes its whole remainder.
-   - Before Delivery: the remaining scope (1 − POC) spread evenly over the
-     months from this one to the month of the case's planned finish as revised
-     (Max Planned: a hold, a revised date or a sequence of works moves it); a
-     case whose month has passed owes its whole remainder. A case with no
-     planned finish is measured to the unit's contractual delivery date.
+   - Before Delivery, the unit's own built area (unit extension, outdoor room,
+     interiors, architectural modifications, BUA): nothing until a first
+     progress is in; then what is left in equal monthly parts from this month
+     to the month of the case's planned finish as revised (Max Planned; the
+     unit's delivery date when it has none).
+   - Before Delivery, everything else (swimming pool, landscape, SOG, jetty,
+     heaters…): measured to the unit's **delivery date**. In the six months
+     before delivery the case gets what is left in equal monthly parts, started
+     or not; earlier than that only once it has progress, spread over the months
+     left to delivery.
+   - A Before Delivery case whose end has passed owes its whole remainder.
+   - **Held target**: the admin can hold one case's target with a note (either
+     stream); it gets nothing, in the open months at once, until released.
+     Cases whose status is Hold get no target, as before.
 2. **Finance requirement second.** The admin enters the revenue required for
    the month, per stream (After / Before Delivery), **before VAT**. If the
    deadline total is below it, targets are raised on cases that can take more
@@ -451,10 +463,14 @@ Excluded: Hold, VOID, Cancelled, Completed, Fees, historic cases.
    each up to 100%, until the requirement is met. No cap on one month.
 3. If every eligible case is at 100% and the total is still short, the **gap**
    is shown in EGP.
-4. **Override** per case before issue (with a note). The tool keeps the
-   proposal (deadline part and raised part), the override and the final
-   target. A proposal can be regenerated until the month is **issued**; after
-   that it is fixed and the PMs see it.
+4. **Override** per case (with a note). The tool keeps the proposal (date
+   part and raised part), the override and the final target.
+   **Reset and recalculate** (plan 040): until the month **ends**, the admin
+   can work the targets out again, for every PM (a fresh set; overrides are
+   dropped) or only for chosen PMs (their cases are worked out again and their
+   overrides cleared; the other PMs keep theirs). This also works after the
+   month is issued: it stays issued and the PMs see the new figures at once.
+   Once an issued month has ended it is fixed.
 5. **Actual revenue** for a closed month comes from finance's files, not PM
    entries: per case, deferred at the previous month-end file minus deferred at
    this month-end file, converted to before VAT with the case's own VAT ratio.
@@ -462,6 +478,13 @@ Excluded: Hold, VOID, Cancelled, Completed, Fees, historic cases.
 
 PMs see their own cases' issued targets (% and EGP) on My cases, with their
 month total; never other PMs' targets, the requirement or the gap.
+
+**Review (plan 040).** The Targets page has the filters on top (delivery, PM,
+contractor); the two cards under them follow the filters and show, per stream,
+the target, what was achieved so far and the difference. A case that gained
+progress in the month and has no target in it (added or assigned mid-month)
+is listed with "no target" and what it gained counts in the achieved figures,
+so a PM can make up on one case what another fell short by.
 
 ### 12. Monthly figures (roadmap item 6)
 

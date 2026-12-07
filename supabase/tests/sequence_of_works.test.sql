@@ -50,6 +50,9 @@ insert into public.cases (id, finance_system, invoice_id, unit_code, stream, cat
   -- c: another unit
   ('5e333333-0000-4000-8000-0000000000c1', 'GS', 990900003, 'SQ-U2', 'before_delivery', 'works', 'not_started', 1000000, 1140000, null, null, 30);
 
+-- the unit's own built area: its target is measured to its planned finish (0046)
+update public.cases set scope_of_work = 'Unit Extension' where id::text like '5e333333-%';
+
 create or replace function pg_temp.b() returns public.case_overview language sql as $$
   select * from public.case_overview where id = '5e333333-0000-4000-8000-0000000000b1'
 $$;

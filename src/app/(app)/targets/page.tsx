@@ -15,6 +15,8 @@ import { MonthPicker } from "@/features/targets/components/month-picker";
 import { OverrideCell } from "@/features/targets/components/override-cell";
 import { RequirementForm } from "@/features/targets/components/requirement-form";
 import { TargetFilters } from "@/features/targets/components/target-filters";
+import { TargetHoldButton } from "@/features/targets/components/target-hold-button";
+import { listActivePmOptions } from "@/features/project-managers/queries";
 import { TargetsExport } from "@/features/targets/components/targets-export";
 import {
   contractorSideByCase,
@@ -28,6 +30,7 @@ import {
   getActuals,
   getRequirements,
   getTargetMonth,
+  listExtraProgress,
   listMonthTargets,
 } from "@/features/targets/queries";
 import { currentMonthInCairo, monthFromParam } from "@/features/targets/schema";
@@ -59,29 +62,38 @@ export default async function TargetsPage({
   const pmView = user.role === "project_manager";
   // A team leader reads the team's targets too (0044): they get the PM filter.
   const leads = pmView && (await myPmScope()).leads;
-  const [state, targets, contractorRows, requirements, actuals] = await Promise.all([
-    getTargetMonth(month),
-    // RLS: a PM gets the targets of their own cases, once the month is issued
-    listMonthTargets(month),
-    listContractorTargets(month),
-    finance ? getRequirements(month) : Promise.resolve({} as Record<string, number>),
-    finance ? getActuals(month) : Promise.resolve(null),
-  ]);
+  const [state, targets, extras, contractorRows, requirements, actuals, pmChoices] =
+    await Promise.all([
+      getTargetMonth(month),
+      // RLS: a PM gets the targets of their own cases, once the month is issued
+      listMonthTargets(month),
+      // progress gained on cases with no target in the month (added mid-month)
+      listExtraProgress(month),
+      listContractorTargets(month),
+      finance ? getRequirements(month) : Promise.resolve({} as Record<string, number>),
+      finance ? getActuals(month) : Promise.resolve(null),
+      admin ? listActivePmOptions() : Promise.resolve([]),
+    ]);
   const issued = state?.status === "issued";
   const generated = targets.length > 0;
   const overrides = targets.filter((t) => t.override_pct !== null).length;
+  // An issued month is corrected until it ends; after that it is history.
+  const locked = issued && month < currentMonthInCairo();
+  const extraIds = new Set(extras.map((e) => e.case_id));
+  const everyRow = [...targets, ...extras];
 
-  // The table follows the PM / contractor filter; the cards above stay whole-month.
+  // The filters are on top: the cards and the table both follow them.
   const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
   const pm = first(raw.pm) ?? "";
   const contractor = first(raw.contractor) ?? "";
   const streamParam = first(raw.stream) ?? "";
   const stream = STREAMS.find((value) => value === streamParam) ?? "";
-  const pmOptions = [...new Set(targets.flatMap((t) => splitNames(t.pm_names)))].sort();
+  const pmOptions = [...new Set(everyRow.flatMap((t) => splitNames(t.pm_names)))].sort();
   const contractorOptions = [
-    ...new Set(targets.map((t) => t.contractor).filter((c): c is string => Boolean(c))),
+    ...new Set(everyRow.map((t) => t.contractor).filter((c): c is string => Boolean(c))),
   ].sort();
-  const shown = targets
+  const filtered = Boolean(pm || contractor);
+  const shown = everyRow
     .filter((t) => !stream || t.stream === stream)
     .filter((t) => !pm || splitNames(t.pm_names).includes(pm))
     .filter((t) => !contractor || t.contractor === contractor)
@@ -103,9 +115,13 @@ export default async function TargetsPage({
       : value < 0
         ? "text-destructive"
         : "text-emerald-700";
-  const extraCols = (actuals?.available ? 1 : 0) + (admin && !issued ? 1 : 0);
+  const extraCols = (actuals?.available ? 1 : 0) + (admin && !locked ? 1 : 0);
 
-  const totals = STREAMS.map((stream) => {
+  // One card per stream in view. The review figures (target, achieved) follow
+  // the filters; how the target was made up is a whole-month figure.
+  const totals = STREAMS.filter((value) => !stream || value === stream).map((stream) => {
+    const inView = shown.filter(({ t }) => t.stream === stream);
+    const review = totalFigures(inView);
     const rows = targets.filter((t) => t.stream === stream);
     const egp = (pick: (t: (typeof rows)[number]) => number) =>
       rows.reduce((sum, t) => sum + pick(t) * Number(t.amount_before_vat_egp ?? 0), 0);
@@ -113,10 +129,11 @@ export default async function TargetsPage({
     const requirement = requirements[stream];
     return {
       stream,
-      cases: rows.length,
+      cases: inView.filter(({ t }) => Number(t.final_pct ?? 0) > 0).length,
+      extra: inView.filter(({ t }) => extraIds.has(t.case_id)).length,
+      review,
       deadline: egp((t) => Number(t.deadline_pct ?? 0)),
       raised: egp((t) => Number(t.raised_pct ?? 0)),
-      final,
       requirement,
       gap: requirement !== undefined ? Math.max(0, requirement - final) : undefined,
       actual: actuals?.available ? (actuals.byStream[stream] ?? 0) : undefined,
@@ -129,8 +146,8 @@ export default async function TargetsPage({
         title={pmView ? (leads ? "My team's targets" : "My targets") : "Targets"}
         description={
           pmView
-            ? "Your cases' targets for the month, against the progress now, with the contractor's target on the same case. EGP before VAT."
-            : "Each case's progress to add this month, late and nearest finish first, then raised to meet the requirement. EGP before VAT."
+            ? "Your cases' targets for the month against what was achieved, with the contractor's target on the same case. Progress on a case with no target counts too. EGP before VAT."
+            : "Each case's progress to add this month, worked out from the progress it started the month with, then raised to meet the requirement. EGP before VAT."
         }
       >
         <MonthPicker month={month} />
@@ -169,66 +186,27 @@ export default async function TargetsPage({
           <CardHeader>
             <CardTitle>{monthLabel.format(new Date(`${month}T00:00:00Z`))}</CardTitle>
             <CardDescription>
-              {issued
-                ? `Issued ${formatDateTime(state?.issued_at)}. It no longer changes; each PM sees their targets.`
-                : "Enter the requirement, generate, adjust any case, then issue. Until issued, PMs see nothing."}
+              {locked
+                ? `Issued ${formatDateTime(state?.issued_at)}. The month has ended: it no longer changes.`
+                : issued
+                  ? `Issued ${formatDateTime(state?.issued_at)}: each PM sees their targets. Until the month ends you can still reset and recalculate, for every PM or the ones you choose; they see the change at once.`
+                  : "Enter the requirement, generate, adjust any case, then issue. Until issued, PMs see nothing."}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <RequirementForm month={month} values={requirements} locked={issued} />
-            {!issued ? (
-              <MonthActions month={month} generated={generated} overrides={overrides} />
+            <RequirementForm month={month} values={requirements} locked={locked} />
+            {!locked ? (
+              <MonthActions
+                month={month}
+                generated={generated}
+                issued={issued}
+                overrides={overrides}
+                pms={pmChoices}
+              />
             ) : null}
           </CardContent>
         </Card>
       ) : null}
-
-      <div className="grid gap-4 md:grid-cols-2">
-        {totals.map((t) => (
-          <Card key={t.stream}>
-            <CardHeader>
-              <CardTitle>{STREAM_LABELS[t.stream]}</CardTitle>
-              <CardDescription>{t.cases} cases with a target</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <dl className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <dt className="text-xs text-muted-foreground">Deadlines</dt>
-                  <dd className="tabular-nums">EGP {formatEgp(t.deadline)}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-muted-foreground">Raised for the requirement</dt>
-                  <dd className="tabular-nums">EGP {formatEgp(t.raised)}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-muted-foreground">Final target</dt>
-                  <dd className="font-medium tabular-nums">EGP {formatEgp(t.final)}</dd>
-                </div>
-                {t.requirement !== undefined ? (
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Requirement</dt>
-                    <dd className="tabular-nums">EGP {formatEgp(t.requirement)}</dd>
-                  </div>
-                ) : null}
-                {t.gap !== undefined ? (
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Gap (cannot be met)</dt>
-                    <dd className={t.gap > 0 ? "tabular-nums text-destructive" : "tabular-nums"}>
-                      EGP {formatEgp(t.gap)}
-                    </dd>
-                  </div>
-                ) : null}
-                {t.actual !== undefined ? (
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Actual (finance)</dt>
-                    <dd className="tabular-nums">EGP {formatEgp(t.actual)}</dd>
-                  </div>
-                ) : null}
-              </dl>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
 
       <TargetFilters
         path="/targets"
@@ -241,7 +219,79 @@ export default async function TargetsPage({
         contractors={contractorOptions}
       />
 
-      <ScrollTable minWidth={1950 + extraCols * 150}>
+      <div className="grid gap-4 md:grid-cols-2">
+        {totals.map((t) => (
+          <Card key={t.stream}>
+            <CardHeader>
+              <CardTitle>{STREAM_LABELS[t.stream]}</CardTitle>
+              <CardDescription>
+                {t.cases} case{t.cases === 1 ? "" : "s"} with a target
+                {t.extra > 0 ? ` · ${t.extra} more with progress and no target` : ""}
+                {filtered || stream ? " · in this view" : ""}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <dl className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <dt className="text-xs text-muted-foreground">Target</dt>
+                  <dd className="font-medium tabular-nums">EGP {formatEgp(t.review.targetEgp)}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">Achieved so far</dt>
+                  <dd className="font-medium tabular-nums">
+                    EGP {formatEgp(t.review.achievedEgp)}
+                    {t.review.targetEgp > 0 ? (
+                      <span className="ml-1 text-xs font-normal text-muted-foreground">
+                        ({formatPercent(t.review.achievedEgp / t.review.targetEgp, 0)})
+                      </span>
+                    ) : null}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">Difference</dt>
+                  <dd className={cn("tabular-nums", tone(t.review.diffEgp))}>
+                    EGP {formatEgp(t.review.diffEgp)}
+                  </dd>
+                </div>
+                {!filtered && admin ? (
+                  <>
+                    <div>
+                      <dt className="text-xs text-muted-foreground">From the dates</dt>
+                      <dd className="tabular-nums">EGP {formatEgp(t.deadline)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-muted-foreground">Raised for the requirement</dt>
+                      <dd className="tabular-nums">EGP {formatEgp(t.raised)}</dd>
+                    </div>
+                  </>
+                ) : null}
+                {!filtered && t.requirement !== undefined ? (
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Requirement</dt>
+                    <dd className="tabular-nums">EGP {formatEgp(t.requirement)}</dd>
+                  </div>
+                ) : null}
+                {!filtered && t.gap !== undefined ? (
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Gap (cannot be met)</dt>
+                    <dd className={t.gap > 0 ? "tabular-nums text-destructive" : "tabular-nums"}>
+                      EGP {formatEgp(t.gap)}
+                    </dd>
+                  </div>
+                ) : null}
+                {!filtered && t.actual !== undefined ? (
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Actual (finance)</dt>
+                    <dd className="tabular-nums">EGP {formatEgp(t.actual)}</dd>
+                  </div>
+                ) : null}
+              </dl>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <ScrollTable minWidth={1950 + extraCols * 160}>
         <colgroup>
           {[150, 150, 170, 110, 80, 90, 80, 80, 80, 110, 110, 120, 120, 120, 120].map(
             (width, index) => (
@@ -249,7 +299,7 @@ export default async function TargetsPage({
             ),
           )}
           {actuals?.available ? <col style={{ width: "120px" }} /> : null}
-          {admin && !issued ? <col style={{ width: "170px" }} /> : null}
+          {admin && !locked ? <col style={{ width: "190px" }} /> : null}
         </colgroup>
         <TableHeader className={STICKY_HEAD}>
           <TableRow>
@@ -292,7 +342,7 @@ export default async function TargetsPage({
               Invoice EGP
             </TableHead>
             {actuals?.available ? <TableHead className="text-right">Actual EGP</TableHead> : null}
-            {admin && !issued ? <TableHead>Override</TableHead> : null}
+            {admin && !locked ? <TableHead>Change</TableHead> : null}
           </TableRow>
           {/* Totals of the rows in view; progress is weighted by invoice amount. */}
           <TableRow className="bg-muted/60 text-xs font-medium hover:bg-muted/60">
@@ -345,7 +395,7 @@ export default async function TargetsPage({
                 colSpan={15 + extraCols}
                 className="h-24 text-center text-muted-foreground"
               >
-                {targets.length === 0
+                {everyRow.length === 0
                   ? pmView
                     ? "No targets issued for this month on your cases yet."
                     : "No targets for this month yet."
@@ -386,16 +436,24 @@ export default async function TargetsPage({
                   <div
                     className="truncate text-xs text-muted-foreground"
                     title={
-                      t.override_pct !== null
-                        ? (t.override_note ?? "")
-                        : "Deadline part, and the part raised to meet the requirement"
+                      extraIds.has(t.case_id)
+                        ? "This case had no target this month; what it gained still counts"
+                        : t.target_hold
+                          ? (t.target_hold_note ?? "")
+                          : t.override_pct !== null
+                            ? (t.override_note ?? "")
+                            : "Deadline part, and the part raised to meet the requirement"
                     }
                   >
-                    {t.override_pct !== null
-                      ? "overridden"
-                      : Number(t.raised_pct) > 0
-                        ? `${formatPercent(t.deadline_pct, 1)} + ${formatPercent(t.raised_pct, 1)}`
-                        : "deadline"}
+                    {extraIds.has(t.case_id)
+                      ? "no target"
+                      : t.target_hold
+                        ? "target held"
+                        : t.override_pct !== null
+                          ? "overridden"
+                          : Number(t.raised_pct) > 0
+                            ? `${formatPercent(t.deadline_pct, 1)} + ${formatPercent(t.raised_pct, 1)}`
+                            : "deadline"}
                   </div>
                 </TableCell>
                 <TableCell className="text-right font-medium tabular-nums">
@@ -455,17 +513,22 @@ export default async function TargetsPage({
                       : "—"}
                   </TableCell>
                 ) : null}
-                {admin && !issued ? (
+                {admin && !locked ? (
                   <TableCell>
-                    <OverrideCell
-                      month={month}
-                      caseId={t.case_id ?? ""}
-                      current={
-                        t.override_pct === null
-                          ? null
-                          : Math.round(Number(t.override_pct) * 10000) / 100
-                      }
-                    />
+                    {extraIds.has(t.case_id) ? null : (
+                      <>
+                        <OverrideCell
+                          month={month}
+                          caseId={t.case_id ?? ""}
+                          current={
+                            t.override_pct === null
+                              ? null
+                              : Math.round(Number(t.override_pct) * 10000) / 100
+                          }
+                        />
+                        <TargetHoldButton caseId={t.case_id ?? ""} held={Boolean(t.target_hold)} />
+                      </>
+                    )}
                   </TableCell>
                 ) : null}
               </TableRow>
