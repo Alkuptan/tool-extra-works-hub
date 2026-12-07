@@ -596,3 +596,4 @@ nothing was due at go-live (every case at 100% was already Completed).
   duration or paid date; sign-in links survive mail scanners. Planning sheets
   of 2026-12-06 loaded (AD: 3 changes; BD: none; 40 invoices not in the register).
 - 2026-12-06 — Newsletter pages no longer time out for the admin and PMs with many cases (0043: the list's main read finds each case's unit once instead of testing every unit).
+- 2026-12-06 — Speed step 1 (plan 036): the server runs near the database, a screen appears the moment a link is pressed, menu numbers arrive after the page.
