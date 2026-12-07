@@ -137,57 +137,77 @@ export default async function CasePage({
   );
   const tab: TabKey = tabs.find((t) => t.key === tabParam)?.key ?? "details";
 
-  // Each tab reads only what it shows.
+  // Each tab reads only what it shows — and everything is asked for together,
+  // not one group after another: each wait is a trip to the database (plan 037).
   const none = Promise.resolve([]);
-  const [holds, assignments, margin, pms] = await Promise.all([
-    holdsCase(id),
-    listAssignments(id),
-    canSeeMargin(user) ? getCaseMargin(id) : Promise.resolve(null),
-    canAssign(user) ? listActivePmOptions() : none,
-  ]);
-  const [agreements, requests, holdRecords, holdTotals] = await Promise.all([
-    tab === "details" ? listAgreements(id) : none,
-    tab === "details" && isWorks ? listCaseRequests(id) : none,
-    tab === "details" && isWorks ? listCaseHolds(id) : none,
-    tab === "details" && isWorks ? getHoldTotals(id) : Promise.resolve(null),
-  ]);
-  // Sequence of works: the case this one follows, the ones following it.
   const onSchedule = tab === "details" && isWorks;
-  const [caseLink, followers, sequenceOptions] = await Promise.all([
-    onSchedule ? getCaseLink(id) : Promise.resolve(null),
-    onSchedule ? listFollowers(id) : none,
-    onSchedule && canSetSequence(user) && c.unit_code ? listUnitCaseOptions(c.unit_code, id) : none,
-  ]);
-  const [pocHistory, changes] = await Promise.all([
-    tab === "history" && isWorks ? listPocHistory(id) : none,
-    tab === "history" && admin ? listChanges(id) : none,
+  const onEmails = tab === "emails" && isWorks;
+  const month = currentMonthInCairo();
+  const [
+    [holds, assignments, margin, pms],
+    [agreements, requests, holdRecords, holdTotals],
+    // Sequence of works: the case this one follows, the ones following it.
+    [caseLink, followers, sequenceOptions],
+    [pocHistory, changes],
+    finance,
+    unitLog,
+    // Client emails (0015): what is due or sent on this case, and what to build them from.
+    [emailStatus, templates, keyPointsByScope, surveyLink, sentEmails],
+    ccContext,
+    // The admin adds the client's email from here: it is kept on the unit.
+    unitClient,
+    // The month's PM target for this case (the increment asked for, and its value).
+    monthTarget,
+  ] = await Promise.all([
+    Promise.all([
+      holdsCase(id),
+      listAssignments(id),
+      canSeeMargin(user) ? getCaseMargin(id) : Promise.resolve(null),
+      canAssign(user) ? listActivePmOptions() : none,
+    ]),
+    Promise.all([
+      tab === "details" ? listAgreements(id) : none,
+      tab === "details" && isWorks ? listCaseRequests(id) : none,
+      tab === "details" && isWorks ? listCaseHolds(id) : none,
+      tab === "details" && isWorks ? getHoldTotals(id) : Promise.resolve(null),
+    ]),
+    Promise.all([
+      onSchedule ? getCaseLink(id) : Promise.resolve(null),
+      onSchedule ? listFollowers(id) : none,
+      onSchedule && canSetSequence(user) && c.unit_code
+        ? listUnitCaseOptions(c.unit_code, id)
+        : none,
+    ]),
+    Promise.all([
+      tab === "history" && isWorks ? listPocHistory(id) : none,
+      tab === "history" && admin ? listChanges(id) : none,
+    ]),
+    // Finance figures: admins, and viewers when switched on; never PMs (RLS too).
+    tab === "details" && user.role !== "project_manager"
+      ? canSeeFinance().then((may) =>
+          may ? getCaseFinance(c.finance_system ?? "", c.invoice_id, c.quotation_id) : undefined,
+        )
+      : Promise.resolve(undefined),
+    tab === "updates" && c.unit_code ? listUnitLog(c.unit_code) : none,
+    Promise.all([
+      onEmails ? listEmailStatus({ caseId: id }) : Promise.resolve([]),
+      onEmails ? getTemplates() : Promise.resolve({} as Awaited<ReturnType<typeof getTemplates>>),
+      onEmails ? getKeyPoints() : Promise.resolve({} as Record<string, string[]>),
+      onEmails ? getSurveyLink() : Promise.resolve(""),
+      onEmails ? listCaseEmails(id) : Promise.resolve([]),
+    ]),
+    onEmails ? getCcContext() : Promise.resolve(null),
+    admin ? getUnitClientByCode(c.unit_code) : Promise.resolve(null),
+    isWorks ? getCaseMonthTarget(id, month) : Promise.resolve(null),
   ]);
   const revertedIds = new Set(
     changes.map((change) => change.reverts).filter((r): r is string => Boolean(r)),
   );
-
-  // Finance figures: admins, and viewers when switched on; never PMs (RLS too).
-  const finance =
-    tab === "details" && user.role !== "project_manager" && (await canSeeFinance())
-      ? await getCaseFinance(c.finance_system ?? "", c.invoice_id, c.quotation_id)
-      : undefined;
-
-  const unitLog = tab === "updates" && c.unit_code ? await listUnitLog(c.unit_code) : [];
   const cairoToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(
     new Date(),
   );
-
-  // Client emails (0015): what is due or sent on this case, and what to build them from.
-  const onEmails = tab === "emails" && isWorks;
-  const [emailStatus, templates, keyPointsByScope, surveyLink, sentEmails] = await Promise.all([
-    onEmails ? listEmailStatus({ caseId: id }) : Promise.resolve([]),
-    onEmails ? getTemplates() : Promise.resolve({} as Awaited<ReturnType<typeof getTemplates>>),
-    onEmails ? getKeyPoints() : Promise.resolve({} as Record<string, string[]>),
-    onEmails ? getSurveyLink() : Promise.resolve(""),
-    onEmails ? listCaseEmails(id) : Promise.resolve([]),
-  ]);
   // The PM is copied too when someone else (the admin) prepares the email.
-  const copies = onEmails ? ccFor(c.pm_names, await getCcContext(), user.email).cc : [];
+  const copies = ccContext ? ccFor(c.pm_names, ccContext, user.email).cc : [];
   const welcomeRow = emailStatus.find((e) => e.kind === "welcome");
   const handoverRow = emailStatus.find((e) => e.kind === "handover");
   const companions =
@@ -197,8 +217,6 @@ export default async function CasePage({
   const scopeKey = (c.scope_of_work ?? c.service ?? "").toLowerCase();
   const closed = c.record_class === "historic" || c.status === "cancelled" || c.status === "void";
   const legacy = c.is_legacy === true;
-  // The admin adds the client's email from here: it is kept on the unit.
-  const unitClient = admin ? await getUnitClientByCode(c.unit_code) : null;
   const mayRecord = isWorks && !closed && canRecordPoc(user, holds, legacy);
   const mayEdit = canEditCase(user, holds, legacy);
   const handedOverFrom = assignments.filter((a) => a.assignment_type === "previous");
@@ -211,9 +229,6 @@ export default async function CasePage({
   const edit = (field: AdminField) => ({ caseId: id, field, value: stored(field), canEdit: admin });
   const read = { caseId: id };
   const days = (value: number | null) => (value ? `${value} days` : "—");
-  // The month's PM target for this case (the increment asked for, and its value).
-  const month = currentMonthInCairo();
-  const monthTarget = isWorks ? await getCaseMonthTarget(id, month) : null;
   const monthLabel = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(
     new Date(`${month}T00:00:00Z`),
   );

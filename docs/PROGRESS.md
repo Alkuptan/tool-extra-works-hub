@@ -597,4 +597,5 @@ nothing was due at go-live (every case at 100% was already Completed).
   of 2026-12-06 loaded (AD: 3 changes; BD: none; 40 invoices not in the register).
 - 2026-12-06 — Newsletter pages no longer time out for the admin and PMs with many cases (0043: the list's main read finds each case's unit once instead of testing every unit).
 - 2026-12-06 — Speed step 1 (plan 036): the server runs near the database, a screen appears the moment a link is pressed, menu numbers arrive after the page.
+- 2026-12-07 — Speed step 2 (plan 037): the case page and a unit's newsletter page ask for everything together instead of in a chain (9 and 5 waits down to 1).
 - 2026-12-07 — Plan 038: a PM puts their own case on hold / takes it off with no approval (both finish dates move); team leaders read their team's cases, targets, newsletters and due actions; the hold card no longer hides on a case never held.

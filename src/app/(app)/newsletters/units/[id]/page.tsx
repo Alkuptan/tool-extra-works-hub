@@ -92,49 +92,57 @@ export default async function UnitPage({
   const unit = first.found;
   if (!unit) notFound();
 
-  const loaded = await Promise.all([
-    latestEdition(),
-    getTemplateOverrides(),
-    unitNeighbours(id, filters),
-    getMailSettings(),
-    getCcContext(),
-    unitSentDates(id),
-  ]).catch((error: unknown) => ({ error }));
-  if ("error" in loaded) {
-    if (isNextSignal(loaded.error)) throw loaded.error;
-    return <LoadProblem what="This unit's newsletter" error={loaded.error} />;
-  }
-  const [edition, templates, neighbours, mailSettings, ccContext, sentDates] = loaded;
-  // One CC rule for every email: the PM's team leader + the list copied on
-  // everything, and the PM when someone else (the admin) prepares it.
-  const copies = ccFor(unit.assigned_pm, ccContext, user.email);
+  // Everything else is asked for together: each wait is a trip to the
+  // database (plan 037). Only people who can edit get the schedules to copy.
   // A team leader reads a team mate's unit (0044) without changing it: for a
   // PM the database says whether this one is their own.
   const canEdit = canWriteUnit(user, {
     mine: user.role !== "project_manager" || (await canWriteUnitNow(id)),
   });
-  // The admin adds the client's email from here too: it is kept on the unit.
-  const unitClient = user.role === "admin" ? await getUnitClientByCode(unit.unit_code) : null;
-
-  // Needs the edition id, so it cannot join the batch above. Skipped entirely
-  // when no cycle is open, because then there is nothing to have been sent in.
-  const sentThisCycle = edition ? await unitSentThisCycle(id, edition.id) : false;
-
-  // Schedules on OTHER units doing the same kind of work, so one built for
-  // "Unit Extension" can be copied here and re-dated. Only fetched for people
-  // who can actually edit — a viewer has nothing to copy it into.
+  const scopes = unit.quotations.filter((q) => q.include_in_newsletter).map((q) => q.scope_of_work);
+  const loaded = await Promise.all([
+    // "Sent this cycle" needs the edition's id, so it follows it. Skipped when
+    // no cycle is open: then there is nothing to have been sent in.
+    latestEdition().then(async (edition) => ({
+      edition,
+      sentThisCycle: edition ? await unitSentThisCycle(id, edition.id) : false,
+    })),
+    getTemplateOverrides(),
+    unitNeighbours(id, filters),
+    getMailSettings(),
+    getCcContext(),
+    unitSentDates(id),
+    // The admin adds the client's email from here too: it is kept on the unit.
+    user.role === "admin" ? getUnitClientByCode(unit.unit_code) : Promise.resolve(null),
+    canEdit ? listScheduleTemplates() : Promise.resolve([]),
+    // Schedules on OTHER units doing the same kind of work, so one built for
+    // "Unit Extension" can be copied here and re-dated.
+    canEdit ? listReusableSchedules(scopes, unit.id) : Promise.resolve([]),
+  ]).catch((error: unknown) => ({ error }));
+  if ("error" in loaded) {
+    if (isNextSignal(loaded.error)) throw loaded.error;
+    return <LoadProblem what="This unit's newsletter" error={loaded.error} />;
+  }
+  const [
+    { edition, sentThisCycle },
+    templates,
+    neighbours,
+    mailSettings,
+    ccContext,
+    sentDates,
+    unitClient,
+    scheduleTemplates,
+    reusable,
+  ] = loaded;
+  // One CC rule for every email: the PM's team leader + the list copied on
+  // everything, and the PM when someone else (the admin) prepares it.
+  const copies = ccFor(unit.assigned_pm, ccContext, user.email);
   const reusableByScope = new Map<string, ReusableSchedule[]>();
-  const scheduleTemplates = canEdit ? await listScheduleTemplates() : [];
-  if (canEdit) {
-    const scopes = unit.quotations
-      .filter((q) => q.include_in_newsletter)
-      .map((q) => q.scope_of_work);
-    for (const candidate of await listReusableSchedules(scopes, unit.id)) {
-      const key = candidate.scopeOfWork.trim().toLocaleLowerCase();
-      const bucket = reusableByScope.get(key);
-      if (bucket) bucket.push(candidate);
-      else reusableByScope.set(key, [candidate]);
-    }
+  for (const candidate of reusable) {
+    const key = candidate.scopeOfWork.trim().toLocaleLowerCase();
+    const bucket = reusableByScope.get(key);
+    if (bucket) bucket.push(candidate);
+    else reusableByScope.set(key, [candidate]);
   }
 
   const unitDesign = (unit.design_overrides as ThemeOverrides | null) ?? {};
