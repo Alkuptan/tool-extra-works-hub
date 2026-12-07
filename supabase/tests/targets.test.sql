@@ -61,6 +61,11 @@ update public.cases set status = 'hold' where id = 'f3333333-0000-4000-8000-0000
 select set_config('app.hold_flow', '', true);
 insert into public.assignments (case_id, pm_id, assignment_type, from_date) values
   ('f3333333-0000-4000-8000-0000000000a1', 'f2222222-0000-4000-8000-000000000002', 'current', '2026-03-01');
+-- a case nobody holds gets no target (0047): the others belong to a PM with no sign-in
+insert into public.project_managers (id, name) values ('f2222222-0000-4000-8000-000000000009', 'Tgt Other PM');
+insert into public.assignments (case_id, pm_id, assignment_type, from_date)
+select id, 'f2222222-0000-4000-8000-000000000009', 'current', '2026-03-01' from public.cases
+where id::text like 'f3333333-%' and id <> 'f3333333-0000-4000-8000-0000000000a1';
 
 -- Only the cases above take part: everything else is set aside for this
 -- (rolled-back) test, so the requirement arithmetic is exact.

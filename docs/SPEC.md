@@ -451,16 +451,26 @@ Excluded: Hold, VOID, Cancelled, Completed, Fees, historic cases.
      before delivery the case gets what is left in equal monthly parts, started
      or not; earlier than that only once it has progress, spread over the months
      left to delivery.
-   - A Before Delivery case whose end has passed owes its whole remainder.
+   - A Before Delivery case whose end has passed owes its whole remainder
+     (a built-area case still at 0% gets nothing, late or not).
+   - **The RE team's Before Delivery cases** follow one rule whatever the
+     scope: nothing until the case has progress, then what is left in equal
+     monthly parts from this month to the unit's delivery date.
+   - **A case with no PM gets no target** (either stream).
    - **Held target**: the admin can hold one case's target with a note (either
      stream); it gets nothing, in the open months at once, until released.
      Cases whose status is Hold get no target, as before.
-2. **Finance requirement second.** The admin enters the revenue required for
-   the month, per stream (After / Before Delivery), **before VAT**. If the
-   deadline total is below it, targets are raised on cases that can take more
-   — started (progress above 0 or In progress), not on hold, scope remaining —
-   late and nearest deadline first (Max Planned for both streams),
-   each up to 100%, until the requirement is met. No cap on one month.
+2. **Finance requirement second: it is what the stream adds up to.** The
+   admin enters the revenue required for the month, per stream (After / Before
+   Delivery), **before VAT**.
+   - Dates total **below** it: targets are raised on cases that can take more
+     — started (progress above 0 or In progress), held by a PM, not on hold,
+     scope remaining — late and nearest deadline first, each up to 100%, until
+     the requirement is met.
+   - Dates total **above** it (since 2026-12-07): every case in the stream is
+     brought down in the same proportion, so the stream adds up to the
+     requirement exactly. The figure from the dates is kept beside it.
+   - No requirement entered: the dates stand as they are.
 3. If every eligible case is at 100% and the total is still short, the **gap**
    is shown in EGP.
 4. **Override** per case (with a note). The tool keeps the proposal (date

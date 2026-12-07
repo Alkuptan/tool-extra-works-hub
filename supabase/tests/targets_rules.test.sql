@@ -42,6 +42,8 @@ update public.profiles set role = 'project_manager'
 insert into public.project_managers (id, name, profile_id) values
   ('7a222222-0000-4000-8000-00000000000a', 'TR PM A', '7a111111-0000-4000-8000-000000000002'),
   ('7a222222-0000-4000-8000-00000000000b', 'TR PM B', '7a111111-0000-4000-8000-000000000003');
+insert into public.project_managers (id, name, team) values
+  ('7a222222-0000-4000-8000-00000000000c', 'TR PM RE', 'RE');
 
 insert into public.units (unit_code, status, delivery_date) values
   ('TR-FAR', 'Not Ready Not due', '2026-12-31'),   -- 9 months from April
@@ -51,6 +53,12 @@ insert into public.cases (id, finance_system, invoice_id, unit_code, stream, cat
                           amount_before_vat_egp, total_incl_vat_egp, planned_start_set, planned_finish_set) values
   (pg_temp.c('e1'), 'GS', 990700001, 'TR-FAR', 'before_delivery', 'works', 'in_progress', 'Unit Extension', 1000000, 1140000, '2026-01-01', '2026-07-31'),
   (pg_temp.c('e2'), 'GS', 990700002, 'TR-FAR', 'before_delivery', 'works', 'not_started', 'Outdoor Room', 1000000, 1140000, '2026-01-01', '2026-07-31'),
+  -- built area, past its planned finish, nothing done yet
+  (pg_temp.c('e3'), 'GS', 990700011, 'TR-LATE', 'before_delivery', 'works', 'not_started', 'Interiors', 1000000, 1140000, '2025-10-01', '2026-01-31'),
+  (pg_temp.c('f1'), 'RE', 990700012, 'TR-FAR', 'before_delivery', 'works', 'in_progress', 'Unit Extension', 1000000, 1140000, '2026-01-01', '2026-07-31'),
+  (pg_temp.c('f2'), 'RE', 990700013, 'TR-NEAR', 'before_delivery', 'works', 'not_started', 'Landscape', 1000000, 1140000, null, null),
+  -- nobody holds this one
+  (pg_temp.c('c1'), 'GS', 990700014, null, 'after_delivery', 'works', 'in_progress', null, 1000000, 1140000, '2026-03-01', '2026-05-31'),
   (pg_temp.c('b1'), 'GS', 990700003, 'TR-FAR', 'before_delivery', 'works', 'not_started', 'Swimming Pool', 1000000, 1140000, null, null),
   (pg_temp.c('b2'), 'GS', 990700004, 'TR-FAR', 'before_delivery', 'works', 'in_progress', 'Swimming Pool', 1000000, 1140000, null, null),
   (pg_temp.c('b3'), 'GS', 990700005, 'TR-NEAR', 'before_delivery', 'works', 'not_started', 'Landscape', 1000000, 1140000, null, null),
@@ -62,6 +70,8 @@ insert into public.cases (id, finance_system, invoice_id, unit_code, stream, cat
 insert into public.poc_updates (case_id, week_start, poc, source, entered_at) values
   (pg_temp.c('e1'), '2026-03-28', 0.2, 'migration', '2026-03-28'),
   (pg_temp.c('b2'), '2026-03-28', 0.1, 'migration', '2026-03-28'),
+  (pg_temp.c('f1'), '2026-03-28', 0.1, 'migration', '2026-03-28'),
+  (pg_temp.c('c1'), '2026-03-28', 0.2, 'migration', '2026-03-28'),
   (pg_temp.c('b4'), '2026-03-28', 0.4, 'migration', '2026-03-28'),
   (pg_temp.c('a1'), '2026-03-28', 0.2, 'migration', '2026-03-28'),
   -- typed in the tool on 3 April: this month's own progress, not its start
@@ -71,7 +81,17 @@ insert into public.poc_updates (case_id, week_start, poc, source, entered_at) va
 insert into public.assignments (case_id, pm_id, assignment_type, from_date) values
   (pg_temp.c('a1'), '7a222222-0000-4000-8000-00000000000a', 'current', '2026-03-01'),
   (pg_temp.c('a2'), '7a222222-0000-4000-8000-00000000000a', 'current', '2026-03-01'),
-  (pg_temp.c('a3'), '7a222222-0000-4000-8000-00000000000b', 'current', '2026-03-01');
+  (pg_temp.c('a3'), '7a222222-0000-4000-8000-00000000000b', 'current', '2026-03-01'),
+  (pg_temp.c('e1'), '7a222222-0000-4000-8000-00000000000b', 'current', '2026-03-01'),
+  (pg_temp.c('e2'), '7a222222-0000-4000-8000-00000000000b', 'current', '2026-03-01'),
+  (pg_temp.c('e3'), '7a222222-0000-4000-8000-00000000000b', 'current', '2026-03-01'),
+  (pg_temp.c('b1'), '7a222222-0000-4000-8000-00000000000b', 'current', '2026-03-01'),
+  (pg_temp.c('b2'), '7a222222-0000-4000-8000-00000000000b', 'current', '2026-03-01'),
+  (pg_temp.c('b3'), '7a222222-0000-4000-8000-00000000000b', 'current', '2026-03-01'),
+  (pg_temp.c('b4'), '7a222222-0000-4000-8000-00000000000b', 'current', '2026-03-01'),
+  -- the RE team's own rule: f1 a pool with progress far from delivery, f2 a landscape near delivery not started
+  (pg_temp.c('f1'), '7a222222-0000-4000-8000-00000000000c', 'current', '2026-03-01'),
+  (pg_temp.c('f2'), '7a222222-0000-4000-8000-00000000000c', 'current', '2026-03-01');
 -- only these cases take part
 update public.cases set record_class = 'historic' where id::text not like '7a333333-%';
 
@@ -89,6 +109,9 @@ select pg_temp.ok((select deadline_date = '2026-07-31' and round(final_pct, 3) =
 select pg_temp.ok((select final_pct = 0 from pg_temp.t('e2')),
   'outdoor room with no progress yet: no target');
 
+select pg_temp.ok((select final_pct = 0 from pg_temp.t('e3')),
+  'interiors past their end with no progress yet: still no target');
+
 -- ================= Before Delivery, pools / landscape / SOG and the rest
 select pg_temp.ok((select final_pct = 0 from pg_temp.t('b1')),
   'pool, more than six months before delivery, not started: no target');
@@ -98,6 +121,13 @@ select pg_temp.ok((select round(final_pct, 3) = 0.2 from pg_temp.t('b3')),
   'landscape inside the six months, not started: 100% over the 5 months to delivery = 20 points');
 select pg_temp.ok((select round(final_pct, 3) = 0.6 from pg_temp.t('b4')),
   'delivery passed: the whole remainder (60 points)');
+
+-- ================= the RE team, and a case nobody holds
+select pg_temp.ok((select deadline_date = '2026-12-31' and round(final_pct, 3) = 0.1 from pg_temp.t('f1')),
+  'RE team, with progress: 90% left over the 9 months to the delivery (not its own planned finish) = 10 points');
+select pg_temp.ok((select final_pct = 0 from pg_temp.t('f2')),
+  'RE team, no progress yet: no target, even inside the six months');
+select pg_temp.ok((select final_pct = 0 from pg_temp.t('c1')), 'a case with no PM gets no target');
 
 -- ================= a held target
 select pg_temp.act_as('7a111111-0000-4000-8000-000000000002');
@@ -130,6 +160,23 @@ select pg_temp.ok((select count(*) = 2 from month_targets where month = '2026-04
 select pg_temp.act_as('7a111111-0000-4000-8000-000000000001');
 select public.recalculate_targets('2026-04-01', null);
 select pg_temp.ok((select override_pct is null from pg_temp.t('a3')), 'reset for everyone: a fresh set, no hand-typed targets');
+-- ================= the requirement is the total: dates above it are brought down
+-- Before Delivery from the dates: 200,000 + 100,000 + 200,000 + 600,000 + 100,000 (RE) = 1,200,000
+select public.set_target_requirement('2026-04-01', 'before_delivery', 600000);
+select public.recalculate_targets('2026-04-01', null);
+select pg_temp.ok((select round(sum(final_egp)) = 600000 from month_targets
+                   where month = '2026-04-01' and stream = 'before_delivery'),
+  'dates give more than the requirement: the stream adds up to the requirement exactly');
+select pg_temp.ok((select round(deadline_pct, 3) = 0.2 and round(final_pct, 3) = 0.1 and raised_pct < 0 from pg_temp.t('e1')),
+  'every case comes down in the same proportion (here half); the figure from the dates is kept');
+select pg_temp.ok((select round(final_pct, 3) = 0.3 from pg_temp.t('b4')), 'the late case too: 60 points become 30');
+select pg_temp.ok((select round(final_pct, 3) = 0.459 from pg_temp.t('a1')),
+  'After Delivery has no requirement here: untouched');
+select public.set_target_hold(pg_temp.c('b3'), true, 'Hold this one');
+select public.set_target_hold(pg_temp.c('b3'), false, null);
+select pg_temp.ok((select round(final_pct, 3) = 0.1 from pg_temp.t('b3')),
+  'one case worked out again takes the same proportion as the rest of its stream');
+
 set local app.schedule_today = '2026-05-02';
 select pg_temp.refused($$select public.recalculate_targets('2026-04-01', null)$$, 'a month that has ended is not recalculated');
 set local app.schedule_today = '2026-04-05';
