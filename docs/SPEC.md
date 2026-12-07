@@ -463,10 +463,13 @@ Excluded: Hold, VOID, Cancelled, Completed, Fees, historic cases.
 2. **Finance requirement second: it is what the stream adds up to.** The
    admin enters the revenue required for the month, per stream (After / Before
    Delivery), **before VAT**.
-   - Dates total **below** it: targets are raised on cases that can take more
-     — started (progress above 0 or In progress), held by a PM, not on hold,
-     scope remaining — late and nearest deadline first, each up to 100%, until
-     the requirement is met.
+   - Dates total **below** it: the extra is spread over every started case
+     (progress above 0 or In progress, held by a PM, target not held, not
+     overridden, scope remaining) in proportion to what its dates already ask
+     this month, none past 100%; what a case at 100% cannot take goes round
+     again to the others. Started cases whose dates ask nothing share only
+     once the others are full. (Until 2026-12-07 the late and nearest cases
+     were filled to 100% first.)
    - Dates total **above** it (since 2026-12-07): every case in the stream is
      brought down in the same proportion, so the stream adds up to the
      requirement exactly. The figure from the dates is kept beside it.

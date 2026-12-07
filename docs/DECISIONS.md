@@ -669,3 +669,17 @@ managers page: renaming that team switches the rule off until the function is
 changed. Recalculating only some PMs uses the proportion the rest of the
 stream already has, so the total can drift a little from the requirement
 until a full reset.
+
+## 0056 — A shortfall against the requirement is spread in proportion, not filled case by case
+
+**What:** (0048) when the dates give less than a stream's requirement, the
+extra goes to every started case in proportion to its date-based share, capped
+at 100% and redistributed until the requirement is met or nothing is left.
+
+**Why:** the owner, 2026-12-07: the old raise filled the late and nearest
+cases to 100% first, so 127 of 156 After Delivery cases were asked to finish
+in December.
+
+**Forecloses:** nothing. Note for whoever reads the numbers: a requirement
+close to everything that is left on the started cases still asks nearly every
+case for 100% (December 2026: 125M required, 124M left on started cases).
