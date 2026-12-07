@@ -7,6 +7,10 @@ const BROWSER_ONLY = ["xlsx", "jspdf", "pptxgenjs", "modern-screenshot", "fflate
 const stub = "./src/lib/browser-only.ts";
 
 const nextConfig: NextConfig = {
+  // A screen opened in the last 30 seconds comes back at once from the
+  // browser instead of being asked for again (DECISIONS 0058). A save in the
+  // tool clears it (revalidatePath), so one's own change always shows.
+  experimental: { staleTimes: { dynamic: 30 } },
   turbopack: {
     resolveAlias: Object.fromEntries(
       BROWSER_ONLY.map((name) => [name, { browser: name, default: stub }]),

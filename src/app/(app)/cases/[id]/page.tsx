@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { requireSessionPage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -129,42 +129,30 @@ export default async function CasePage({
   const rawTab = (await searchParams).tab;
   const tabParam = Array.isArray(rawTab) ? rawTab[0] : rawTab;
 
-  // RLS answers "not found" for a case this person may not see — the same
-  // answer as a case that does not exist.
-  const c = await getCase(id);
-  if (!c || !c.id || !c.status) notFound();
-
+  // One trip to the database for the case AND everything that needs only its
+  // id (plan 042): the tab comes from the address, so what it shows is asked
+  // for at the same time as the case itself, not after it.
   const admin = isAdmin(user);
-  const isWorks = c.category === "works";
-  // Fees have no client emails; a case without a unit has no log.
-  const tabs = TABS.filter(
-    (t) => (t.key !== "emails" || isWorks) && (t.key !== "updates" || Boolean(c.unit_code)),
-  );
-  const tab: TabKey = tabs.find((t) => t.key === tabParam)?.key ?? "work";
-
-  // Each tab reads only what it shows — and everything is asked for together,
-  // not one group after another: each wait is a trip to the database (plan 037).
+  const wanted: TabKey = TABS.find((t) => t.key === tabParam)?.key ?? "work";
   const none = Promise.resolve([]);
-  const onWork = tab === "work" && isWorks;
-  const onSchedule = onWork;
-  const onEmails = tab === "emails" && isWorks;
+  const onWork = wanted === "work";
+  const onEmails = wanted === "emails";
   const month = currentMonthInCairo();
   const [
+    c,
     [holds, assignments, margin, pms],
     [agreements, requests, holdRecords, holdTotals],
     // Sequence of works: the case this one follows, the ones following it.
-    [caseLink, followers, sequenceOptions],
+    [caseLink, followers],
     [pocHistory, changes],
-    finance,
-    unitLog,
     // Client emails (0015): what is due or sent on this case, and what to build them from.
     [emailStatus, templates, keyPointsByScope, surveyLink, sentEmails],
     ccContext,
-    // The admin adds the client's email from here: it is kept on the unit.
-    unitClient,
     // The month's PM target for this case (the increment asked for, and its value).
-    monthTarget,
+    monthTargetRead,
+    mayFinance,
   ] = await Promise.all([
+    getCase(id),
     Promise.all([
       holdsCase(id),
       listAssignments(id),
@@ -172,29 +160,19 @@ export default async function CasePage({
       canAssign(user) ? listActivePmOptions() : none,
     ]),
     Promise.all([
-      tab === "details" ? listAgreements(id) : none,
+      wanted === "details" ? listAgreements(id) : none,
       onWork ? listCaseRequests(id) : none,
       onWork ? listCaseHolds(id) : none,
       onWork ? getHoldTotals(id) : Promise.resolve(null),
     ]),
     Promise.all([
-      onSchedule ? getCaseLink(id) : Promise.resolve(null),
-      onSchedule ? listFollowers(id) : none,
-      onSchedule && canSetSequence(user) && c.unit_code
-        ? listUnitCaseOptions(c.unit_code, id)
-        : none,
+      onWork ? getCaseLink(id) : Promise.resolve(null),
+      onWork ? listFollowers(id) : none,
     ]),
     Promise.all([
-      tab === "history" && isWorks ? listPocHistory(id) : none,
-      tab === "history" && admin ? listChanges(id) : none,
+      wanted === "history" ? listPocHistory(id) : none,
+      wanted === "history" && admin ? listChanges(id) : none,
     ]),
-    // Finance figures: admins, and viewers when switched on; never PMs (RLS too).
-    tab === "details" && user.role !== "project_manager"
-      ? canSeeFinance().then((may) =>
-          may ? getCaseFinance(c.finance_system ?? "", c.invoice_id, c.quotation_id) : undefined,
-        )
-      : Promise.resolve(undefined),
-    tab === "updates" && c.unit_code ? listUnitLog(c.unit_code) : none,
     Promise.all([
       onEmails ? listEmailStatus({ caseId: id }) : Promise.resolve([]),
       onEmails ? getTemplates() : Promise.resolve({} as Awaited<ReturnType<typeof getTemplates>>),
@@ -203,8 +181,38 @@ export default async function CasePage({
       onEmails ? listCaseEmails(id) : Promise.resolve([]),
     ]),
     onEmails ? getCcContext() : Promise.resolve(null),
+    getCaseMonthTarget(id, month),
+    // Finance figures: admins, and viewers when switched on; never PMs (RLS too).
+    wanted === "details" && user.role !== "project_manager"
+      ? canSeeFinance()
+      : Promise.resolve(false),
+  ]);
+  // RLS answers "not found" for a case this person may not see — the same
+  // answer as a case that does not exist.
+  if (!c || !c.id || !c.status) notFound();
+
+  const isWorks = c.category === "works";
+  // Fees have no client emails; a case without a unit has no log.
+  const tabs = TABS.filter(
+    (t) => (t.key !== "emails" || isWorks) && (t.key !== "updates" || Boolean(c.unit_code)),
+  );
+  const tab: TabKey = tabs.find((t) => t.key === wanted)?.key ?? "work";
+  // A tab this case does not have (emails on a fees case): open the case's first tab.
+  if (tab !== wanted) redirect(`/cases/${id}`);
+  const monthTarget = isWorks ? monthTargetRead : null;
+
+  // The few reads that need something from the case itself (its unit, its
+  // invoice): one more trip, and only when the tab or the role asks for them.
+  const [sequenceOptions, finance, unitLog, unitClient] = await Promise.all([
+    onWork && isWorks && canSetSequence(user) && c.unit_code
+      ? listUnitCaseOptions(c.unit_code, id)
+      : none,
+    mayFinance
+      ? getCaseFinance(c.finance_system ?? "", c.invoice_id, c.quotation_id)
+      : Promise.resolve(undefined),
+    tab === "updates" && c.unit_code ? listUnitLog(c.unit_code) : none,
+    // The admin adds the client's email from here: it is kept on the unit.
     admin ? getUnitClientByCode(c.unit_code) : Promise.resolve(null),
-    isWorks ? getCaseMonthTarget(id, month) : Promise.resolve(null),
   ]);
   const revertedIds = new Set(
     changes.map((change) => change.reverts).filter((r): r is string => Boolean(r)),

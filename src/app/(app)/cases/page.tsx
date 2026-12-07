@@ -117,7 +117,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
   const admin = canCreateCase(user);
   const [
     scope,
-    { rows, total },
+    { rows, total, progress },
     pms,
     cookieStore,
     legacyRule,
@@ -129,7 +129,14 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
   ] = await Promise.all([
     // a team leader's list is the team's (0044): the title says so
     myPmScope(),
-    listCases(filters, show),
+    // the month's progress of the rows shown follows the list in the same
+    // wait as the other reads, not after all of them
+    listCases(filters, show).then(async (list) => ({
+      ...list,
+      progress: isPm
+        ? await listMonthProgress(list.rows.map((c) => c.id!))
+        : new Map<string, never>(),
+    })),
     listPmsWithOpenCases(filters.pm),
     cookies(),
     getLegacyRule(),
@@ -143,9 +150,6 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
     isPm ? listMonthTargets(currentMonthInCairo()) : Promise.resolve([]),
     isPm ? listEmailStatus({ state: "due" }) : Promise.resolve([]),
   ]);
-  const progress = isPm
-    ? await listMonthProgress(rows.map((c) => c.id!))
-    : new Map<string, never>();
   // Only an issued month counts here (RLS already hides drafts from PMs).
   const targetByCase = new Map(
     targets.filter((t) => t.month_status === "issued").map((t) => [t.case_id, t]),
