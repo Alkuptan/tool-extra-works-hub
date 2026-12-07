@@ -626,3 +626,24 @@ the database keeps every rule in step, with no per-screen exceptions to forget.
 now (a viewer login is the way). The per-row cost of `pm_holds_unit` stays an
 index lookup; time it again as a leader of a big team if the newsletter pages
 slow down (PROJECT.md gotcha).
+
+## 0054 — Targets start from the month's opening progress; an issued month is corrected until it ends
+
+**What:** (0046) targets are worked out from the progress dated before the 1st;
+Before Delivery cases follow two rules by scope (the unit's built area to its
+planned finish once started; the rest to the delivery date, in the last six
+months or once started); the admin holds a case's target; "Reset and
+recalculate" runs for every PM or chosen PMs and is allowed on an issued month
+until the month ends (it stays issued). Progress on cases with no target is
+counted in the review.
+
+**Why:** the owner's rules (2026-12-07). December had been issued with Before
+Delivery targets 4.5 times the requirement.
+
+**Forecloses:** "issued = frozen" during the month: a PM's target can change
+after issue (the Activity log shows overrides; a full reset keeps the earlier
+generation's rows). Pools and other non-building scopes are again measured to
+the delivery date, not Max Planned (this replaces that half of plan 032 for
+those scopes). The scope groups are matched by words in the scope name
+(`bd_target_group`); a new scope name falls in "other" until the function is
+extended.

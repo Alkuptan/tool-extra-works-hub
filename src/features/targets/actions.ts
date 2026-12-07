@@ -5,10 +5,16 @@ import { requireRole } from "@/lib/supabase/dal";
 import { createClient } from "@/lib/supabase/server";
 import { ValidationError, fromError, toResult, type Result } from "@/lib/errors";
 import { toRuleError } from "@/lib/rule-error";
-import { monthActionSchema, overrideTargetSchema, setRequirementSchema } from "./schema";
+import {
+  monthActionSchema,
+  overrideTargetSchema,
+  recalculateSchema,
+  setRequirementSchema,
+  targetHoldSchema,
+} from "./schema";
 
-// Every write is a 0013 database function that re-checks the admin and that the
-// month is not issued yet.
+// Every write is a database function (0013, 0046) that re-checks the admin and
+// that the month can still change: not issued, or issued and not ended yet.
 
 function parse<T>(
   schema: {
@@ -88,6 +94,47 @@ export async function issueTargets(input: unknown): Promise<Result<null>> {
     const data = parse(monthActionSchema, input);
     const supabase = await createClient();
     const { error } = await supabase.rpc("issue_targets", { p_month: data.month });
+    if (error) throw toRuleError(error);
+    refresh();
+    return toResult(null);
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/**
+ * Reset and recalculate: a fresh set for the whole month, or only the cases of
+ * the chosen PMs (the others keep their targets). Works on an issued month
+ * until it ends; it stays issued.
+ */
+export async function recalculateTargets(input: unknown): Promise<Result<{ cases: number }>> {
+  try {
+    await requireRole("admin");
+    const data = parse(recalculateSchema, input);
+    const supabase = await createClient();
+    const { data: count, error } = await supabase.rpc("recalculate_targets", {
+      p_month: data.month,
+      p_pm_ids: data.pmIds,
+    });
+    if (error) throw toRuleError(error);
+    refresh();
+    return toResult({ cases: Number(count ?? 0) });
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/** Hold one case's target, or release it; the open months follow at once. */
+export async function setTargetHold(input: unknown): Promise<Result<null>> {
+  try {
+    await requireRole("admin");
+    const data = parse(targetHoldSchema, input);
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("set_target_hold", {
+      p_case_id: data.caseId,
+      p_on: data.on,
+      p_note: data.note,
+    });
     if (error) throw toRuleError(error);
     refresh();
     return toResult(null);

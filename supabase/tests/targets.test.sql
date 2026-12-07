@@ -80,8 +80,8 @@ select pg_temp.ok((select round(deadline_pct, 3) = 0.459 from pg_temp.t('a1')),
   'AD deadline: 60/91 of the line by month end = 66%, minus 20% done = 46 points');
 select pg_temp.ok((select round(deadline_pct, 3) = 0.5 from pg_temp.t('a2')),
   'AD past Max Planned: owes its whole remainder (50 points)');
-select pg_temp.ok((select round(deadline_pct, 3) = 0.180 from pg_temp.t('b1')),
-  'BD: 90% left over April–August, its planned finish (5 months) = 18 points, not to the delivery date in September');
+select pg_temp.ok((select round(deadline_pct, 3) = 0.150 from pg_temp.t('b1')),
+  'BD (not the built area): 90% left over April–September, the delivery month (6 months) = 15 points');
 select pg_temp.ok((select count(*) = 0 from month_targets where month = '2026-04-01'
                    and case_id = 'f3333333-0000-4000-8000-0000000000c1'),
   'a case on hold gets no target');
@@ -108,9 +108,12 @@ select pg_temp.ok((select count(*) = 0 from month_targets where month = '2026-04
 
 select pg_temp.act_as('f1111111-0000-4000-8000-000000000001');
 select public.issue_targets('2026-04-01');
-select pg_temp.refused($$select public.generate_targets('2026-04-01')$$, 'an issued month cannot be regenerated');
+-- an issued month is corrected until it ends (0046); after that it is fixed
+set local app.schedule_today = '2026-05-02';
+select pg_temp.refused($$select public.generate_targets('2026-04-01')$$, 'an issued month that has ended cannot be regenerated');
 select pg_temp.refused($$select public.override_target('2026-04-01', 'f3333333-0000-4000-8000-0000000000a3', 0.2, 'later change')$$,
-  'an issued month cannot be overridden');
+  'an issued month that has ended cannot be overridden');
+set local app.schedule_today = '2026-04-05';
 
 select pg_temp.act_as('f1111111-0000-4000-8000-000000000002');
 select pg_temp.ok((select count(*) = 1 and min(case_ref) = 'GS-990800001' from month_targets where month = '2026-04-01'),

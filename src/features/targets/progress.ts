@@ -112,10 +112,10 @@ export function totalFigures(rows: { figures: ProgressFigures; value: number }[]
   };
 }
 
-/** The separate names in a "A, B" list of PMs. */
+/** The separate names in a list of PMs: "A, B" or "A / B" (a shared case). */
 export function splitNames(names: string | null | undefined): string[] {
   return (names ?? "")
-    .split(",")
+    .split(/,|\s\/\s/)
     .map((name) => name.trim())
     .filter(Boolean);
 }

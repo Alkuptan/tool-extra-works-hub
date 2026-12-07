@@ -33,3 +33,21 @@ export const overrideTargetSchema = z.object({
   points: z.union([z.literal(""), z.coerce.number().min(0, "0 or more.").max(100, "100 at most.")]),
   note: z.string().trim().min(3, "A note is required.").max(500),
 });
+
+/** Reset and recalculate a month: for everyone (no PMs given) or for chosen PMs. */
+export const recalculateSchema = z.object({
+  month: monthSchema,
+  pmIds: z.array(z.guid()).max(300),
+});
+
+/** Hold a case's target (with a note), or release it. */
+export const targetHoldSchema = z
+  .object({
+    caseId: z.guid(),
+    on: z.boolean(),
+    note: z.string().trim().max(500),
+  })
+  .refine((value) => !value.on || value.note.length >= 3, {
+    message: "A note is required.",
+    path: ["note"],
+  });
