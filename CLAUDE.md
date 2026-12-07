@@ -95,6 +95,9 @@ Targets (plan 040, DECISIONS 0054): worked out from the progress before the
 holds a case's target (`case_target_holds`) and resets / recalculates for all
 or chosen PMs, also after issue until the month ends; the Targets cards follow
 the filters and count progress on cases with no target (`month_extra_progress`).
+A stream's targets add up to its requirement (raised, or brought down in
+proportion); no PM = no target; the RE team has its own Before Delivery rule,
+tied to the team name "RE" (0047, DECISIONS 0055).
 
 ## The five commands
 

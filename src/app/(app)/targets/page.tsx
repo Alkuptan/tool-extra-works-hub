@@ -147,7 +147,7 @@ export default async function TargetsPage({
         description={
           pmView
             ? "Your cases' targets for the month against what was achieved, with the contractor's target on the same case. Progress on a case with no target counts too. EGP before VAT."
-            : "Each case's progress to add this month, worked out from the progress it started the month with, then raised to meet the requirement. EGP before VAT."
+            : "Each case's progress to add this month, worked out from the progress it started the month with, then raised or brought down so each stream adds up to its requirement. EGP before VAT."
         }
       >
         <MonthPicker month={month} />
@@ -260,7 +260,11 @@ export default async function TargetsPage({
                       <dd className="tabular-nums">EGP {formatEgp(t.deadline)}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-muted-foreground">Raised for the requirement</dt>
+                      <dt className="text-xs text-muted-foreground">
+                        {t.raised < 0
+                          ? "Brought down to the requirement"
+                          : "Raised for the requirement"}
+                      </dt>
                       <dd className="tabular-nums">EGP {formatEgp(t.raised)}</dd>
                     </div>
                   </>
@@ -451,9 +455,13 @@ export default async function TargetsPage({
                         ? "target held"
                         : t.override_pct !== null
                           ? "overridden"
-                          : Number(t.raised_pct) > 0
-                            ? `${formatPercent(t.deadline_pct, 1)} + ${formatPercent(t.raised_pct, 1)}`
-                            : "deadline"}
+                          : !t.pm_names
+                            ? "no PM: no target"
+                            : Number(t.raised_pct) < 0
+                              ? `${formatPercent(t.deadline_pct, 1)} from the dates, brought down`
+                              : Number(t.raised_pct) > 0
+                                ? `${formatPercent(t.deadline_pct, 1)} + ${formatPercent(t.raised_pct, 1)}`
+                                : "deadline"}
                   </div>
                 </TableCell>
                 <TableCell className="text-right font-medium tabular-nums">

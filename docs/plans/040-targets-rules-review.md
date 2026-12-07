@@ -22,6 +22,17 @@ left; a recalculation of an issued month shows to the PMs at once.
   `assert_target_month_open` now allows an issued month until it ends.
 - **Review.** `month_extra_progress(month)`: progress on cases with no target.
 
+## Added the same day (migration 0047)
+
+After the owner reset December: Before Delivery came to 130.7M against 40M.
+
+- The requirement is the stream's total: dates above it are brought down in
+  proportion (negative `raised_pct`); below it, raised as before.
+- No target for a case with no PM.
+- The RE team's Before Delivery cases: only with progress, from this month to
+  the unit's delivery date.
+- A built-area case at 0% gets nothing even when late.
+
 ## Screens
 
 Targets: filters on top; cards follow them with target / achieved / difference;

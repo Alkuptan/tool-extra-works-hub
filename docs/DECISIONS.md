@@ -647,3 +647,25 @@ the delivery date, not Max Planned (this replaces that half of plan 032 for
 those scopes). The scope groups are matched by words in the scope name
 (`bd_target_group`); a new scope name falls in "other" until the function is
 extended.
+
+## 0055 — The requirement is the stream's total; no target without a PM; the RE team's rule
+
+**What:** (0047) when the dates give more than the month's requirement, every
+case in the stream is brought down in the same proportion (a negative
+`raised_pct`), so the targets add up to the requirement. A case with no PM
+gets no target. The RE team's Before Delivery cases (a PM whose team is "RE")
+get a target only once they have progress, spread from this month to the
+unit's delivery date, whatever the scope. A built-area case at 0% gets nothing
+even when past its end.
+
+**Why:** the owner, 2026-12-07: after the reset December's Before Delivery
+targets came to EGP 130.7M against a requirement of 40M, and one unassigned
+outdoor room at 0% had taken 22.6M.
+
+**Forecloses:** a late case no longer shows its whole remainder as the target
+when the stream is over the requirement (the dates figure is still stored in
+`deadline_pct`). The RE rule is tied to the team NAME "RE" on the Project
+managers page: renaming that team switches the rule off until the function is
+changed. Recalculating only some PMs uses the proportion the rest of the
+stream already has, so the total can drift a little from the requirement
+until a full reset.
