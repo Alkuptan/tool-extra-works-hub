@@ -13,6 +13,7 @@ import { FINISH_LABELS, KIND_LABELS, REQUEST_STATUS_LABELS } from "../labels";
 import type { CaseHold, CaseRequest, HoldTotals } from "../queries";
 import { AdminChangeForm } from "./admin-change-form";
 import { DecideForm } from "./decide-form";
+import { HoldForm } from "./hold-form";
 import { RequestForm } from "./request-form";
 import { WithdrawButton } from "./withdraw-button";
 
@@ -36,6 +37,7 @@ export function CaseRequestsCard({
   totals,
   userId,
   canAsk,
+  canHold = false,
   isAdmin,
 }: {
   caseId: string;
@@ -46,6 +48,8 @@ export function CaseRequestsCard({
   userId: string;
   /** The PM holds this open works case. */
   canAsk: boolean;
+  /** That PM may put it on hold or take it off themselves (not the admin, who has their own form). */
+  canHold?: boolean;
   isAdmin: boolean;
 }) {
   const waiting = requests.find((r) => r.status === "waiting") ?? null;
@@ -57,8 +61,8 @@ export function CaseRequestsCard({
       <CardHeader>
         <CardTitle>Finish date and hold</CardTitle>
         <CardDescription>
-          A PM asks; the admin approves or rejects with a note. Approved dates move the schedule at
-          once.
+          A PM puts their own case on hold and takes it off. A new finish date is asked of the
+          admin, who approves or rejects with a note.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
@@ -110,7 +114,11 @@ export function CaseRequestsCard({
             ) : null}
           </div>
         ) : canAsk ? (
-          <RequestForm caseId={caseId} onHold={onHold} />
+          <RequestForm caseId={caseId} />
+        ) : null}
+
+        {canHold && (onHold || status === "not_started" || status === "in_progress") ? (
+          <HoldForm caseId={caseId} onHold={onHold} />
         ) : null}
 
         {isAdmin && !waiting ? (

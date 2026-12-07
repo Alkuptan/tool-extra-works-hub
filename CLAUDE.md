@@ -84,6 +84,10 @@ Placement), screens show a skeleton at once (`(app)/loading.tsx`), menu counts
 arrive after the page. Pages ask for their data together, not in a chain
 (plan 037): add a new read to the page's one `Promise.all`, not after it.
 
+A PM holds / resumes their own case themselves (`pm_set_hold`, both dates
+move); a team leader reads their team through `my_pm_ids()` and writes only
+their own (plan 038, DECISIONS 0052).
+
 ## The five commands
 
 | Skill          | When                                                                      |

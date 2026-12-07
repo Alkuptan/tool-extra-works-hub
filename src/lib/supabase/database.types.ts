@@ -4423,6 +4423,9 @@ export type Database = {
         };
         Returns: string;
       };
+      my_case_ids: { Args: never; Returns: string[] };
+      my_pm_ids: { Args: never; Returns: string[] };
+      my_pm_scope: { Args: never; Returns: Json };
       override_contractor_target: {
         Args: {
           p_agreement_id: string;
@@ -4442,6 +4445,11 @@ export type Database = {
         Returns: undefined;
       };
       pm_holds_unit: { Args: { p_unit_id: string }; Returns: boolean };
+      pm_reads_unit: { Args: { p_unit_id: string }; Returns: boolean };
+      pm_set_hold: {
+        Args: { p_case_id: string; p_on: boolean; p_reason: string };
+        Returns: string;
+      };
       pm_update_case: {
         Args: {
           p_action_required: string;

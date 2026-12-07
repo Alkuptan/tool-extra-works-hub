@@ -11,6 +11,7 @@
  * has no filtering of its own to forget.
  */
 
+import { myPmScope } from "@/features/teams/queries";
 import { LoadProblem, isNextSignal } from "@/components/load-problem";
 import { newsletterToday, toIsoDate } from "@/lib/newsletter/dates";
 import { newsletterDue } from "@/lib/newsletter/due";
@@ -48,12 +49,14 @@ export default async function UnitsPage({
     listFilteredUnits(filters),
     listUnitFacets(),
     latestEdition(),
+    myPmScope(),
   ]).catch((error: unknown) => ({ error }));
   if ("error" in loaded) {
     if (isNextSignal(loaded.error)) throw loaded.error;
     return <LoadProblem what="The newsletter units list" error={loaded.error} />;
   }
-  const [{ units, all, showFinished, sort }, facets, edition] = loaded;
+  const [{ units, all, showFinished, sort }, facets, edition, scope] = loaded;
+  const namesOf = (pms: string | null) => (pms ?? "").split(" / ").map((n) => n.trim());
 
   /*
     Links carry the current filters, so opening a unit from "needs photos" lands
@@ -101,7 +104,12 @@ export default async function UnitsPage({
     holdReason: row.unit.hold_reason,
     casesOnHold: row.unit.quotations.filter((q) => q.project_status.trim().toLowerCase() === "hold")
       .length,
-    canWrite: canWriteUnit(user, { mine: true }),
+    // a team leader reads the team's units (0044) and changes only their own
+    canWrite: canWriteUnit(user, {
+      mine:
+        !scope.leads ||
+        row.unit.quotations.some((q) => namesOf(q.assigned_pm).includes(scope.ownName ?? "")),
+    }),
   }));
 
   const owed = rows.filter((r) => r.needsNewsletter && r.dueNow && !r.sentThisCycle).length;

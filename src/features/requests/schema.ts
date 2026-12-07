@@ -23,6 +23,9 @@ export const requestChangeSchema = z
     message: "Choose which finish and the new date.",
   });
 
+/** A PM puts their own case on hold, or takes it off: no approval (plan 038). */
+export const setHoldSchema = z.object({ caseId: z.guid(), on: z.boolean(), reason });
+
 export const withdrawRequestSchema = z.object({ requestId: z.guid() });
 
 /** The admin decides. `finish` may switch a date request's finish, and is required to approve a hold. */

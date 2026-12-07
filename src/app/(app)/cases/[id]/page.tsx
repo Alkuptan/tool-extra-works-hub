@@ -35,6 +35,7 @@ import {
   isPmLocked,
 } from "@/features/cases/labels";
 import {
+  canSetHold,
   canAssign,
   canEditCase,
   canLowerPoc,
@@ -679,7 +680,9 @@ export default async function CasePage({
             )}
           </div>
 
-          {isWorks && holdTotals !== null ? (
+          {/* A case never held has no totals row: the card shows all the same,
+              or nobody could ask for a date or put a first hold on it. */}
+          {isWorks ? (
             <CaseRequestsCard
               caseId={id}
               status={c.status}
@@ -695,6 +698,7 @@ export default async function CasePage({
                 c.status !== "completed" &&
                 c.status !== "fees"
               }
+              canHold={canSetHold(user, holds, legacy) && !closed}
               isAdmin={admin}
             />
           ) : null}

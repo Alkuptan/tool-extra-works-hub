@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { CcContext } from "./cc";
 
@@ -52,3 +53,29 @@ export async function getCcContext(): Promise<CcContext> {
     pms: (pms.data ?? []).map((p) => ({ name: p.name, team: p.team, workEmail: p.work_email })),
   };
 }
+
+/** Whose cases the signed-in PM reads: their own, and their team's when they lead one. */
+export type PmScope = {
+  /** The PM record of the person signed in (null for admins and viewers). */
+  ownPmId: string | null;
+  ownName: string | null;
+  /** True when they lead a team: they read their team mates' cases too (0044). */
+  leads: boolean;
+};
+
+/** Asked of the database (`my_pm_scope`, 0044): the lists the read rules use. Once per page view. */
+export const myPmScope = cache(async (): Promise<PmScope> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_pm_scope");
+  if (error) throw error;
+  const scope = (data ?? {}) as {
+    own_pm_id?: string | null;
+    own_name?: string | null;
+    leads?: boolean;
+  };
+  return {
+    ownPmId: scope.own_pm_id ?? null,
+    ownName: scope.own_name ?? null,
+    leads: scope.leads === true,
+  };
+});

@@ -85,7 +85,8 @@ test.describe("admin", () => {
     await page.getByLabel("New value").fill("75");
     // no note, no save
     await expect(page.getByRole("button", { name: "Save change" })).toBeDisabled();
-    await page.getByLabel("Note (required)").fill("Agreed with the client");
+    // the admin's hold card has a note box too (it now shows on every case): take the dialog's
+    await page.getByRole("dialog").getByLabel("Note (required)").fill("Agreed with the client");
     await page.getByRole("button", { name: "Save change" }).click();
     await expect(page.getByRole("button", { name: /Durations/ })).toContainText("75 days");
     await page.getByRole("link", { name: "History", exact: true }).click();

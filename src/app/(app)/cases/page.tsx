@@ -1,3 +1,4 @@
+import { myPmScope } from "@/features/teams/queries";
 import { GrowOnScroll } from "@/components/grow-on-scroll";
 import Link from "next/link";
 import { cookies } from "next/headers";
@@ -83,7 +84,9 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
   const show = Math.min(MOST_ROWS, Math.max(STEP, Number.isFinite(askedShow) ? askedShow : STEP));
 
   const admin = canCreateCase(user);
-  const [{ rows, total }, pms, cookieStore, legacyRule, assignable] = await Promise.all([
+  const [scope, { rows, total }, pms, cookieStore, legacyRule, assignable] = await Promise.all([
+    // a team leader's list is the team's (0044): the title says so
+    myPmScope(),
     listCases(filters, show),
     listPmsWithOpenCases(filters.pm),
     cookies(),
@@ -127,7 +130,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-6">
       <PageHeader
-        title={isPm ? "All my cases" : "All cases"}
+        title={isPm ? (scope.leads ? "My team's cases" : "All my cases") : "All cases"}
         description={
           isPm
             ? "Every works case you hold, open or finished, with the same filters the admin has. Amounts are in EGP before VAT."

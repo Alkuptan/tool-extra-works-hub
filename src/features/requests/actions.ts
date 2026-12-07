@@ -9,6 +9,7 @@ import {
   adminChangeSchema,
   decideRequestSchema,
   requestChangeSchema,
+  setHoldSchema,
   withdrawRequestSchema,
 } from "./schema";
 
@@ -54,6 +55,36 @@ export async function requestChange(input: unknown): Promise<Result<null>> {
     });
     if (error) throw toRuleError(error);
     revalidateRequests(parsed.data.caseId);
+    return toResult(null);
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/** A PM's own hold or resume. The database checks the case is theirs (pm_set_hold). */
+export async function setHold(input: unknown): Promise<Result<null>> {
+  try {
+    await requireRole("project_manager");
+    const parsed = setHoldSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const supabase = await createClient();
+    const { data: allowed, error: rateError } = await supabase.rpc("check_rate_limit", {
+      p_scope: "case_hold",
+      p_max: 60,
+      p_window_seconds: 3600,
+    });
+    if (rateError) throw rateError;
+    if (!allowed) throw new RateLimitedError();
+    const { error } = await supabase.rpc("pm_set_hold", {
+      p_case_id: parsed.data.caseId,
+      p_on: parsed.data.on,
+      p_reason: parsed.data.reason,
+    });
+    if (error) throw toRuleError(error);
+    revalidateRequests(parsed.data.caseId);
+    revalidatePath("/attention");
     return toResult(null);
   } catch (err) {
     return fromError(err);

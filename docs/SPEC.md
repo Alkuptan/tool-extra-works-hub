@@ -70,10 +70,9 @@ Employees only. Three roles.
 | See schedule fields (planned dates, targets, delays)                        |            all            |         own cases          |               all                |
 | Manage the holiday list                                                     |            yes            |             no             |                no                |
 | Ask for a new finish date (date change request)                             |             —             |         own cases          |                no                |
-| Ask for a hold, or to resume from one                                       |             —             |         own cases          |                no                |
 | Withdraw a request still waiting                                            |             —             |        own requests        |                no                |
 | Approve / reject a request; change a finish directly                        |    yes, note required     |             no             |                no                |
-| Put on hold / resume directly                                               |    yes, note required     | no (asks through Requests) |                no                |
+| Put on hold / resume directly                                               |    yes, note required     | own cases, reason required |                no                |
 | Mark a unit's newsletter as on hold (the newsletter only), or take it off   |            yes            | own units, reason required |                no                |
 | Upload the monthly finance deferred files                                   |            yes            |             no             |                no                |
 | See finance deferred and the comparison                                     |            yes            |           **no**           | only if the admin switches it on |
@@ -87,6 +86,7 @@ Employees only. Three roles.
 | Record an update sent, appreciation or escalation                           |            all            |         own cases          |                no                |
 | Prepare a welcome / handover email; mark it sent                            |            all            |         own cases          |                no                |
 | Edit the email templates, survey link                                       |            yes            |             no             |                no                |
+| Read the cases, targets, newsletters and due actions of one's team's PMs    |             —             | team leaders, reading only |                —                 |
 | Set teams, team leaders and the list copied on every email                  |            yes            |             no             |                no                |
 | Set a unit's client name and emails (by hand or from the template)          |    yes, note required     |             no             |                no                |
 | Remove old newsletter photos (Storage → reset)                              |    yes, typed confirm     |             no             |                no                |
@@ -367,9 +367,18 @@ A request to move a case's finish date, or an admin's direct change of it.
 
 ### 9. Hold (roadmap item 2, owner's addition)
 
-A case goes on Hold, and comes back from it, only through a request the admin
-approves (or the admin's direct action). The status box no longer moves a case
-into or out of Hold, for anyone.
+**Since 2026-12-07 (plan 038)** a hold is the PM's own responsibility: the PM
+who holds a case puts it on hold, and takes it off, from the case page, with a
+reason and no approval. Such a hold always moves **both** finish dates by the
+days held. It is recorded under the PM's name in the case's history. The admin
+keeps their direct form (and the choice of which dates move). A hold request
+still waiting from before is dropped when the PM acts. The status box still
+does not move a case into or out of Hold, for anyone. What follows describes
+the dates and the counter, which are unchanged; "asking" below is how it worked
+before and how the admin's form still reads.
+
+A case goes on Hold, and comes back from it, through the PM's own action or the
+admin's direct action.
 
 - **Asking for a hold**: the PM, on an open case (Not started / In progress),
   gives a reason. On approval the admin chooses which finish dates this hold
@@ -1245,3 +1254,21 @@ Each of these is a later feature in `brief/ROADMAP.md` or a dev-team item.
 - **Status mapping from the sheets**: "On Track" and "Grace" become In Progress
   when progress is above zero and Not Started otherwise; the sheet's own word
   is kept on the case as "Status in the old sheet".
+
+### Team leaders read their team (plan 038, 2026-12-07)
+
+A PM who leads a team — the team's leader email is their sign-in or work email,
+or the leader name is their PM name, as the admin set them on the Project
+managers page — reads everything their team's PMs read: cases, progress,
+schedule, targets, contractor targets, requests, newsletters, client emails
+and due actions. They change only their own: progress, holds, requests,
+newsletters and emails on a team mate's case stay that PM's (and the admin's).
+
+- **My cases** stays the leader's own cases.
+- **All my cases** becomes "My team's cases", with the PM filter.
+- **Targets** becomes "My team's targets", with the PM filter and per-PM totals.
+- **Due actions** lists the team's, under "My team's actions", with the PM filter.
+- **Newsletters** lists the team's units; a team mate's unit is read-only.
+
+It is not a new role: a leader is a project manager. Margin and dry cost stay
+hidden, as for every PM.

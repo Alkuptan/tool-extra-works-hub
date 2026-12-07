@@ -1,3 +1,4 @@
+import { myPmScope } from "@/features/teams/queries";
 import Link from "next/link";
 import { requireSessionPage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
@@ -46,10 +47,12 @@ export default async function AttentionPage({
     request_waiting: facts.requestsWaiting.has(c.id),
   }));
   const isPm = isProjectManager(user);
+  // A team leader reads the team's cases (0044): the list says whose, and can be narrowed to one PM.
+  const leads = isPm && (await myPmScope()).leads;
   // The viewer's own group first.
   const groups: { owner: ActionOwner; title: string }[] = isPm
     ? [
-        { owner: "pm", title: "My actions" },
+        { owner: "pm", title: leads ? "My team's actions" : "My actions" },
         { owner: "admin", title: "Waiting on the admin" },
       ]
     : user.role === "admin"

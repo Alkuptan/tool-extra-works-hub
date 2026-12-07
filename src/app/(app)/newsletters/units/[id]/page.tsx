@@ -12,6 +12,7 @@ import Link from "next/link";
 import { requireSessionPage } from "@/lib/supabase/dal";
 import { canWriteUnit } from "@/features/newsletter-units/permissions";
 import {
+  canWriteUnitNow,
   getUnit,
   latestEdition,
   unitSentDates,
@@ -93,7 +94,11 @@ export default async function UnitPage({
 
   // Everything else is asked for together: each wait is a trip to the
   // database (plan 037). Only people who can edit get the schedules to copy.
-  const canEdit = canWriteUnit(user, { mine: true });
+  // A team leader reads a team mate's unit (0044) without changing it: for a
+  // PM the database says whether this one is their own.
+  const canEdit = canWriteUnit(user, {
+    mine: user.role !== "project_manager" || (await canWriteUnitNow(id)),
+  });
   const scopes = unit.quotations.filter((q) => q.include_in_newsletter).map((q) => q.scope_of_work);
   const loaded = await Promise.all([
     // "Sent this cycle" needs the edition's id, so it follows it. Skipped when
