@@ -80,8 +80,11 @@ import {
   listHandoverCompanions,
 } from "@/features/client-emails/queries";
 
+// "work" opens first: what changes day to day. The figures that seldom change
+// (the case, its money, its agreements) wait on Details.
 const TABS = [
-  { key: "details", label: "Details" },
+  { key: "work", label: "Status and schedule" },
+  { key: "details", label: "Details and money" },
   { key: "emails", label: "Client emails" },
   { key: "updates", label: "Updates and newsletter" },
   { key: "history", label: "History" },
@@ -135,12 +138,13 @@ export default async function CasePage({
   const tabs = TABS.filter(
     (t) => (t.key !== "emails" || isWorks) && (t.key !== "updates" || Boolean(c.unit_code)),
   );
-  const tab: TabKey = tabs.find((t) => t.key === tabParam)?.key ?? "details";
+  const tab: TabKey = tabs.find((t) => t.key === tabParam)?.key ?? "work";
 
   // Each tab reads only what it shows — and everything is asked for together,
   // not one group after another: each wait is a trip to the database (plan 037).
   const none = Promise.resolve([]);
-  const onSchedule = tab === "details" && isWorks;
+  const onWork = tab === "work" && isWorks;
+  const onSchedule = onWork;
   const onEmails = tab === "emails" && isWorks;
   const month = currentMonthInCairo();
   const [
@@ -167,9 +171,9 @@ export default async function CasePage({
     ]),
     Promise.all([
       tab === "details" ? listAgreements(id) : none,
-      tab === "details" && isWorks ? listCaseRequests(id) : none,
-      tab === "details" && isWorks ? listCaseHolds(id) : none,
-      tab === "details" && isWorks ? getHoldTotals(id) : Promise.resolve(null),
+      onWork ? listCaseRequests(id) : none,
+      onWork ? listCaseHolds(id) : none,
+      onWork ? getHoldTotals(id) : Promise.resolve(null),
     ]),
     Promise.all([
       onSchedule ? getCaseLink(id) : Promise.resolve(null),
@@ -217,7 +221,10 @@ export default async function CasePage({
   const scopeKey = (c.scope_of_work ?? c.service ?? "").toLowerCase();
   const closed = c.record_class === "historic" || c.status === "cancelled" || c.status === "void";
   const legacy = c.is_legacy === true;
-  const mayRecord = isWorks && !closed && canRecordPoc(user, holds, legacy);
+  // A finished case has nothing left to record; an admin can still correct it.
+  const finished = c.status === "completed" && (c.poc_current ?? 0) >= 1;
+  const mayRecord =
+    isWorks && !closed && canRecordPoc(user, holds, legacy) && (!finished || canLowerPoc(user));
   const mayEdit = canEditCase(user, holds, legacy);
   const handedOverFrom = assignments.filter((a) => a.assignment_type === "previous");
 
@@ -382,18 +389,18 @@ export default async function CasePage({
       </div>
 
       {mayRecord ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Record progress</CardTitle>
-            <CardDescription>
-              Type the current total progress. The increment since the last figure is worked out for
-              you.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border bg-card px-4 py-3">
+          <div className="min-w-0">
+            <h2 className="text-sm font-medium">Record progress</h2>
+            <p className="text-xs text-muted-foreground">
+              Type the current total progress; the increment is worked out for you. At 100% the case
+              becomes Completed, finished today.
+            </p>
+          </div>
+          <div className="ml-auto">
             <PocInput caseId={c.id} current={c.poc_current} canLower={canLowerPoc(user)} />
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       ) : null}
 
       <nav className="flex flex-wrap gap-2 border-b pb-2" aria-label="Case sections">
@@ -413,101 +420,67 @@ export default async function CasePage({
         ))}
       </nav>
 
-      {tab === "details" ? (
+      {tab === "work" ? (
         <>
+          {/* What a PM works with, side by side: status and notes, then the finish date and hold. */}
+          <div className="grid items-start gap-5 xl:grid-cols-2">
+            {mayEdit && !closed ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Status and notes</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CaseEditForm
+                    caseId={c.id}
+                    status={c.status}
+                    notes={c.notes}
+                    holdReason={c.hold_reason}
+                    actionRequired={c.action_required}
+                    isAdmin={admin}
+                  />
+                </CardContent>
+              </Card>
+            ) : (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Notes</CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-3 text-sm">
+                  <p>{c.notes ?? "No notes."}</p>
+                  {c.hold_reason ? <p>Hold reason: {c.hold_reason}</p> : null}
+                  {c.action_required ? <p>Action required: {c.action_required}</p> : null}
+                </CardContent>
+              </Card>
+            )}
+            {/* A case never held has no totals row: the card shows all the same,
+                or nobody could ask for a date or put a first hold on it. */}
+            {isWorks ? (
+              <CaseRequestsCard
+                caseId={id}
+                status={c.status}
+                requests={requests}
+                holds={holdRecords}
+                totals={holdTotals}
+                userId={user.id}
+                canAsk={
+                  !admin &&
+                  holds &&
+                  !legacy &&
+                  !closed &&
+                  c.status !== "completed" &&
+                  c.status !== "fees"
+                }
+                canHold={canSetHold(user, holds, legacy) && !closed}
+                isAdmin={admin}
+              />
+            ) : null}
+          </div>
+
           <Card>
             <CardHeader>
-              <CardTitle>Details</CardTitle>
-              <CardDescription>
-                {admin ? "Click a box with a pencil to change it; every change needs a note. " : ""}
-                {c.overridden_fields && c.overridden_fields.length > 0
-                  ? `Changed by an admin: ${c.overridden_fields.join(", ")}. Imports no longer replace these.`
-                  : c.in_igouna_report
-                    ? "Imported from iGouna."
-                    : "Added by hand."}
-              </CardDescription>
+              <CardTitle>Schedule</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-5">
-              <Section title="Case">
-                <EditableField label="Client" {...edit("client_name")}>
-                  {c.client_name ?? "—"}
-                </EditableField>
-                <EditableField label="Client email" {...edit("client_email")}>
-                  {c.client_email ?? "—"}
-                </EditableField>
-                <EditableField label="Zone" {...edit("zone")}>
-                  {c.zone ?? c.sector ?? "—"}
-                </EditableField>
-                <EditableField label="Category" {...edit("category")}>
-                  {c.category ? CATEGORY_LABELS[c.category] : "—"}
-                </EditableField>
-                {c.category === "fees" ? (
-                  <EditableField label="Fee type" {...edit("fee_type")}>
-                    {c.fee_type ? FEE_TYPE_LABELS[c.fee_type] : "—"}
-                  </EditableField>
-                ) : null}
-                <EditableField label="Record class" {...edit("record_class")}>
-                  {c.record_class ? RECORD_CLASS_LABELS[c.record_class] : "—"}
-                </EditableField>
-                <EditableField label="Invoice date" {...edit("invoice_date")}>
-                  {formatDate(c.invoice_date)}
-                </EditableField>
-                <EditableField label="Actual start" {...edit("actual_start")}>
-                  {formatDate(c.actual_start)}
-                </EditableField>
-                <EditableField label="Actual finish" {...edit("actual_finish")}>
-                  {formatDate(c.actual_finish)}
-                </EditableField>
-                <EditableField label="Service (iGouna)" {...read} className="col-span-2">
-                  {c.service ?? "—"}
-                </EditableField>
-                {c.sheet_status ? (
-                  <EditableField label="Status in the old sheet" {...read}>
-                    {c.sheet_status}
-                  </EditableField>
-                ) : null}
-              </Section>
-
-              <Section title="Money" hint="EGP. Sales and progress are measured before VAT.">
-                <EditableField label="Total incl. VAT" {...edit("total_incl_vat_egp")}>
-                  <span className="tabular-nums">{formatEgp(c.total_incl_vat_egp)}</span>
-                </EditableField>
-                <EditableField label="Agreements (incl. tax)" {...read}>
-                  <span className="tabular-nums">{formatEgp(c.agreement_value_egp)}</span>
-                  {c.contractor_serials ? (
-                    <span className="block text-xs text-muted-foreground">
-                      {c.contractor_serials}
-                    </span>
-                  ) : null}
-                </EditableField>
-                <EditableField label="Agreement before tax" {...edit("agreement_subtotal_egp")}>
-                  <span className="tabular-nums">{formatEgp(c.agreement_subtotal_egp)}</span>
-                </EditableField>
-                {isWorks ? (
-                  <EditableField label="Backlog" {...read}>
-                    <span className="tabular-nums">{formatEgp(c.backlog_egp)}</span>
-                  </EditableField>
-                ) : null}
-                {canSeeMargin(user) ? (
-                  <>
-                    <EditableField label="Dry cost (admin only)" {...edit("dry_cost_egp")}>
-                      <span className="tabular-nums">{formatEgp(margin?.dry_cost_egp)}</span>
-                      {margin?.dry_cost_source ? (
-                        <span className="block text-xs text-muted-foreground">
-                          {margin.dry_cost_source.replace("_", " ")}
-                        </span>
-                      ) : null}
-                    </EditableField>
-                    <EditableField label="Margin / target (admin only)" {...read}>
-                      <span className="tabular-nums">
-                        {formatPercent(margin?.margin, 1)} /{" "}
-                        {formatPercent(margin?.target_margin, 1)}
-                      </span>
-                    </EditableField>
-                  </>
-                ) : null}
-              </Section>
-
               <Section
                 title="Schedule"
                 hint="Worked out from today's date; a date set by hand replaces the calculated one."
@@ -614,6 +587,105 @@ export default async function CasePage({
                   </EditableField>
                 </Section>
               ) : null}
+            </CardContent>
+          </Card>
+        </>
+      ) : null}
+
+      {tab === "details" ? (
+        <>
+          <Card>
+            <CardHeader>
+              <CardTitle>Details and money</CardTitle>
+              <CardDescription>
+                {admin ? "Click a box with a pencil to change it; every change needs a note. " : ""}
+                {c.overridden_fields && c.overridden_fields.length > 0
+                  ? `Changed by an admin: ${c.overridden_fields.join(", ")}. Imports no longer replace these.`
+                  : c.in_igouna_report
+                    ? "Imported from iGouna."
+                    : "Added by hand."}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-5">
+              <Section title="Case">
+                <EditableField label="Client" {...edit("client_name")}>
+                  {c.client_name ?? "—"}
+                </EditableField>
+                <EditableField label="Client email" {...edit("client_email")}>
+                  {c.client_email ?? "—"}
+                </EditableField>
+                <EditableField label="Zone" {...edit("zone")}>
+                  {c.zone ?? c.sector ?? "—"}
+                </EditableField>
+                <EditableField label="Category" {...edit("category")}>
+                  {c.category ? CATEGORY_LABELS[c.category] : "—"}
+                </EditableField>
+                {c.category === "fees" ? (
+                  <EditableField label="Fee type" {...edit("fee_type")}>
+                    {c.fee_type ? FEE_TYPE_LABELS[c.fee_type] : "—"}
+                  </EditableField>
+                ) : null}
+                <EditableField label="Record class" {...edit("record_class")}>
+                  {c.record_class ? RECORD_CLASS_LABELS[c.record_class] : "—"}
+                </EditableField>
+                <EditableField label="Invoice date" {...edit("invoice_date")}>
+                  {formatDate(c.invoice_date)}
+                </EditableField>
+                <EditableField label="Actual start" {...edit("actual_start")}>
+                  {formatDate(c.actual_start)}
+                </EditableField>
+                <EditableField label="Actual finish" {...edit("actual_finish")}>
+                  {formatDate(c.actual_finish)}
+                </EditableField>
+                <EditableField label="Service (iGouna)" {...read} className="col-span-2">
+                  {c.service ?? "—"}
+                </EditableField>
+                {c.sheet_status ? (
+                  <EditableField label="Status in the old sheet" {...read}>
+                    {c.sheet_status}
+                  </EditableField>
+                ) : null}
+              </Section>
+
+              <Section title="Money" hint="EGP. Sales and progress are measured before VAT.">
+                <EditableField label="Total incl. VAT" {...edit("total_incl_vat_egp")}>
+                  <span className="tabular-nums">{formatEgp(c.total_incl_vat_egp)}</span>
+                </EditableField>
+                <EditableField label="Agreements (incl. tax)" {...read}>
+                  <span className="tabular-nums">{formatEgp(c.agreement_value_egp)}</span>
+                  {c.contractor_serials ? (
+                    <span className="block text-xs text-muted-foreground">
+                      {c.contractor_serials}
+                    </span>
+                  ) : null}
+                </EditableField>
+                <EditableField label="Agreement before tax" {...edit("agreement_subtotal_egp")}>
+                  <span className="tabular-nums">{formatEgp(c.agreement_subtotal_egp)}</span>
+                </EditableField>
+                {isWorks ? (
+                  <EditableField label="Backlog" {...read}>
+                    <span className="tabular-nums">{formatEgp(c.backlog_egp)}</span>
+                  </EditableField>
+                ) : null}
+                {canSeeMargin(user) ? (
+                  <>
+                    <EditableField label="Dry cost (admin only)" {...edit("dry_cost_egp")}>
+                      <span className="tabular-nums">{formatEgp(margin?.dry_cost_egp)}</span>
+                      {margin?.dry_cost_source ? (
+                        <span className="block text-xs text-muted-foreground">
+                          {margin.dry_cost_source.replace("_", " ")}
+                        </span>
+                      ) : null}
+                    </EditableField>
+                    <EditableField label="Margin / target (admin only)" {...read}>
+                      <span className="tabular-nums">
+                        {formatPercent(margin?.margin, 1)} /{" "}
+                        {formatPercent(margin?.target_margin, 1)}
+                      </span>
+                    </EditableField>
+                  </>
+                ) : null}
+              </Section>
 
               {finance !== undefined ? (
                 <Section
@@ -648,60 +720,6 @@ export default async function CasePage({
               ) : null}
             </CardContent>
           </Card>
-
-          <div className="grid gap-5">
-            {mayEdit && !closed ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Status and notes</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CaseEditForm
-                    caseId={c.id}
-                    status={c.status}
-                    notes={c.notes}
-                    holdReason={c.hold_reason}
-                    actionRequired={c.action_required}
-                    isAdmin={admin}
-                  />
-                </CardContent>
-              </Card>
-            ) : (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Notes</CardTitle>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-3 text-sm">
-                  <p>{c.notes ?? "No notes."}</p>
-                  {c.hold_reason ? <p>Hold reason: {c.hold_reason}</p> : null}
-                  {c.action_required ? <p>Action required: {c.action_required}</p> : null}
-                </CardContent>
-              </Card>
-            )}
-          </div>
-
-          {/* A case never held has no totals row: the card shows all the same,
-              or nobody could ask for a date or put a first hold on it. */}
-          {isWorks ? (
-            <CaseRequestsCard
-              caseId={id}
-              status={c.status}
-              requests={requests}
-              holds={holdRecords}
-              totals={holdTotals}
-              userId={user.id}
-              canAsk={
-                !admin &&
-                holds &&
-                !legacy &&
-                !closed &&
-                c.status !== "completed" &&
-                c.status !== "fees"
-              }
-              canHold={canSetHold(user, holds, legacy) && !closed}
-              isAdmin={admin}
-            />
-          ) : null}
 
           <Card>
             <CardHeader>

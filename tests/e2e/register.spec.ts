@@ -71,8 +71,14 @@ test.describe("admin", () => {
     await page.waitForURL(/\/cases\/[0-9a-f-]{36}$/);
     await expect(page.getByText("Placeholder number")).toBeVisible();
     await expect(page.getByRole("button", { name: /^Unit/ })).toContainText(UNIT);
-    // the four tabs of the case page
-    for (const tab of ["Details", "Client emails", "Updates and newsletter", "History"]) {
+    // the tabs of the case page
+    for (const tab of [
+      "Status and schedule",
+      "Details and money",
+      "Client emails",
+      "Updates and newsletter",
+      "History",
+    ]) {
       await expect(page.getByRole("link", { name: tab, exact: true })).toBeVisible();
     }
   });

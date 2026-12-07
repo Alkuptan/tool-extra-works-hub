@@ -68,13 +68,17 @@ insert into public.assignments (case_id, pm_id, assignment_type, from_date) valu
 
 set local role authenticated;
 
--- ================= 100% waits for the handover email
+-- ================= 100% completes the case; its handover email stays due (0049)
 select pg_temp.act_as('b8111111-0000-4000-8000-000000000002');
 select public.record_poc('b8333333-0000-4000-8000-000000000002', 1);
 select public.record_poc('b8333333-0000-4000-8000-000000000003', 1);
 select public.record_poc('b8333333-0000-4000-8000-000000000004', 0.6);
-select pg_temp.ok(pg_temp.st('2') = 'in_progress', 'at 100% the case stays In progress (awaiting handover)');
-select pg_temp.refused($$select public.pm_update_case('b8333333-0000-4000-8000-000000000002', 'completed', null, null, null)$$,
+select pg_temp.ok(pg_temp.st('2') = 'completed', 'at 100% the case is Completed');
+select pg_temp.ok((select actual_finish = public.schedule_today() and actual_start is not null and dlp_end is null
+                   from cases where id = 'b8333333-0000-4000-8000-000000000002'),
+  'its actual finish is the day it reached 100%');
+select pg_temp.ok(pg_temp.st('4') = 'in_progress', 'a case at 60% stays In progress');
+select pg_temp.refused($$select public.pm_update_case('b8333333-0000-4000-8000-000000000004', 'completed', null, null, null)$$,
   'a PM cannot set Completed in the status box');
 
 select pg_temp.ok((select email_state = 'due' from case_email_status where case_id = 'b8333333-0000-4000-8000-000000000001' and kind = 'welcome'),
@@ -114,7 +118,7 @@ select public.mark_email_sent('handover',
   array['b8333333-0000-4000-8000-000000000002', 'b8333333-0000-4000-8000-000000000003']::uuid[],
   'y@example.com', null, '2026-11-10', 'b8333333-0000-4000-8000-000000000002/1-photos.zip', current_date);
 select pg_temp.ok(pg_temp.st('2') = 'completed' and pg_temp.st('3') = 'completed',
-  'marking one combined handover sent completes both cases');
+  'after the combined handover is marked sent both cases are Completed');
 select pg_temp.ok((select actual_finish = '2026-11-10' and dlp_end = '2027-11-10' from cases
                    where id = 'b8333333-0000-4000-8000-000000000003'),
   'actual finish = the completion date; DLP end = 12 months later');
@@ -132,10 +136,24 @@ select pg_temp.refused($$select public.undo_email_sent((select id from client_em
 select pg_temp.act_as('b8111111-0000-4000-8000-000000000001');
 select public.undo_email_sent((select id from client_emails where kind = 'handover' and 'b8333333-0000-4000-8000-000000000002' = any (case_ids)),
   'Sent to the wrong client');
-select pg_temp.ok(pg_temp.st('2') = 'in_progress' and (select dlp_end is null from cases where id = 'b8333333-0000-4000-8000-000000000002'),
-  'an admin undoes it: the cases go back to In progress');
+select pg_temp.ok(pg_temp.st('2') = 'completed'
+                  and (select dlp_end is null and actual_finish = public.schedule_today() from cases where id = 'b8333333-0000-4000-8000-000000000002'),
+  'an admin undoes it: still at 100%, the cases stay Completed, finished the day they reached 100%');
 select pg_temp.ok((select count(*) = 2 from case_email_status where unit_code = 'MAIL-U2' and kind = 'handover' and email_state = 'due'),
   'and their handover is due again');
+
+-- the log is the admin's to read
+select pg_temp.ok((select count(*) = 1 and bool_and(note = 'Progress reached 100%') from change_log
+                   where record_id = 'b8333333-0000-4000-8000-000000000002' and field = 'status' and new_value = 'completed'),
+  'the completion is in the log once, as reached by progress');
+
+-- ================= lowering the progress reopens the case
+select public.record_poc('b8333333-0000-4000-8000-000000000002', 0.9, 'Snags found');
+select pg_temp.ok(pg_temp.st('2') = 'in_progress'
+                  and (select actual_finish is null and completed_by_progress_on is null from cases where id = 'b8333333-0000-4000-8000-000000000002'),
+  'an admin lowers the progress: back to In progress, no finish date');
+select pg_temp.ok((select count(*) = 0 from case_email_status where case_id = 'b8333333-0000-4000-8000-000000000002' and kind = 'handover'),
+  'and no handover is due on it');
 
 -- ================= templates
 select pg_temp.act_as('b8111111-0000-4000-8000-000000000002');

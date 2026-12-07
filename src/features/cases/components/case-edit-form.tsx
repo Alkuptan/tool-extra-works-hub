@@ -73,7 +73,7 @@ export function CaseEditForm({
           ))}
         </NativeSelect>
         <p className="text-xs text-muted-foreground">
-          To put the case on Hold or resume it, use Finish date and hold below.
+          To put the case on Hold or resume it, use Finish date and hold.
         </p>
       </div>
       {form.status === "hold" ? (

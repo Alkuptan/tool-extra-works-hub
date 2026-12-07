@@ -84,7 +84,7 @@ export const ATTENTION_CHECKS = [
     key: "at_100",
     owner: "pm",
     label: "At 100%, not completed",
-    why: "The work is done but the handover email has not been marked sent, so the case is still open.",
+    why: "The progress is 100% but the case is still open (a figure that came from a planning sheet). Saving 100% on the case page completes it.",
     fix: "The case page, Client emails: send the handover email and mark it sent.",
   },
   {
