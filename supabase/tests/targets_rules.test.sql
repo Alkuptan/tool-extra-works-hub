@@ -177,6 +177,24 @@ select public.set_target_hold(pg_temp.c('b3'), false, null);
 select pg_temp.ok((select round(final_pct, 3) = 0.1 from pg_temp.t('b3')),
   'one case worked out again takes the same proportion as the rest of its stream');
 
+-- ================= dates below the requirement: the extra is spread in proportion
+-- After Delivery from the dates: a1, a2, a3 at 459,016 each = 1,377,049 (c1 has no PM)
+select public.set_target_requirement('2026-04-01', 'after_delivery', 1650000);
+select public.recalculate_targets('2026-04-01', null);
+select pg_temp.ok((select round(sum(final_egp)) = 1650000 from month_targets
+                   where month = '2026-04-01' and stream = 'after_delivery'),
+  'dates give less than the requirement: the stream is raised to it exactly');
+select pg_temp.ok((select count(*) = 3 and min(round(final_pct, 3)) = 0.55 and max(round(final_pct, 3)) = 0.55
+                   from month_targets where month = '2026-04-01' and stream = 'after_delivery' and final_pct > 0),
+  'the extra is shared by the three started cases alike (46 points become 55), none pushed to 100%');
+select pg_temp.ok((select final_pct = 0 from pg_temp.t('c1')), 'the case with no PM is still not raised');
+-- more than they can all take: each stops at 100% and the rest is the gap
+select public.set_target_requirement('2026-04-01', 'after_delivery', 5000000);
+select public.recalculate_targets('2026-04-01', null);
+select pg_temp.ok((select count(*) = 3 and min(round(current_poc + final_pct, 3)) = 1 and max(round(current_poc + final_pct, 3)) = 1
+                   from month_targets where month = '2026-04-01' and stream = 'after_delivery' and final_pct > 0),
+  'a requirement beyond what is left: every started case goes to 100% and no further');
+
 set local app.schedule_today = '2026-05-02';
 select pg_temp.refused($$select public.recalculate_targets('2026-04-01', null)$$, 'a month that has ended is not recalculated');
 set local app.schedule_today = '2026-04-05';
