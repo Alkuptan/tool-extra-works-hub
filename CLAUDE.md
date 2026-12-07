@@ -99,6 +99,10 @@ A stream's targets add up to its requirement (raised or brought down, both in
 proportion, 0047–0048); no PM = no target; the RE team has its own Before Delivery rule,
 tied to the team name "RE" (0047, DECISIONS 0055).
 
+Saving 100% completes a case, finished that day; its handover email stays due
+(`cases.completed_by_progress_on`); the case page opens on Status and
+schedule, the figures on Details and money (plan 041, DECISIONS 0057).
+
 ## The five commands
 
 | Skill          | When                                                                      |

@@ -683,3 +683,18 @@ in December.
 **Forecloses:** nothing. Note for whoever reads the numbers: a requirement
 close to everything that is left on the started cases still asks nearly every
 case for 100% (December 2026: 125M required, 124M left on started cases).
+
+## 0057 — Reaching 100% completes the case; the handover email stays due
+
+**What:** (0049, plan 041) saving 100% sets Completed with that day as the
+actual finish. `cases.completed_by_progress_on` marks such a case so its
+handover email is still listed as due; marking it sent stores the confirmed
+completion date and the DLP end.
+
+**Why:** the owner, 2026-12-07. It replaces the rule of 0015 (a case waited In
+progress, "awaiting handover", until the email was marked sent), under which
+finished work stayed in the open cases and their targets.
+
+**Forecloses:** Completed no longer means "the client has the handover email";
+that is read from the Emails screen. The DLP end is empty between 100% and the
+email being marked sent.

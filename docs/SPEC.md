@@ -616,9 +616,16 @@ registration — a dev-team item (PROJECT.md → graduation triggers).
   combined in one email. The PM uploads the handover file (PDF or ZIP of the
   final photos, up to 25 MB), which is attached to the draft.
 - **Marking the handover sent** completes the case(s): status Completed,
-  actual finish = the completion date, DLP end stored. **Reaching 100% no
-  longer completes a case by itself**; it waits as "Awaiting handover". (The
-  PM's status box no longer offers Completed; an admin still can.)
+  actual finish = the completion date, DLP end stored.
+- **Reaching 100% completes the case** (the owner, 2026-12-07, plan 041;
+  replaces "waits as Awaiting handover"): the day a PM or admin saves 100%
+  the status becomes Completed and that day is the actual finish. The handover
+  email stays due on it until marked sent; marking it sent stores the
+  completion date the PM confirms and the DLP end. An admin who lowers the
+  progress reopens the case (In progress, no finish date). Undoing a handover
+  marked by mistake leaves a case still at 100% Completed, the email due
+  again. Cases on hold are not completed by this rule. (The PM's status box
+  does not offer Completed; an admin's does.)
 - **Tracking and notices (in the tool, no outgoing email)**: My cases shows
   each PM the emails due on their cases; an Emails screen shows admins and
   viewers every email due, how many days overdue, and sent, with filters; the
@@ -1178,10 +1185,13 @@ Matching rules:
    - **At a glance**, on top: the same figures as the All cases columns, as
      cards, plus the durations. An admin clicks a card to change it (one
      field, note required); calculated ones are read only.
-   - **Record progress** straight under the cards (PM on own case, admin).
-   - Then four tabs: **Details** (case, money, schedule, Before Delivery
-     status and finance as boxes an admin can click to change; status and
-     notes; assign; requests and holds; agreements), **Client emails**,
+   - **Record progress**: one line under the cards (PM on own case, admin);
+     not shown on a case completed at 100% except to an admin.
+   - Then five tabs (plan 041, so a PM does not scroll through the figures
+     that seldom change): **Status and schedule**, which opens first (status
+     and notes beside finish date and hold; then the schedule and Before
+     Delivery boxes), **Details and money** (case, money and finance as boxes
+     an admin can click to change; agreements), **Client emails**,
      **Updates and newsletter**, **History** (progress history, assignments,
      and for an admin every change made by hand).
    - Margin and dry cost only for admin.

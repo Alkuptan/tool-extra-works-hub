@@ -1119,6 +1119,7 @@ export type Database = {
           client_email: string | null;
           client_id: number | null;
           client_name: string | null;
+          completed_by_progress_on: string | null;
           contractual_duration_days: number | null;
           contractual_revised_finish: string | null;
           created_at: string;
@@ -1180,6 +1181,7 @@ export type Database = {
           client_email?: string | null;
           client_id?: number | null;
           client_name?: string | null;
+          completed_by_progress_on?: string | null;
           contractual_duration_days?: number | null;
           contractual_revised_finish?: string | null;
           created_at?: string;
@@ -1241,6 +1243,7 @@ export type Database = {
           client_email?: string | null;
           client_id?: number | null;
           client_name?: string | null;
+          completed_by_progress_on?: string | null;
           contractual_duration_days?: number | null;
           contractual_revised_finish?: string | null;
           created_at?: string;

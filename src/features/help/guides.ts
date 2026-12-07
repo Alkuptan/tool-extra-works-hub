@@ -54,7 +54,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         title: "See everything that is due",
         where: { label: "Due actions", href: "/attention" },
         steps: [
-          "My actions are yours: cases with old progress, past their contractual finish, at 100% but not handed over, and the welcome and handover emails waiting to be sent.",
+          "My actions are yours: cases with old progress, past their contractual finish, and the welcome and handover emails waiting to be sent.",
           "Waiting on the admin shows what your cases need from the admin: a request to decide, a missing duration, client email and so on.",
           "Click a box to see its cases, and the unit to open one.",
         ],
@@ -64,8 +64,9 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         steps: [
           "The cards on top are the case at a glance: status with its schedule colour, progress with the target for today (green when you are at or above it, red when below), and the target for this month.",
           "Blue is ahead, cyan on schedule, orange behind, red delayed, black hold or cancelled, green completed.",
-          "Details has the dates and the schedule. History has every progress entry and assignment.",
-          "To ask for a new finish date, use Requests on the Details tab. The admin approves it.",
+          "The page opens on Status and schedule: your status and notes, the finish date and hold box, and the dates. Details and money has the case's own figures and its agreements. History has every progress entry and assignment.",
+          "Record progress is the line above the tabs. When you save 100% the case becomes Completed and today is its actual finish; the handover email stays due until you mark it sent.",
+          "To ask for a new finish date, use Finish date and hold on the Status and schedule tab. The admin approves it.",
         ],
       },
       {
