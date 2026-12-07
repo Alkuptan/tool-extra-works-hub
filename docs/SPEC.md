@@ -1185,6 +1185,9 @@ Matching rules:
    - **At a glance**, on top: the same figures as the All cases columns, as
      cards, plus the durations. An admin clicks a card to change it (one
      field, note required); calculated ones are read only.
+   - The PM who holds the case clicks the **Status** card to change it
+     (Not started / In progress, the same choices and rule as the status
+     box; no new permission).
    - **Record progress**: one line under the cards (PM on own case, admin);
      not shown on a case completed at 100% except to an admin.
    - Then five tabs (plan 041, so a PM does not scroll through the figures

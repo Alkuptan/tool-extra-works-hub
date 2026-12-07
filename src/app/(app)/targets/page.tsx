@@ -3,7 +3,6 @@ import { requireRolePage } from "@/lib/supabase/dal";
 import { myPmScope } from "@/features/teams/queries";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { STICKY_HEAD, ScrollTable } from "@/components/scroll-table";
 import { cn } from "@/lib/utils";
@@ -141,7 +140,7 @@ export default async function TargetsPage({
   });
 
   return (
-    <div className="space-y-6 pb-10">
+    <div className="space-y-3 pb-6">
       <PageHeader
         title={pmView ? (leads ? "My team's targets" : "My targets") : "Targets"}
         description={
@@ -182,18 +181,16 @@ export default async function TargetsPage({
       </PageHeader>
 
       {admin ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{monthLabel.format(new Date(`${month}T00:00:00Z`))}</CardTitle>
-            <CardDescription>
-              {locked
-                ? `Issued ${formatDateTime(state?.issued_at)}. The month has ended: it no longer changes.`
-                : issued
-                  ? `Issued ${formatDateTime(state?.issued_at)}: each PM sees their targets. Until the month ends you can still reset and recalculate, for every PM or the ones you choose; they see the change at once.`
-                  : "Enter the requirement, generate, adjust any case, then issue. Until issued, PMs see nothing."}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+        // One slim band, so the list below starts higher on the screen.
+        <div className="flex flex-col gap-2 rounded-lg border bg-card px-4 py-3">
+          <p className="text-xs text-muted-foreground">
+            {locked
+              ? `Issued ${formatDateTime(state?.issued_at)}. The month has ended: it no longer changes.`
+              : issued
+                ? `Issued ${formatDateTime(state?.issued_at)}: each PM sees their targets. Until the month ends you can still reset and recalculate, for every PM or the ones you choose; they see the change at once.`
+                : "Enter the requirement, generate, adjust any case, then issue. Until issued, PMs see nothing."}
+          </p>
+          <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
             <RequirementForm month={month} values={requirements} locked={locked} />
             {!locked ? (
               <MonthActions
@@ -204,8 +201,8 @@ export default async function TargetsPage({
                 pms={pmChoices}
               />
             ) : null}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       ) : null}
 
       <TargetFilters
@@ -219,19 +216,19 @@ export default async function TargetsPage({
         contractors={contractorOptions}
       />
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-3 md:grid-cols-2">
         {totals.map((t) => (
-          <Card key={t.stream}>
-            <CardHeader>
-              <CardTitle>{STREAM_LABELS[t.stream]}</CardTitle>
-              <CardDescription>
+          <div key={t.stream} className="rounded-lg border bg-card px-4 py-3">
+            <div className="mb-2 flex flex-wrap items-baseline gap-x-2">
+              <h2 className="text-sm font-medium">{STREAM_LABELS[t.stream]}</h2>
+              <p className="text-xs text-muted-foreground">
                 {t.cases} case{t.cases === 1 ? "" : "s"} with a target
                 {t.extra > 0 ? ` · ${t.extra} more with progress and no target` : ""}
                 {filtered || stream ? " · in this view" : ""}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <dl className="grid grid-cols-2 gap-4 text-sm">
+              </p>
+            </div>
+            <div>
+              <dl className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
                 <div>
                   <dt className="text-xs text-muted-foreground">Target</dt>
                   <dd className="font-medium tabular-nums">EGP {formatEgp(t.review.targetEgp)}</dd>
@@ -290,8 +287,8 @@ export default async function TargetsPage({
                   </div>
                 ) : null}
               </dl>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         ))}
       </div>
 

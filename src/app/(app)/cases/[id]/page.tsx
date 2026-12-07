@@ -33,6 +33,7 @@ import {
   BD_GROUP_LABELS,
   STREAM_LABELS,
   isPmLocked,
+  PM_STATUSES,
 } from "@/features/cases/labels";
 import {
   canSetHold,
@@ -60,6 +61,7 @@ import type { AdminField } from "@/features/cases/schema";
 import { RevertButton } from "@/features/activity/components/revert-button";
 import { fieldLabel, looksRevertable, valueLabel } from "@/features/activity/labels";
 import { listActivePmOptions } from "@/features/project-managers/queries";
+import { PmStatusCard } from "@/features/cases/components/pm-status-card";
 import { CaseRequestsCard } from "@/features/requests/components/case-requests-card";
 import { getHoldTotals, listCaseHolds, listCaseRequests } from "@/features/requests/queries";
 import { canSeeFinance, getCaseFinance } from "@/features/finance/queries";
@@ -303,9 +305,23 @@ export default async function CasePage({
         <EditableField big label="Scope" {...edit("scope_of_work")}>
           {c.scope_of_work ?? c.service ?? "—"}
         </EditableField>
-        <EditableField big label="Status" {...edit("status")}>
-          <StatusBadge status={c.status} schedule={c.schedule_status} />
-        </EditableField>
+        {/* The PM who holds the case changes its status from the card too;
+            on hold or completed there is nothing for them to choose. */}
+        {!admin && mayEdit && !closed && PM_STATUSES.includes(c.status) ? (
+          <PmStatusCard
+            caseId={id}
+            status={c.status}
+            notes={c.notes}
+            holdReason={c.hold_reason}
+            actionRequired={c.action_required}
+          >
+            <StatusBadge status={c.status} schedule={c.schedule_status} />
+          </PmStatusCard>
+        ) : (
+          <EditableField big label="Status" {...edit("status")}>
+            <StatusBadge status={c.status} schedule={c.schedule_status} />
+          </EditableField>
+        )}
         {canAssign(user) ? (
           <PmAssign
             variant="card"

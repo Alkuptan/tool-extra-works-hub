@@ -65,6 +65,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "The cards on top are the case at a glance: status with its schedule colour, progress with the target for today (green when you are at or above it, red when below), and the target for this month.",
           "Blue is ahead, cyan on schedule, orange behind, red delayed, black hold or cancelled, green completed.",
           "The page opens on Status and schedule: your status and notes, the finish date and hold box, and the dates. Details and money has the case's own figures and its agreements. History has every progress entry and assignment.",
+          "Click the Status card to change the status between Not started and In progress.",
           "Record progress is the line above the tabs. When you save 100% the case becomes Completed and today is its actual finish; the handover email stays due until you mark it sent.",
           "To ask for a new finish date, use Finish date and hold on the Status and schedule tab. The admin approves it.",
         ],
