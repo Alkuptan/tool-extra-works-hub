@@ -199,7 +199,7 @@ export function actionHref(
     case "stale_progress":
       // the PM types progress on My cases; anyone else reads the updates
       return forPm && c.case_ref
-        ? `/my-cases?q=${encodeURIComponent(c.case_ref)}`
+        ? `/cases?q=${encodeURIComponent(c.case_ref)}`
         : `/cases/${c.id}?tab=updates`;
     case "delayed":
       return `/cases/${c.id}?tab=updates`;

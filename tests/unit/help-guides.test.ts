@@ -16,11 +16,13 @@ describe("the help guides", () => {
       for (const section of guide.sections) {
         if (!section.where) continue;
         const top = `/${section.where.href.split("/")[1]}`;
-        const item = NAV_ITEMS.find((n) => n.href === top || n.href === section.where!.href);
-        expect(item, `${guide.role}: ${section.where.href}`).toBeDefined();
-        expect(!item!.roles || item!.roles.includes(guide.role), `${guide.role}: ${top}`).toBe(
-          true,
-        );
+        // a screen can be in the menu under a different name per role
+        const items = NAV_ITEMS.filter((n) => n.href === top || n.href === section.where!.href);
+        expect(items.length, `${guide.role}: ${section.where.href}`).toBeGreaterThan(0);
+        expect(
+          items.some((item) => !item.roles || item.roles.includes(guide.role)),
+          `${guide.role}: ${top}`,
+        ).toBe(true);
       }
     }
   });

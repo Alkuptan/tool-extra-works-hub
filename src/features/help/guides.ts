@@ -25,17 +25,16 @@ export const GUIDES: Record<Guide["role"], Guide> = {
     sections: [
       {
         title: "Update the progress, every week",
-        where: { label: "My cases", href: "/my-cases" },
+        where: { label: "My cases", href: "/cases" },
         steps: [
-          "Each row is one case. Type the current total progress in the box at the end of the row and press Save. Type the total (for example 60), not what was added this week.",
-          "The red count at the top says how many cases you have not updated this week.",
+          "My cases is your one list: it opens on your open cases. Each row is one case. Type the current total progress in the box at the end of the row and press Save. Type the total (for example 60), not what was added this week.",
+          "The red count at the top says how many open cases you have not updated this week.",
           "Progress cannot go down. If a figure was typed wrongly, ask the admin to correct it.",
+          "Achieved this month is the progress each case gained since the 1st, in % and EGP (green when it has reached its target, red when not). The grey row under the headings totals all your open cases, whatever you have filtered.",
+          "Above the list are the filters the admin has: stream, status, schedule, dates and a search by case, unit or client. Press Every status to see your finished cases too (they have no progress box); Open brings you back. Click a heading to sort by it. The list grows as you scroll down.",
           "The Columns button lets you choose which columns you see. Standard view puts them back.",
-          "Achieved this month is the progress each case gained since the 1st, in % and EGP (green when it has reached its target, red when not). The grey row under the headings totals all your open cases.",
-          "The list shows 50 cases at a time: use Next and Previous under it, or type a case, unit or client in the search box to go straight to one.",
-          "All my cases (in the menu) is the full list of the cases you hold, with the filters the admin has: stream, status, schedule, dates, search, and sorting by any heading. It grows as you scroll down.",
           "Hold: on a case's page, under Finish date and hold, type the reason and press Put on hold. It takes effect at once, under your name, with no approval. Press Take off hold when work resumes: the planned and contractual finish move forward by the days it was on hold. A new finish date is still asked of the admin there.",
-          "If you lead a team, you also see your team's cases, targets, newsletters and due actions, to follow them: All my cases becomes My team's cases, and Targets and Due actions get a PM filter. My cases stays your own. You change only your own cases and units.",
+          "If you lead a team, the list is My team's cases: yours and your team's, with a PM filter. You can do on a team mate's case what they can: record progress, put it on hold or take it off, ask for a new finish date, prepare the client emails and the unit's newsletter. Whatever you do is recorded under your name. Targets and Due actions cover the team too.",
           "On Due actions, a row opens where the action is done: an email to send opens the case's Client emails, old progress opens My cases on that case.",
         ],
       },
