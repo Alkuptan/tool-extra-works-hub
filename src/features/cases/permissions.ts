@@ -40,6 +40,15 @@ export function canEditCase(user: Actor, holdsCase: boolean, legacy = false): bo
   return isAdmin(user) || (isProjectManager(user) && holdsCase && !legacy);
 }
 
+/**
+ * A PM puts their own case on hold, or takes it off, without the admin
+ * (plan 038; database: pm_set_hold). Not a team leader on a team mate's case,
+ * and not a legacy case. The admin has their own direct form.
+ */
+export function canSetHold(user: Actor, holdsCase: boolean, legacy = false): boolean {
+  return isProjectManager(user) && holdsCase && !legacy;
+}
+
 /** Tagging a case as legacy, or removing the tag, is for admins. */
 export function canSetLegacy(user: Actor): boolean {
   return isAdmin(user);

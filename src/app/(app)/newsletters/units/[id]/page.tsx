@@ -12,6 +12,7 @@ import Link from "next/link";
 import { requireSessionPage } from "@/lib/supabase/dal";
 import { canWriteUnit } from "@/features/newsletter-units/permissions";
 import {
+  canWriteUnitNow,
   getUnit,
   latestEdition,
   unitSentDates,
@@ -107,7 +108,11 @@ export default async function UnitPage({
   // One CC rule for every email: the PM's team leader + the list copied on
   // everything, and the PM when someone else (the admin) prepares it.
   const copies = ccFor(unit.assigned_pm, ccContext, user.email);
-  const canEdit = canWriteUnit(user, { mine: true });
+  // A team leader reads a team mate's unit (0044) without changing it: for a
+  // PM the database says whether this one is their own.
+  const canEdit = canWriteUnit(user, {
+    mine: user.role !== "project_manager" || (await canWriteUnitNow(id)),
+  });
   // The admin adds the client's email from here too: it is kept on the unit.
   const unitClient = user.role === "admin" ? await getUnitClientByCode(unit.unit_code) : null;
 

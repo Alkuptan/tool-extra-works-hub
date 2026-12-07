@@ -205,7 +205,7 @@ function myCasesText(q: string | undefined): string {
  * with the number that match the search.
  */
 export async function listMyCases(
-  options: { q?: string; page?: number } = {},
+  options: { q?: string; page?: number; pmId?: string | null } = {},
 ): Promise<{ rows: CaseListRow[]; total: number; page: number }> {
   const supabase = await createClient();
   const page = Math.max(1, options.page ?? 1);
@@ -215,6 +215,8 @@ export async function listMyCases(
     .eq("category", "works")
     .neq("record_class", "historic")
     .in("status", OPEN_STATUSES);
+  // A team leader reads the team's cases too (0044); this page is their own.
+  if (options.pmId) query = query.contains("pm_ids", [options.pmId]);
   const text = myCasesText(options.q);
   if (text) {
     query = query.or(
@@ -228,7 +230,7 @@ export async function listMyCases(
     .order("id", { ascending: true })
     .range((page - 1) * MY_CASES_PAGE_SIZE, page * MY_CASES_PAGE_SIZE - 1);
   // A page past the end (an old link, or cases since closed): start again.
-  if (error?.code === "PGRST103" && page > 1) return listMyCases({ q: options.q, page: 1 });
+  if (error?.code === "PGRST103" && page > 1) return listMyCases({ ...options, page: 1 });
   if (error) throw error;
   return { rows: (data ?? []) as unknown as CaseListRow[], total: count ?? 0, page };
 }
@@ -241,18 +243,18 @@ export type MyCaseFigures = {
 };
 
 /** The few figures of every open case of mine, for the totals (read in pages). */
-export async function listMyCaseFigures(): Promise<MyCaseFigures[]> {
+export async function listMyCaseFigures(pmId?: string | null): Promise<MyCaseFigures[]> {
   const supabase = await createClient();
   const all: MyCaseFigures[] = [];
   for (let from = 0; from < 20000; from += 1000) {
-    const { data, error } = await supabase
+    let query = supabase
       .from("case_overview")
       .select("id, amount_before_vat_egp, poc_current, poc_week_start")
       .eq("category", "works")
       .neq("record_class", "historic")
-      .in("status", OPEN_STATUSES)
-      .order("id", { ascending: true })
-      .range(from, from + 999);
+      .in("status", OPEN_STATUSES);
+    if (pmId) query = query.contains("pm_ids", [pmId]);
+    const { data, error } = await query.order("id", { ascending: true }).range(from, from + 999);
     if (error) throw error;
     for (const row of data ?? []) {
       if (!row.id) continue;

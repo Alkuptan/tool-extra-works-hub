@@ -584,3 +584,28 @@ makes a click answer at once.
 Placement needs some traffic before it settles, so the gain shows after a
 while, not on the first request. A failed menu count now logs and shows no
 number instead of failing the page.
+
+## 0052 — A hold is the PM's own; a team leader reads the team, found from the teams list
+
+**What:** (1) `pm_set_hold` lets the PM who holds a case put it on hold and
+take it off with a reason and no approval; such a hold moves both finish dates
+(the owner's choice, as `set_unit_hold` already did from the unit page). The
+admin's direct form is unchanged; `request_case_change` is left as it was but
+the screens no longer offer a hold through it. (2) `my_pm_ids()` adds, for a PM
+who leads a team, that team's PMs; `my_case_ids()` and `can_read_nl_unit` read
+through it, so every read rule follows. Write rules still ask `holds_case` /
+`pm_holds_unit` ("my own"). A leader is the PM whose sign-in or work email is
+the team's leader email, or whose name is the team's leader name.
+
+**Why:** the owner asked for both (2026-12-07). Matching on what the admin
+already types on the Project managers page needs no new screen and no fifth
+role (RULES scope guard: at most ~4 roles).
+
+**Forecloses:** a leader who is not a PM in the tool (no PM record with a
+sign-in) reads nothing extra; that would need a link from a team to a profile.
+A typo in the leader's email and name together means no team view: the Users
+and Project managers pages are where to look first.
+
+Also fixed here: the case page hid the whole "Finish date and hold" card on a
+case that had never been held (no row in `case_hold_totals`), so a first hold
+or date request could not be made from it.

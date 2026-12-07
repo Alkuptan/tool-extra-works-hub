@@ -34,6 +34,8 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "Achieved this month is the progress each case gained since the 1st, in % and EGP (green when it has reached its target, red when not). The grey row under the headings totals all your open cases.",
           "The list shows 50 cases at a time: use Next and Previous under it, or type a case, unit or client in the search box to go straight to one.",
           "All my cases (in the menu) is the full list of the cases you hold, with the filters the admin has: stream, status, schedule, dates, search, and sorting by any heading. It grows as you scroll down.",
+          "Hold: on a case's page, under Finish date and hold, type the reason and press Put on hold. It takes effect at once, under your name, with no approval. Press Take off hold when work resumes: the planned and contractual finish move forward by the days it was on hold. A new finish date is still asked of the admin there.",
+          "If you lead a team, you also see your team's cases, targets, newsletters and due actions, to follow them: All my cases becomes My team's cases, and Targets and Due actions get a PM filter. My cases stays your own. You change only your own cases and units.",
           "On Due actions, a row opens where the action is done: an email to send opens the case's Client emails, old progress opens My cases on that case.",
         ],
       },
@@ -104,7 +106,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         where: { label: "Newsletters", href: "/newsletters/units" },
         steps: [
           "On the unit's page, under the progress, type the reason and press Put the newsletter on hold. The Status on the newsletter the client gets then reads ON HOLD, and the Units list shows On hold and stops asking for it to be sent (you can still send it and tick Sent).",
-          "It changes the newsletter only. The cases, their dates and their targets stay as they are; the reason is for the team and is not printed. To put a case itself on hold, use Requests on the case page.",
+          "It changes the newsletter only. The cases, their dates and their targets stay as they are; the reason is for the team and is not printed. To put a case itself on hold, use Put on hold on the case page.",
           "Press Take off hold when work is back to normal.",
         ],
       },

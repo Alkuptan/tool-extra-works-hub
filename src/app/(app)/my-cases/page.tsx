@@ -15,6 +15,7 @@ import {
 } from "@/features/cases/columns";
 import { caseCell } from "@/features/cases/components/case-cell";
 import { ColumnChooser } from "@/features/cases/components/column-chooser";
+import { myPmScope } from "@/features/teams/queries";
 import { PocInput } from "@/features/cases/components/poc-input";
 import {
   MY_CASES_PAGE_SIZE,
@@ -56,15 +57,19 @@ export default async function MyCasesPage({
   const month = currentMonthInCairo();
   // The list comes a page at a time (a PM can hold hundreds of cases); the
   // totals still cover every open case, from a few figures per case.
-  const [{ rows: cases, total, page }, figures, gains, targets, dueEmails, cookieStore] =
+  // A team leader reads the whole team's cases; this page stays their own.
+  const scope = await myPmScope();
+  const [{ rows: cases, total, page }, figures, gains, targets, allDueEmails, cookieStore] =
     await Promise.all([
-      listMyCases({ q, page: askedPage }),
-      listMyCaseFigures(),
+      listMyCases({ q, page: askedPage, pmId: scope.ownPmId }),
+      listMyCaseFigures(scope.ownPmId),
       listMonthGains(),
       listMonthTargets(month),
       listEmailStatus({ state: "due" }),
       cookies(),
     ]);
+  const mine = new Set(figures.map((f) => f.id));
+  const dueEmails = scope.leads ? allDueEmails.filter((e) => mine.has(e.case_id!)) : allDueEmails;
   const pages = Math.max(1, Math.ceil(total / MY_CASES_PAGE_SIZE));
   const pageHref = (target: number) => {
     const next = new URLSearchParams();

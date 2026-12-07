@@ -83,6 +83,10 @@ Speed (plan 036, DECISIONS 0051): the Worker runs near the database (Smart
 Placement), screens show a skeleton at once (`(app)/loading.tsx`), menu counts
 arrive after the page. Step 2 (fewer trips per screen) is listed in the plan.
 
+A PM holds / resumes their own case themselves (`pm_set_hold`, both dates
+move); a team leader reads their team through `my_pm_ids()` and writes only
+their own (plan 038, DECISIONS 0052).
+
 ## The five commands
 
 | Skill          | When                                                                      |

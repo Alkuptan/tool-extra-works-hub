@@ -11,9 +11,9 @@ import { requestChange } from "../actions";
 import { FINISH_LABELS } from "../labels";
 import type { RequestKind } from "../schema";
 
-/** The PM asks for a new finish date, a hold, or to resume. The admin decides. */
-export function RequestForm({ caseId, onHold }: { caseId: string; onHold: boolean }) {
-  const [kind, setKind] = useState<RequestKind>(onHold ? "resume" : "finish_date");
+/** The PM asks for a new finish date; the admin decides. A hold is the PM's own (HoldForm). */
+export function RequestForm({ caseId }: { caseId: string }) {
+  const kind: RequestKind = "finish_date";
   const [finish, setFinish] = useState("planned");
   const [newDate, setNewDate] = useState("");
   const [reason, setReason] = useState("");
@@ -25,8 +25,8 @@ export function RequestForm({ caseId, onHold }: { caseId: string; onHold: boolea
       const result = await requestChange({
         caseId,
         kind,
-        finish: kind === "finish_date" ? finish : undefined,
-        newDate: kind === "finish_date" ? newDate : undefined,
+        finish,
+        newDate,
         reason,
       });
       if (!result.ok) {
@@ -41,53 +41,36 @@ export function RequestForm({ caseId, onHold }: { caseId: string; onHold: boolea
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="request-kind">What do you need?</Label>
-        <NativeSelect
-          id="request-kind"
-          value={kind}
-          onChange={(event) => setKind(event.target.value as RequestKind)}
-          className="sm:w-64"
-        >
-          <option value="finish_date">A new finish date</option>
-          {onHold ? (
-            <option value="resume">To resume work (end the hold)</option>
-          ) : (
-            <option value="hold">To put the case on hold</option>
-          )}
-        </NativeSelect>
-      </div>
-      {kind === "finish_date" ? (
-        <div className="flex flex-wrap gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="request-finish">Which finish</Label>
-            <NativeSelect
-              id="request-finish"
-              value={finish}
-              onChange={(event) => setFinish(event.target.value)}
-              className="w-56"
-            >
-              {(["planned", "contractual", "both"] as const).map((key) => (
-                <option key={key} value={key}>
-                  {FINISH_LABELS[key]}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="request-date">New date</Label>
-            <Input
-              id="request-date"
-              type="date"
-              value={newDate}
-              onChange={(event) => setNewDate(event.target.value)}
-              className="w-44"
-            />
-          </div>
+      <p className="text-sm font-medium">Ask the admin for a new finish date</p>
+      <div className="flex flex-wrap gap-4">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="request-finish">Which finish</Label>
+          <NativeSelect
+            id="request-finish"
+            value={finish}
+            onChange={(event) => setFinish(event.target.value)}
+            className="w-56"
+          >
+            {(["planned", "contractual", "both"] as const).map((key) => (
+              <option key={key} value={key}>
+                {FINISH_LABELS[key]}
+              </option>
+            ))}
+          </NativeSelect>
         </div>
-      ) : null}
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="request-date">New date</Label>
+          <Input
+            id="request-date"
+            type="date"
+            value={newDate}
+            onChange={(event) => setNewDate(event.target.value)}
+            className="w-44"
+          />
+        </div>
+      </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="request-reason">{kind === "resume" ? "Note" : "Reason"} (required)</Label>
+        <Label htmlFor="request-reason">Reason (required)</Label>
         <Textarea
           id="request-reason"
           rows={2}

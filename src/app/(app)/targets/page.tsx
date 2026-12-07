@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireRolePage } from "@/lib/supabase/dal";
+import { myPmScope } from "@/features/teams/queries";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -56,6 +57,8 @@ export default async function TargetsPage({
 
   const finance = await canSeeFinance();
   const pmView = user.role === "project_manager";
+  // A team leader reads the team's targets too (0044): they get the PM filter.
+  const leads = pmView && (await myPmScope()).leads;
   const [state, targets, contractorRows, requirements, actuals] = await Promise.all([
     getTargetMonth(month),
     // RLS: a PM gets the targets of their own cases, once the month is issued
@@ -123,7 +126,7 @@ export default async function TargetsPage({
   return (
     <div className="space-y-6 pb-10">
       <PageHeader
-        title={pmView ? "My targets" : "Targets"}
+        title={pmView ? (leads ? "My team's targets" : "My targets") : "Targets"}
         description={
           pmView
             ? "Your cases' targets for the month, against the progress now, with the contractor's target on the same case. EGP before VAT."
@@ -133,7 +136,7 @@ export default async function TargetsPage({
         <MonthPicker month={month} />
         <TargetsExport
           monthLabel={monthLabel.format(new Date(`${month}T00:00:00Z`))}
-          perPm={!pmView}
+          perPm={!pmView || leads}
           rows={shown.map(({ t, figures, value }) => {
             const side = contractorSide.get(t.case_id ?? "");
             return {
@@ -234,7 +237,7 @@ export default async function TargetsPage({
         contractor={contractor}
         stream={stream}
         pms={pmOptions}
-        hidePm={pmView}
+        hidePm={pmView && !leads}
         contractors={contractorOptions}
       />
 

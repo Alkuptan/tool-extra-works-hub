@@ -3,6 +3,7 @@ import {
   canAssign,
   canCreateCase,
   canEditCase,
+  canSetHold,
   canImport,
   canLowerPoc,
   canRecordPoc,
@@ -99,5 +100,18 @@ describe("sequence of works", () => {
     expect(canSetSequence(pm)).toBe(false);
     expect(canSetSequence(viewer)).toBe(false);
     expect(canSetSequence({ role: "admin", is_active: false })).toBe(false);
+  });
+});
+
+describe("a PM's own hold (plan 038)", () => {
+  it("is for the PM who holds the case", () => {
+    expect(canSetHold(pm, true)).toBe(true);
+    // a team leader reading a team mate's case does not hold it
+    expect(canSetHold(pm, false)).toBe(false);
+  });
+  it("is not for a legacy case, a viewer, or through this path the admin", () => {
+    expect(canSetHold(pm, true, true)).toBe(false);
+    expect(canSetHold(viewer, true)).toBe(false);
+    expect(canSetHold(admin, true)).toBe(false);
   });
 });
