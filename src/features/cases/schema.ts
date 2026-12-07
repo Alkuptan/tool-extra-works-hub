@@ -225,7 +225,8 @@ export const LIST_STATUSES = [
 export const caseFiltersSchema = z.object({
   q: z.string().trim().max(100).optional(),
   stream: z.enum(["after_delivery", "before_delivery"]).optional(),
-  status: z.enum(LIST_STATUSES).optional(),
+  // "open" = everything still running (unassigned, not started, in progress, hold)
+  status: z.enum([...LIST_STATUSES, "open"]).optional(),
   // a PM, or "none" for the cases nobody holds
   pm: z.union([z.guid(), z.literal("none")]).optional(),
   // invoice date range, inclusive

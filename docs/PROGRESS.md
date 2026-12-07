@@ -599,3 +599,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-06 — Speed step 1 (plan 036): the server runs near the database, a screen appears the moment a link is pressed, menu numbers arrive after the page.
 - 2026-12-07 — Speed step 2 (plan 037): the case page and a unit's newsletter page ask for everything together instead of in a chain (9 and 5 waits down to 1).
 - 2026-12-07 — Plan 038: a PM puts their own case on hold / takes it off with no approval (both finish dates move); team leaders read their team's cases, targets, newsletters and due actions; the hold card no longer hides on a case never held.
+- 2026-12-07 — Plan 039: a PM has one cases page (My cases: the full list with filters plus the progress box, targets and totals; opens on open cases); a team leader can act on the team's cases (progress, hold, finish-date request, emails, newsletter), recorded under their own name.

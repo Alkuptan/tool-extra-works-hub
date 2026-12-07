@@ -422,45 +422,48 @@ test.describe("viewer", () => {
 });
 
 test.describe("project manager", () => {
-  test("works from My cases, with the same columns, and cannot open All cases", async ({
+  test("works from one cases list: the admin's filters plus the progress columns", async ({
     page,
   }) => {
     await login(page, "pm@dev.local");
-    await page.goto("/my-cases");
-    const heads = await headings(page);
-    if (heads.length > 0) {
-      // the standard columns, then the PM's four working columns (a totals row sits under them)
-      expect(heads).toEqual([
-        ...STANDARD,
-        "Last progress",
-        "Target this month",
-        "Achieved this month",
-        "Current progress",
-      ]);
-    }
-    // the search narrows the list; a page past the end starts again instead of failing
-    await page.getByLabel("Search my cases").fill("no-such-case-zzz");
-    await page.getByRole("button", { name: "Search" }).click();
-    await expect(page.getByText("No case of yours matches the search.")).toBeVisible();
-    await page.goto("/my-cases?page=999");
-    await expect(page.getByRole("heading", { name: "My cases" })).toBeVisible();
-    await expect(page.getByLabel("Search my cases")).toBeVisible();
-    // the full list with the admin's filters, over their own cases only
+    // the first screen, and the old My cases address, are the one list
+    await page.goto("/");
+    await page.waitForURL((url) => url.pathname === "/cases");
+    await page.goto("/my-cases?q=zzz");
+    await page.waitForURL((url) => url.pathname === "/cases" && url.search === "?q=zzz");
     await page.goto("/cases");
-    await expect(page.getByRole("heading", { name: "All my cases" })).toBeVisible();
-    await expect(page.getByRole("group", { name: "Status" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "My cases" })).toBeVisible();
+    // the standard columns, then the PM's four working columns (a totals row sits under them)
+    expect(await headings(page)).toEqual([
+      ...STANDARD,
+      "Last progress",
+      "Target this month",
+      "Achieved this month",
+      "Current progress",
+    ]);
+    await expect(page.getByText(/not updated this week/)).toBeVisible();
+    // it opens on the open cases; Every status brings the finished ones back
+    const status = page.getByRole("group", { name: "Status" });
+    await expect(status.getByRole("link", { name: "Open" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    await status.getByRole("link", { name: "Every status" }).click();
+    await page.waitForURL(/status=all/);
+    await expect(status.getByRole("link", { name: "Every status" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
     await expect(page.getByRole("link", { name: "Edit in bulk" })).toHaveCount(0);
     await page.goto("/cases/bulk");
-    await expect(page).toHaveURL(/\/my-cases/);
+    await page.waitForURL((url) => url.pathname === "/cases");
     await page.goto("/activity");
-    await page.waitForURL((url) => url.pathname === "/my-cases");
+    await page.waitForURL((url) => url.pathname === "/cases");
     await page.goto("/attention");
     await expect(page.getByRole("heading", { name: "Due actions" })).toBeVisible();
     await expect(page.getByRole("heading", { name: /^My actions/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: /^Waiting on the admin/ })).toBeVisible();
     await expect(page.getByRole("link", { name: /Welcome email to send/ })).toBeVisible();
-    await page.goto("/my-cases");
-    await expect(page.locator("thead")).toContainText("Achieved this month");
     // their own targets as a list, with the contractor's beside them
     await page.goto("/targets");
     await expect(page.getByRole("heading", { name: "My targets" })).toBeVisible();

@@ -19,7 +19,7 @@ import {
 
 function refresh() {
   revalidatePath("/emails");
-  revalidatePath("/my-cases");
+  revalidatePath("/cases");
   revalidatePath("/cases", "layout");
   revalidatePath("/", "layout"); // the menu's due count
 }

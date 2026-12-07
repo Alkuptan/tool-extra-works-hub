@@ -84,6 +84,7 @@ type Filterable = {
   gte: (column: string, value: string) => Filterable;
   lte: (column: string, value: string) => Filterable;
   or: (filters: string) => Filterable;
+  in: (column: string, values: readonly string[]) => Filterable;
 };
 
 /** The filters that live on the case itself, applied to either source. */
@@ -99,7 +100,8 @@ function plainFilters<Q>(query: Q, filters: CaseFilters): Q {
     if (filters.legacy === "hide") q = q.eq("is_legacy", false);
   }
   if (filters.stream) q = q.eq("stream", filters.stream);
-  if (filters.status) q = q.eq("status", filters.status);
+  if (filters.status === "open") q = q.in("status", OPEN_STATUSES);
+  else if (filters.status) q = q.eq("status", filters.status);
   if (filters.from) q = q.gte("invoice_date", filters.from);
   if (filters.to) q = q.lte("invoice_date", filters.to);
   if (filters.q) {
@@ -190,49 +192,6 @@ export async function listCases(
   const { data, error, count } = await query;
   if (error) throw error;
   return { rows: (data ?? []) as unknown as CaseListRow[], total: count ?? 0 };
-}
-
-/** A project manager's open works cases — RLS limits the rows to their own. */
-/** How many cases My cases shows at a time: a full list is too heavy a page. */
-export const MY_CASES_PAGE_SIZE = 50;
-
-function myCasesText(q: string | undefined): string {
-  return (q ?? "").replace(/[^\p{L}\p{N} \-_/]/gu, "").trim();
-}
-
-/**
- * One page of the signed-in person's open works cases (RLS decides whose),
- * with the number that match the search.
- */
-export async function listMyCases(
-  options: { q?: string; page?: number; pmId?: string | null } = {},
-): Promise<{ rows: CaseListRow[]; total: number; page: number }> {
-  const supabase = await createClient();
-  const page = Math.max(1, options.page ?? 1);
-  let query = supabase
-    .from("case_overview")
-    .select(LIST_COLUMNS, { count: "exact" })
-    .eq("category", "works")
-    .neq("record_class", "historic")
-    .in("status", OPEN_STATUSES);
-  // A team leader reads the team's cases too (0044); this page is their own.
-  if (options.pmId) query = query.contains("pm_ids", [options.pmId]);
-  const text = myCasesText(options.q);
-  if (text) {
-    query = query.or(
-      [`case_ref.ilike.*${text}*`, `unit_code.ilike.*${text}*`, `client_name.ilike.*${text}*`].join(
-        ",",
-      ),
-    );
-  }
-  const { data, error, count } = await query
-    .order("unit_code", { ascending: true })
-    .order("id", { ascending: true })
-    .range((page - 1) * MY_CASES_PAGE_SIZE, page * MY_CASES_PAGE_SIZE - 1);
-  // A page past the end (an old link, or cases since closed): start again.
-  if (error?.code === "PGRST103" && page > 1) return listMyCases({ ...options, page: 1 });
-  if (error) throw error;
-  return { rows: (data ?? []) as unknown as CaseListRow[], total: count ?? 0, page };
 }
 
 export type MyCaseFigures = {

@@ -104,12 +104,8 @@ export default async function UnitsPage({
     holdReason: row.unit.hold_reason,
     casesOnHold: row.unit.quotations.filter((q) => q.project_status.trim().toLowerCase() === "hold")
       .length,
-    // a team leader reads the team's units (0044) and changes only their own
-    canWrite: canWriteUnit(user, {
-      mine:
-        !scope.leads ||
-        row.unit.quotations.some((q) => namesOf(q.assigned_pm).includes(scope.ownName ?? "")),
-    }),
+    // a team leader works on the team's units as on their own (0045)
+    canWrite: canWriteUnit(user, { mine: true }),
   }));
 
   const owed = rows.filter((r) => r.needsNewsletter && r.dueNow && !r.sentThisCycle).length;

@@ -86,7 +86,7 @@ Employees only. Three roles.
 | Record an update sent, appreciation or escalation                           |            all            |         own cases          |                no                |
 | Prepare a welcome / handover email; mark it sent                            |            all            |         own cases          |                no                |
 | Edit the email templates, survey link                                       |            yes            |             no             |                no                |
-| Read the cases, targets, newsletters and due actions of one's team's PMs    |             —             | team leaders, reading only |                —                 |
+| Read and act on the cases, newsletters and emails of one's team's PMs       |             —             |     team leaders only      |                —                 |
 | Set teams, team leaders and the list copied on every email                  |            yes            |             no             |                no                |
 | Set a unit's client name and emails (by hand or from the template)          |    yes, note required     |             no             |                no                |
 | Remove old newsletter photos (Storage → reset)                              |    yes, typed confirm     |             no             |                no                |
@@ -1098,15 +1098,17 @@ Matching rules:
 
 ## Screens (v1)
 
-1. **My cases** (PM's first screen): own open cases, last POC, one box to type
-   the current cumulative POC, "not updated this week" marker. Phone and laptop.
-   Since 2026-11-15 (plan 017) it shows the same standard columns as All
-   cases, with the same own-columns choice, followed by Last progress, Target
-   this month and the progress box.
-2. **All cases** — also open to a PM as **All my cases** (plan 035): the same
-   list, filters, sorting and columns over the cases they hold now; no
-   editing, bulk sheet or adding. The list grows as it is scrolled (50 rows
-   at a time, up to 500) in place of numbered pages.
+1. **My cases** (PM's first screen) — since plan 039 (2026-12-07) this is
+   the All cases list itself, shown to a PM over their own cases: it opens on
+   the open ones ("Every status" adds the finished), has the admin's filters,
+   sorting, own columns and grows on scroll, and adds the PM's working
+   columns: Last progress, Target this month, Achieved this month and the box
+   to type the current cumulative POC (open, non-legacy cases only), the
+   totals row over all their open cases, the "not updated this week" count
+   and the emails-to-send box. The old `/my-cases` address lands on it.
+2. **All cases** (admin/viewer): the same list with no working columns; a PM
+   gets no editing, bulk sheet or adding. The list grows as it is scrolled
+   (50 rows at a time, up to 500) in place of numbered pages.
    (admin/viewer first screen; changed 2026-11-15, plan 015):
    the working list of **works cases** — fees and the historic invoices are
    left out here and stay in the data, the case page, the dashboard and the
@@ -1255,20 +1257,22 @@ Each of these is a later feature in `brief/ROADMAP.md` or a dev-team item.
   when progress is above zero and Not Started otherwise; the sheet's own word
   is kept on the case as "Status in the old sheet".
 
-### Team leaders read their team (plan 038, 2026-12-07)
+### Team leaders work on their team's cases (plans 038–039, 2026-12-07)
 
 A PM who leads a team — the team's leader email is their sign-in or work email,
 or the leader name is their PM name, as the admin set them on the Project
 managers page — reads everything their team's PMs read: cases, progress,
 schedule, targets, contractor targets, requests, newsletters, client emails
-and due actions. They change only their own: progress, holds, requests,
-newsletters and emails on a team mate's case stay that PM's (and the admin's).
+and due actions. Since plan 039 they also act on a team mate's case exactly as
+that PM can: record progress, hold and resume, ask for a new finish date,
+prepare and mark client emails, write and hold the unit's newsletter. Every
+such action is recorded under the leader's own name. A team mate cannot act on
+the leader's cases, and nobody acts on another team's.
 
-- **My cases** stays the leader's own cases.
-- **All my cases** becomes "My team's cases", with the PM filter.
+- **My cases** becomes "My team's cases", with the PM filter.
 - **Targets** becomes "My team's targets", with the PM filter and per-PM totals.
 - **Due actions** lists the team's, under "My team's actions", with the PM filter.
-- **Newsletters** lists the team's units; a team mate's unit is read-only.
+- **Newsletters** lists the team's units, all workable.
 
 It is not a new role: a leader is a project manager. Margin and dry cost stay
 hidden, as for every PM.

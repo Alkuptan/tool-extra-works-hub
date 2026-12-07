@@ -121,7 +121,7 @@ export async function applyUnitImport(input: unknown): Promise<Result<null>> {
     });
     revalidatePath("/units", "layout");
     revalidatePath("/cases", "layout");
-    revalidatePath("/my-cases");
+    revalidatePath("/cases");
     return toResult(null);
   } catch (err) {
     return fromError(err);
@@ -131,7 +131,7 @@ export async function applyUnitImport(input: unknown): Promise<Result<null>> {
 function revalidateClients() {
   revalidatePath("/units", "layout");
   revalidatePath("/cases", "layout");
-  revalidatePath("/my-cases");
+  revalidatePath("/cases");
   revalidatePath("/newsletters", "layout");
 }
 
@@ -211,7 +211,7 @@ export async function setUnitDates(
     log.info("Unit dates sheet applied", { userId: user.id, result });
     revalidatePath("/units", "layout");
     revalidatePath("/cases", "layout");
-    revalidatePath("/my-cases");
+    revalidatePath("/cases");
     return toResult({
       units: result.units,
       added: result.added,

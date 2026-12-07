@@ -609,3 +609,20 @@ and Project managers pages are where to look first.
 Also fixed here: the case page hid the whole "Finish date and hold" card on a
 case that had never been held (no row in `case_hold_totals`), so a first hold
 or date request could not be made from it.
+
+## 0053 — A team leader acts on the team's cases; a PM has one cases page
+
+**What:** (1) `holds_case` and `pm_holds_unit` now ask `my_pm_ids()` (0045), so
+a team leader can do on a team mate's case or unit whatever that PM can:
+progress, hold, finish-date request, client emails, newsletter. What they do is
+recorded under their own sign-in. This replaces the "reads only" half of 0052.
+(2) My cases and All my cases are one page, `/cases`: the register list with
+the PM's working columns; it opens on the open cases. `/my-cases` redirects.
+
+**Why:** the owner asked for both (2026-12-07). One "is this mine" answer in
+the database keeps every rule in step, with no per-screen exceptions to forget.
+
+**Forecloses:** a leader who should only watch: there is no read-only leader
+now (a viewer login is the way). The per-row cost of `pm_holds_unit` stays an
+index lookup; time it again as a leader of a big team if the newsletter pages
+slow down (PROJECT.md gotcha).

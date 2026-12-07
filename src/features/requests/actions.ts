@@ -24,7 +24,7 @@ function orNull(value: string | undefined): string {
 
 function revalidateRequests(caseId?: string) {
   revalidatePath("/requests");
-  revalidatePath("/my-cases");
+  revalidatePath("/cases");
   revalidatePath("/cases");
   if (caseId) revalidatePath(`/cases/${caseId}`);
   revalidatePath("/", "layout"); // the menu's waiting count

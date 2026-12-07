@@ -85,8 +85,10 @@ arrive after the page. Pages ask for their data together, not in a chain
 (plan 037): add a new read to the page's one `Promise.all`, not after it.
 
 A PM holds / resumes their own case themselves (`pm_set_hold`, both dates
-move); a team leader reads their team through `my_pm_ids()` and writes only
-their own (plan 038, DECISIONS 0052).
+move); a team leader reads AND acts on their team's cases: `holds_case` /
+`pm_holds_unit` ask `my_pm_ids()` (plans 038–039, DECISIONS 0052–0053).
+A PM has one cases page: `/cases` is "My cases" (opens on open cases, adds the
+progress box / targets / totals); `/my-cases` only redirects (plan 039).
 
 ## The five commands
 

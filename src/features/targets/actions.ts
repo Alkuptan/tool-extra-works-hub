@@ -27,7 +27,7 @@ function parse<T>(
 
 function refresh() {
   revalidatePath("/targets");
-  revalidatePath("/my-cases");
+  revalidatePath("/cases");
 }
 
 export async function setRequirement(input: unknown): Promise<Result<null>> {

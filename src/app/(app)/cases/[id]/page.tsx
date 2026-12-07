@@ -1033,10 +1033,7 @@ export default async function CasePage({
       ) : null}
 
       <p className="text-sm">
-        <Link
-          href={user.role === "project_manager" ? "/my-cases" : "/cases"}
-          className="underline underline-offset-4"
-        >
+        <Link href="/cases" className="underline underline-offset-4">
           Back to the list
         </Link>
       </p>

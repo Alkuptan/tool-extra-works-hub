@@ -62,7 +62,7 @@ describe("what a case still needs", () => {
     expect(actionHref("welcome_email_due", c, true)).toBe("/cases/abc?tab=emails");
     expect(actionHref("handover_email_due", c, false)).toBe("/cases/abc?tab=emails");
     expect(actionHref("at_100", c, true)).toBe("/cases/abc?tab=emails");
-    expect(actionHref("stale_progress", c, true)).toBe("/my-cases?q=GS-1%202");
+    expect(actionHref("stale_progress", c, true)).toBe("/cases?q=GS-1%202");
     expect(actionHref("stale_progress", c, false)).toBe("/cases/abc?tab=updates");
     expect(actionHref("no_pm", c, false)).toBe("/cases/abc");
   });

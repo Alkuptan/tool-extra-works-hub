@@ -28,7 +28,7 @@ import {
 // shape, call the function, and turn its refusal into a Result.
 
 function revalidateCase(caseId: string) {
-  revalidatePath("/my-cases");
+  revalidatePath("/cases");
   revalidatePath("/cases");
   revalidatePath(`/cases/${caseId}`);
 }
@@ -143,7 +143,7 @@ export async function applyLegacyRule(
     if (error) throw toRuleError(error);
     const out = (data ?? {}) as { tagged?: number; untagged?: number; legacy?: number };
     revalidatePath("/cases", "layout");
-    revalidatePath("/my-cases");
+    revalidatePath("/cases");
     return toResult({
       tagged: Number(out.tagged ?? 0),
       untagged: Number(out.untagged ?? 0),
@@ -221,7 +221,7 @@ export async function saveCaseColumns(input: unknown): Promise<Result<null>> {
       });
     }
     revalidatePath("/cases");
-    revalidatePath("/my-cases");
+    revalidatePath("/cases");
     return toResult(null);
   } catch (err) {
     return fromError(err);
@@ -312,7 +312,7 @@ export async function bulkSaveCases(
     });
     if (error) throw toRuleError(error);
     revalidatePath("/cases", "layout");
-    revalidatePath("/my-cases");
+    revalidatePath("/cases");
     revalidatePath("/dashboard");
     const out = data as { changed: number; assigned: number; added: number };
     return toResult(out);

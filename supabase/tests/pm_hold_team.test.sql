@@ -1,5 +1,5 @@
 -- Plan 038 (0044): a PM holds / resumes their own case without the admin; a
--- team leader reads their team's cases and writes none of them. Rolled back.
+-- team leader reads their team's cases and (0045) acts on them too. Rolled back.
 --   psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/pm_hold_team.test.sql
 begin;
 
@@ -64,6 +64,8 @@ select pg_temp.refused($$select public.pm_set_hold('d4333333-0000-4000-8000-0000
   'a hold needs a reason');
 select pg_temp.refused($$select public.pm_set_hold('d4333333-0000-4000-8000-000000000001', true, 'not mine')$$,
   'a PM cannot hold a case they do not hold');
+select pg_temp.refused($$select public.record_poc('d4333333-0000-4000-8000-000000000001', 0.5)$$,
+  'a team mate cannot record progress on the leader''s case');
 select pg_temp.refused($$select public.pm_set_hold('d4333333-0000-4000-8000-000000000004', true, 'already done')$$,
   'a completed case cannot go on hold');
 select pg_temp.refused($$select public.pm_set_hold('d4333333-0000-4000-8000-000000000002', false, 'not on hold')$$,
@@ -94,12 +96,21 @@ select pg_temp.ok((select count(*) = 3 from cases where id::text like 'd4333333-
   'the leader sees their own case and the team mate''s, not the other team''s');
 select pg_temp.ok((select count(*) = 1 from case_holds where case_id = 'd4333333-0000-4000-8000-000000000002'),
   'and the mate''s holds');
-select pg_temp.ok(not public.holds_case('d4333333-0000-4000-8000-000000000002'),
-  'the mate''s case is not the leader''s own');
-select pg_temp.refused($$select public.pm_set_hold('d4333333-0000-4000-8000-000000000002', true, 'leader try')$$,
-  'the leader cannot hold a team mate''s case');
-select pg_temp.refused($$select public.record_poc('d4333333-0000-4000-8000-000000000002', 0.5)$$,
-  'the leader cannot record progress on a team mate''s case');
+-- 0045: the leader acts on the team's cases too
+select public.record_poc('d4333333-0000-4000-8000-000000000002', 0.5);
+select pg_temp.ok((select poc = 0.5 from poc_updates where case_id = 'd4333333-0000-4000-8000-000000000002'
+                   order by entered_at desc limit 1),
+  'the leader records progress on a team mate''s case');
+select public.pm_set_hold('d4333333-0000-4000-8000-000000000002', true, 'Leader holds for the mate');
+select pg_temp.ok(pg_temp.st('2') = 'hold', 'the leader puts a team mate''s case on hold');
+select pg_temp.ok((select requested_by = 'd4111111-0000-4000-8000-000000000001' from case_requests
+                   where case_id = 'd4333333-0000-4000-8000-000000000002' order by requested_at desc limit 1),
+  'and it is recorded under the leader''s own name');
+select public.pm_set_hold('d4333333-0000-4000-8000-000000000002', false, 'Back to work');
+select pg_temp.refused($$select public.pm_set_hold('d4333333-0000-4000-8000-000000000003', true, 'other team')$$,
+  'the leader cannot touch another team''s case');
+select pg_temp.refused($$select public.record_poc('d4333333-0000-4000-8000-000000000003', 0.5)$$,
+  'nor record progress on it');
 select public.pm_set_hold('d4333333-0000-4000-8000-000000000001', true, 'Leader holds their own');
 select pg_temp.ok(pg_temp.st('1') = 'hold', 'the leader holds their own case');
 
