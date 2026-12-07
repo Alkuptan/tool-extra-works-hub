@@ -698,3 +698,20 @@ finished work stayed in the open cases and their targets.
 **Forecloses:** Completed no longer means "the client has the handover email";
 that is read from the Emails screen. The DLP end is empty between 100% and the
 email being marked sent.
+
+## 0058 — Screens seen in the last 30 seconds are kept in the browser; case_overview read through plan-keeping functions
+
+**What:** (plan 042) `experimental.staleTimes.dynamic = 30` in
+`next.config.ts`; `case_overview_one` / `case_overview_many` (0050) for the
+case page and the cases list.
+
+**Why:** the owner asked for more speed on the cases list and the case page.
+Going list -> case -> list -> the same case asked the server again each time;
+and a third of a case read was the database planning the view.
+
+**Forecloses:** a change made by SOMEONE ELSE can take up to 30 seconds to
+show on a screen one has just had open (one's own saves show at once:
+`revalidatePath` clears the kept copy). `staleTimes` is an experimental Next
+setting: if a Next upgrade drops it, remove the line; nothing else depends on
+it. A new column on `case_overview` needs no change to the two functions
+(they return the view's row type).

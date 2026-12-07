@@ -146,8 +146,16 @@ select pg_temp.ok((select count(*) = 1 from public.assignments where case_id = '
 
 select pg_temp.act_as('a1111111-0000-4000-8000-000000000002');
 select pg_temp.ok((select count(*) = 0 from public.cases), 'after the handover the former PM no longer sees the case');
+-- the plan-keeping reads of case_overview (0050) follow the same read rules
+select pg_temp.ok((select count(*) = 0 from public.case_overview_one('a3333333-0000-4000-8000-000000000001')),
+  'nor through the one-case read');
+select pg_temp.ok((select count(*) = 0 from public.case_overview_many(array['a3333333-0000-4000-8000-000000000001']::uuid[])),
+  'nor through the list read');
 select pg_temp.act_as('a1111111-0000-4000-8000-000000000004');
 select pg_temp.ok((select count(*) = 1 from public.cases), 'the new PM sees it');
+select pg_temp.ok((select count(*) = 1 from public.case_overview_one('a3333333-0000-4000-8000-000000000001'))
+                  and (select count(*) = 1 from public.case_overview_many(array['a3333333-0000-4000-8000-000000000001']::uuid[])),
+  'and reads it through both');
 select public.record_poc('a3333333-0000-4000-8000-000000000001', 1);
 -- Since 0049 reaching 100% completes the case; its handover email stays due (emails.test.sql).
 select pg_temp.ok((select status = 'completed' and actual_finish = public.schedule_today() from public.cases where id = 'a3333333-0000-4000-8000-000000000001'),

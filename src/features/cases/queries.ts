@@ -162,7 +162,8 @@ export async function listCases(
     const batches: string[][] = [];
     for (let at = 0; at < order.length; at += 100) batches.push(order.slice(at, at + 100));
     const parts = await Promise.all(
-      batches.map((ids) => supabase.from("case_overview").select(LIST_COLUMNS).in("id", ids)),
+      // the view through its plan-keeping function (0050)
+      batches.map((ids) => supabase.rpc("case_overview_many", { p_ids: ids }).select(LIST_COLUMNS)),
     );
     const data: CaseListRow[] = [];
     for (const part of parts) {
@@ -264,11 +265,20 @@ export type MonthProgress = {
 export async function listMonthProgress(caseIds: string[]): Promise<Map<string, MonthProgress>> {
   const supabase = await createClient();
   const byCase = new Map<string, MonthProgress>();
+  const batches: string[][] = [];
   for (let from = 0; from < caseIds.length; from += 100) {
-    const { data, error } = await supabase
-      .from("case_month_progress")
-      .select("case_id, poc_start, poc_now, achieved_pct, achieved_egp")
-      .in("case_id", caseIds.slice(from, from + 100));
+    batches.push(caseIds.slice(from, from + 100));
+  }
+  // the batches together, not one after another
+  const parts = await Promise.all(
+    batches.map((ids) =>
+      supabase
+        .from("case_month_progress")
+        .select("case_id, poc_start, poc_now, achieved_pct, achieved_egp")
+        .in("case_id", ids),
+    ),
+  );
+  for (const { data, error } of parts) {
     if (error) throw error;
     for (const row of data ?? []) {
       if (!row.case_id) continue;
@@ -285,11 +295,9 @@ export async function listMonthProgress(caseIds: string[]): Promise<Map<string, 
 
 export async function getCase(id: string): Promise<CaseOverview | null> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("case_overview")
-    .select("*")
-    .eq("id", id)
-    .maybeSingle();
+  // through the function that keeps its plan (0050): the same row and the
+  // same read rules as the view, without planning the view on every read
+  const { data, error } = await supabase.rpc("case_overview_one", { p_id: id }).maybeSingle();
   if (error) throw error;
   return data;
 }
