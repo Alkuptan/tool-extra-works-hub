@@ -431,7 +431,7 @@ export default async function CasePage({
         {tabs.map((t) => (
           <Link
             key={t.key}
-            href={t.key === "details" ? `/cases/${id}` : `/cases/${id}?tab=${t.key}`}
+            href={t.key === "work" ? `/cases/${id}` : `/cases/${id}?tab=${t.key}`}
             aria-current={tab === t.key ? "page" : undefined}
             scroll={false}
             className={cn(
