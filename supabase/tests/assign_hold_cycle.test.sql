@@ -75,13 +75,17 @@ select pg_temp.ok((select count(*) = 2 from case_holds where ended_on is null
   'each hold has its record, made directly by the PM');
 select pg_temp.ok((select public.set_unit_hold('ab444444-0000-4000-8000-000000000001', true, 'Again') = 0),
   'holding again changes nothing');
+-- the status after a hold follows the progress (0051): this case has some
+reset role;
+insert into public.poc_updates (case_id, week_start, poc, source) values ('ab333333-0000-4000-8000-000000000002', public.week_start_of(current_date), 0.3, 'tool');
+set local role authenticated;
 select pg_temp.ok((select public.set_unit_hold('ab444444-0000-4000-8000-000000000001', false, 'Client is back') = 2),
   'the PM resumes them');
 select pg_temp.ok((
     select count(*) filter (where id = 'ab333333-0000-4000-8000-000000000001' and status = 'not_started') = 1
        and count(*) filter (where id = 'ab333333-0000-4000-8000-000000000002' and status = 'in_progress') = 1
     from cases where unit_code = 'ZZT-91'),
-  'each case goes back to the status it had');
+  'each case goes back to the status its progress gives');
 select pg_temp.act_as('ab111111-0000-4000-8000-000000000001');
 select pg_temp.ok((select status = 'in_progress' from cases where id = 'ab333333-0000-4000-8000-000000000003')
                   and (select count(*) = 0 from case_holds where case_id = 'ab333333-0000-4000-8000-000000000003'),

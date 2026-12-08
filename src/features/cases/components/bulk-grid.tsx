@@ -41,14 +41,10 @@ type NewRow = {
   pmId: string;
 };
 
-// Hold is entered and left through a request, and Fees is not a works status.
-const STATUS_CHOICES: CaseStatus[] = [
-  "not_started",
-  "in_progress",
-  "completed",
-  "cancelled",
-  "void",
-];
+// Not started, In progress and Completed follow the progress (0051); Hold is
+// entered and left through its own flow; Fees is not a works status. What is
+// left to choose here is closing a case. Reopening one is done on its page.
+const STATUS_CHOICES: CaseStatus[] = ["cancelled", "void"];
 
 const WIDTHS = [40, 130, 150, 100, 150, 130, 190, 150, 190, 110, 110, 90, 130];
 const cellInput =

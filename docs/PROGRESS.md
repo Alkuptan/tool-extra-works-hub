@@ -607,3 +607,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-07 — Targets: the month band and the stream figures are compact so the list starts higher; on the case page the PM changes the status from the Status card (same choices as the status box).
 - 2026-12-07 — Plan 042 (speed): one case is read in a quarter of the time (0050), the case page asks for the case and its tab together, a screen opened in the last 30 seconds comes back at once.
 - 2026-12-07 — Plan 043 (speed): the cases list opens with 25 rows and shows them first; a PM's totals and emails box arrive after; the month's achieved and target totals are read the lean way.
+- 2026-12-08 — Plan 044: Not started / In progress / Completed follow the progress for everyone (0051); the Status card puts a case on hold or takes it off (PM and admin; the admin also Cancelled / VOID); status, notes, hold and finish date are one box on the case page.

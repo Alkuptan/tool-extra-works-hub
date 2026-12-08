@@ -715,3 +715,26 @@ show on a screen one has just had open (one's own saves show at once:
 setting: if a Next upgrade drops it, remove the line; nothing else depends on
 it. A new column on `case_overview` needs no change to the two functions
 (they return the view's row type).
+
+## 0059 — Not started / In progress / Completed follow the progress; people choose only Hold (and the admin Cancelled / VOID)
+
+**What:** (plan 044, migration 0051) a trigger on `cases` replaces any
+signed-in person's choice of Not started / In progress / Completed on a works
+case with the status its latest progress gives (0%, above 0%, 100%). A hold
+that ends, and a case reopened from Cancelled / VOID, take that status too.
+The status box is removed; the Status card opens the hold form for the PM and
+the admin.
+
+**Why:** the owner asked for it (2026-12-08): the three were typed by hand and
+could disagree with the progress; "allow them only the on hold from and to
+only for every body even the admins".
+
+**Forecloses:** an admin can no longer mark a case Completed without 100%
+progress, or keep a case with progress as Not started: correct the progress
+instead. The admin keeps Cancelled / VOID (the spec's side states; the owner
+named only the three). Loads run by scripts are not touched by the rule (they
+have no signed-in person), so a planning sheet can still bring a status that
+disagrees with the progress until someone saves progress on the case. Cases
+stored as Completed below 100% before this change stay as they are. A hold
+no longer returns a case to "the status it had"; `status_before` on a hold is
+kept for the record only.

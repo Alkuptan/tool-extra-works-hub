@@ -33,7 +33,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "Achieved this month is the progress each case gained since the 1st, in % and EGP (green when it has reached its target, red when not). The grey row under the headings totals all your open cases, whatever you have filtered.",
           "Above the list are the filters the admin has: stream, status, schedule, dates and a search by case, unit or client. Press Every status to see your finished cases too (they have no progress box); Open brings you back. Click a heading to sort by it. The list grows as you scroll down.",
           "The Columns button lets you choose which columns you see. Standard view puts them back.",
-          "Hold: on a case's page, under Finish date and hold, type the reason and press Put on hold. It takes effect at once, under your name, with no approval. Press Take off hold when work resumes: the planned and contractual finish move forward by the days it was on hold. A new finish date is still asked of the admin there.",
+          "Hold: on a case's page, click the Status card (or use the Status, notes and hold box), type the reason and press Put on hold. It takes effect at once, under your name, with no approval. Press Take off hold when work resumes: the planned and contractual finish move forward by the days it was on hold. A new finish date is still asked of the admin there.",
           "If you lead a team, the list is My team's cases: yours and your team's, with a PM filter. You can do on a team mate's case what they can: record progress, put it on hold or take it off, ask for a new finish date, prepare the client emails and the unit's newsletter. Whatever you do is recorded under your name. Targets and Due actions cover the team too.",
           "On Due actions, a row opens where the action is done: an email to send opens the case's Client emails, old progress opens My cases on that case.",
         ],
@@ -64,10 +64,10 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         steps: [
           "The cards on top are the case at a glance: status with its schedule colour, progress with the target for today (green when you are at or above it, red when below), and the target for this month.",
           "Blue is ahead, cyan on schedule, orange behind, red delayed, black hold or cancelled, green completed.",
-          "The page opens on Status and schedule: your status and notes, the finish date and hold box, and the dates. Details and money has the case's own figures and its agreements. History has every progress entry and assignment.",
-          "Click the Status card to change the status between Not started and In progress.",
+          "The page opens on Status and schedule: one box with your notes, the hold and the finish date, then the dates. Details and money has the case's own figures and its agreements. History has every progress entry and assignment.",
+          "The status follows the progress: 0% is Not started, above 0% In progress, 100% Completed. Nobody chooses these. Click the Status card to put the case on hold or take it off hold; when a hold ends the case goes back to the status its progress gives.",
           "Record progress is the line above the tabs. When you save 100% the case becomes Completed and today is its actual finish; the handover email stays due until you mark it sent.",
-          "To ask for a new finish date, use Finish date and hold on the Status and schedule tab. The admin approves it.",
+          "To ask for a new finish date, use the Status, notes and hold box on the Status and schedule tab. The admin approves it.",
         ],
       },
       {

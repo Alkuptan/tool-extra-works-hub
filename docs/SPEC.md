@@ -59,7 +59,10 @@ Employees only. Three roles.
 | Assign, share, reassign or unassign a case's PM                             |            yes            |             no             |                no                |
 | Enter current cumulative POC                                                |            all            |         own cases          |                no                |
 | Enter a POC lower than the last one                                         |    yes, with a reason     |             no             |                no                |
-| Edit status, notes, hold reason (not into/out of Hold)                      |            all            |         own cases          |                no                |
+| Edit notes, hold reason, action required                                    |            all            |         own cases          |                no                |
+| Choose Not started / In progress / Completed by hand                        |            no             |             no             |                no                |
+| Put a case on hold / take it off hold                                       |            all            |   own (and team's) cases   |                no                |
+| Set Cancelled / VOID, or reopen such a case                                 |            yes            |             no             |                no                |
 | Change an imported figure (invoice value and similar)                       |    yes, note required     |             no             |                no                |
 | Add a case by hand (not from an iGouna report)                              |    yes, note required     |             no             |                no                |
 | Edit cases in bulk (fields, assign, add) in one save                        |    yes, note required     |             no             |                no                |
@@ -163,6 +166,14 @@ Typed in the tool:
   project)
 - Status: Unassigned → Not Started → In Progress → Completed, with Hold,
   Cancelled, VOID as side states. Fees cases use status "Fees".
+- **Status follows progress** (the owner, 2026-12-08, plan 044): on a works
+  case Not Started / In Progress / Completed are never chosen by hand, by a
+  PM or an admin: 0% = Not Started, above 0% = In Progress, 100% =
+  Completed. People choose only Hold on / off (the PM on their own cases,
+  the team leader, the admin) and the admin Cancelled / VOID. A case taken
+  off hold, or reopened from Cancelled / VOID, takes the status its progress
+  gives (Completed with that day as its finish when it is at 100%). The
+  planning-sheet and iGouna loads keep the status they carry.
 - Invoice paid date, actual start, contractual duration (days), actual finish
 - Notes, hold reason, action required, client email
 
@@ -373,8 +384,10 @@ who holds a case puts it on hold, and takes it off, from the case page, with a
 reason and no approval. Such a hold always moves **both** finish dates by the
 days held. It is recorded under the PM's name in the case's history. The admin
 keeps their direct form (and the choice of which dates move). A hold request
-still waiting from before is dropped when the PM acts. The status box still
-does not move a case into or out of Hold, for anyone. What follows describes
+still waiting from before is dropped when the PM acts. Since plan 044 the
+Status card on the case page opens the same hold form for the PM and the
+admin, and a hold that ends returns the case to the status its progress gives,
+not the one it had before. What follows describes
 the dates and the counter, which are unchanged; "asking" below is how it worked
 before and how the admin's form still reads.
 
@@ -624,8 +637,8 @@ registration — a dev-team item (PROJECT.md → graduation triggers).
   completion date the PM confirms and the DLP end. An admin who lowers the
   progress reopens the case (In progress, no finish date). Undoing a handover
   marked by mistake leaves a case still at 100% Completed, the email due
-  again. Cases on hold are not completed by this rule. (The PM's status box
-  does not offer Completed; an admin's does.)
+  again. Cases on hold are not completed by this rule until the hold ends
+  (plan 044). Nobody sets Completed by hand.
 - **Tracking and notices (in the tool, no outgoing email)**: My cases shows
   each PM the emails due on their cases; an Emails screen shows admins and
   viewers every email due, how many days overdue, and sent, with filters; the
