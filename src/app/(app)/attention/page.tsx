@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { formatDate, formatPercent } from "@/lib/format";
 import {
   ATTENTION_CHECKS,
+  NEWSLETTER_CHECK,
   actionHref,
   checksOwnedBy,
   sortIntoLists,
@@ -16,6 +17,7 @@ import {
   type AttentionKey,
 } from "@/features/attention/checks";
 import { listDueFacts, listOpenWorksCases } from "@/features/attention/queries";
+import { listNewsletterStatus } from "@/features/newsletter-units/status";
 import { StatusBadge } from "@/features/cases/components/status-badge";
 import { STREAM_LABELS, type CaseStatus } from "@/features/cases/labels";
 import { isProjectManager } from "@/features/cases/permissions";
@@ -40,7 +42,11 @@ export default async function AttentionPage({
   const user = await requireSessionPage();
   const raw = await searchParams;
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(new Date());
-  const [openCases, facts] = await Promise.all([listOpenWorksCases(), listDueFacts()]);
+  const [openCases, facts, newsletters] = await Promise.all([
+    listOpenWorksCases(),
+    listDueFacts(),
+    listNewsletterStatus("due"),
+  ]);
   const cases = openCases.map((c) => ({
     ...c,
     emails_due: facts.emailsDue.get(c.id),
@@ -73,10 +79,17 @@ export default async function AttentionPage({
   const wanted = first(raw.check) as AttentionKey | undefined;
   const order = groups.flatMap((g) => checksOwnedBy(g.owner).map((c) => c.key as AttentionKey));
   const firstWithCases = order.find((key) => lists.find((l) => l.key === key)!.cases.length > 0);
-  const active = lists.find((l) => l.key === wanted)?.key ?? firstWithCases ?? lists[0]!.key;
-  const check = ATTENTION_CHECKS.find((c) => c.key === active)!;
+  // Newsletters due are units, not cases: their own card and their own table.
+  const onNewsletters = first(raw.check) === NEWSLETTER_CHECK.key;
+  const dueNewsletters = (pm ? newsletters.filter((n) => n.pm === pm) : newsletters).sort(
+    (a, b) => (b.daysWaiting ?? 100000) - (a.daysWaiting ?? 100000),
+  );
+  const active = onNewsletters
+    ? null
+    : (lists.find((l) => l.key === wanted)?.key ?? firstWithCases ?? lists[0]!.key);
+  const check = onNewsletters ? NEWSLETTER_CHECK : ATTENTION_CHECKS.find((c) => c.key === active)!;
   const inPm = (list: typeof cases) => (pm ? list.filter((c) => c.pm_names === pm) : list);
-  const shown = inPm(lists.find((l) => l.key === active)!.cases).sort((a, b) =>
+  const shown = inPm(lists.find((l) => l.key === active)?.cases ?? []).sort((a, b) =>
     (a.unit_code ?? "").localeCompare(b.unit_code ?? "", undefined, { numeric: true }),
   );
   const clean = inPm(cases).filter((c) => !lists.some((l) => l.cases.includes(c))).length;
@@ -84,7 +97,8 @@ export default async function AttentionPage({
   const href = (change: Record<string, string>) => {
     const params = new URLSearchParams();
     if (pm) params.set("pm", pm);
-    if (wanted) params.set("check", wanted);
+    const current = first(raw.check);
+    if (current) params.set("check", current);
     for (const [key, value] of Object.entries(change)) {
       if (value) params.set(key, value);
       else params.delete(key);
@@ -137,10 +151,12 @@ export default async function AttentionPage({
 
       {groups.map((group) => {
         const owned = checksOwnedBy(group.owner);
-        const total = owned.reduce(
-          (sum, info) => sum + inPm(lists.find((l) => l.key === info.key)!.cases).length,
-          0,
-        );
+        const withNewsletters = group.owner === NEWSLETTER_CHECK.owner;
+        const total =
+          owned.reduce(
+            (sum, info) => sum + inPm(lists.find((l) => l.key === info.key)!.cases).length,
+            0,
+          ) + (withNewsletters ? dueNewsletters.length : 0);
         return (
           <section key={group.owner} className="space-y-2" aria-label={group.title}>
             <h2 className="text-sm font-semibold">
@@ -174,6 +190,26 @@ export default async function AttentionPage({
                   </Link>
                 );
               })}
+              {withNewsletters ? (
+                <Link
+                  href={href({ check: NEWSLETTER_CHECK.key })}
+                  aria-current={onNewsletters ? "true" : undefined}
+                  className={cn(
+                    "flex flex-col gap-1 rounded-lg border p-3 text-left hover:bg-muted/50",
+                    onNewsletters && "bg-muted",
+                  )}
+                >
+                  <span className="text-xs text-muted-foreground">{NEWSLETTER_CHECK.label}</span>
+                  <span
+                    className={cn(
+                      "text-xl font-semibold tabular-nums",
+                      dueNewsletters.length === 0 && "text-muted-foreground",
+                    )}
+                  >
+                    {dueNewsletters.length.toLocaleString("en-GB")}
+                  </span>
+                </Link>
+              ) : null}
             </div>
           </section>
         );
@@ -181,14 +217,66 @@ export default async function AttentionPage({
 
       <div className="space-y-1">
         <h3 className="text-base font-semibold">
-          {check.label}: {shown.length.toLocaleString("en-GB")}
+          {check.label}:{" "}
+          {(onNewsletters ? dueNewsletters.length : shown.length).toLocaleString("en-GB")}
         </h3>
         <p className="text-sm text-muted-foreground">
           {check.why} <span className="text-foreground">To fix: {check.fix}</span>
         </p>
       </div>
 
-      {shown.length === 0 ? (
+      {onNewsletters ? (
+        dueNewsletters.length === 0 ? (
+          <p className="rounded-lg border p-6 text-center text-sm text-muted-foreground">
+            Nothing here. Good.
+          </p>
+        ) : (
+          <ScrollTable minWidth={900}>
+            <colgroup>
+              {[150, 220, 190, 130, 130, 110].map((width, index) => (
+                <col key={index} style={{ width: `${width}px` }} />
+              ))}
+            </colgroup>
+            <TableHeader className={STICKY_HEAD}>
+              <TableRow>
+                <TableHead>Unit</TableHead>
+                <TableHead>Client</TableHead>
+                <TableHead>PM</TableHead>
+                <TableHead>Last sent</TableHead>
+                <TableHead>Due since</TableHead>
+                <TableHead className="text-right">Days waiting</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {dueNewsletters.slice(0, MOST_SHOWN).map((n) => (
+                <TableRow key={n.unitId}>
+                  <TableCell className="truncate">
+                    <Link
+                      href={`/newsletters/units/${n.unitId}`}
+                      className="font-medium hover:underline"
+                    >
+                      {n.unitCode}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="truncate" title={n.clientName ?? ""}>
+                    {n.clientName ?? "—"}
+                  </TableCell>
+                  <TableCell className="truncate" title={n.pm ?? ""}>
+                    {n.pm ?? "—"}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {n.sentOn ? formatDate(n.sentOn) : "Never sent"}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {n.dueOn ? formatDate(n.dueOn) : "Now"}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">{n.daysWaiting ?? "—"}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </ScrollTable>
+        )
+      ) : shown.length === 0 ? (
         <p className="rounded-lg border p-6 text-center text-sm text-muted-foreground">
           Nothing here. Good.
         </p>
@@ -215,7 +303,7 @@ export default async function AttentionPage({
             {shown.slice(0, MOST_SHOWN).map((c) => (
               <TableRow key={c.id}>
                 <TableCell className="truncate">
-                  <Link href={actionHref(active, c, isPm)} className="font-medium hover:underline">
+                  <Link href={actionHref(active!, c, isPm)} className="font-medium hover:underline">
                     {c.unit_code ?? c.case_ref ?? "—"}
                   </Link>
                 </TableCell>
@@ -246,7 +334,7 @@ export default async function AttentionPage({
           </TableBody>
         </ScrollTable>
       )}
-      {shown.length > MOST_SHOWN ? (
+      {!onNewsletters && shown.length > MOST_SHOWN ? (
         <p className="text-sm text-muted-foreground">
           Showing the first {MOST_SHOWN} of {shown.length.toLocaleString("en-GB")}. The rest appear
           as these are dealt with.

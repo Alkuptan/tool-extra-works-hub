@@ -781,7 +781,11 @@ grouped by whose move it is.
   A Before Delivery case is never listed for a missing planned duration or
   paid date: it follows the unit's delivery, not a planned start of its own.
 - The PM's: progress older than 30 days, past the contractual finish, at 100%
-  but not completed, welcome email to send, handover email to send.
+  but not completed, welcome email to send, handover email to send, and
+  **newsletter to send** (the owner, 2026-12-08): a list of units, not cases,
+  whose newsletter is due (as on Emails: 14 days after the last one sent, or
+  never sent), with client, PM, last sent, due since and days waiting. A row
+  opens the unit's newsletter page.
 - The admin's: no PM, no stream or scope, no contractual duration, no planned
   duration, request to decide, no client email, no invoice paid date,
   placeholder invoice number.

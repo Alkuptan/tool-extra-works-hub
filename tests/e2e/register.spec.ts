@@ -81,6 +81,12 @@ test.describe("admin", () => {
     ]) {
       await expect(page.getByRole("link", { name: tab, exact: true })).toBeVisible();
     }
+    // each tab opens its own content (Details and money once opened nothing)
+    await page.getByRole("link", { name: "Details and money", exact: true }).click();
+    await page.waitForURL(/tab=details/);
+    await expect(page.getByText("Agreements").first()).toBeVisible();
+    await page.getByRole("link", { name: "Status and schedule", exact: true }).click();
+    await page.waitForURL(/\/cases\/[0-9a-f-]{36}$/);
   });
 
   test("changes a value from its card, with a note, and History keeps it", async ({ page }) => {
