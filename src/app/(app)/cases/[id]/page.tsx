@@ -33,7 +33,6 @@ import {
   BD_GROUP_LABELS,
   STREAM_LABELS,
   isPmLocked,
-  PM_STATUSES,
 } from "@/features/cases/labels";
 import {
   canSetHold,
@@ -61,7 +60,7 @@ import type { AdminField } from "@/features/cases/schema";
 import { RevertButton } from "@/features/activity/components/revert-button";
 import { fieldLabel, looksRevertable, valueLabel } from "@/features/activity/labels";
 import { listActivePmOptions } from "@/features/project-managers/queries";
-import { PmStatusCard } from "@/features/cases/components/pm-status-card";
+import { StatusCard } from "@/features/cases/components/status-card";
 import { CaseRequestsCard } from "@/features/requests/components/case-requests-card";
 import { getHoldTotals, listCaseHolds, listCaseRequests } from "@/features/requests/queries";
 import { canSeeFinance, getCaseFinance } from "@/features/finance/queries";
@@ -313,23 +312,24 @@ export default async function CasePage({
         <EditableField big label="Scope" {...edit("scope_of_work")}>
           {c.scope_of_work ?? c.service ?? "—"}
         </EditableField>
-        {/* The PM who holds the case changes its status from the card too;
-            on hold or completed there is nothing for them to choose. */}
-        {!admin && mayEdit && !closed && PM_STATUSES.includes(c.status) ? (
-          <PmStatusCard
-            caseId={id}
-            status={c.status}
-            notes={c.notes}
-            holdReason={c.hold_reason}
-            actionRequired={c.action_required}
-          >
-            <StatusBadge status={c.status} schedule={c.schedule_status} />
-          </PmStatusCard>
-        ) : (
-          <EditableField big label="Status" {...edit("status")}>
-            <StatusBadge status={c.status} schedule={c.schedule_status} />
-          </EditableField>
-        )}
+        {/* Hold on / off from the card: the PM on their own case, the admin
+            on any; the admin also cancels, voids or reopens (0051). */}
+        <StatusCard
+          caseId={id}
+          status={c.status}
+          hold={
+            !isWorks || closed || legacy
+              ? null
+              : admin
+                ? "admin"
+                : canSetHold(user, holds, legacy)
+                  ? "pm"
+                  : null
+          }
+          canClose={admin && c.record_class !== "historic"}
+        >
+          <StatusBadge status={c.status} schedule={c.schedule_status} />
+        </StatusCard>
         {canAssign(user) ? (
           <PmAssign
             variant="card"
@@ -446,59 +446,69 @@ export default async function CasePage({
 
       {tab === "work" ? (
         <>
-          {/* What a PM works with, side by side: status and notes, then the finish date and hold. */}
-          <div className="grid items-start gap-5 xl:grid-cols-2">
-            {mayEdit && !closed ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Status and notes</CardTitle>
-                </CardHeader>
-                <CardContent>
+          {/* One box: the notes beside the hold and the finish-date requests.
+              A case never held has no totals row: the box shows all the same,
+              or nobody could ask for a date or put a first hold on it. */}
+          {isWorks ? (
+            <CaseRequestsCard
+              caseId={id}
+              status={c.status}
+              requests={requests}
+              holds={holdRecords}
+              totals={holdTotals}
+              userId={user.id}
+              canAsk={
+                !admin &&
+                holds &&
+                !legacy &&
+                !closed &&
+                c.status !== "completed" &&
+                c.status !== "fees"
+              }
+              canHold={canSetHold(user, holds, legacy) && !closed}
+              isAdmin={admin}
+              aside={
+                mayEdit && !closed ? (
                   <CaseEditForm
                     caseId={c.id}
                     status={c.status}
                     notes={c.notes}
                     holdReason={c.hold_reason}
                     actionRequired={c.action_required}
-                    isAdmin={admin}
                   />
-                </CardContent>
-              </Card>
-            ) : (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Notes</CardTitle>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-3 text-sm">
-                  <p>{c.notes ?? "No notes."}</p>
-                  {c.hold_reason ? <p>Hold reason: {c.hold_reason}</p> : null}
-                  {c.action_required ? <p>Action required: {c.action_required}</p> : null}
-                </CardContent>
-              </Card>
-            )}
-            {/* A case never held has no totals row: the card shows all the same,
-                or nobody could ask for a date or put a first hold on it. */}
-            {isWorks ? (
-              <CaseRequestsCard
-                caseId={id}
-                status={c.status}
-                requests={requests}
-                holds={holdRecords}
-                totals={holdTotals}
-                userId={user.id}
-                canAsk={
-                  !admin &&
-                  holds &&
-                  !legacy &&
-                  !closed &&
-                  c.status !== "completed" &&
-                  c.status !== "fees"
-                }
-                canHold={canSetHold(user, holds, legacy) && !closed}
-                isAdmin={admin}
-              />
-            ) : null}
-          </div>
+                ) : (
+                  <div className="flex flex-col gap-3 text-sm">
+                    <p>{c.notes ?? "No notes."}</p>
+                    {c.hold_reason ? <p>Hold reason: {c.hold_reason}</p> : null}
+                    {c.action_required ? <p>Action required: {c.action_required}</p> : null}
+                  </div>
+                )
+              }
+            />
+          ) : (
+            <Card>
+              <CardHeader>
+                <CardTitle>Notes</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {mayEdit && !closed ? (
+                  <CaseEditForm
+                    caseId={c.id}
+                    status={c.status}
+                    notes={c.notes}
+                    holdReason={c.hold_reason}
+                    actionRequired={c.action_required}
+                  />
+                ) : (
+                  <div className="flex flex-col gap-3 text-sm">
+                    <p>{c.notes ?? "No notes."}</p>
+                    {c.hold_reason ? <p>Hold reason: {c.hold_reason}</p> : null}
+                    {c.action_required ? <p>Action required: {c.action_required}</p> : null}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
 
           <Card>
             <CardHeader>

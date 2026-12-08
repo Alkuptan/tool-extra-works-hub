@@ -143,8 +143,9 @@ select public.request_case_change('c3333333-0000-4000-8000-00000000000a', 'resum
 
 select pg_temp.act_as('c1111111-0000-4000-8000-000000000001');
 select public.decide_case_request((select id from case_requests where case_id = 'c3333333-0000-4000-8000-00000000000a' and status = 'waiting'), true, null, 'Resume approved');
-select pg_temp.ok((select status = 'in_progress' from cases where id = 'c3333333-0000-4000-8000-00000000000a'),
-  'resuming returns the case to the status it had');
+select pg_temp.ok((select status = public.status_for_progress((select poc from poc_updates where case_id = 'c3333333-0000-4000-8000-00000000000a' order by entered_at desc limit 1))
+                   from cases where id = 'c3333333-0000-4000-8000-00000000000a'),
+  'resuming returns the case to the status its progress gives');
 select pg_temp.ok((select c.contractual_revised_finish = b.max_contractual + 20 from cases c, before_resume b
                    where c.id = 'c3333333-0000-4000-8000-00000000000a'),
   'the contractual finish moves forward by the 20 days held');

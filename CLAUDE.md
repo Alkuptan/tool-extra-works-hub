@@ -108,6 +108,12 @@ Saving 100% completes a case, finished that day; its handover email stays due
 (`cases.completed_by_progress_on`); the case page opens on Status and
 schedule, the figures on Details and money (plan 041, DECISIONS 0057).
 
+The status follows the progress (plan 044, DECISIONS 0059): 0% Not started,
+above 0% In progress, 100% Completed, kept by a trigger on `cases`
+(`status_for_progress`); nobody chooses the three, the admin included. People
+choose Hold on / off (the Status card on the case page) and the admin
+Cancelled / VOID. Script loads are not touched by the rule.
+
 ## The five commands
 
 | Skill          | When                                                                      |

@@ -84,6 +84,10 @@ select pg_temp.ok((select count(*) = 0 from case_requests
   'nothing is left waiting for the admin');
 select pg_temp.refused($$select public.pm_set_hold('d4333333-0000-4000-8000-000000000002', true, 'again')$$,
   'a case on hold cannot be held again');
+-- the status after a hold follows the progress (0051): this case has some
+reset role;
+insert into public.poc_updates (case_id, week_start, poc, source) values ('d4333333-0000-4000-8000-000000000002', public.week_start_of(current_date), 0.3, 'tool');
+set local role authenticated;
 select public.pm_set_hold('d4333333-0000-4000-8000-000000000002', false, 'Client back');
 select pg_temp.ok(pg_temp.st('2') = 'in_progress', 'the PM takes it off hold: back to In progress');
 select pg_temp.ok((select count(*) = 2 from case_requests

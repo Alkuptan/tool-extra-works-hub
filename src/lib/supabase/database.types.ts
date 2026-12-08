@@ -4877,6 +4877,10 @@ export type Database = {
         Args: { p_on: boolean; p_reason: string; p_unit_id: string };
         Returns: number;
       };
+      status_for_progress: {
+        Args: { p_poc: number };
+        Returns: Database["public"]["Enums"]["case_status"];
+      };
       storage_object_unit_id: { Args: { object_name: string }; Returns: string };
       storage_usage: {
         Args: never;

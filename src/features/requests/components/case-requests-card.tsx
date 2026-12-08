@@ -39,6 +39,7 @@ export function CaseRequestsCard({
   canAsk,
   canHold = false,
   isAdmin,
+  aside,
 }: {
   caseId: string;
   status: string;
@@ -51,6 +52,8 @@ export function CaseRequestsCard({
   /** That PM may put it on hold or take it off themselves (not the admin, who has their own form). */
   canHold?: boolean;
   isAdmin: boolean;
+  /** The notes of the case, shown beside the hold in the same box. */
+  aside?: React.ReactNode;
 }) {
   const waiting = requests.find((r) => r.status === "waiting") ?? null;
   const onHold = status === "hold";
@@ -59,78 +62,88 @@ export function CaseRequestsCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Finish date and hold</CardTitle>
+        <CardTitle>Status, notes and hold</CardTitle>
         <CardDescription>
-          A PM puts their own case on hold and takes it off. A new finish date is asked of the
-          admin, who approves or rejects with a note.
+          Not started, In progress and Completed follow the progress. A PM puts their own case on
+          hold and takes it off. A new finish date is asked of the admin, who approves or rejects
+          with a note.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
-        <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          <div>
-            <dt className="text-xs text-muted-foreground">On hold now</dt>
-            <dd className="text-sm">
-              {onHold
-                ? openHold
-                  ? `${totals?.hold_days_current ?? 0} days (since ${formatDate(openHold.started_on)})`
-                  : "Since before the tool"
-                : "No"}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted-foreground">Total days on hold</dt>
-            <dd className="text-sm tabular-nums">{totals?.hold_days_total ?? 0}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted-foreground">Holds</dt>
-            <dd className="text-sm tabular-nums">{totals?.hold_count ?? 0}</dd>
-          </div>
-          {openHold ? (
-            <div>
-              <dt className="text-xs text-muted-foreground">When it ends, it moves</dt>
-              <dd className="text-sm">{FINISH_LABELS[openHold.shift]}</dd>
-            </div>
-          ) : null}
-        </dl>
-
-        {waiting ? (
-          <div className="flex flex-col gap-3 rounded-lg border p-4">
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-              <Badge variant="secondary">Waiting for the admin</Badge>
-              <span className="font-medium">{KIND_LABELS[waiting.kind]}</span>
-              <span>{describe(waiting)}</span>
-              <span className="text-muted-foreground">
-                — {waiting.requester?.full_name ?? "someone"},{" "}
-                {formatDateTime(waiting.requested_at)}
-              </span>
-            </div>
-            <p className="text-sm">{waiting.reason}</p>
-            {isAdmin ? (
-              <DecideForm requestId={waiting.id} kind={waiting.kind} askedFinish={waiting.finish} />
-            ) : waiting.requested_by === userId ? (
+        <div className={aside ? "grid items-start gap-6 xl:grid-cols-2" : undefined}>
+          {aside ? <div>{aside}</div> : null}
+          <div className="flex flex-col gap-6">
+            <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
               <div>
-                <WithdrawButton requestId={waiting.id} />
+                <dt className="text-xs text-muted-foreground">On hold now</dt>
+                <dd className="text-sm">
+                  {onHold
+                    ? openHold
+                      ? `${totals?.hold_days_current ?? 0} days (since ${formatDate(openHold.started_on)})`
+                      : "Since before the tool"
+                    : "No"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Total days on hold</dt>
+                <dd className="text-sm tabular-nums">{totals?.hold_days_total ?? 0}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Holds</dt>
+                <dd className="text-sm tabular-nums">{totals?.hold_count ?? 0}</dd>
+              </div>
+              {openHold ? (
+                <div>
+                  <dt className="text-xs text-muted-foreground">When it ends, it moves</dt>
+                  <dd className="text-sm">{FINISH_LABELS[openHold.shift]}</dd>
+                </div>
+              ) : null}
+            </dl>
+
+            {waiting ? (
+              <div className="flex flex-col gap-3 rounded-lg border p-4">
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <Badge variant="secondary">Waiting for the admin</Badge>
+                  <span className="font-medium">{KIND_LABELS[waiting.kind]}</span>
+                  <span>{describe(waiting)}</span>
+                  <span className="text-muted-foreground">
+                    — {waiting.requester?.full_name ?? "someone"},{" "}
+                    {formatDateTime(waiting.requested_at)}
+                  </span>
+                </div>
+                <p className="text-sm">{waiting.reason}</p>
+                {isAdmin ? (
+                  <DecideForm
+                    requestId={waiting.id}
+                    kind={waiting.kind}
+                    askedFinish={waiting.finish}
+                  />
+                ) : waiting.requested_by === userId ? (
+                  <div>
+                    <WithdrawButton requestId={waiting.id} />
+                  </div>
+                ) : null}
+              </div>
+            ) : canAsk ? (
+              <RequestForm caseId={caseId} />
+            ) : null}
+
+            {canHold && (onHold || status === "not_started" || status === "in_progress") ? (
+              <HoldForm caseId={caseId} onHold={onHold} />
+            ) : null}
+
+            {isAdmin && !waiting ? (
+              <div className="flex flex-col gap-2">
+                <p className="text-sm font-medium">Change directly (admin)</p>
+                <AdminChangeForm
+                  caseId={caseId}
+                  onHold={onHold}
+                  canHold={status === "not_started" || status === "in_progress"}
+                />
               </div>
             ) : null}
           </div>
-        ) : canAsk ? (
-          <RequestForm caseId={caseId} />
-        ) : null}
-
-        {canHold && (onHold || status === "not_started" || status === "in_progress") ? (
-          <HoldForm caseId={caseId} onHold={onHold} />
-        ) : null}
-
-        {isAdmin && !waiting ? (
-          <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium">Change directly (admin)</p>
-            <AdminChangeForm
-              caseId={caseId}
-              onHold={onHold}
-              canHold={status === "not_started" || status === "in_progress"}
-            />
-          </div>
-        ) : null}
+        </div>
 
         <Table>
           <TableHeader>
