@@ -85,7 +85,9 @@ arrive after the page. Pages ask for their data together, not in a chain
 (plan 037): add a new read to the page's one `Promise.all`, not after it.
 Read one case / a page of cases with `case_overview_one` / `_many` (0050, they
 keep their plan); a screen seen in the last 30 s is kept in the browser
-(`staleTimes`, plan 042, DECISIONS 0058).
+(`staleTimes`, plan 042, DECISIONS 0058). The cases list shows 25 rows first;
+a PM's totals arrive after them in `Suspense` (plan 043): keep a slow read
+that the rows do not need out of the page's `Promise.all`, as a promise.
 
 A PM holds / resumes their own case themselves (`pm_set_hold`, both dates
 move); a team leader reads AND acts on their team's cases: `holds_case` /

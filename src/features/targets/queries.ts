@@ -137,3 +137,59 @@ export async function getActuals(
   }
   return { byCase, byStream, available: count > 0 };
 }
+
+/**
+ * The issued target of the given cases only: what a page of the cases list
+ * shows per row (the whole month's targets are read for the totals, apart).
+ */
+export async function listMonthTargetsOfCases(
+  month: string,
+  caseIds: string[],
+): Promise<Map<string, { final_pct: number | null; final_egp: number | null }>> {
+  const supabase = await createClient();
+  const byCase = new Map<string, { final_pct: number | null; final_egp: number | null }>();
+  const batches: string[][] = [];
+  for (let from = 0; from < caseIds.length; from += 100) {
+    batches.push(caseIds.slice(from, from + 100));
+  }
+  const parts = await Promise.all(
+    batches.map((ids) =>
+      supabase
+        .from("month_targets")
+        .select("case_id, final_pct, final_egp, month_status")
+        .eq("month", month)
+        .in("case_id", ids),
+    ),
+  );
+  for (const { data, error } of parts) {
+    if (error) throw error;
+    for (const row of data ?? []) {
+      // Only an issued month counts (RLS already hides drafts from PMs).
+      if (row.case_id && row.month_status === "issued") {
+        byCase.set(row.case_id, { final_pct: row.final_pct, final_egp: row.final_egp });
+      }
+    }
+  }
+  return byCase;
+}
+
+/** Each case's target value of the month, for totals: three columns, not the whole row. */
+export async function listMonthTargetValues(
+  month: string,
+): Promise<{ case_id: string | null; final_egp: number | null; month_status: string | null }[]> {
+  const supabase = await createClient();
+  const rows: { case_id: string | null; final_egp: number | null; month_status: string | null }[] =
+    [];
+  for (let from = 0; from < 20000; from += 1000) {
+    const { data, error } = await supabase
+      .from("month_targets")
+      .select("case_id, final_egp, month_status")
+      .eq("month", month)
+      .order("case_id", { ascending: true })
+      .range(from, from + 999);
+    if (error) throw error;
+    rows.push(...data);
+    if (data.length < 1000) break;
+  }
+  return rows;
+}

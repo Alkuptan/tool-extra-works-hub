@@ -1,8 +1,15 @@
 import { PocInput } from "@/features/cases/components/poc-input";
-import { listMonthTargets } from "@/features/targets/queries";
+import { Suspense } from "react";
+import { listMonthTargetValues, listMonthTargetsOfCases } from "@/features/targets/queries";
+import {
+  PmBadges,
+  PmDueEmails,
+  PmTotalsRow,
+  PmTotalsRowWaiting,
+  pmTotals,
+} from "@/features/cases/components/pm-totals";
 import { currentMonthInCairo } from "@/features/targets/schema";
 import { listEmailStatus } from "@/features/client-emails/queries";
-import { EMAIL_KINDS } from "@/features/client-emails/schema";
 import { formatDate, formatEgp, formatPercent } from "@/lib/format";
 import { myPmScope } from "@/features/teams/queries";
 import { GrowOnScroll } from "@/components/grow-on-scroll";
@@ -59,6 +66,9 @@ function Choice({ href, on, children }: { href: string; on: boolean; children: R
 
 /** Rows added each time the list grows, and where it stops. */
 const STEP = 50;
+// The first screenful is smaller: the rows are the slowest read of the page,
+// and half the rows take half the time. Scrolling brings the rest (plan 043).
+const FIRST = 25;
 const MOST_ROWS = 500;
 
 /** Saturday that starts the current week, as YYYY-MM-DD (Cairo). */
@@ -112,57 +122,42 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
   const filters = caseFiltersSchema.parse({ ...picked, page: undefined });
   // The list grows as the person scrolls: `show` is how many rows are up.
   const askedShow = Number.parseInt(first(raw.show) ?? "", 10);
-  const show = Math.min(MOST_ROWS, Math.max(STEP, Number.isFinite(askedShow) ? askedShow : STEP));
+  const show = Math.min(MOST_ROWS, Math.max(FIRST, Number.isFinite(askedShow) ? askedShow : FIRST));
 
   const admin = canCreateCase(user);
-  const [
-    scope,
-    { rows, total, progress },
-    pms,
-    cookieStore,
-    legacyRule,
-    assignable,
-    figures,
-    gains,
-    targets,
-    dueEmails,
-  ] = await Promise.all([
-    // a team leader's list is the team's (0044): the title says so
-    myPmScope(),
-    // the month's progress of the rows shown follows the list in the same
-    // wait as the other reads, not after all of them
-    listCases(filters, show).then(async (list) => ({
-      ...list,
-      progress: isPm
-        ? await listMonthProgress(list.rows.map((c) => c.id!))
-        : new Map<string, never>(),
-    })),
-    listPmsWithOpenCases(filters.pm),
-    cookies(),
-    getLegacyRule(),
-    // the PM column is clickable for an admin: assign, share or unassign
-    admin ? listActivePmOptions() : Promise.resolve([]),
-    // A project manager works from this list (it was a page of its own, My
-    // cases): the totals cover every open case they may act on, whatever the
-    // filters show, from a few figures per case.
-    isPm ? listMyCaseFigures() : Promise.resolve([]),
-    isPm ? listMonthGains() : Promise.resolve(new Map<string, number>()),
-    isPm ? listMonthTargets(currentMonthInCairo()) : Promise.resolve([]),
-    isPm ? listEmailStatus({ state: "due" }) : Promise.resolve([]),
-  ]);
-  // Only an issued month counts here (RLS already hides drafts from PMs).
-  const targetByCase = new Map(
-    targets.filter((t) => t.month_status === "issued").map((t) => [t.case_id, t]),
-  );
-  const monthTotal = figures.reduce(
-    (sum, c) => sum + Number(targetByCase.get(c.id)?.final_egp ?? 0),
-    0,
-  );
-  const totalAmount = figures.reduce((sum, c) => sum + c.amount, 0);
-  const totalAchieved = figures.reduce((sum, c) => sum + (gains.get(c.id) ?? 0), 0);
-  const earned = figures.reduce((sum, c) => sum + c.poc * c.amount, 0);
+  // A project manager works from this list (it was a page of its own, My
+  // cases). The totals over every open case of theirs and the emails due are
+  // the slowest reads and are not needed to show the rows: they are started
+  // here and arrive after the rows, each in its own place (plan 043).
   const weekStart = currentWeekStart();
-  const notUpdated = figures.filter((c) => !c.pocWeekStart || c.pocWeekStart < weekStart).length;
+  const month = currentMonthInCairo();
+  const totals = isPm
+    ? Promise.all([listMyCaseFigures(), listMonthGains(), listMonthTargetValues(month)]).then(
+        ([figures, gains, targets]) => pmTotals(figures, gains, targets, weekStart),
+      )
+    : null;
+  const dueEmails = isPm ? listEmailStatus({ state: "due" }) : null;
+
+  const [scope, { rows, total, progress, targetByCase }, pms, cookieStore, legacyRule, assignable] =
+    await Promise.all([
+      // a team leader's list is the team's (0044): the title says so
+      myPmScope(),
+      // the month's progress and target of the rows shown follow the list in
+      // the same wait as the other reads, not after all of them
+      listCases(filters, show).then(async (list) => {
+        const ids = list.rows.map((c) => c.id!);
+        const [progress, targetByCase] = await Promise.all([
+          isPm ? listMonthProgress(ids) : Promise.resolve(new Map<string, never>()),
+          isPm ? listMonthTargetsOfCases(month, ids) : Promise.resolve(new Map<string, never>()),
+        ]);
+        return { ...list, progress, targetByCase };
+      }),
+      listPmsWithOpenCases(filters.pm),
+      cookies(),
+      getLegacyRule(),
+      // the PM column is clickable for an admin: assign, share or unassign
+      admin ? listActivePmOptions() : Promise.resolve([]),
+    ]);
   // The standard columns, or this person's own choice (kept in their browser).
   const columnKeys = parseColumns(cookieStore.get(COLUMNS_COOKIE)?.value);
   const columns = columnKeys.map(columnByKey);
@@ -183,7 +178,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
     const query = params.toString();
     return query ? `/cases?${query}` : "/cases";
   }
-  const moreHref = href({ show: String(Math.min(MOST_ROWS, show + STEP)) });
+  const moreHref = href({ show: String(Math.min(MOST_ROWS, show < STEP ? STEP : show + STEP)) });
 
   // Clicking a heading sorts by it; clicking the sorted heading flips the direction.
   const activeSort: SortKey = filters.sort ?? "invoice_date";
@@ -261,13 +256,10 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
             : "Works cases, one per paid extra-works invoice. Amounts are in EGP before VAT."
         }
       >
-        {isPm ? (
-          <Badge variant={notUpdated > 0 ? "destructive" : "secondary"}>
-            {notUpdated} not updated this week
-          </Badge>
-        ) : null}
-        {isPm && targetByCase.size > 0 ? (
-          <Badge variant="secondary">Target this month: EGP {formatEgp(monthTotal)}</Badge>
+        {totals ? (
+          <Suspense fallback={null}>
+            <PmBadges totals={totals} />
+          </Suspense>
         ) : null}
         <Badge variant="secondary">{total.toLocaleString("en-GB")} cases</Badge>
         <ColumnChooser current={columnKeys} />
@@ -286,29 +278,10 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
           </>
         ) : null}
       </PageHeader>
-      {dueEmails.length > 0 ? (
-        <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-4">
-          <p className="text-sm font-medium">Emails to send ({dueEmails.length})</p>
-          <ul className="mt-2 flex flex-col gap-1 text-sm">
-            {dueEmails.slice(0, DUE_EMAILS_SHOWN).map((e) => (
-              <li key={`${e.case_id}-${e.kind}`}>
-                <Link href={`/cases/${e.case_id}`} className="font-medium hover:underline">
-                  {e.case_ref}
-                </Link>{" "}
-                · {EMAIL_KINDS[e.kind as keyof typeof EMAIL_KINDS] ?? e.kind} email · waiting{" "}
-                {e.days_waiting ?? 0} day{e.days_waiting === 1 ? "" : "s"}
-              </li>
-            ))}
-          </ul>
-          {dueEmails.length > DUE_EMAILS_SHOWN ? (
-            <p className="mt-2 text-sm text-muted-foreground">
-              and {dueEmails.length - DUE_EMAILS_SHOWN} more —{" "}
-              <Link href="/attention" className="font-medium hover:underline">
-                see Due actions
-              </Link>
-            </p>
-          ) : null}
-        </div>
+      {dueEmails ? (
+        <Suspense fallback={null}>
+          <PmDueEmails emails={dueEmails} shown={DUE_EMAILS_SHOWN} />
+        </Suspense>
       ) : null}
       <div className="flex flex-wrap gap-2" role="group" aria-label="Stream">
         <Choice href={href({ stream: undefined })} on={!filters.stream}>
@@ -387,42 +360,13 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
             ) : null}
           </TableRow>
           {/* A project manager's totals: every open case, whatever is filtered. */}
-          {isPm && figures.length > 0 ? (
-            <TableRow className="bg-muted/60 text-xs font-medium hover:bg-muted/60">
-              {columns.map((column, index) => (
-                <TableHead
-                  key={column.key}
-                  className={cn(
-                    "h-8 text-foreground",
-                    column.right && "text-right tabular-nums",
-                    index === 0 && "sticky left-0 z-30 bg-muted",
-                  )}
-                >
-                  {index === 0
-                    ? `${figures.length} open case${figures.length === 1 ? "" : "s"}`
-                    : column.key === "amount"
-                      ? formatEgp(totalAmount)
-                      : ""}
-                </TableHead>
-              ))}
-              <TableHead className="h-8 text-right text-foreground tabular-nums">
-                {totalAmount > 0 ? formatPercent(earned / totalAmount, 1) : "—"}
-              </TableHead>
-              <TableHead className="h-8 text-right text-foreground tabular-nums">
-                {targetByCase.size > 0 ? `EGP ${formatEgp(monthTotal)}` : "—"}
-              </TableHead>
-              <TableHead
-                className={cn(
-                  "h-8 text-right tabular-nums",
-                  targetByCase.size > 0 && totalAchieved >= monthTotal
-                    ? "text-emerald-700"
-                    : "text-foreground",
-                )}
-              >
-                EGP {formatEgp(totalAchieved)}
-              </TableHead>
-              <TableHead className="h-8" />
-            </TableRow>
+          {totals ? (
+            <Suspense fallback={<PmTotalsRowWaiting span={columns.length + WORK_WIDTHS.length} />}>
+              <PmTotalsRow
+                totals={totals}
+                columns={columns.map((c) => ({ key: c.key, right: c.right }))}
+              />
+            </Suspense>
           ) : null}
         </TableHeader>
         <TableBody>
@@ -432,7 +376,14 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
                 colSpan={columns.length + (isPm ? WORK_WIDTHS.length : 0)}
                 className="h-24 text-center text-muted-foreground"
               >
-                {isPm && figures.length === 0 && filters.status === "open"
+                {isPm &&
+                total === 0 &&
+                filters.status === "open" &&
+                !filters.q &&
+                !filters.stream &&
+                !filters.sched &&
+                !filters.from &&
+                !filters.to
                   ? "No open cases are assigned to you. If that looks wrong, ask the admin to check that your login is linked to your name in the project managers list."
                   : "No cases match these filters."}
               </TableCell>

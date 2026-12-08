@@ -1151,7 +1151,7 @@ Matching rules:
    and the emails-to-send box. The old `/my-cases` address lands on it.
 2. **All cases** (admin/viewer): the same list with no working columns; a PM
    gets no editing, bulk sheet or adding. The list grows as it is scrolled
-   (50 rows at a time, up to 500) in place of numbered pages.
+   (25 rows first, then 50 at a time, up to 500) in place of numbered pages.
    (admin/viewer first screen; changed 2026-11-15, plan 015):
    the working list of **works cases** — fees and the historic invoices are
    left out here and stay in the data, the case page, the dashboard and the

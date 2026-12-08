@@ -230,22 +230,69 @@ export async function listMyCaseFigures(pmId?: string | null): Promise<MyCaseFig
   return all;
 }
 
-/** EGP gained this month by each case that gained anything (read in pages). */
+/**
+ * EGP gained this month by each case that gained anything.
+ *
+ * Only a case with a progress entry since the month began can have gained, so
+ * those are found first (a plain read of the entries) and the month's figures
+ * are asked for them alone: working the view out for every case took the
+ * longest of all the list's reads (plan 043).
+ */
 export async function listMonthGains(): Promise<Map<string, number>> {
   const supabase = await createClient();
-  const byCase = new Map<string, number>();
+  const month = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" })
+    .format(new Date())
+    .slice(0, 7);
+  // a day early, so the hours between El Gouna's midnight and UTC's are never missed
+  const since = new Date(Date.parse(`${month}-01T00:00:00Z`) - 24 * 3600 * 1000).toISOString();
+  const touched = new Set<string>();
   for (let from = 0; from < 20000; from += 1000) {
     const { data, error } = await supabase
-      .from("case_month_progress")
-      .select("case_id, achieved_egp")
-      .gt("achieved_egp", 0)
-      .order("case_id", { ascending: true })
+      .from("poc_updates")
+      .select("case_id")
+      .or(`entered_at.gte.${since},week_start.gte.${month}-01`)
+      .order("id", { ascending: true })
       .range(from, from + 999);
+    if (error) throw error;
+    for (const row of data ?? []) touched.add(row.case_id);
+    if ((data ?? []).length < 1000) break;
+  }
+  const ids = [...touched];
+  const byCase = new Map<string, number>();
+  // After a planning-sheet load nearly every case has an entry: asking for
+  // them in batches would be slower than asking for all at once, as before.
+  if (ids.length > 300) {
+    for (let from = 0; from < 20000; from += 1000) {
+      const { data, error } = await supabase
+        .from("case_month_progress")
+        .select("case_id, achieved_egp")
+        .gt("achieved_egp", 0)
+        .order("case_id", { ascending: true })
+        .range(from, from + 999);
+      if (error) throw error;
+      for (const row of data ?? []) {
+        if (row.case_id) byCase.set(row.case_id, Number(row.achieved_egp ?? 0));
+      }
+      if ((data ?? []).length < 1000) break;
+    }
+    return byCase;
+  }
+  const batches: string[][] = [];
+  for (let from = 0; from < ids.length; from += 100) batches.push(ids.slice(from, from + 100));
+  const parts = await Promise.all(
+    batches.map((batch) =>
+      supabase
+        .from("case_month_progress")
+        .select("case_id, achieved_egp")
+        .gt("achieved_egp", 0)
+        .in("case_id", batch),
+    ),
+  );
+  for (const { data, error } of parts) {
     if (error) throw error;
     for (const row of data ?? []) {
       if (row.case_id) byCase.set(row.case_id, Number(row.achieved_egp ?? 0));
     }
-    if ((data ?? []).length < 1000) break;
   }
   return byCase;
 }
