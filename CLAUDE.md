@@ -114,6 +114,12 @@ above 0% In progress, 100% Completed, kept by a trigger on `cases`
 choose Hold on / off (the Status card on the case page) and the admin
 Cancelled / VOID. Script loads are not touched by the rule.
 
+The cases list is the meeting list (plan 045, DECISIONS 0060): Schedule
+buttons (`sched=late` = behind + delayed), a contractor filter, a Latest note
+column (`add_case_note` puts a dated line on top of `cases.notes`), the
+progress box for the admin too, and Export (`exportCases`,
+`export-columns.ts`: add a new exportable column there).
+
 ## The five commands
 
 | Skill          | When                                                                      |

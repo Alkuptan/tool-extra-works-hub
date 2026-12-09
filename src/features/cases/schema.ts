@@ -14,6 +14,7 @@ export const COLUMN_KEYS = [
   "contractor",
   "progress",
   "max_contractual",
+  "note",
   "case_ref",
   "client",
   "zone",
@@ -232,7 +233,10 @@ export const caseFiltersSchema = z.object({
   // invoice date range, inclusive
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
-  sched: z.enum(SCHEDULE_INDEXES).optional(),
+  // "late" = behind schedule or delayed, together
+  sched: z.enum([...SCHEDULE_INDEXES, "late"]).optional(),
+  // the case's main contractor, by name
+  contractor: z.string().trim().min(1).max(200).optional(),
   // legacy cases: shown with the rest (default), left out, or on their own
   legacy: z.enum(["hide", "only"]).optional(),
   sort: z.enum(SORT_KEYS).optional(),
@@ -240,6 +244,18 @@ export const caseFiltersSchema = z.object({
   page: z.coerce.number().int().min(1).max(100000).optional(),
 });
 export type CaseFilters = z.infer<typeof caseFiltersSchema>;
+
+/** Schedules that mean "late": the list then opens on the most delayed first. */
+export const LATE_SCHEDULES = ["behind", "delayed"] as const;
+
+/** A note added to a case from the cases list. */
+export const addCaseNoteSchema = z.object({
+  caseId: z.guid(),
+  note: z.string().trim().min(2, "Type the note first.").max(1000),
+});
+
+/** The filters of an export: the list's own, as the address carries them. */
+export const exportCasesSchema = caseFiltersSchema.omit({ page: true });
 
 export const PAGE_SIZE = 25;
 

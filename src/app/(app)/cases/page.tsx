@@ -32,18 +32,26 @@ import { CaseFilters } from "@/features/cases/components/case-filters";
 import { caseCell } from "@/features/cases/components/case-cell";
 import { ColumnChooser } from "@/features/cases/components/column-chooser";
 import { PmAssign } from "@/features/cases/components/pm-assign";
+import { NoteAdd } from "@/features/cases/components/note-add";
+import { ExportCases } from "@/features/cases/components/export-cases";
 import { LegacyRule, LegacyTag } from "@/features/cases/components/legacy";
 import { canCreateCase } from "@/features/cases/permissions";
 import { SortHead } from "@/features/cases/components/sort-head";
 import { OPEN_STATUSES, STATUS_LABELS, STREAM_LABELS, isPmLocked } from "@/features/cases/labels";
 import {
   getLegacyRule,
+  listCaseContractors,
   listCases,
   listMonthGains,
   listMonthProgress,
   listMyCaseFigures,
 } from "@/features/cases/queries";
-import { LIST_STATUSES, caseFiltersSchema, type SortKey } from "@/features/cases/schema";
+import {
+  LATE_SCHEDULES,
+  LIST_STATUSES,
+  caseFiltersSchema,
+  type SortKey,
+} from "@/features/cases/schema";
 import { listActivePmOptions, listPmsWithOpenCases } from "@/features/project-managers/queries";
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -85,6 +93,20 @@ const DUE_EMAILS_SHOWN = 10;
 
 /** The widths of the four working columns a project manager gets. */
 const WORK_WIDTHS = [150, 150, 150, 230];
+/** An admin gets the last of them: the box to type the progress in. */
+const ADMIN_WORK_WIDTHS = [230];
+
+/** The schedule buttons: the late ones first, they are what a review looks at. */
+const SCHEDULE_CHOICES: [string, string][] = [
+  ["late", "Behind or delayed"],
+  ["behind", "Behind schedule"],
+  ["delayed", "Delayed"],
+  ["on_schedule", "On schedule"],
+  ["ahead", "Ahead of schedule"],
+  ["not_due", "Not due"],
+  ["on_track", "On track"],
+  ["at_risk", "At risk for handover"],
+];
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -107,6 +129,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
     "from",
     "to",
     "sched",
+    "contractor",
     "legacy",
     "sort",
     "dir",
@@ -119,6 +142,13 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
   // "Every status" (status=all) brings the finished ones back.
   const everyStatus = first(raw.status) === "all";
   if (isPm && !picked.status && !everyStatus) picked.status = "open";
+  // A list of late cases opens on the most delayed first, until a heading is clicked.
+  const late =
+    picked.sched === "late" || (LATE_SCHEDULES as readonly unknown[]).includes(picked.sched);
+  if (late && !picked.sort) {
+    picked.sort = "delayed_days";
+    picked.dir = "desc";
+  }
   const filters = caseFiltersSchema.parse({ ...picked, page: undefined });
   // The list grows as the person scrolls: `show` is how many rows are up.
   const askedShow = Number.parseInt(first(raw.show) ?? "", 10);
@@ -138,32 +168,47 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
     : null;
   const dueEmails = isPm ? listEmailStatus({ state: "due" }) : null;
 
-  const [scope, { rows, total, progress, targetByCase }, pms, cookieStore, legacyRule, assignable] =
-    await Promise.all([
-      // a team leader's list is the team's (0044): the title says so
-      myPmScope(),
-      // the month's progress and target of the rows shown follow the list in
-      // the same wait as the other reads, not after all of them
-      listCases(filters, show).then(async (list) => {
-        const ids = list.rows.map((c) => c.id!);
-        const [progress, targetByCase] = await Promise.all([
-          isPm ? listMonthProgress(ids) : Promise.resolve(new Map<string, never>()),
-          isPm ? listMonthTargetsOfCases(month, ids) : Promise.resolve(new Map<string, never>()),
-        ]);
-        return { ...list, progress, targetByCase };
-      }),
-      listPmsWithOpenCases(filters.pm),
-      cookies(),
-      getLegacyRule(),
-      // the PM column is clickable for an admin: assign, share or unassign
-      admin ? listActivePmOptions() : Promise.resolve([]),
-    ]);
+  const [
+    scope,
+    { rows, total, progress, targetByCase },
+    pms,
+    cookieStore,
+    legacyRule,
+    assignable,
+    contractors,
+  ] = await Promise.all([
+    // a team leader's list is the team's (0044): the title says so
+    myPmScope(),
+    // the month's progress and target of the rows shown follow the list in
+    // the same wait as the other reads, not after all of them
+    listCases(filters, show).then(async (list) => {
+      const ids = list.rows.map((c) => c.id!);
+      const [progress, targetByCase] = await Promise.all([
+        isPm ? listMonthProgress(ids) : Promise.resolve(new Map<string, never>()),
+        isPm ? listMonthTargetsOfCases(month, ids) : Promise.resolve(new Map<string, never>()),
+      ]);
+      return { ...list, progress, targetByCase };
+    }),
+    listPmsWithOpenCases(filters.pm),
+    cookies(),
+    getLegacyRule(),
+    // the PM column is clickable for an admin: assign, share or unassign
+    admin ? listActivePmOptions() : Promise.resolve([]),
+    listCaseContractors(),
+  ]);
   // The standard columns, or this person's own choice (kept in their browser).
   const columnKeys = parseColumns(cookieStore.get(COLUMNS_COOKIE)?.value);
   const columns = columnKeys.map(columnByKey);
+  const workWidths = isPm ? WORK_WIDTHS : admin ? ADMIN_WORK_WIDTHS : [];
   const totalWidth =
-    columns.reduce((sum, c) => sum + c.width, 0) +
-    (isPm ? WORK_WIDTHS.reduce((sum, w) => sum + w, 0) : 0);
+    columns.reduce((sum, c) => sum + c.width, 0) + workWidths.reduce((sum, w) => sum + w, 0);
+  // who may add a note from the list: the admin, a PM on the cases they see (their own)
+  const mayNote = admin || isPm;
+  // the filters as the address carries them, for the export
+  const exportFilters: Record<string, string> = {};
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined && value !== "") exportFilters[key] = String(value);
+  }
 
   function href(change: Record<string, string | undefined>): string {
     const params = new URLSearchParams();
@@ -263,6 +308,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
         ) : null}
         <Badge variant="secondary">{total.toLocaleString("en-GB")} cases</Badge>
         <ColumnChooser current={columnKeys} />
+        <ExportCases filters={exportFilters} total={total} />
         {admin ? (
           <>
             <LegacyRule
@@ -308,7 +354,24 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
           </Choice>
         ))}
       </div>
-      <CaseFilters pms={pms} />
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Schedule">
+        <Choice
+          href={href({ sched: undefined, sort: undefined, dir: undefined })}
+          on={!filters.sched}
+        >
+          Every schedule
+        </Choice>
+        {SCHEDULE_CHOICES.map(([key, label]) => (
+          <Choice
+            key={key}
+            href={href({ sched: key, sort: undefined, dir: undefined })}
+            on={filters.sched === key}
+          >
+            {label}
+          </Choice>
+        ))}
+      </div>
+      <CaseFilters pms={pms} contractors={contractors} />
       {/* The list scrolls inside its own frame under a heading row that stays
           put; fixed column widths keep the layout from jumping with each
           page's data. The first column opens the case and stays in view while
@@ -325,7 +388,9 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
           {columns.map((column) => (
             <col key={column.key} style={{ width: `${column.width}px` }} />
           ))}
-          {isPm ? WORK_WIDTHS.map((w, i) => <col key={i} style={{ width: `${w}px` }} />) : null}
+          {workWidths.map((w, i) => (
+            <col key={i} style={{ width: `${w}px` }} />
+          ))}
         </colgroup>
         <TableHeader className={STICKY_HEAD}>
           <TableRow>
@@ -357,6 +422,8 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
                 <TableHead className="text-right">Achieved this month</TableHead>
                 <TableHead>Current progress</TableHead>
               </>
+            ) : admin ? (
+              <TableHead>Current progress</TableHead>
             ) : null}
           </TableRow>
           {/* A project manager's totals: every open case, whatever is filtered. */}
@@ -373,7 +440,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
           {rows.length === 0 ? (
             <TableRow>
               <TableCell
-                colSpan={columns.length + (isPm ? WORK_WIDTHS.length : 0)}
+                colSpan={columns.length + workWidths.length}
                 className="h-24 text-center text-muted-foreground"
               >
                 {isPm &&
@@ -418,13 +485,30 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
                           pms={assignable}
                           locked={isPmLocked(c.status!, c.poc_current)}
                         />
+                      ) : column.key === "note" ? (
+                        <NoteAdd
+                          caseId={c.id!}
+                          label={c.unit_code ?? c.case_ref ?? "this case"}
+                          notes={c.notes}
+                          canAdd={
+                            mayNote && c.record_class !== "historic" && (admin || !c.is_legacy)
+                          }
+                        />
                       ) : (
                         text
                       )}
                     </TableCell>
                   );
                 })}
-                {isPm ? <WorkCells c={c} /> : null}
+                {isPm ? (
+                  <WorkCells c={c} />
+                ) : admin ? (
+                  <TableCell>
+                    {OPEN_STATUSES.includes(c.status!) && c.record_class !== "historic" ? (
+                      <PocInput caseId={c.id!} current={c.poc_current} canLower />
+                    ) : null}
+                  </TableCell>
+                ) : null}
               </TableRow>
             ))
           )}

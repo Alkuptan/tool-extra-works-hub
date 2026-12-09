@@ -23,7 +23,9 @@ describe("All cases sort and filters", () => {
   });
   it("filters by a known schedule index only", () => {
     expect(caseFiltersSchema.safeParse({ sched: "behind" }).success).toBe(true);
-    expect(caseFiltersSchema.safeParse({ sched: "late" }).success).toBe(false);
+    // "late" is behind and delayed together (plan 045)
+    expect(caseFiltersSchema.safeParse({ sched: "late" }).success).toBe(true);
+    expect(caseFiltersSchema.safeParse({ sched: "tardy" }).success).toBe(false);
   });
 });
 

@@ -8,7 +8,7 @@ import { formatDate, formatPercent } from "@/lib/format";
 import { BulkGrid, type BulkRow } from "@/features/cases/components/bulk-grid";
 import { CaseFilters } from "@/features/cases/components/case-filters";
 import { STATUS_LABELS, STREAM_LABELS } from "@/features/cases/labels";
-import { listCases } from "@/features/cases/queries";
+import { listCaseContractors, listCases } from "@/features/cases/queries";
 import { BULK_PAGE_SIZE, LIST_STATUSES, caseFiltersSchema } from "@/features/cases/schema";
 import { listActivePmOptions, listPmsWithOpenCases } from "@/features/project-managers/queries";
 
@@ -47,6 +47,7 @@ export default async function BulkEditPage({
     "from",
     "to",
     "sched",
+    "contractor",
     "sort",
     "dir",
     "page",
@@ -56,10 +57,11 @@ export default async function BulkEditPage({
   }
   const filters = caseFiltersSchema.parse(picked);
 
-  const [{ rows, total }, filterPms, pms] = await Promise.all([
+  const [{ rows, total }, filterPms, pms, contractors] = await Promise.all([
     listCases(filters, BULK_PAGE_SIZE),
     listPmsWithOpenCases(filters.pm),
     listActivePmOptions(),
+    listCaseContractors(),
   ]);
   const page = filters.page ?? 1;
   const pages = Math.max(1, Math.ceil(total / BULK_PAGE_SIZE));
@@ -128,7 +130,7 @@ export default async function BulkEditPage({
           </Choice>
         ))}
       </div>
-      <CaseFilters pms={filterPms} />
+      <CaseFilters pms={filterPms} contractors={contractors} withSchedule />
       {/* A new page or filter starts a fresh sheet: unsaved typing does not carry over. */}
       <BulkGrid key={JSON.stringify(filters)} rows={gridRows} pms={pms} />
       <div className="flex items-center justify-between">

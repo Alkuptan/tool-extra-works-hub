@@ -67,6 +67,9 @@ Employees only. Three roles.
 | Add a case by hand (not from an iGouna report)                              |    yes, note required     |             no             |                no                |
 | Edit cases in bulk (fields, assign, add) in one save                        |    yes, note required     |             no             |                no                |
 | Choose own columns on All cases / My cases                                  |            yes            |            yes             |               yes                |
+| Add a note to a case from the cases list                                    |            all            |   own (and team's) cases   |                no                |
+| Type a case's progress on the cases list                                    |            all            |         own cases          |                no                |
+| Export the filtered cases to Excel, choosing the columns                    |            yes            |   yes (their own cases)    |               yes                |
 | Change a case's durations (contractual and planned)                         |    yes, note required     |             no             |                no                |
 | Change a unit's dates by hand                                               |    yes, note required     |             no             |                no                |
 | Manage users, the PM list and lookup lists                                  |            yes            |             no             |                no                |
@@ -1175,8 +1178,24 @@ Matching rules:
    feeds. No finance system, category or record class filter.
    - **Standard columns, the same under every filter, in this order**: Unit,
      Stream (After / Before Delivery), Quotation, Invoice paid on, Invoice
-     amount, Scope, Status, PM, Contractor, Progress, Max contractual. The
-     first column opens the case.
+     amount, Scope, Status, PM, Contractor, Progress, Max contractual,
+     Latest note. The first column opens the case.
+   - **The meeting list** (the owner, 2026-12-09, plan 045), for everyone who
+     opens the list:
+     - **Schedule buttons**: Behind or delayed (both together), Behind
+       schedule, Delayed, On schedule, Ahead, and the Before Delivery ones. A
+       list of late cases opens with the most delayed days first.
+     - **Contractor filter**: the case's main contractor, from the
+       contractors on agreements the person may read.
+     - **Latest note**: the first line of the case's notes. Clicking it shows
+       all the notes and, for the admin and for a PM on a case they hold
+       (not legacy), a box to add one: it goes on top as
+       "[date · name] text" and is written to the change history.
+     - **Current progress** box at the end of the row for the admin too (the
+       PM has it already); the admin may lower it, with a reason.
+     - **Export**: every case the filters give (up to 2,000), as an Excel
+       sheet with the columns the person ticks, among them Latest note and
+       All notes. Margin and dry cost are never offered.
    - **Own view**: each person can show, hide and reorder columns (also
      Case, Client, Zone, Schedule, Delayed days, Max planned, Backlog,
      Invoiced) and go back to the standard view. Kept in their browser.

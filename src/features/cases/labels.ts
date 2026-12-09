@@ -136,3 +136,9 @@ export const ASSIGNMENT_TYPE_LABELS: Record<AssignmentType, string> = {
 export function isPmLocked(status: CaseStatus, poc: number | null): boolean {
   return status === "completed" || status === "cancelled" || (poc ?? 0) > 0.5;
 }
+
+/** The first line of a case's notes: notes added from the list go on top. */
+export function latestNote(notes: string | null | undefined): string | null {
+  const line = (notes ?? "").split("\n").find((l) => l.trim() !== "");
+  return line ? line.trim() : null;
+}
