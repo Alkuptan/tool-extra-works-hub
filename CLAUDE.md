@@ -118,7 +118,9 @@ The cases list is the meeting list (plan 045, DECISIONS 0060): Schedule
 buttons (`sched=late` = behind + delayed), a contractor filter, a Latest note
 column (`add_case_note` puts a dated line on top of `cases.notes`), the
 progress box for the admin too, and Export (`exportCases`,
-`export-columns.ts`: add a new exportable column there).
+`export-columns.ts`: add a new exportable column there). A schedule filter reads
+the running cases only (`RUNNING_SCHEDULES`, plan 046): a new schedule value
+that a closed case can carry must stay out of that list.
 
 ## The five commands
 
