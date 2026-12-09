@@ -277,6 +277,21 @@ export const exportCasesSchema = caseFiltersSchema.omit({ page: true });
 
 export const PAGE_SIZE = 25;
 
+/**
+ * The cases list on screen: the first screenful is small (the rows are the
+ * slowest read of the page, plan 043), each step down the list adds LIST_STEP
+ * rows, and the list stops at LIST_MOST.
+ */
+export const LIST_FIRST = 25;
+export const LIST_STEP = 50;
+export const LIST_MOST = 500;
+
+/** The next rows of the list: the list's own filters, and where to start. */
+export const moreCasesSchema = exportCasesSchema.extend({
+  offset: z.number().int().min(1).max(LIST_MOST),
+  size: z.number().int().min(1).max(LIST_MOST),
+});
+
 /** An admin tags a case as legacy, or removes the tag, with a note. */
 export const setLegacySchema = z.object({
   caseId: z.guid(),

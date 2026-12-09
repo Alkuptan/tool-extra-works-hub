@@ -127,6 +127,9 @@ never `next/link` (no fetching pages in advance: the free hosting plan's
 request limits); a read that fails shows `busy-screen.tsx`, which tries once
 more by itself; `currentUser` throws when the profile cannot be read. The
 free database carries about five heavy screens loading in the same second.
+The cases list grows in the browser (plan 048, DECISIONS 0062): `moreCases`
+reads the next rows, `case-row.tsx` draws a row for the page and for the
+added rows alike, so keep it free of server-only code.
 
 ## The five commands
 

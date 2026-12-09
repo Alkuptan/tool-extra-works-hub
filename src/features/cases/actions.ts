@@ -8,10 +8,21 @@ import { ValidationError, fromError, toResult, type Result } from "@/lib/errors"
 import { toRuleError } from "@/lib/rule-error";
 import type { Enums } from "@/lib/supabase/database.types";
 import { COLUMNS_COOKIE, STANDARD_COLUMNS } from "./columns";
-import { EXPORT_MOST, listCasesForExport, type CaseListRow } from "./queries";
+import {
+  EXPORT_MOST,
+  listCases,
+  listCasesForExport,
+  listMonthProgress,
+  type CaseListRow,
+  type MonthProgress,
+} from "./queries";
+import { listMonthTargetsOfCases } from "@/features/targets/queries";
+import { currentMonthInCairo } from "@/features/targets/schema";
 import {
   addCaseNoteSchema,
+  LIST_MOST,
   exportCasesSchema,
+  moreCasesSchema,
   adminUpdateFieldSchema,
   assignCaseSchema,
   bulkSaveSchema,
@@ -94,6 +105,46 @@ export async function exportCases(
     }
     const { rows, total } = await listCasesForExport(parsed.data);
     return toResult({ rows, total, most: EXPORT_MOST });
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+export type MoreCases = {
+  rows: CaseListRow[];
+  /** A project manager's month figures of these rows, by case. */
+  progress: Record<string, MonthProgress>;
+  targets: Record<string, { final_pct: number | null; final_egp: number | null }>;
+};
+
+/**
+ * The next rows of the cases list, after the ones already on screen (plan
+ * 048). A read, like the export: the list asks for it as the person scrolls,
+ * so only the new rows are read instead of the whole list again. RLS decides
+ * what the caller gets, as on the list itself; nothing is changed.
+ */
+export async function moreCases(input: unknown): Promise<Result<MoreCases>> {
+  try {
+    const user = await requireUser();
+    const parsed = moreCasesSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const { offset, size, ...filters } = parsed.data;
+    const room = Math.max(0, Math.min(size, LIST_MOST - offset));
+    if (room === 0) return toResult({ rows: [], progress: {}, targets: {} });
+    const { rows } = await listCases(filters, room, { offset, count: false });
+    const ids = rows.map((c) => c.id!);
+    const isPm = user.role === "project_manager";
+    const [progress, targets] = await Promise.all([
+      isPm ? listMonthProgress(ids) : new Map<string, MonthProgress>(),
+      isPm ? listMonthTargetsOfCases(currentMonthInCairo(), ids) : new Map<string, never>(),
+    ]);
+    return toResult({
+      rows,
+      progress: Object.fromEntries(progress),
+      targets: Object.fromEntries(targets),
+    });
   } catch (err) {
     return fromError(err);
   }

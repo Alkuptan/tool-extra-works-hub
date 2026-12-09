@@ -1,4 +1,3 @@
-import { PocInput } from "@/features/cases/components/poc-input";
 import { Suspense } from "react";
 import { listMonthTargetValues, listMonthTargetsOfCases } from "@/features/targets/queries";
 import {
@@ -10,9 +9,7 @@ import {
 } from "@/features/cases/components/pm-totals";
 import { currentMonthInCairo } from "@/features/targets/schema";
 import { listEmailStatus } from "@/features/client-emails/queries";
-import { formatDate, formatEgp, formatPercent } from "@/lib/format";
 import { myPmScope } from "@/features/teams/queries";
-import { GrowOnScroll } from "@/components/grow-on-scroll";
 import Link from "@/components/link";
 import { cookies } from "next/headers";
 import { requireSessionPage } from "@/lib/supabase/dal";
@@ -22,22 +19,21 @@ import { Button } from "@/components/ui/button";
 import { STICKY_HEAD, ScrollTable } from "@/components/scroll-table";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import {
-  COLUMNS_COOKIE,
-  columnByKey,
-  parseColumns,
-  type CaseColumnKey,
-} from "@/features/cases/columns";
+import { COLUMNS_COOKIE, columnByKey, parseColumns } from "@/features/cases/columns";
 import { CaseFilters } from "@/features/cases/components/case-filters";
-import { caseCell } from "@/features/cases/components/case-cell";
+import { CaseRow, type CaseRowView } from "@/features/cases/components/case-row";
+import {
+  CasesGrowth,
+  GrowMarker,
+  MoreCaseRows,
+  ShownCount,
+} from "@/features/cases/components/more-cases";
 import { ColumnChooser } from "@/features/cases/components/column-chooser";
-import { PmAssign } from "@/features/cases/components/pm-assign";
-import { NoteAdd } from "@/features/cases/components/note-add";
 import { ExportCases } from "@/features/cases/components/export-cases";
-import { LegacyRule, LegacyTag } from "@/features/cases/components/legacy";
+import { LegacyRule } from "@/features/cases/components/legacy";
 import { canCreateCase } from "@/features/cases/permissions";
 import { SortHead } from "@/features/cases/components/sort-head";
-import { OPEN_STATUSES, STATUS_LABELS, STREAM_LABELS, isPmLocked } from "@/features/cases/labels";
+import { STATUS_LABELS, STREAM_LABELS } from "@/features/cases/labels";
 import {
   getLegacyRule,
   listCaseContractors,
@@ -48,6 +44,8 @@ import {
 } from "@/features/cases/queries";
 import {
   LATE_SCHEDULES,
+  LIST_FIRST,
+  LIST_MOST,
   LIST_STATUSES,
   caseFiltersSchema,
   type SortKey,
@@ -71,13 +69,6 @@ function Choice({ href, on, children }: { href: string; on: boolean; children: R
     </Link>
   );
 }
-
-/** Rows added each time the list grows, and where it stops. */
-const STEP = 50;
-// The first screenful is smaller: the rows are the slowest read of the page,
-// and half the rows take half the time. Scrolling brings the rest (plan 043).
-const FIRST = 25;
-const MOST_ROWS = 500;
 
 /** Saturday that starts the current week, as YYYY-MM-DD (Cairo). */
 function currentWeekStart(): string {
@@ -150,9 +141,14 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
     picked.dir = "desc";
   }
   const filters = caseFiltersSchema.parse({ ...picked, page: undefined });
-  // The list grows as the person scrolls: `show` is how many rows are up.
+  // The list grows as the person scrolls, in the browser (plan 048). `show`
+  // is the length the address remembers: a save, a reload or a return to the
+  // list brings it back that long.
   const askedShow = Number.parseInt(first(raw.show) ?? "", 10);
-  const show = Math.min(MOST_ROWS, Math.max(FIRST, Number.isFinite(askedShow) ? askedShow : FIRST));
+  const show = Math.min(
+    LIST_MOST,
+    Math.max(LIST_FIRST, Number.isFinite(askedShow) ? askedShow : LIST_FIRST),
+  );
 
   const admin = canCreateCase(user);
   // A project manager works from this list (it was a page of its own, My
@@ -202,8 +198,8 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
   const workWidths = isPm ? WORK_WIDTHS : admin ? ADMIN_WORK_WIDTHS : [];
   const totalWidth =
     columns.reduce((sum, c) => sum + c.width, 0) + workWidths.reduce((sum, w) => sum + w, 0);
-  // who may add a note from the list: the admin, a PM on the cases they see (their own)
-  const mayNote = admin || isPm;
+  // what each row is drawn with, here and for the rows added on scroll
+  const view: CaseRowView = { columnKeys, admin, isPm, weekStart, assignable };
   // the filters as the address carries them, for the export
   const exportFilters: Record<string, string> = {};
   for (const [key, value] of Object.entries(filters)) {
@@ -223,7 +219,6 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
     const query = params.toString();
     return query ? `/cases?${query}` : "/cases";
   }
-  const moreHref = href({ show: String(Math.min(MOST_ROWS, show < STEP ? STEP : show + STEP)) });
 
   // Clicking a heading sorts by it; clicking the sorted heading flips the direction.
   const activeSort: SortKey = filters.sort ?? "invoice_date";
@@ -236,57 +231,6 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
       href: href({ sort: col, dir }),
       sorted: on ? activeDir : null,
     } as const;
-  }
-
-  /** The four working cells of a project manager's row. */
-  function WorkCells({ c }: { c: (typeof rows)[number] }) {
-    const stale = !c.poc_week_start || c.poc_week_start < weekStart;
-    const target = targetByCase.get(c.id!);
-    const gained = progress.get(c.id!);
-    const met = target && gained && gained.achievedPct >= Number(target.final_pct ?? 0);
-    // Progress is typed on open cases only; a finished or legacy one is read.
-    const open = OPEN_STATUSES.includes(c.status!) && !c.is_legacy;
-    return (
-      <>
-        <TableCell className="text-right tabular-nums">
-          {formatPercent(c.poc_current)}
-          <div
-            className={stale && open ? "text-xs text-destructive" : "text-xs text-muted-foreground"}
-          >
-            {c.poc_week_start ? `week of ${formatDate(c.poc_week_start)}` : "never"}
-          </div>
-        </TableCell>
-        <TableCell className="text-right tabular-nums">
-          {target ? (
-            <>
-              +{formatPercent(target.final_pct, 1)}
-              <div className="text-xs text-muted-foreground">EGP {formatEgp(target.final_egp)}</div>
-            </>
-          ) : (
-            "—"
-          )}
-        </TableCell>
-        <TableCell className="text-right tabular-nums">
-          {!gained || (gained.achievedPct === 0 && !target) ? (
-            "—"
-          ) : (
-            <>
-              <span
-                className={target ? (met ? "text-emerald-700" : "text-destructive") : undefined}
-              >
-                +{formatPercent(gained.achievedPct, 1)}
-              </span>
-              <div className="text-xs text-muted-foreground">
-                EGP {formatEgp(gained.achievedEgp)}
-              </div>
-            </>
-          )}
-        </TableCell>
-        <TableCell>
-          {open ? <PocInput caseId={c.id!} current={c.poc_current} canLower={false} /> : null}
-        </TableCell>
-      </>
-    );
   }
 
   return (
@@ -376,155 +320,106 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
           put; fixed column widths keep the layout from jumping with each
           page's data. The first column opens the case and stays in view while
           the table scrolls sideways. */}
-      <ScrollTable
-        minWidth={totalWidth}
-        footer={
-          rows.length < total && show < MOST_ROWS ? (
-            <GrowOnScroll href={moreHref} label="Show more" />
-          ) : null
-        }
+      {/* The key: a list read again (other filters, or longer after a save)
+          starts with no added rows. */}
+      <CasesGrowth
+        key={`${JSON.stringify(exportFilters)}:${rows.length}`}
+        firstIds={rows.map((c) => c.id!)}
+        total={total}
+        filters={exportFilters}
       >
-        <colgroup>
-          {columns.map((column) => (
-            <col key={column.key} style={{ width: `${column.width}px` }} />
-          ))}
-          {workWidths.map((w, i) => (
-            <col key={i} style={{ width: `${w}px` }} />
-          ))}
-        </colgroup>
-        <TableHeader className={STICKY_HEAD}>
-          <TableRow>
-            {columns.map((column, index) =>
-              column.sort ? (
-                <SortHead
-                  key={column.key}
-                  label={column.label}
-                  {...sortProps(column.sort)}
-                  right={column.right}
-                  sticky={index === 0}
-                />
-              ) : (
-                <TableHead
-                  key={column.key}
-                  className={cn(
-                    column.right && "text-right",
-                    index === 0 && "sticky left-0 z-30 bg-background",
-                  )}
-                >
-                  {column.label}
-                </TableHead>
-              ),
-            )}
-            {isPm ? (
-              <>
-                <TableHead className="text-right">Last progress</TableHead>
-                <TableHead className="text-right">Target this month</TableHead>
-                <TableHead className="text-right">Achieved this month</TableHead>
-                <TableHead>Current progress</TableHead>
-              </>
-            ) : admin ? (
-              <TableHead>Current progress</TableHead>
-            ) : null}
-          </TableRow>
-          {/* A project manager's totals: every open case, whatever is filtered. */}
-          {totals ? (
-            <Suspense fallback={<PmTotalsRowWaiting span={columns.length + WORK_WIDTHS.length} />}>
-              <PmTotalsRow
-                totals={totals}
-                columns={columns.map((c) => ({ key: c.key, right: c.right }))}
-              />
-            </Suspense>
-          ) : null}
-        </TableHeader>
-        <TableBody>
-          {rows.length === 0 ? (
+        <ScrollTable minWidth={totalWidth} footer={<GrowMarker />}>
+          <colgroup>
+            {columns.map((column) => (
+              <col key={column.key} style={{ width: `${column.width}px` }} />
+            ))}
+            {workWidths.map((w, i) => (
+              <col key={i} style={{ width: `${w}px` }} />
+            ))}
+          </colgroup>
+          <TableHeader className={STICKY_HEAD}>
             <TableRow>
-              <TableCell
-                colSpan={columns.length + workWidths.length}
-                className="h-24 text-center text-muted-foreground"
-              >
-                {isPm &&
-                total === 0 &&
-                filters.status === "open" &&
-                !filters.q &&
-                !filters.stream &&
-                !filters.sched &&
-                !filters.from &&
-                !filters.to
-                  ? "No open cases are assigned to you. If that looks wrong, ask the admin to check that your login is linked to your name in the project managers list."
-                  : "No cases match these filters."}
-              </TableCell>
+              {columns.map((column, index) =>
+                column.sort ? (
+                  <SortHead
+                    key={column.key}
+                    label={column.label}
+                    {...sortProps(column.sort)}
+                    right={column.right}
+                    sticky={index === 0}
+                  />
+                ) : (
+                  <TableHead
+                    key={column.key}
+                    className={cn(
+                      column.right && "text-right",
+                      index === 0 && "sticky left-0 z-30 bg-background",
+                    )}
+                  >
+                    {column.label}
+                  </TableHead>
+                ),
+              )}
+              {isPm ? (
+                <>
+                  <TableHead className="text-right">Last progress</TableHead>
+                  <TableHead className="text-right">Target this month</TableHead>
+                  <TableHead className="text-right">Achieved this month</TableHead>
+                  <TableHead>Current progress</TableHead>
+                </>
+              ) : admin ? (
+                <TableHead>Current progress</TableHead>
+              ) : null}
             </TableRow>
-          ) : (
-            rows.map((c) => (
-              <TableRow key={c.id}>
-                {columns.map((column, index) => {
-                  const { text, title } = caseCell(column.key as CaseColumnKey, c);
-                  return (
-                    <TableCell
-                      key={column.key}
-                      title={title}
-                      className={cn(
-                        "truncate",
-                        column.right && "text-right tabular-nums",
-                        index === 0 && "sticky left-0 z-10 bg-background",
-                      )}
-                    >
-                      {index === 0 ? (
-                        <>
-                          <Link href={`/cases/${c.id}`} className="font-medium hover:underline">
-                            {text}
-                          </Link>
-                          {c.is_legacy ? <LegacyTag className="ml-1.5" /> : null}
-                        </>
-                      ) : column.key === "pm" && admin ? (
-                        <PmAssign
-                          caseId={c.id!}
-                          label={c.unit_code ?? c.case_ref ?? "this case"}
-                          pmNames={c.pm_names}
-                          pms={assignable}
-                          locked={isPmLocked(c.status!, c.poc_current)}
-                        />
-                      ) : column.key === "note" ? (
-                        <NoteAdd
-                          caseId={c.id!}
-                          label={c.unit_code ?? c.case_ref ?? "this case"}
-                          notes={c.notes}
-                          canAdd={
-                            mayNote && c.record_class !== "historic" && (admin || !c.is_legacy)
-                          }
-                        />
-                      ) : (
-                        text
-                      )}
-                    </TableCell>
-                  );
-                })}
-                {isPm ? (
-                  <WorkCells c={c} />
-                ) : admin ? (
-                  <TableCell>
-                    {OPEN_STATUSES.includes(c.status!) && c.record_class !== "historic" ? (
-                      <PocInput caseId={c.id!} current={c.poc_current} canLower />
-                    ) : null}
-                  </TableCell>
-                ) : null}
+            {/* A project manager's totals: every open case, whatever is filtered. */}
+            {totals ? (
+              <Suspense
+                fallback={<PmTotalsRowWaiting span={columns.length + WORK_WIDTHS.length} />}
+              >
+                <PmTotalsRow
+                  totals={totals}
+                  columns={columns.map((c) => ({ key: c.key, right: c.right }))}
+                />
+              </Suspense>
+            ) : null}
+          </TableHeader>
+          <TableBody>
+            {rows.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length + workWidths.length}
+                  className="h-24 text-center text-muted-foreground"
+                >
+                  {isPm &&
+                  total === 0 &&
+                  filters.status === "open" &&
+                  !filters.q &&
+                  !filters.stream &&
+                  !filters.sched &&
+                  !filters.from &&
+                  !filters.to
+                    ? "No open cases are assigned to you. If that looks wrong, ask the admin to check that your login is linked to your name in the project managers list."
+                    : "No cases match these filters."}
+                </TableCell>
               </TableRow>
-            ))
-          )}
-        </TableBody>
-      </ScrollTable>
-      <div className="space-y-1 pb-10">
-        <p className="text-center text-sm text-muted-foreground">
-          Showing {rows.length.toLocaleString("en-GB")} of {total.toLocaleString("en-GB")}
-        </p>
-        {rows.length < total && show >= MOST_ROWS ? (
-          <p className="text-center text-sm text-muted-foreground">
-            The list stops at {MOST_ROWS.toLocaleString("en-GB")} rows: narrow it with the search or
-            a filter to reach the rest.
-          </p>
-        ) : null}
-      </div>
+            ) : (
+              <>
+                {rows.map((c) => (
+                  <CaseRow
+                    key={c.id}
+                    c={c}
+                    view={view}
+                    target={targetByCase.get(c.id!)}
+                    gained={progress.get(c.id!)}
+                  />
+                ))}
+                <MoreCaseRows view={view} />
+              </>
+            )}
+          </TableBody>
+        </ScrollTable>
+        <ShownCount />
+      </CasesGrowth>
     </div>
   );
 }

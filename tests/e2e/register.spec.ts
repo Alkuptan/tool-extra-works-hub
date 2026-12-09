@@ -61,6 +61,35 @@ test.describe("admin", () => {
     expect(await headings(page)).toEqual(ADMIN_STANDARD);
   });
 
+  test("the list grows by the next rows only, and keeps its length", async ({ page }) => {
+    await page.goto("/cases");
+    await expect(page.locator("tbody tr").first()).toBeVisible();
+    const more = page.getByRole("button", { name: "Show more" });
+    // needs a register longer than the first screenful (the seeded one is short)
+    test.skip(!(await more.isVisible().catch(() => false)), "fewer cases than one screenful");
+    const before = await page.locator("tbody tr").count();
+    const reads: string[] = [];
+    page.on("request", (request) => {
+      const url = new URL(request.url());
+      if (url.pathname === "/cases") reads.push(request.method());
+    });
+    await more.click();
+    await expect.poll(() => page.locator("tbody tr").count()).toBeGreaterThan(before);
+    const after = await page.locator("tbody tr").count();
+    // one request for the new rows; the page itself is not read again
+    expect(reads).toEqual(["POST"]);
+    await expect(page.getByText(new RegExp(`^Showing ${after} of`))).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`show=${after}`));
+    // no case twice
+    const links = await page
+      .locator("tbody tr td:first-child a")
+      .evaluateAll((all) => all.map((a) => a.getAttribute("href")));
+    expect(new Set(links).size).toBe(links.length);
+    // a reload comes back as long
+    await page.reload();
+    await expect(page.locator("tbody tr")).toHaveCount(after);
+  });
+
   test("the meeting list: late cases, a note from the row, and the export", async ({ page }) => {
     await page.goto("/cases");
     const schedule = page.getByRole("group", { name: "Schedule" });

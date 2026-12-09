@@ -141,13 +141,17 @@ function plainFilters<Q>(query: Q, filters: CaseFilters): Q {
 export async function listCases(
   filters: CaseFilters,
   pageSize: number = PAGE_SIZE,
+  // `offset` reads the rows after the ones already on screen (the list growing,
+  // plan 048); `count: false` then leaves the total out: the screen has it.
+  options: { offset?: number; count?: boolean } = {},
 ): Promise<{ rows: CaseListRow[]; total: number }> {
   const supabase = await createClient();
   const page = filters.page ?? 1;
   const sort = filters.sort ?? "invoice_date";
   const ascending = (filters.dir ?? (filters.sort ? "asc" : "desc")) === "asc";
-  const from = (page - 1) * pageSize;
-  const to = page * pageSize - 1;
+  const from = options.offset ?? (page - 1) * pageSize;
+  const to = from + pageSize - 1;
+  const counted = options.count === false ? undefined : ("exact" as const);
 
   if (PLAIN_SORTS.has(sort) && !filters.pm && !filters.sched && !filters.contractor) {
     const {
@@ -157,7 +161,7 @@ export async function listCases(
     } = await plainFilters(
       supabase
         .from("cases")
-        .select("id", { count: "exact" })
+        .select("id", { count: counted })
         .order(sort, { ascending, nullsFirst: false })
         .order("invoice_id", { ascending: false })
         .range(from, to),
@@ -188,7 +192,7 @@ export async function listCases(
   let query = plainFilters(
     supabase
       .from("case_overview")
-      .select(LIST_COLUMNS, { count: "exact" })
+      .select(LIST_COLUMNS, { count: counted })
       .order(sort, { ascending, nullsFirst: false })
       .order("invoice_id", { ascending: false })
       .range(from, to),
