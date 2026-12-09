@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { requireRole, requireUser } from "@/lib/supabase/dal";
 import { createClient } from "@/lib/supabase/server";
-import { ValidationError, fromError, toResult, type Result } from "@/lib/errors";
+import { ForbiddenError, ValidationError, fromError, toResult, type Result } from "@/lib/errors";
 import { toRuleError } from "@/lib/rule-error";
 import type { Enums } from "@/lib/supabase/database.types";
 import { COLUMNS_COOKIE, STANDARD_COLUMNS } from "./columns";
@@ -17,6 +17,8 @@ import {
   type MonthProgress,
 } from "./queries";
 import { listMonthTargetsOfCases } from "@/features/targets/queries";
+import { myPmScope } from "@/features/teams/queries";
+import { canAssign, isProjectManager } from "./permissions";
 import { currentMonthInCairo } from "@/features/targets/schema";
 import {
   addCaseNoteSchema,
@@ -251,9 +253,18 @@ export async function applyLegacyRule(
   }
 }
 
+/** The admin, or a PM who leads a team (plan 049). */
+async function requireAssigner() {
+  const user = await requireUser();
+  const leads = isProjectManager(user) && (await myPmScope()).leads;
+  if (!canAssign(user, leads)) throw new ForbiddenError();
+  return user;
+}
+
 export async function assignCase(input: unknown): Promise<Result<null>> {
   try {
-    await requireRole("admin");
+    // the admin, or a team leader inside their team: `assign_case` decides which cases (0054)
+    await requireAssigner();
     const parsed = assignCaseSchema.safeParse(input);
     if (!parsed.success) {
       throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
@@ -277,7 +288,7 @@ export async function assignCase(input: unknown): Promise<Result<null>> {
 /** Takes a case away from whoever holds it; they stay on its history. */
 export async function unassignCase(input: unknown): Promise<Result<null>> {
   try {
-    await requireRole("admin");
+    await requireAssigner();
     const parsed = unassignCaseSchema.safeParse(input);
     if (!parsed.success) {
       throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);

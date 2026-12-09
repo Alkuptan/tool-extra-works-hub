@@ -56,7 +56,8 @@ Employees only. Three roles.
 | See cases                                                                   |            all            |      own cases only¹       |               all                |
 | See invoice value and agreement value                                       |            yes            |         own cases          |               yes                |
 | See margin and dry cost                                                     |            yes            |           **no**           |                no                |
-| Assign, share, reassign or unassign a case's PM                             |            yes            |             no             |                no                |
+| Assign, share, reassign or unassign a case's PM                             |            yes            |  team leaders, own team²   |                no                |
+| Set the team of each zone                                                   |            yes            |             no             |                no                |
 | Enter current cumulative POC                                                |            all            |         own cases          |                no                |
 | Enter a POC lower than the last one                                         |    yes, with a reason     |             no             |                no                |
 | Edit notes, hold reason, action required                                    |            all            |         own cases          |                no                |
@@ -123,6 +124,11 @@ Employees only. Three roles.
 | Create and revoke data feed links for other teams                           |            yes            |             no             |                no                |
 
 ¹ "Own cases" = cases where the signed-in person has a **current** assignment.
+
+² A team leader gives a case only to the active PMs of their own team (themselves
+included): a case their team holds, or a running case nobody holds in one of
+their team's zones (they see those on their list too). A case another team
+holds, or shares, is the admin's to move (plan 049, migration 0054).
 Enforced by RLS, not only on screen. Margin and dry cost must be unreadable to
 a PM at the database level (separate table or column-safe view), not merely
 hidden.
@@ -337,6 +343,24 @@ Rules:
   cases has a "No PM (open cases)" filter: the running cases nobody holds
   (since plan 049; it listed the old finished ones too and timed out). The separate Assignments page and its bulk
   handover are removed: the bulk sheet, filtered to a PM, does the same.
+- **A team per zone** (plan 049 step 5, 2026-12-09). On Project managers →
+  Zones the admin chooses a team for each zone (the list is every zone and
+  iGouna sector name the works cases carry, with its number of cases). A
+  running works case with no PM then belongs to the team of its zone (matched
+  by zone, then by sector): the PM column says "Unassigned · Team 1", the
+  team's leader sees it on their own list and gives it to one of their PMs. A
+  zone with no team stays "Unassigned" for the admin. The team is never stored
+  on the case: it follows the Zones list. Cases that have a PM are not touched.
+- **Team leaders assign** (same step): a team leader has the same clickable PM
+  on the cases list and the case page, offering their own team's PMs. They
+  assign, share, reassign and unassign (note required) inside their team, and
+  take the unassigned cases of their team's zones. Everything else is refused
+  with the reason (footnote ² of the role table).
+- **The import assigns by itself** when a new works invoice is on a unit that
+  already has a running case with PMs: the new case goes to those PMs (the
+  most recently invoiced running case if several), marked "Given by the
+  import: same unit as …" on its history, status Not started. The stream is
+  not asked for here. The import's result and its history say how many.
 
 ### 6. POC update
 
@@ -1162,7 +1186,9 @@ needed for these three.
 Matching rules:
 
 1. New key → row added. A new case arrives as **Unassigned** (All cases,
-   status Unassigned).
+   status Unassigned), unless its unit already has a running case: then it
+   goes to that case's PMs (section 5). An unassigned one shows the team of its
+   zone, whose leader assigns it.
 2. Existing key → only imported fields are updated. Fields typed in the tool
    are never touched. Overridden fields are reported, not replaced.
 3. A blank cell never wipes a stored value.

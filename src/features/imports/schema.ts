@@ -41,6 +41,8 @@ export type ImportCounts = {
   rejected: number;
   /** Values the file would change but an admin had changed by hand (kept, reported). */
   kept?: number;
+  /** New cases given to the PMs already on the unit's running case (plan 049). */
+  autoAssigned?: number;
 };
 export type ImportPreview = {
   total: number;

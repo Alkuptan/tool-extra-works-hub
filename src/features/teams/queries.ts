@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { CcContext } from "./cc";
+import type { ZoneTeams } from "./zones";
 
 export type Team = {
   id: string;
@@ -61,6 +62,10 @@ export type PmScope = {
   ownName: string | null;
   /** True when they lead a team: they read their team mates' cases too (0044). */
   leads: boolean;
+  /** Their own PM record and their team mates': who a leader may give a case to (0054). */
+  pmIds: string[];
+  /** The teams they lead: they assign in those teams' zones. */
+  ledTeamIds: string[];
 };
 
 /** Asked of the database (`my_pm_scope`, 0044): the lists the read rules use. Once per page view. */
@@ -72,10 +77,48 @@ export const myPmScope = cache(async (): Promise<PmScope> => {
     own_pm_id?: string | null;
     own_name?: string | null;
     leads?: boolean;
+    pm_ids?: string[];
+    led_team_ids?: string[];
   };
   return {
     ownPmId: scope.own_pm_id ?? null,
     ownName: scope.own_name ?? null,
     leads: scope.leads === true,
+    pmIds: scope.pm_ids ?? [],
+    ledTeamIds: scope.led_team_ids ?? [],
   };
 });
+
+/** Team name by zone, for "Unassigned · Team 1" on the lists. A short table everyone reads. */
+export const getZoneTeams = cache(async (): Promise<ZoneTeams> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("zone_teams").select("zone_key, team:teams(name)");
+  if (error) throw error;
+  const map: ZoneTeams = {};
+  for (const row of data ?? []) if (row.team?.name) map[row.zone_key] = row.team.name;
+  return map;
+});
+
+export type ZoneRow = {
+  key: string;
+  name: string;
+  openCases: number;
+  allCases: number;
+  teamId: string | null;
+};
+
+/** Every zone and sector name the works cases carry, for the admin's Zones card. */
+export async function listZoneNames(): Promise<ZoneRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("list_zone_names");
+  if (error) throw error;
+  return (data ?? [])
+    .map((z) => ({
+      key: z.zone_key,
+      name: z.zone_name,
+      openCases: z.open_cases,
+      allCases: z.all_cases,
+      teamId: z.team_id,
+    }))
+    .sort((a, b) => b.openCases - a.openCases || a.name.localeCompare(b.name));
+}

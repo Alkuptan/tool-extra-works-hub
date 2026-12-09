@@ -2119,6 +2119,7 @@ export type Database = {
       };
       import_batches: {
         Row: {
+          auto_assigned: number;
           file_name: string;
           finance_system: string;
           finished_at: string | null;
@@ -2134,6 +2135,7 @@ export type Database = {
           uploaded_by: string | null;
         };
         Insert: {
+          auto_assigned?: number;
           file_name: string;
           finance_system: string;
           finished_at?: string | null;
@@ -2149,6 +2151,7 @@ export type Database = {
           uploaded_by?: string | null;
         };
         Update: {
+          auto_assigned?: number;
           file_name?: string;
           finance_system?: string;
           finished_at?: string | null;
@@ -3189,6 +3192,44 @@ export type Database = {
             columns: ["updated_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      zone_teams: {
+        Row: {
+          created_at: string;
+          id: string;
+          team_id: string;
+          updated_at: string;
+          updated_by: string | null;
+          zone_key: string;
+          zone_name: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          team_id: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          zone_key: string;
+          zone_name: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          team_id?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          zone_key?: string;
+          zone_name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "zone_teams_team_id_fkey";
+            columns: ["team_id"];
+            isOneToOne: false;
+            referencedRelation: "teams";
             referencedColumns: ["id"];
           },
         ];
@@ -4296,6 +4337,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      assign_refusal: {
+        Args: { p_case_id: string; p_pm_id: string; p_shared: boolean };
+        Returns: string;
+      };
       audit_text: { Args: { v: Json }; Returns: string };
       bd_group_for_scope: { Args: { p_scope: string }; Returns: string };
       bd_status: {
@@ -4683,6 +4728,16 @@ export type Database = {
         Returns: boolean;
       };
       list_case_contractors: { Args: never; Returns: string[] };
+      list_zone_names: {
+        Args: never;
+        Returns: {
+          all_cases: number;
+          open_cases: number;
+          team_id: string;
+          zone_key: string;
+          zone_name: string;
+        }[];
+      };
       log_case_entry: {
         Args: {
           p_case_id: string;
@@ -4731,6 +4786,7 @@ export type Database = {
         }[];
       };
       my_case_ids: { Args: never; Returns: string[] };
+      my_led_team_ids: { Args: never; Returns: string[] };
       my_pm_ids: { Args: never; Returns: string[] };
       my_pm_scope: { Args: never; Returns: Json };
       override_contractor_target: {
@@ -4882,6 +4938,10 @@ export type Database = {
         Args: { p_on: boolean; p_reason: string; p_unit_id: string };
         Returns: number;
       };
+      set_zone_team: {
+        Args: { p_team_id: string; p_zone_name: string };
+        Returns: undefined;
+      };
       status_for_progress: {
         Args: { p_poc: number };
         Returns: Database["public"]["Enums"]["case_status"];
@@ -4972,6 +5032,11 @@ export type Database = {
           p_table: string;
         };
         Returns: undefined;
+      };
+      zone_key: { Args: { p_name: string }; Returns: string };
+      zone_team_id: {
+        Args: { p_sector: string; p_zone: string };
+        Returns: string;
       };
     };
     Enums: {

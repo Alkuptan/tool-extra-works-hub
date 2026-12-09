@@ -59,8 +59,13 @@ export function canSetSequence(user: Actor): boolean {
   return isAdmin(user);
 }
 
-export function canAssign(user: Actor): boolean {
-  return isAdmin(user);
+/**
+ * The admin assigns any case. A team leader assigns among their own team's
+ * PMs: the team's cases, and the ones nobody holds in the team's zones
+ * (plan 049; the database decides case by case: `assign_refusal`, 0054).
+ */
+export function canAssign(user: Actor, leadsTeam = false): boolean {
+  return isAdmin(user) || (isProjectManager(user) && leadsTeam);
 }
 
 /** Adding a case by hand, like changing any of its fields, is for admins. */

@@ -89,9 +89,24 @@ Built (migration 0053, DECISIONS 0063):
 
 ## Step 5 — zones, teams, automatic assignment
 
-- Zones screen (admin): a team for each zone / sector name.
-- Import of a new case: (1) a running case on the same unit → its PMs;
-  (2) else the zone's team, no PM yet; (3) else Unassigned.
-- A team leader assigns, shares and reassigns among their team's PMs and
-  takes Unassigned cases of their team's zones. Permissions change in the
-  RLS / database function, the TS helper, the spec matrix and a test.
+Built (migration 0054, DECISIONS 0064):
+
+- `zone_teams` (zone name as a key → team; RLS: everyone signed in reads, the
+  admin writes; `audit_row`). `zone_team_id(zone, sector)`: by zone, then by
+  iGouna sector. The team of a case with no PM is looked up, never stored.
+- Project managers → **Zones** card (`ZonesCard`, `listZoneNames`,
+  `setZoneTeam`): every zone / sector name the works cases carry, with counts.
+- `my_case_ids()` gives a team leader also the running works cases nobody
+  holds in their team's zones (`my_led_team_ids()`); 2 ms for a PM who leads
+  nothing, 30 ms for a leader of every zone on the local copy (663 open).
+- `assign_refusal(case, pm, shared)` is the one rule; `assign_case` /
+  `unassign_case` ask it. TS twin `canAssign(user, leadsTeam)`; the actions
+  ask `requireAssigner()`. The list and the case page offer a leader their
+  own team's PMs (`my_pm_scope` now carries `pm_ids`, `led_team_ids`).
+- `import_finish`: a new works case of the batch, still unassigned, on a unit
+  with a running case held by active PMs → those PMs, Not started, a note on
+  the assignment; `import_batches.auto_assigned` counts them.
+- Existing cases: none is changed by the migration. Nothing is assigned until
+  the admin chooses a team for a zone, and then only "who sees it" changes.
+- Tests: `supabase/tests/zones_teams.test.sql` (32 checks),
+  `tests/unit/teams-zones.test.ts`, `cases-permissions.test.ts`, e2e.

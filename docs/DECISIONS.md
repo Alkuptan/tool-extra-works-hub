@@ -819,3 +819,37 @@ A month already issued keeps its furniture lines until the admin generates or
 resets it (the owner was asked about December and did not ask for a reset).
 The PM's own totals on the cases list still count progress on these cases:
 they are the PM's progress, not Targets.
+
+## 0064 — A case's team comes from its zone and is not stored; team leaders assign inside their team
+
+**What:** (plan 049 step 5, migration 0054) `zone_teams` maps a zone name
+(capitals and spaces aside) to a team. A works case with no PM belongs to the
+team of its zone, then of its iGouna sector, looked up each time
+(`zone_team_id`); there is no team column on `cases`. A team leader's read
+rule (`my_case_ids`) adds the running cases nobody holds in their team's
+zones, and `assign_case` / `unassign_case` let a leader act when
+`assign_refusal` says so: the PM is an active one of their team, and the case
+is held only by their team (a share needs just one of theirs) or by nobody in
+their zones. `import_finish` gives a new works case on a unit with a running
+case to that case's PMs.
+
+**Why:** the owner: "asign zone to certain pms so that when i load the invoice
+from igouna it default to the team … if the zone is not known to default to
+not assigned", "each team leader to be able to asign and reasgin cases to his
+team", "a new case on a unit that already have a running case to auto asign
+this to the pms currently working on the other case"; asked, the owner chose
+"a team per zone, the leader assigns" and "team's cases + their zones'
+Unassigned". Looked up and not stored: the admin can correct the Zones list
+at any time and every unassigned case follows, the cases already in the
+register included, with nothing to back-fill and nothing written to cases the
+PMs are working on.
+
+**Forecloses:** a case cannot be given to a team by hand against its zone;
+the admin assigns a PM instead. The automatic assignment on import does not
+ask for the stream (0007 asks for it when a person assigns): a new invoice
+has no paid date yet, and the case takes its stream later as any other. A
+leader who shares a case with another team cannot hand it over or unassign
+it: the admin does. Zone names are matched as text: a zone written two ways
+in the sources is two rows on the Zones list. The fourth role stays inside
+the three sign-in roles: a team leader is a PM named as a team's leader, as
+since 0052.

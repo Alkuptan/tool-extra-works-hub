@@ -117,7 +117,8 @@ export function ImportForm() {
       counts.rejected += result.data.rejected;
       counts.kept = (counts.kept ?? 0) + (result.data.kept ?? 0);
     }
-    await finishImport({ batchId: begun.data.batchId });
+    const finished = await finishImport({ batchId: begun.data.batchId });
+    if (finished.ok) counts.autoAssigned = finished.data.autoAssigned;
     setBusy(false);
     setStage({ name: "done", counts, fileName });
   }
@@ -238,13 +239,19 @@ export function ImportForm() {
             ))}
           </dl>
           <p>
-            {stage.counts.added > 0 ? (
+            {(stage.counts.autoAssigned ?? 0) > 0 ? (
               <>
-                New works invoices are waiting in{" "}
+                {stage.counts.autoAssigned} new case{stage.counts.autoAssigned === 1 ? "" : "s"} on
+                a unit with a running case went to the PMs of that case.{" "}
+              </>
+            ) : null}
+            {stage.counts.added > (stage.counts.autoAssigned ?? 0) ? (
+              <>
+                New works invoices with no PM are waiting in{" "}
                 <Link href="/cases?status=unassigned" className="underline underline-offset-4">
                   All cases, Unassigned
                 </Link>
-                .{" "}
+                : each shows the team of its zone, whose leader can assign it.{" "}
               </>
             ) : null}
             {(stage.counts.kept ?? 0) > 0 ? (

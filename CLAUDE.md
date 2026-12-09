@@ -137,8 +137,11 @@ No PM (done), 2 sort by any column on every list (done: a new list uses
 `SortBody` from `@/components/sort-body` in place of `TableBody`; a new cases
 column gets a `sort` in `columns.ts`), 3 contractual durations in
 bulk (done: `setDurationsByQuotation`, `duration-list.tsx`), 4 External furniture out of Targets (done: `target_excluded`, 0053,
-DECISIONS 0063), 5 zones → team, auto-assignment on
-import, team leaders assign.
+DECISIONS 0063), 5 zones → team (done, 0054, DECISIONS 0064: `zone_teams`,
+set on Project managers → Zones; a case's team is looked up by
+`zone_team_id(zone, sector)`, never stored; `assign_refusal` is the one rule
+for who may assign, a team leader inside their team; `import_finish` gives a
+new case to the PMs of the unit's running case).
 
 ## The five commands
 

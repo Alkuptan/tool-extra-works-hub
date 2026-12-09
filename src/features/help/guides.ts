@@ -124,6 +124,15 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "On the Units list, under Last sent, a unit says due now or the date of the next one. The line at the top right counts the newsletters due.",
         ],
       },
+      {
+        title: "If you lead a team: give cases to your PMs",
+        where: { label: "My cases", href: "/cases" },
+        steps: [
+          "Your list also holds the running cases nobody has yet in your team's zones: their PM reads Unassigned · your team. The PM filter's No PM (open cases) lists them alone.",
+          "Click the PM of a row, or the PM box on the case page, and choose one of your team's PMs (yourself included). You can also move a case between your PMs, share it between two of them, or take it off a PM with a note.",
+          "A case held by another team, or shared with one, is the admin's to move. So is a case in a zone that is not your team's.",
+        ],
+      },
     ],
   },
   admin: {
@@ -136,7 +145,8 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         where: { label: "Import", href: "/import" },
         steps: [
           "Download the Invoice Summary (or Invoice Detail) and the Agreement Report from iGouna, for each finance system.",
-          "Choose the file, press Check the file, then Import. New invoices arrive as Unassigned; existing ones change only where iGouna's figures changed. Anything typed in the tool is kept.",
+          "Choose the file, press Check the file, then Import. Existing invoices change only where iGouna's figures changed. Anything typed in the tool is kept.",
+          "A new invoice on a unit that already has a running case goes to the PMs of that case by itself; the result says how many. Any other new invoice arrives as Unassigned and shows the team of its zone.",
         ],
       },
       {
@@ -147,6 +157,15 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "Click the PM of a row to assign, share or unassign one case. The PM filter has No PM (open cases) for the running cases nobody holds.",
           "For many at once: Edit in bulk, tick the rows, choose the PM, Apply to ticked rows, then Save with a note.",
           "A new invoice needs its stream (After or Before Delivery) before it can be assigned.",
+        ],
+      },
+      {
+        title: "Give each zone to a team",
+        where: { label: "Project managers", href: "/project-managers" },
+        steps: [
+          "Under Zones, choose the team of each zone. It saves as you choose. The list is every zone and iGouna sector the cases carry, the busiest first.",
+          "A running case with no PM in that zone then shows Unassigned · the team's name. The team's leader sees it on their own list and gives it to one of their PMs.",
+          "A zone left on No team stays with you. Cases that already have a PM are not changed.",
         ],
       },
       {
