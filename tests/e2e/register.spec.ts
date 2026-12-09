@@ -11,6 +11,8 @@ import { test, expect, type Page } from "@playwright/test";
 
 const PASSWORD = "devpassword123";
 const UNIT = `E2E-${Date.now().toString(36).toUpperCase()}`;
+// the test case's own quotation number: nine digits from the clock, so two runs never share one
+const QUOTATION = String(900000000 + (Date.now() % 99999999));
 
 async function login(page: Page, email: string) {
   await page.goto("/login");
@@ -163,6 +165,7 @@ test.describe("admin", () => {
     await page.getByLabel("Unit", { exact: true }).fill(UNIT);
     await page.getByLabel("To be constructed").selectOption("after_delivery");
     await page.getByLabel("Scope of work").fill("Pergola");
+    await page.getByLabel("Quotation number").fill(QUOTATION);
     await page.getByLabel("Invoice amount before VAT (EGP)").fill("150000");
     await page.getByLabel("Contractual duration (days)").fill("60");
     await page.getByLabel(/Why is it added by hand/).fill("End-to-end test case");
@@ -249,6 +252,30 @@ test.describe("admin", () => {
     await expect(page.getByText("A new case needs a unit.")).toBeVisible();
     await page.reload();
     await expect(page.getByLabel(`${UNIT}: scope`)).toHaveValue("Pergola and deck");
+  });
+
+  test("contractual days for a pasted list of quotations: checked, then applied", async ({
+    page,
+  }) => {
+    await page.goto(`/cases/bulk?q=${UNIT}`);
+    const quotation = QUOTATION;
+    await page.getByRole("button", { name: "Durations for a list" }).click();
+    const dialog = page.getByRole("dialog");
+    // a line that is not a number is reported and nothing can be checked
+    await dialog.getByLabel("Quotations").fill(`${quotation}\t88\nnot-a-number 5`);
+    await expect(dialog.getByText(/not a quotation number/)).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Check" })).toBeDisabled();
+    await dialog.getByLabel("Quotations").fill(`${quotation}\t88\n999999999`);
+    await dialog.getByLabel(/Days for the lines/).fill("30");
+    await dialog.getByRole("button", { name: "Check" }).click();
+    await expect(dialog.getByText("1 case will change.")).toBeVisible();
+    await expect(dialog.getByText("Not in the register: 999999999")).toBeVisible();
+    // no note, no save
+    await expect(dialog.getByRole("button", { name: "Apply to 1 case" })).toBeDisabled();
+    await dialog.getByLabel(/^Note/).fill("Durations from the contract");
+    await dialog.getByRole("button", { name: "Apply to 1 case" }).click();
+    await expect(page.getByText("Contractual days set on 1 case.")).toBeVisible();
+    await expect(page.getByLabel(`${UNIT}: contractual days`)).toHaveValue("88");
   });
 
   test("the activity log shows a change and reverts it once", async ({ page }) => {

@@ -66,6 +66,7 @@ Employees only. Three roles.
 | Change an imported figure (invoice value and similar)                       |    yes, note required     |             no             |                no                |
 | Add a case by hand (not from an iGouna report)                              |    yes, note required     |             no             |                no                |
 | Edit cases in bulk (fields, assign, add) in one save                        |    yes, note required     |             no             |                no                |
+| Set contractual durations for ticked rows or a pasted list of quotations    |    yes, note required     |             no             |                no                |
 | Choose own columns on All cases / My cases                                  |            yes            |            yes             |               yes                |
 | Add a note to a case from the cases list                                    |            all            |   own (and team's) cases   |                no                |
 | Type a case's progress on the cases list                                    |            all            |         own cases          |                no                |
@@ -1187,6 +1188,16 @@ Matching rules:
        and the Before Delivery ones, each on its own (the combined "Behind or
        delayed" button was removed 2026-12-09, plan 049). A list of late
        cases opens with the most delayed days first.
+     - **Contractual durations in bulk** (admin, plan 049 step 3; iGouna's
+       report carries none). On Edit in bulk: tick rows, type the days once,
+       "Set days on ticked rows" (saved with the sheet's Save and note). Or
+       "Durations for a list": paste quotation numbers, one a line, with
+       their days after them (two columns from Excel) or one number of days
+       for all; Check shows each case found, its days now and the new days,
+       and the numbers not in the register; Apply saves under one note.
+       Works cases only, historic left out; each change is in the case's
+       history and can be reverted from the Activity log. 1 to 3,650 days,
+       at most 500 quotations at a time.
      - **Sort by any column** (plan 049, step 2): every column of the list
        sorts (in the database, so the whole list is sorted, not only the
        rows on screen). On every other list of the tool a click on a heading

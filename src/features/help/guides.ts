@@ -155,6 +155,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         steps: [
           "My actions are yours: cases with no PM, no durations, no client email, no paid date, and requests to decide. The PMs' actions are theirs: old progress, late cases, and the welcome and handover emails to send. Pick a PM at the top to see one person's list.",
           "Durations, scope, stream and paid date are quickest in All cases → Edit in bulk: type into the cells, then Save once with a note. It saves everything or nothing.",
+          'Contractual days for many cases at once (iGouna\'s report has none): on Edit in bulk tick the rows, type the days beside "or set their contractual days", press Set days on ticked rows, then Save with a note. Or press Durations for a list, paste the quotation numbers one a line (with their days after them, as two columns copied from Excel, or with one number of days for all), press Check to see what will change, add a note and Apply.',
           "On a case page, click any card or box with a pencil to change that one value, with a note.",
           "A case that is not in iGouna yet: All cases → Add a case.",
         ],

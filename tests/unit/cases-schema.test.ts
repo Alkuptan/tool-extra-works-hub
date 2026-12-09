@@ -312,4 +312,42 @@ describe("sequence of works", () => {
     expect(moreCasesSchema.safeParse({ ...ok, sched: "nonsense" }).success).toBe(false);
     expect(moreCasesSchema.safeParse({ ...ok, size: undefined }).success).toBe(false);
   });
+
+  it("a pasted list of quotations and days is read line by line, nothing guessed", async () => {
+    const { readDurationList, durationListSchema } = await import("@/features/cases/schema");
+    // two columns from Excel under a heading, a comma, and a line with no days
+    const read = readDurationList("Quotation\tDays\n125034\t90\n125078, 120\n125101\n\n", 60);
+    expect(read.problems).toEqual([]);
+    expect(read.lines).toEqual([
+      { quotationId: 125034, days: 90 },
+      { quotationId: 125078, days: 120 },
+      { quotationId: 125101, days: 60 },
+    ]);
+    // no days for all: the bare line is a problem, the others are read
+    const bare = readDurationList("125034 90\n125101", null);
+    expect(bare.lines).toEqual([{ quotationId: 125034, days: 90 }]);
+    expect(bare.problems).toEqual(["125101: no days on its line and no days for all"]);
+    // not a number, days out of range, the same quotation with two answers
+    const bad = readDurationList("125034 90\nabc 12\n125078 0\n125079 ninety\n125034 45", null);
+    expect(bad.lines).toEqual([{ quotationId: 125034, days: 90 }]);
+    expect(bad.problems).toHaveLength(4);
+    // the same line twice is not a problem
+    expect(readDurationList("5 10\n5 10", null)).toEqual({
+      lines: [{ quotationId: 5, days: 10 }],
+      problems: [],
+    });
+    const ok = {
+      lines: [{ quotationId: 125034, days: 90 }],
+      note: "From the contracts",
+      apply: true,
+    };
+    expect(durationListSchema.safeParse(ok).success).toBe(true);
+    expect(durationListSchema.safeParse({ ...ok, lines: [] }).success).toBe(false);
+    expect(
+      durationListSchema.safeParse({ ...ok, lines: [{ quotationId: 1, days: 4000 }] }).success,
+    ).toBe(false);
+    expect(
+      durationListSchema.safeParse({ ...ok, lines: [{ quotationId: 1, days: 1.5 }] }).success,
+    ).toBe(false);
+  });
 });

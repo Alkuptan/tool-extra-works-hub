@@ -182,6 +182,66 @@ export const bulkSaveSchema = z
   });
 export type BulkSaveInput = z.infer<typeof bulkSaveSchema>;
 
+/** The longest duration taken: ten years of days. */
+export const DURATION_MOST_DAYS = 3650;
+
+/**
+ * Contractual durations for a list of quotations (admin, plan 049 step 3):
+ * checked first (`apply: false` changes nothing), then applied under one note.
+ */
+export const durationListSchema = z.object({
+  lines: z
+    .array(
+      z.object({
+        quotationId: z.number().int().min(1),
+        days: z.number().int().min(1).max(DURATION_MOST_DAYS),
+      }),
+    )
+    .min(1, "Paste at least one quotation number.")
+    .max(500, "At most 500 quotations at a time."),
+  note: z.string().trim().max(1000),
+  apply: z.boolean(),
+});
+
+/**
+ * Reads a pasted list: one quotation a line, with its days after it (two
+ * columns copied from Excel, or "12345, 90") or without (then `defaultDays`).
+ * A line that cannot be read is reported, never guessed.
+ */
+export function readDurationList(
+  text: string,
+  defaultDays: number | null,
+): { lines: { quotationId: number; days: number }[]; problems: string[] } {
+  const byQuotation = new Map<number, number>();
+  const problems: string[] = [];
+  const rows = text.split(/\r?\n/).map((row) => row.trim());
+  rows.forEach((row, index) => {
+    if (!row) return;
+    const parts = row.split(/[\t,;]+|\s{1,}/).filter(Boolean);
+    const quotation = Number(parts[0]);
+    if (!/^\d+$/.test(parts[0] ?? "") || quotation < 1) {
+      // a heading row on top ("Quotation  Days") is passed over quietly
+      if (index > 0 || /\d/.test(parts[0] ?? "")) problems.push(`"${row}": not a quotation number`);
+      return;
+    }
+    const own = parts[1];
+    const days = own === undefined ? defaultDays : /^\d+$/.test(own) ? Number(own) : Number.NaN;
+    if (days === null) {
+      problems.push(`${quotation}: no days on its line and no days for all`);
+    } else if (!Number.isInteger(days) || days < 1 || days > DURATION_MOST_DAYS) {
+      problems.push(`${quotation}: "${own ?? defaultDays}" is not a number of days`);
+    } else if (byQuotation.has(quotation) && byQuotation.get(quotation) !== days) {
+      problems.push(`${quotation}: listed twice with different days`);
+    } else {
+      byQuotation.set(quotation, days);
+    }
+  });
+  return {
+    lines: [...byQuotation].map(([quotationId, days]) => ({ quotationId, days })),
+    problems,
+  };
+}
+
 /** Rows per page of the bulk-edit grid. */
 export const BULK_PAGE_SIZE = 100;
 

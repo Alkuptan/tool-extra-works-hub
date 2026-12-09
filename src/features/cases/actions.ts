@@ -26,6 +26,7 @@ import {
   adminUpdateFieldSchema,
   assignCaseSchema,
   bulkSaveSchema,
+  durationListSchema,
   createCaseSchema,
   legacyRuleSchema,
   pmUpdateCaseSchema,
@@ -412,6 +413,88 @@ export async function bulkSaveCases(
     revalidatePath("/dashboard");
     const out = data as { changed: number; assigned: number; added: number };
     return toResult(out);
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+export type DurationListRow = {
+  caseId: string;
+  quotationId: number;
+  caseRef: string | null;
+  unit: string | null;
+  financeSystem: string;
+  status: string;
+  /** The contractual days stored now, and the ones asked for. */
+  was: number | null;
+  days: number;
+};
+
+/**
+ * Contractual durations for a list of quotations (plan 049 step 3): iGouna's
+ * report carries none, so the admin pastes quotation numbers with their days.
+ * `apply: false` only looks the cases up and changes nothing (the preview);
+ * `apply: true` saves through the bulk save, so every change is under the one
+ * note, in the case's history, and can be reverted from the Activity log.
+ */
+export async function setDurationsByQuotation(
+  input: unknown,
+): Promise<Result<{ rows: DurationListRow[]; notFound: number[]; changed: number }>> {
+  try {
+    await requireRole("admin");
+    const parsed = durationListSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const { lines, note, apply } = parsed.data;
+    if (apply && note.length < 3) {
+      throw new ValidationError([], "A note is required for these changes.");
+    }
+    const daysOf = new Map(lines.map((line) => [line.quotationId, line.days]));
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("cases")
+      .select(
+        "id, case_ref, unit_code, quotation_id, finance_system, status, contractual_duration_days",
+      )
+      .in("quotation_id", [...daysOf.keys()])
+      .eq("category", "works")
+      .neq("record_class", "historic")
+      .order("quotation_id", { ascending: true })
+      .limit(1000);
+    if (error) throw error;
+    const rows: DurationListRow[] = (data ?? []).map((c) => ({
+      caseId: c.id,
+      quotationId: Number(c.quotation_id),
+      caseRef: c.case_ref,
+      unit: c.unit_code,
+      financeSystem: c.finance_system,
+      status: c.status,
+      was: c.contractual_duration_days,
+      days: daysOf.get(Number(c.quotation_id))!,
+    }));
+    const found = new Set(rows.map((row) => row.quotationId));
+    const notFound = [...daysOf.keys()].filter((quotation) => !found.has(quotation));
+    const changes = rows.filter((row) => row.was !== row.days);
+    if (!apply || changes.length === 0) return toResult({ rows, notFound, changed: 0 });
+
+    const { error: saveError } = await supabase.rpc("admin_bulk_save", {
+      p: {
+        changes: changes.map((row) => ({
+          case_id: row.caseId,
+          field: "contractual_duration_days",
+          value: String(row.days),
+        })),
+        assignments: [],
+        new_cases: [],
+      },
+      p_note: note,
+    });
+    if (saveError) throw toRuleError(saveError);
+    revalidatePath("/cases", "layout");
+    revalidatePath("/cases");
+    revalidatePath("/dashboard");
+    return toResult({ rows, notFound, changed: changes.length });
   } catch (err) {
     return fromError(err);
   }
