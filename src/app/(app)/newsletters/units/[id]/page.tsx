@@ -8,7 +8,7 @@
 import { LoadProblem, isNextSignal } from "@/components/load-problem";
 import { newsletterToday } from "@/lib/newsletter/dates";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/link";
 import { requireSessionPage } from "@/lib/supabase/dal";
 import { canWriteUnit } from "@/features/newsletter-units/permissions";
 import {

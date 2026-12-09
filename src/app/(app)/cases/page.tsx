@@ -13,7 +13,7 @@ import { listEmailStatus } from "@/features/client-emails/queries";
 import { formatDate, formatEgp, formatPercent } from "@/lib/format";
 import { myPmScope } from "@/features/teams/queries";
 import { GrowOnScroll } from "@/components/grow-on-scroll";
-import Link from "next/link";
+import Link from "@/components/link";
 import { cookies } from "next/headers";
 import { requireSessionPage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";

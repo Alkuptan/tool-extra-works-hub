@@ -7,7 +7,7 @@
 
 import { LoadProblem, isNextSignal } from "@/components/load-problem";
 import { newsletterToday } from "@/lib/newsletter/dates";
-import Link from "next/link";
+import Link from "@/components/link";
 import { requireRolePage } from "@/lib/supabase/dal";
 import {
   getTemplateOverrides,

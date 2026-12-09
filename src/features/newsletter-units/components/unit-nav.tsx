@@ -12,7 +12,7 @@
  * would be worse than useless.
  */
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, List } from "lucide-react";

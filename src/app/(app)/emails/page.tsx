@@ -1,5 +1,5 @@
 import { LoadProblem, isNextSignal } from "@/components/load-problem";
-import Link from "next/link";
+import Link from "@/components/link";
 import { requireRolePage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";

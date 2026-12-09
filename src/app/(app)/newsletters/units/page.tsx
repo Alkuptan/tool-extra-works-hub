@@ -30,7 +30,7 @@ import { tidyZone } from "@/lib/newsletter/display-name";
 import { clientLine } from "@/lib/newsletter/clients";
 import { formatFooterDate } from "@/lib/newsletter/dates";
 import { Card, CardContent } from "@/components/ui/card";
-import Link from "next/link";
+import Link from "@/components/link";
 
 export const metadata = { title: "Units" };
 
