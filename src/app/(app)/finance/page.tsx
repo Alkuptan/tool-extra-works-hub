@@ -4,14 +4,8 @@ import { requireRolePage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 import { formatDate, formatDateTime, formatEgp, formatPercent } from "@/lib/format";
 import { STATUS_LABELS } from "@/features/cases/labels";
 import { FinanceUploadForm } from "@/features/finance/components/upload-form";
@@ -200,7 +194,7 @@ export default async function FinancePage({
                   <TableHead className="text-right">Difference</TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody>
+              <SortBody>
                 {list.rows.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={8} className="h-16 text-center text-muted-foreground">
@@ -250,7 +244,7 @@ export default async function FinancePage({
                     </TableRow>
                   ))
                 )}
-              </TableBody>
+              </SortBody>
             </Table>
           </CardContent>
         </Card>
@@ -279,7 +273,7 @@ export default async function FinancePage({
                   <TableHead>Uploaded</TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody>
+              <SortBody>
                 {uploads.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={6} className="h-16 text-center text-muted-foreground">
@@ -304,7 +298,7 @@ export default async function FinancePage({
                     </TableRow>
                   ))
                 )}
-              </TableBody>
+              </SortBody>
             </Table>
           </CardContent>
         </Card>

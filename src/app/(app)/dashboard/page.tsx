@@ -4,14 +4,8 @@ import { PageHeader } from "@/components/shell/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { formatDate, formatEgp, formatPercent } from "@/lib/format";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 import { SCHEDULE_INDEX_LABELS, STATUS_LABELS } from "@/features/cases/labels";
 import { canSeeFinance } from "@/features/finance/queries";
 import { listAllPmOptions } from "@/features/project-managers/queries";
@@ -398,7 +392,7 @@ export default async function DashboardPage({
                     <TableHead>{bd ? "Delivery date" : "Contract finish"}</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
+                <SortBody>
                   {table.rows.map((r) => (
                     <TableRow key={r.id}>
                       <TableCell>
@@ -426,7 +420,7 @@ export default async function DashboardPage({
                       <TableCell>{formatDate(r.finish)}</TableCell>
                     </TableRow>
                   ))}
-                </TableBody>
+                </SortBody>
               </Table>
             </div>
           )}

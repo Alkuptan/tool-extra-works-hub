@@ -5,14 +5,8 @@ import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 import { formatDate, formatDateTime, formatEgp, formatPercent } from "@/lib/format";
 import { PmAssign } from "@/features/cases/components/pm-assign";
 import { LegacySwitch, LegacyTag } from "@/features/cases/components/legacy";
@@ -772,7 +766,7 @@ export default async function CasePage({
                     <TableHead className="text-right">Invoiced</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
+                <SortBody>
                   {agreements.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={6} className="text-muted-foreground">
@@ -819,7 +813,7 @@ export default async function CasePage({
                       </TableRow>
                     ))
                   )}
-                </TableBody>
+                </SortBody>
               </Table>
             </CardContent>
           </Card>
@@ -916,7 +910,7 @@ export default async function CasePage({
                     {admin ? <TableHead className="w-24" /> : null}
                   </TableRow>
                 </TableHeader>
-                <TableBody>
+                <SortBody>
                   {unitLog.slice(0, 50).map((e) => (
                     <TableRow key={e.id}>
                       <TableCell className="whitespace-nowrap">{formatDate(e.logged_on)}</TableCell>
@@ -932,7 +926,7 @@ export default async function CasePage({
                       ) : null}
                     </TableRow>
                   ))}
-                </TableBody>
+                </SortBody>
               </Table>
             )}
           </CardContent>
@@ -957,7 +951,7 @@ export default async function CasePage({
                       <TableHead>Reason</TableHead>
                     </TableRow>
                   </TableHeader>
-                  <TableBody>
+                  <SortBody>
                     {pocHistory.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={4} className="text-muted-foreground">
@@ -982,7 +976,7 @@ export default async function CasePage({
                         </TableRow>
                       ))
                     )}
-                  </TableBody>
+                  </SortBody>
                 </Table>
               </CardContent>
             </Card>
@@ -1003,7 +997,7 @@ export default async function CasePage({
                     <TableHead>Note</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
+                <SortBody>
                   {assignments.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={5} className="text-muted-foreground">
@@ -1028,7 +1022,7 @@ export default async function CasePage({
                       </TableRow>
                     ))
                   )}
-                </TableBody>
+                </SortBody>
               </Table>
             </CardContent>
           </Card>

@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/shell/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PhotoReset } from "@/features/newsletter-photos/components/photo-reset";
 import { storageUsage } from "@/features/newsletter-units/queries";
+import { SortBody } from "@/components/sort-body";
 
 export const metadata = { title: "Storage" };
 
@@ -62,7 +63,7 @@ export default async function StoragePage() {
                 <th className="py-2 text-right font-medium">Size</th>
               </tr>
             </thead>
-            <tbody>
+            <SortBody plain>
               {rows.length === 0 ? (
                 <tr>
                   <td colSpan={3} className="text-muted-foreground py-3">
@@ -80,7 +81,7 @@ export default async function StoragePage() {
                   </tr>
                 ))
               )}
-            </tbody>
+            </SortBody>
           </table>
         </CardContent>
       </Card>

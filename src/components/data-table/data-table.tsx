@@ -1,14 +1,8 @@
 "use client";
 
 import { flexRender, getCoreRowModel, useReactTable, type ColumnDef } from "@tanstack/react-table";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 
 type DataTableProps<TData, TValue> = {
   columns: ColumnDef<TData, TValue>[];
@@ -47,7 +41,7 @@ export function DataTable<TData, TValue>({
           </TableRow>
         ))}
       </TableHeader>
-      <TableBody>
+      <SortBody>
         {table.getRowModel().rows.length === 0 ? (
           <TableRow>
             <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
@@ -65,7 +59,7 @@ export function DataTable<TData, TValue>({
             </TableRow>
           ))
         )}
-      </TableBody>
+      </SortBody>
     </Table>
   );
 }

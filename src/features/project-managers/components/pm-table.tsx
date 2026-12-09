@@ -15,14 +15,8 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 import { NativeSelect } from "@/components/native-select";
 import { createProjectManager, updateProjectManager } from "../actions";
 import type { PmOverview } from "../queries"; // type-only: erased, safe from a client file
@@ -98,7 +92,7 @@ export function PmTable({
             <TableHead />
           </TableRow>
         </TableHeader>
-        <TableBody>
+        <SortBody>
           {pms.map((pm) => (
             <TableRow key={pm.id}>
               <TableCell>
@@ -147,7 +141,7 @@ export function PmTable({
               </TableCell>
             </TableRow>
           ))}
-        </TableBody>
+        </SortBody>
       </Table>
 
       <Dialog open={form !== null} onOpenChange={(open) => (open ? null : setForm(null))}>

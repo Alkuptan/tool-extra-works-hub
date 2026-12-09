@@ -172,6 +172,15 @@ describe("All cases filters", () => {
   it("sort by the invoice paid date", () => {
     expect(caseFiltersSchema.safeParse({ sort: "invoice_paid_on" }).success).toBe(true);
   });
+
+  it("every column of the list has a sort the filters accept", async () => {
+    const { CASE_COLUMNS } = await import("@/features/cases/columns");
+    for (const column of CASE_COLUMNS) {
+      expect(column.sort, column.key).toBeTruthy();
+      expect(caseFiltersSchema.safeParse({ sort: column.sort }).success, column.key).toBe(true);
+    }
+    expect(caseFiltersSchema.safeParse({ sort: "id; drop table" }).success).toBe(false);
+  });
 });
 
 describe("a case added by hand", () => {

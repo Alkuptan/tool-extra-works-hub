@@ -7,7 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 import { formatDateTime } from "@/lib/format";
 import { RevertButton } from "@/features/activity/components/revert-button";
 import {
@@ -131,7 +132,7 @@ export default async function ActivityPage({
               <TableHead className="w-28 text-right">Revert</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <SortBody>
             {entries.map((entry, index) => {
               const subject = entry.subject ?? "—";
               const link = entry.caseId
@@ -198,7 +199,7 @@ export default async function ActivityPage({
                 </TableRow>
               );
             })}
-          </TableBody>
+          </SortBody>
         </ScrollTable>
       )}
 

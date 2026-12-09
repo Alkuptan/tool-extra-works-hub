@@ -4,7 +4,8 @@ import { requireSessionPage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
 import { STICKY_HEAD, ScrollTable } from "@/components/scroll-table";
 import { Badge } from "@/components/ui/badge";
-import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 import { cn } from "@/lib/utils";
 import { formatDate, formatPercent } from "@/lib/format";
 import {
@@ -247,7 +248,7 @@ export default async function AttentionPage({
                 <TableHead className="text-right">Days waiting</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <SortBody>
               {dueNewsletters.slice(0, MOST_SHOWN).map((n) => (
                 <TableRow key={n.unitId}>
                   <TableCell className="truncate">
@@ -273,7 +274,7 @@ export default async function AttentionPage({
                   <TableCell className="text-right tabular-nums">{n.daysWaiting ?? "—"}</TableCell>
                 </TableRow>
               ))}
-            </TableBody>
+            </SortBody>
           </ScrollTable>
         )
       ) : shown.length === 0 ? (
@@ -299,7 +300,7 @@ export default async function AttentionPage({
               <TableHead>Max contractual</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <SortBody>
             {shown.slice(0, MOST_SHOWN).map((c) => (
               <TableRow key={c.id}>
                 <TableCell className="truncate">
@@ -331,7 +332,7 @@ export default async function AttentionPage({
                 <TableCell className="whitespace-nowrap">{formatDate(c.max_contractual)}</TableCell>
               </TableRow>
             ))}
-          </TableBody>
+          </SortBody>
         </ScrollTable>
       )}
       {!onNewsletters && shown.length > MOST_SHOWN ? (

@@ -2,14 +2,8 @@ import Link from "@/components/link";
 import { requireRolePage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { DecideForm } from "@/features/requests/components/decide-form";
 import { FINISH_LABELS, KIND_LABELS } from "@/features/requests/labels";
@@ -44,7 +38,7 @@ export default async function RequestsPage() {
             <TableHead>Decision</TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>
+        <SortBody>
           {requests.length === 0 ? (
             <TableRow>
               <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
@@ -87,7 +81,7 @@ export default async function RequestsPage() {
               </TableRow>
             ))
           )}
-        </TableBody>
+        </SortBody>
       </Table>
     </div>
   );

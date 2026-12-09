@@ -4,14 +4,8 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 import { formatDate } from "@/lib/format";
 import { addHoliday, removeHoliday } from "../actions";
 
@@ -84,7 +78,7 @@ export function HolidayList({ holidays, canEdit }: { holidays: Row[]; canEdit: b
             {canEdit ? <TableHead className="w-24" /> : null}
           </TableRow>
         </TableHeader>
-        <TableBody>
+        <SortBody>
           {holidays.length === 0 ? (
             <TableRow>
               <TableCell colSpan={4} className="h-24 text-center text-muted-foreground">
@@ -112,7 +106,7 @@ export function HolidayList({ holidays, canEdit }: { holidays: Row[]; canEdit: b
               </TableRow>
             ))
           )}
-        </TableBody>
+        </SortBody>
       </Table>
     </div>
   );

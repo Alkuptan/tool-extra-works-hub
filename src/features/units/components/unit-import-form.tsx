@@ -6,14 +6,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 import { formatDate } from "@/lib/format";
 import { applyUnitImport, beginUnitImport, previewUnitImport, stageUnitImport } from "../actions";
 import { UNIT_SOURCES, UnitFileError, parseUnitWorkbook, type ParsedUnits } from "../parse";
@@ -178,7 +172,7 @@ export function UnitImportForm() {
                     <TableHead>From the file</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
+                <SortBody>
                   {preview.changes.map((c) => (
                     <TableRow key={`${c.unit}-${c.field}`}>
                       <TableCell className="font-medium">{c.unit}</TableCell>
@@ -194,7 +188,7 @@ export function UnitImportForm() {
                       </TableCell>
                     </TableRow>
                   ))}
-                </TableBody>
+                </SortBody>
               </Table>
             </div>
           ) : null}

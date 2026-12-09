@@ -9,7 +9,8 @@ import { STICKY_HEAD, ScrollTable } from "@/components/scroll-table";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 import { NativeSelect } from "@/components/native-select";
 import { cn } from "@/lib/utils";
 import { bulkSaveCases } from "../actions";
@@ -249,9 +250,9 @@ export function BulkGrid({ rows, pms }: { rows: BulkRow[]; pms: { id: string; na
             <TableHead>Max contractual</TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>
+        <SortBody>
           {newRows.map((n) => (
-            <TableRow key={`new-${n.key}`} className={changed}>
+            <TableRow key={`new-${n.key}`} className={changed} data-sort-fixed="">
               <TableCell>
                 <Button
                   type="button"
@@ -507,7 +508,7 @@ export function BulkGrid({ rows, pms }: { rows: BulkRow[]; pms: { id: string; na
               </TableRow>
             );
           })}
-        </TableBody>
+        </SortBody>
       </ScrollTable>
 
       <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/40 p-3">

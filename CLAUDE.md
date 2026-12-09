@@ -133,7 +133,9 @@ added rows alike, so keep it free of server-only code.
 
 The owner's batch of 2026-12-09 is built in five steps, one pull request
 each (`docs/plans/049-batch-of-9-december.md`): 1 Enlarge / schedule buttons /
-No PM (done), 2 sort by any column on every list, 3 contractual durations in
+No PM (done), 2 sort by any column on every list (done: a new list uses
+`SortBody` from `@/components/sort-body` in place of `TableBody`; a new cases
+column gets a `sort` in `columns.ts`), 3 contractual durations in
 bulk, 4 External furniture out of Targets, 5 zones → team, auto-assignment on
 import, team leaders assign.
 

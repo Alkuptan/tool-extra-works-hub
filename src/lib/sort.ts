@@ -115,3 +115,33 @@ export function rankBy<T extends string>(order: readonly T[]): (value: T | null)
   const positions = new Map(order.map((value, index) => [value, index]));
   return (value) => (value === null ? order.length : (positions.get(value) ?? order.length));
 }
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+/**
+ * What a cell's text is worth when a list is sorted by its column: a number
+ * for amounts and percentages ("EGP 1,250,000", "+3.5%", "12 days"), a day
+ * count for dates as the tool writes them ("09 Dec 2026", "Dec 2026",
+ * "2026-12-09"), null for a blank or a dash, and the text otherwise.
+ */
+export function cellSortValue(text: string | null | undefined): string | number | null {
+  const tidy = (text ?? "").replace(/\s+/g, " ").trim();
+  if (!tidy || /^[—–-]+$/.test(tidy)) return null;
+
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(tidy);
+  if (iso) return Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3])) / 86400000;
+  const written = /^(?:(\d{1,2}) )?([A-Za-z]{3})[a-z]* (\d{4})\b/.exec(tidy);
+  if (written) {
+    const month = MONTHS.indexOf(written[2]!.toLowerCase());
+    if (month >= 0) {
+      return Date.UTC(Number(written[3]), month, Number(written[1] ?? 1)) / 86400000;
+    }
+  }
+
+  // an amount, a percentage or a count, with what the tool writes around it
+  const figure = /^(?:EGP\s*)?([+-]?\d[\d,]*(?:\.\d+)?)\s*(?:%|days?|d|EGP|cases?|units?)?$/i.exec(
+    tidy,
+  );
+  if (figure) return Number(figure[1]!.replace(/,/g, ""));
+  return tidy;
+}

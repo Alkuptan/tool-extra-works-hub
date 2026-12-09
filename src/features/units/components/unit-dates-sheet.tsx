@@ -5,14 +5,8 @@ import { Download, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 import { formatDate } from "@/lib/format";
 import { setUnitDates } from "../actions";
 import {
@@ -248,7 +242,7 @@ export function UnitDatesSheet({
                       <TableHead>Legacy unit</TableHead>
                     </TableRow>
                   </TableHeader>
-                  <TableBody>
+                  <SortBody>
                     {preview.changes.slice(0, 200).map((c) => (
                       <TableRow key={c.unitCode}>
                         <TableCell className="font-medium">{c.unitCode}</TableCell>
@@ -278,7 +272,7 @@ export function UnitDatesSheet({
                         </TableCell>
                       </TableRow>
                     ))}
-                  </TableBody>
+                  </SortBody>
                 </Table>
               </div>
               {preview.changes.length > 200 ? (

@@ -1,13 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { FINISH_LABELS, KIND_LABELS, REQUEST_STATUS_LABELS } from "../labels";
 import type { CaseHold, CaseRequest, HoldTotals } from "../queries";
@@ -155,7 +149,7 @@ export function CaseRequestsCard({
               <TableHead>Decided</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <SortBody>
             {requests.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} className="h-16 text-center text-muted-foreground">
@@ -207,7 +201,7 @@ export function CaseRequestsCard({
                 </TableRow>
               ))
             )}
-          </TableBody>
+          </SortBody>
         </Table>
       </CardContent>
     </Card>

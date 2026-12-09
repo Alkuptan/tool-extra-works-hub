@@ -3,14 +3,8 @@ import { notFound } from "next/navigation";
 import { requireRolePage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 import { formatDate, formatDateTime, formatEgp, formatPercent } from "@/lib/format";
 import { StatusBadge } from "@/features/cases/components/status-badge";
 import { isAdmin } from "@/features/cases/permissions";
@@ -136,7 +130,7 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
                 <TableHead className="text-right">Progress</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <SortBody>
               {cases.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className="text-muted-foreground">
@@ -167,7 +161,7 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
                   </TableRow>
                 ))
               )}
-            </TableBody>
+            </SortBody>
           </Table>
         </CardContent>
       </Card>

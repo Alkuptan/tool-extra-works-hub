@@ -84,7 +84,20 @@ export type CaseListRow = Pick<
 >;
 
 /** Sorts and filters that are plain case fields: the page can be picked from `cases` first. */
-const PLAIN_SORTS = new Set(["invoice_date", "invoice_paid_on", "status"]);
+const PLAIN_SORTS = new Set([
+  "invoice_date",
+  "invoice_paid_on",
+  "status",
+  // what the case itself holds: sorted without working any schedule out
+  "unit_code",
+  "stream",
+  "quotation_id",
+  "amount_before_vat_egp",
+  "scope_of_work",
+  "notes",
+  "case_ref",
+  "zone",
+]);
 
 type Filterable = {
   eq: (column: string, value: string | boolean) => Filterable;
