@@ -4899,6 +4899,7 @@ export type Database = {
         Args: { p_paid: string; p_unit_code: string };
         Returns: Database["public"]["Enums"]["ew_stream"];
       };
+      target_excluded: { Args: { p_scope: string }; Returns: boolean };
       target_recalc: {
         Args: { p_case_ids: string[]; p_month: string };
         Returns: number;

@@ -616,3 +616,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-09 — Plan 049 (batch step 1 of 5): an Enlarge button lays the cases list over the whole screen with the same boxes to type in; Behind schedule and Delayed are separate buttons only; "No PM" lists the running cases nobody holds (it listed the old finished ones too and timed out).
 - 2026-12-09 — Plan 049 step 2: every list sorts by any column: all columns of the cases list (in the database), and a click on a heading on every other list (22 tables), blanks at the bottom.
 - 2026-12-09 — Plan 049 step 3: contractual durations in bulk (admin): days for the ticked rows of Edit in bulk, or a pasted list of quotation numbers with their days, checked before it is applied, under one note.
+- 2026-12-09 — Plan 049 step 4 (0053): External furniture cases are out of Targets: no target, not counted in the totals or the achieved figures; from the next time a month is generated or reset.

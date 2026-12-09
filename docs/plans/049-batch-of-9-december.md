@@ -72,9 +72,20 @@ Built, on Edit in bulk (admin only, as the page is):
 
 ## Step 4 — External furniture out of Targets
 
-No target, and not counted in the requirement, the achieved figures or the
-totals. From the next time targets are worked out; December's issued targets
-stay unless the owner asks.
+Built (migration 0053, DECISIONS 0063):
+
+- `target_excluded(scope)`: the scope is exactly "External furniture"
+  (scope of work, or the iGouna service when no scope is set).
+- `target_recalc` (0048's, with one more condition) leaves those cases out:
+  no target line, so nothing in what the stream adds up to, the achieved
+  figures or the totals; a raise to meet the requirement cannot land on them.
+- `month_extra_progress` leaves their progress out of "progress with no
+  target".
+- December's issued targets are not touched. They change only when the admin
+  presses Reset and recalculate (then the 5 open furniture cases drop out).
+- Not changed: the case in the register, the cases list, the PM's own totals
+  row on the cases list (the PM's progress, not Targets).
+- Test: `supabase/tests/targets_furniture.test.sql` (7 checks).
 
 ## Step 5 — zones, teams, automatic assignment
 

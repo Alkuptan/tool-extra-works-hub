@@ -798,3 +798,24 @@ only for third-party webhooks. It changes nothing; RLS decides the rows.
 must stay free of server-only code, and what a row needs (role flags, the
 PMs to assign) is passed to it, never worked out in it. After a save the page
 is read whole once, at the length the address carries.
+
+## 0063 — External furniture is out of Targets, by its scope
+
+**What:** (plan 049 step 4, migration 0053) `target_excluded(scope)` is true
+for a scope that is exactly "External furniture" (capitals and spaces
+aside), where the scope is `coalesce(scope_of_work, service)` as everywhere
+else in the tool. `target_recalc` leaves those cases out and
+`month_extra_progress` does not list their progress.
+
+**Why:** the owner: "remove the external furniture from the target
+calculations", and chose "out completely" over "no target, progress still
+counts". 33 cases carry that scope (5 open on 2026-12-09). An exact scope and
+not "mentions furniture": one live case lists furniture among walkways,
+plumbing and repainting, and is a works case.
+
+**Forecloses:** the rule is a name in a database function, like the RE team
+rule (0055): a second scope to leave out is a new migration, not a setting.
+A month already issued keeps its furniture lines until the admin generates or
+resets it (the owner was asked about December and did not ask for a reset).
+The PM's own totals on the cases list still count progress on these cases:
+they are the PM's progress, not Targets.
