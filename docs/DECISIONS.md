@@ -780,3 +780,21 @@ skeleton (`loading.tsx`) shows meanwhile. Import `@/components/link`, never
 to carry over at a template update (the template's version signs people out
 when the database is unreachable). The free database's own ceiling (about
 five heavy screens in the same second) is unchanged: see plan 047.
+
+## 0062 — The cases list grows in the browser; the next rows are read through an action
+
+**What:** (plan 048) a step down the cases list calls the server action
+`moreCases` for the next 50 rows and the browser adds them under the rows on
+screen. The row is one component (`case-row.tsx`) drawn by the page for the
+first rows and in the browser for the added ones. The address keeps the
+length (`show`), written with `history.replaceState`.
+
+**Why:** each step read the whole longer list again, the heaviest read of the
+tool when several people scroll the same meeting list (plan 047). An action
+instead of an API route, as for the export (0060): the rules allow routes
+only for third-party webhooks. It changes nothing; RLS decides the rows.
+
+**Forecloses:** the added rows are held in the browser, so the row component
+must stay free of server-only code, and what a row needs (role flags, the
+PMs to assign) is passed to it, never worked out in it. After a save the page
+is read whole once, at the length the address carries.

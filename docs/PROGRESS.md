@@ -612,3 +612,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-09 — Plan 045: the cases list as the meeting list: Schedule buttons (Behind or delayed, Behind, Delayed…), a contractor filter, a Latest note column where a note is added without opening the case (dated, named, in the change history), the progress box for the admin too, and Export of the filtered cases to Excel with chosen columns (0052).
 - 2026-12-09 — Plan 046 (speed): a schedule filter on the cases list looks at the running cases only, the same rows in about a third of the time.
 - 2026-12-09 — Plan 047 (many people at once): links no longer fetch pages in advance (one request a screen instead of 68–98); a busy database shows "busy, trying again" instead of the login page or a crash page.
+- 2026-12-09 — Plan 048 (speed): "Show more" on the cases list reads the next 50 rows only and adds them under the ones on screen, instead of reading the whole longer list again at every step.

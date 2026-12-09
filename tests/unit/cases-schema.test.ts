@@ -289,4 +289,18 @@ describe("sequence of works", () => {
     expect(setCaseLinkSchema.safeParse({ ...ok, predecessorId: "" }).success).toBe(false);
     expect(setCaseLinkSchema.safeParse({ ...ok, note: " " }).success).toBe(false);
   });
+
+  it("the next rows of the list: the list's filters, a start and a size within the list's limit", async () => {
+    const { moreCasesSchema, LIST_MOST } = await import("@/features/cases/schema");
+    const ok = { sched: "late", sort: "delayed_days", dir: "desc", offset: 25, size: 50 };
+    expect(moreCasesSchema.safeParse(ok).success).toBe(true);
+    expect(moreCasesSchema.safeParse({ offset: 25, size: 50 }).success).toBe(true);
+    // the page's own first rows are never asked for again, and the list stops
+    expect(moreCasesSchema.safeParse({ ...ok, offset: 0 }).success).toBe(false);
+    expect(moreCasesSchema.safeParse({ ...ok, offset: LIST_MOST + 1 }).success).toBe(false);
+    expect(moreCasesSchema.safeParse({ ...ok, size: 0 }).success).toBe(false);
+    expect(moreCasesSchema.safeParse({ ...ok, size: LIST_MOST + 1 }).success).toBe(false);
+    expect(moreCasesSchema.safeParse({ ...ok, sched: "nonsense" }).success).toBe(false);
+    expect(moreCasesSchema.safeParse({ ...ok, size: undefined }).success).toBe(false);
+  });
 });

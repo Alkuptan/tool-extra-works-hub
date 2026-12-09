@@ -1,0 +1,155 @@
+import Link from "@/components/link";
+import { TableCell, TableRow } from "@/components/ui/table";
+import { formatDate, formatEgp, formatPercent } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { columnByKey, type CaseColumnKey } from "../columns";
+import { OPEN_STATUSES, isPmLocked } from "../labels";
+import type { CaseListRow, MonthProgress } from "../queries";
+import { caseCell } from "./case-cell";
+import { LegacyTag } from "./legacy";
+import { NoteAdd } from "./note-add";
+import { PmAssign } from "./pm-assign";
+import { PocInput } from "./poc-input";
+
+/** What every row of the list is drawn with: who is looking and which columns. */
+export type CaseRowView = {
+  columnKeys: CaseColumnKey[];
+  admin: boolean;
+  isPm: boolean;
+  /** Saturday that starts the current week: older progress shows as stale. */
+  weekStart: string;
+  /** The PMs an admin may assign from the PM column. */
+  assignable: { id: string; name: string }[];
+};
+
+export type CaseRowTarget = { final_pct: number | null; final_egp: number | null };
+
+/**
+ * One row of the cases list. The page draws the first rows with it and the
+ * rows added as the person scrolls are drawn with it in the browser, so both
+ * look and work the same (plan 048). The role flags come from the server.
+ */
+export function CaseRow({
+  c,
+  view,
+  target,
+  gained,
+}: {
+  c: CaseListRow;
+  view: CaseRowView;
+  target?: CaseRowTarget;
+  gained?: MonthProgress;
+}) {
+  const { admin, isPm } = view;
+  const label = c.unit_code ?? c.case_ref ?? "this case";
+  return (
+    <TableRow>
+      {view.columnKeys.map((key, index) => {
+        const column = columnByKey(key);
+        const { text, title } = caseCell(key, c);
+        return (
+          <TableCell
+            key={key}
+            title={title}
+            className={cn(
+              "truncate",
+              column.right && "text-right tabular-nums",
+              index === 0 && "sticky left-0 z-10 bg-background",
+            )}
+          >
+            {index === 0 ? (
+              <>
+                <Link href={`/cases/${c.id}`} className="font-medium hover:underline">
+                  {text}
+                </Link>
+                {c.is_legacy ? <LegacyTag className="ml-1.5" /> : null}
+              </>
+            ) : key === "pm" && admin ? (
+              <PmAssign
+                caseId={c.id!}
+                label={label}
+                pmNames={c.pm_names}
+                pms={view.assignable}
+                locked={isPmLocked(c.status!, c.poc_current)}
+              />
+            ) : key === "note" ? (
+              <NoteAdd
+                caseId={c.id!}
+                label={label}
+                notes={c.notes}
+                // the admin, or a PM on the cases they see (their own)
+                canAdd={(admin || isPm) && c.record_class !== "historic" && (admin || !c.is_legacy)}
+              />
+            ) : (
+              text
+            )}
+          </TableCell>
+        );
+      })}
+      {isPm ? (
+        <WorkCells c={c} weekStart={view.weekStart} target={target} gained={gained} />
+      ) : admin ? (
+        <TableCell>
+          {OPEN_STATUSES.includes(c.status!) && c.record_class !== "historic" ? (
+            <PocInput caseId={c.id!} current={c.poc_current} canLower />
+          ) : null}
+        </TableCell>
+      ) : null}
+    </TableRow>
+  );
+}
+
+/** The four working cells of a project manager's row. */
+function WorkCells({
+  c,
+  weekStart,
+  target,
+  gained,
+}: {
+  c: CaseListRow;
+  weekStart: string;
+  target?: CaseRowTarget;
+  gained?: MonthProgress;
+}) {
+  const stale = !c.poc_week_start || c.poc_week_start < weekStart;
+  const met = target && gained && gained.achievedPct >= Number(target.final_pct ?? 0);
+  // Progress is typed on open cases only; a finished or legacy one is read.
+  const open = OPEN_STATUSES.includes(c.status!) && !c.is_legacy;
+  return (
+    <>
+      <TableCell className="text-right tabular-nums">
+        {formatPercent(c.poc_current)}
+        <div
+          className={stale && open ? "text-xs text-destructive" : "text-xs text-muted-foreground"}
+        >
+          {c.poc_week_start ? `week of ${formatDate(c.poc_week_start)}` : "never"}
+        </div>
+      </TableCell>
+      <TableCell className="text-right tabular-nums">
+        {target ? (
+          <>
+            +{formatPercent(target.final_pct, 1)}
+            <div className="text-xs text-muted-foreground">EGP {formatEgp(target.final_egp)}</div>
+          </>
+        ) : (
+          "—"
+        )}
+      </TableCell>
+      <TableCell className="text-right tabular-nums">
+        {!gained || (gained.achievedPct === 0 && !target) ? (
+          "—"
+        ) : (
+          <>
+            <span className={target ? (met ? "text-emerald-700" : "text-destructive") : undefined}>
+              +{formatPercent(gained.achievedPct, 1)}
+            </span>
+            <div className="text-xs text-muted-foreground">EGP {formatEgp(gained.achievedEgp)}</div>
+          </>
+        )}
+      </TableCell>
+      <TableCell>
+        {open ? <PocInput caseId={c.id!} current={c.poc_current} canLower={false} /> : null}
+      </TableCell>
+    </>
+  );
+}
