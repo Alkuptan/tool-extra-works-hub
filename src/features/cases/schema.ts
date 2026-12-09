@@ -233,7 +233,8 @@ export const caseFiltersSchema = z.object({
   // invoice date range, inclusive
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
-  // "late" = behind schedule or delayed, together
+  // "late" = behind schedule or delayed, together: no button since plan 049,
+  // kept so an address saved before still opens
   sched: z.enum([...SCHEDULE_INDEXES, "late"]).optional(),
   // the case's main contractor, by name
   contractor: z.string().trim().min(1).max(200).optional(),

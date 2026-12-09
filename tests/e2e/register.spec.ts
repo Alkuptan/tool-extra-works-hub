@@ -93,11 +93,14 @@ test.describe("admin", () => {
   test("the meeting list: late cases, a note from the row, and the export", async ({ page }) => {
     await page.goto("/cases");
     const schedule = page.getByRole("group", { name: "Schedule" });
-    await schedule.getByRole("link", { name: "Behind or delayed", exact: true }).click();
-    await page.waitForURL(/sched=late/);
-    await expect(
-      schedule.getByRole("link", { name: "Behind or delayed", exact: true }),
-    ).toHaveAttribute("aria-current", "true");
+    // behind and delayed are two buttons, not one (plan 049)
+    await expect(schedule.getByRole("link", { name: /Behind or delayed/ })).toHaveCount(0);
+    await schedule.getByRole("link", { name: "Delayed", exact: true }).click();
+    await page.waitForURL(/sched=delayed/);
+    await expect(schedule.getByRole("link", { name: "Delayed", exact: true })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
     await expect(page.getByLabel("Contractor")).toBeVisible();
     // a note is added without opening the case, and shows as the latest
     await page.goto("/cases?status=in_progress");
@@ -107,6 +110,17 @@ test.describe("admin", () => {
     await page.getByRole("dialog").getByLabel("New note").fill(note);
     await page.getByRole("dialog").getByRole("button", { name: "Add note" }).click();
     await expect(cell).toContainText(note);
+    // the list over the whole screen: the same boxes, and Esc brings the page back
+    await page.getByRole("button", { name: "Enlarge" }).click();
+    await expect(page.getByRole("button", { name: "Close large view" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Notes of/ }).first()).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "Enlarge" })).toBeVisible();
+    // No PM lists the running cases nobody holds, never a finished one
+    await page.goto("/cases?pm=none");
+    await expect(page.getByText(/^Showing /)).toBeVisible();
+    await expect(page.locator("tbody").getByText("Completed", { exact: true })).toHaveCount(0);
+    await page.goto("/cases?status=in_progress");
     // the export offers the columns and downloads a workbook
     await page.getByRole("button", { name: "Export" }).click();
     const dialog = page.getByRole("dialog");

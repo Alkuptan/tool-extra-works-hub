@@ -198,7 +198,10 @@ export async function listCases(
       .range(from, to),
     filters,
   );
-  if (filters.pm === "none") query = query.is("pm_names", null);
+  // "No PM" is the cases to assign: the running ones nobody holds. Without
+  // the status it listed every old finished case too, thousands of rows whose
+  // schedule was worked out for nothing, and ran out of time (plan 049).
+  if (filters.pm === "none") query = query.is("pm_names", null).in("status", OPEN_STATUSES);
   else if (filters.pm) query = query.contains("pm_ids", [filters.pm]);
   // The database then works out the schedule of the running cases only: the
   // same rows, in a third of the time (measured on the live data, plan 046).
