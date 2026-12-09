@@ -248,6 +248,24 @@ export type CaseFilters = z.infer<typeof caseFiltersSchema>;
 /** Schedules that mean "late": the list then opens on the most delayed first. */
 export const LATE_SCHEDULES = ["behind", "delayed"] as const;
 
+/**
+ * Schedules only a running case can have: a held, completed or cancelled case
+ * carries its own status as its schedule (`schedule_index`, `bd_status`). A
+ * filter on one of these therefore looks at the running cases alone, a few
+ * hundred instead of every case (plan 046).
+ */
+export const RUNNING_SCHEDULES = [
+  "late",
+  "behind",
+  "delayed",
+  "on_schedule",
+  "ahead",
+  "not_due",
+  "on_track",
+  "at_risk",
+] as const;
+export const RUNNING_STATUSES = ["unassigned", "not_started", "in_progress"] as const;
+
 /** A note added to a case from the cases list. */
 export const addCaseNoteSchema = z.object({
   caseId: z.guid(),

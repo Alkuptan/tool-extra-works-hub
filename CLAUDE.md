@@ -118,7 +118,15 @@ The cases list is the meeting list (plan 045, DECISIONS 0060): Schedule
 buttons (`sched=late` = behind + delayed), a contractor filter, a Latest note
 column (`add_case_note` puts a dated line on top of `cases.notes`), the
 progress box for the admin too, and Export (`exportCases`,
-`export-columns.ts`: add a new exportable column there).
+`export-columns.ts`: add a new exportable column there). A schedule filter reads
+the running cases only (`RUNNING_SCHEDULES`, plan 046): a new schedule value
+that a closed case can carry must stay out of that list.
+
+Many people at once (plan 047, DECISIONS 0061): import `@/components/link`,
+never `next/link` (no fetching pages in advance: the free hosting plan's
+request limits); a read that fails shows `busy-screen.tsx`, which tries once
+more by itself; `currentUser` throws when the profile cannot be read. The
+free database carries about five heavy screens loading in the same second.
 
 ## The five commands
 

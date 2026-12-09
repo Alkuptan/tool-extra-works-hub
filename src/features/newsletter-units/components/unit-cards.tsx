@@ -13,7 +13,7 @@
  */
 
 import { HoldRelease } from "./hold-release";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";

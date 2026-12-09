@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound, redirect } from "next/navigation";
 import { requireSessionPage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";

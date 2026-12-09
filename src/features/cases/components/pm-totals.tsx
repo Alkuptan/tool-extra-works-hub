@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { Badge } from "@/components/ui/badge";
 import { TableHead, TableRow } from "@/components/ui/table";
 import { EMAIL_KINDS } from "@/features/client-emails/schema";

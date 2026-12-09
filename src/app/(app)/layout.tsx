@@ -1,6 +1,6 @@
 import { Suspense, cache } from "react";
 import { redirect } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/link";
 import { currentUser } from "@/lib/supabase/dal";
 import { SHELL_CONFIG, type NavCounts } from "@/components/shell/nav-config";
 import { log } from "@/lib/log";

@@ -142,4 +142,11 @@ select pg_temp.ok((select count(*) = 1 from change_log where record_id = 'b33333
                    and field = 'planned_start_set' and note = 'Client travelling'),
   'the change is kept in the history with its note');
 
+-- the cases list narrows a schedule filter to the running cases (plan 046):
+-- no other case may carry one of those schedules
+select pg_temp.ok((select count(*) = 0 from case_overview
+    where schedule_status in ('behind', 'delayed', 'on_schedule', 'ahead', 'not_due', 'on_track', 'at_risk')
+      and status not in ('unassigned', 'not_started', 'in_progress')),
+  'only a running case is behind, delayed, on schedule, ahead, not due, on track or at risk');
+
 rollback;

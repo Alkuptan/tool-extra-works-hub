@@ -761,3 +761,22 @@ history keeps every version), and a case's notes stop at 5,000 characters
 (each row's schedule is worked out on the way): narrow the filters for more.
 Someone who chose their own columns before this change adds "Latest note"
 with the Columns button.
+
+## 0061 — Links do not fetch pages in advance; a busy database is not "signed out"
+
+**What:** (plan 047) every screen uses `@/components/link` (Next's link with
+`prefetch={false}`) instead of `next/link`. `currentUser` throws when the
+profile cannot be read, instead of treating the person as anonymous. An error
+screen (`busy-screen.tsx`) tries once more by itself after a few seconds.
+
+**Why:** with several PMs on the tool at once it failed for all of them. One
+screen sent 68–98 background requests to the server (measured), which with
+ten people passes the free hosting plan's request limits; and a database too
+busy to answer sent people to the login page.
+
+**Forecloses:** a screen starts loading when it is clicked, not before: the
+skeleton (`loading.tsx`) shows meanwhile. Import `@/components/link`, never
+`next/link`, in new screens. `dal.ts` is template code: this is a deviation
+to carry over at a template update (the template's version signs people out
+when the database is unreachable). The free database's own ceiling (about
+five heavy screens in the same second) is unchanged: see plan 047.
