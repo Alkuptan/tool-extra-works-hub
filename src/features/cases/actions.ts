@@ -8,7 +8,10 @@ import { ValidationError, fromError, toResult, type Result } from "@/lib/errors"
 import { toRuleError } from "@/lib/rule-error";
 import type { Enums } from "@/lib/supabase/database.types";
 import { COLUMNS_COOKIE, STANDARD_COLUMNS } from "./columns";
+import { EXPORT_MOST, listCasesForExport, type CaseListRow } from "./queries";
 import {
+  addCaseNoteSchema,
+  exportCasesSchema,
   adminUpdateFieldSchema,
   assignCaseSchema,
   bulkSaveSchema,
@@ -49,6 +52,48 @@ export async function recordPoc(input: unknown): Promise<Result<{ increment: num
     if (error) throw toRuleError(error);
     revalidateCase(parsed.data.caseId);
     return toResult({ increment: Number(data ?? 0) });
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/** A dated note on top of the case's notes, from the cases list (0052). */
+export async function addCaseNote(input: unknown): Promise<Result<{ notes: string }>> {
+  try {
+    await requireUser();
+    const parsed = addCaseNoteSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("add_case_note", {
+      p_case_id: parsed.data.caseId,
+      p_note: parsed.data.note,
+    });
+    if (error) throw toRuleError(error);
+    revalidateCase(parsed.data.caseId);
+    return toResult({ notes: String(data ?? "") });
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/**
+ * Every case the list's filters give, for the Export button: a read asked for
+ * by a click, so it is an action (no API route). RLS decides what the caller
+ * gets, as on the list itself; nothing is changed.
+ */
+export async function exportCases(
+  input: unknown,
+): Promise<Result<{ rows: CaseListRow[]; total: number; most: number }>> {
+  try {
+    await requireUser();
+    const parsed = exportCasesSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const { rows, total } = await listCasesForExport(parsed.data);
+    return toResult({ rows, total, most: EXPORT_MOST });
   } catch (err) {
     return fromError(err);
   }

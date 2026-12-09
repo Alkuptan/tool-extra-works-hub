@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/database.types";
 import { OPEN_STATUSES } from "./labels";
-import { PAGE_SIZE, type CaseFilters, type CaseLinkRelation } from "./schema";
+import { LATE_SCHEDULES, PAGE_SIZE, type CaseFilters, type CaseLinkRelation } from "./schema";
 
 export type CaseOverview = Tables<"case_overview">;
 export type Agreement = Tables<"agreements"> & {
@@ -29,7 +29,7 @@ const LIST_COLUMNS =
   "contractor, contractual_duration_days, duration_days, poc_current, poc_previous, poc_week_start, poc_entered_at, backlog_egp, pm_names, pm_ids, " +
   "value_changed_flag, hold_reason, action_required, contractual_index, project_index, delayed_days, " +
   "schedule_status, bd_status, " +
-  "max_planned, max_contractual, is_legacy";
+  "max_planned, max_contractual, is_legacy, notes";
 export type CaseListRow = Pick<
   CaseOverview,
   | "id"
@@ -73,6 +73,7 @@ export type CaseListRow = Pick<
   | "delayed_days"
   | "max_planned"
   | "max_contractual"
+  | "notes"
 >;
 
 /** Sorts and filters that are plain case fields: the page can be picked from `cases` first. */
@@ -141,7 +142,7 @@ export async function listCases(
   const from = (page - 1) * pageSize;
   const to = page * pageSize - 1;
 
-  if (PLAIN_SORTS.has(sort) && !filters.pm && !filters.sched) {
+  if (PLAIN_SORTS.has(sort) && !filters.pm && !filters.sched && !filters.contractor) {
     const {
       data: ids,
       error,
@@ -188,11 +189,42 @@ export async function listCases(
   );
   if (filters.pm === "none") query = query.is("pm_names", null);
   else if (filters.pm) query = query.contains("pm_ids", [filters.pm]);
-  if (filters.sched) query = query.eq("schedule_status", filters.sched);
+  if (filters.sched === "late") query = query.in("schedule_status", [...LATE_SCHEDULES]);
+  else if (filters.sched) query = query.eq("schedule_status", filters.sched);
+  if (filters.contractor) query = query.eq("contractor", filters.contractor);
 
   const { data, error, count } = await query;
   if (error) throw error;
   return { rows: (data ?? []) as unknown as CaseListRow[], total: count ?? 0 };
+}
+
+/** The most cases one export holds: each row's schedule is worked out on the way. */
+export const EXPORT_MOST = 2000;
+
+/**
+ * Every case the filters give, for the export (not only the rows on screen),
+ * up to EXPORT_MOST. Read in pages: the API returns 1,000 rows a request.
+ */
+export async function listCasesForExport(
+  filters: CaseFilters,
+): Promise<{ rows: CaseListRow[]; total: number }> {
+  const rows: CaseListRow[] = [];
+  let total = 0;
+  for (let page = 1; (page - 1) * 1000 < EXPORT_MOST; page += 1) {
+    const part = await listCases({ ...filters, page }, 1000);
+    total = part.total;
+    rows.push(...part.rows);
+    if (part.rows.length < 1000) break;
+  }
+  return { rows: rows.slice(0, EXPORT_MOST), total };
+}
+
+/** The contractors named on agreements the caller may read, for the filter. */
+export async function listCaseContractors(): Promise<string[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("list_case_contractors");
+  if (error) throw error;
+  return (data ?? []) as string[];
 }
 
 export type MyCaseFigures = {

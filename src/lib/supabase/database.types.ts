@@ -4177,6 +4177,10 @@ export type Database = {
           who_id: string;
         }[];
       };
+      add_case_note: {
+        Args: { p_case_id: string; p_note: string };
+        Returns: string;
+      };
       admin_backup_csv_raw: { Args: { p_table: string }; Returns: unknown };
       admin_bulk_save: { Args: { p: Json; p_note: string }; Returns: Json };
       admin_case_change: {
@@ -4678,6 +4682,7 @@ export type Database = {
         };
         Returns: boolean;
       };
+      list_case_contractors: { Args: never; Returns: string[] };
       log_case_entry: {
         Args: {
           p_case_id: string;

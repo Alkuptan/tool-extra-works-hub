@@ -32,7 +32,10 @@ const STANDARD = [
   "Contractor",
   "Progress",
   "Max contractual",
+  "Latest note",
 ];
+/** The admin's list ends with the box to type the progress in. */
+const ADMIN_STANDARD = [...STANDARD, "Current progress"];
 
 async function headings(page: Page): Promise<string[]> {
   return page
@@ -49,13 +52,41 @@ test.describe("admin", () => {
 
   test("All cases shows the standard columns under every filter", async ({ page }) => {
     await page.goto("/cases");
-    expect(await headings(page)).toEqual(STANDARD);
+    expect(await headings(page)).toEqual(ADMIN_STANDARD);
     await page.getByRole("link", { name: "After Delivery", exact: true }).click();
     await page.waitForURL(/stream=after_delivery/);
-    expect(await headings(page)).toEqual(STANDARD);
+    expect(await headings(page)).toEqual(ADMIN_STANDARD);
     await page.getByRole("link", { name: "In progress", exact: true }).click();
     await page.waitForURL(/status=in_progress/);
-    expect(await headings(page)).toEqual(STANDARD);
+    expect(await headings(page)).toEqual(ADMIN_STANDARD);
+  });
+
+  test("the meeting list: late cases, a note from the row, and the export", async ({ page }) => {
+    await page.goto("/cases");
+    const schedule = page.getByRole("group", { name: "Schedule" });
+    await schedule.getByRole("link", { name: "Behind or delayed", exact: true }).click();
+    await page.waitForURL(/sched=late/);
+    await expect(
+      schedule.getByRole("link", { name: "Behind or delayed", exact: true }),
+    ).toHaveAttribute("aria-current", "true");
+    await expect(page.getByLabel("Contractor")).toBeVisible();
+    // a note is added without opening the case, and shows as the latest
+    await page.goto("/cases?status=in_progress");
+    const cell = page.getByRole("button", { name: /^Notes of/ }).first();
+    await cell.click();
+    const note = `Meeting note ${Date.now()}`;
+    await page.getByRole("dialog").getByLabel("New note").fill(note);
+    await page.getByRole("dialog").getByRole("button", { name: "Add note" }).click();
+    await expect(cell).toContainText(note);
+    // the export offers the columns and downloads a workbook
+    await page.getByRole("button", { name: "Export" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByText("Latest note")).toBeVisible();
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      dialog.getByRole("button", { name: "Download Excel" }).click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(/^Cases \d{4}-\d{2}-\d{2}\.xlsx$/);
   });
 
   test("adds a case by hand and lands on its page", async ({ page }) => {
@@ -121,7 +152,7 @@ test.describe("admin", () => {
     await page.getByLabel("Give it to").selectOption("none");
     // unassigning needs a note
     await expect(page.getByRole("button", { name: "Unassign", exact: true })).toBeDisabled();
-    await page.getByLabel(/^Note/).fill("Back to the pool");
+    await page.getByRole("dialog").getByLabel(/^Note/).fill("Back to the pool");
     await page.getByRole("button", { name: "Unassign", exact: true }).click();
     await expect(row.getByRole("button", { name: "Unassigned" })).toBeVisible();
     await page.goto(`/cases?pm=none&q=${UNIT}`);
@@ -413,6 +444,14 @@ test.describe("viewer", () => {
     expect(await headings(page)).toEqual(STANDARD);
     await expect(page.getByRole("link", { name: "Add a case" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Edit in bulk" })).toHaveCount(0);
+    // reads a case's notes from the list, cannot add one or type progress
+    await page
+      .getByRole("button", { name: /^Notes of/ })
+      .first()
+      .click();
+    await expect(page.getByRole("dialog").getByLabel("New note")).toHaveCount(0);
+    await page.getByRole("dialog").getByRole("button", { name: "Close" }).first().click();
+    await expect(page.getByLabel("Current cumulative progress, percent")).toHaveCount(0);
     // the bounce lands on the register a moment after the skeleton (plan 036)
     await page.goto("/cases/bulk");
     await page.waitForURL((url) => url.pathname === "/cases");

@@ -1,6 +1,6 @@
 import { formatDate, formatEgp, formatPercent } from "@/lib/format";
 import type { CaseColumnKey } from "../columns";
-import { STREAM_LABELS } from "../labels";
+import { STREAM_LABELS, latestNote } from "../labels";
 import type { CaseListRow } from "../queries";
 import { ScheduleBadge, StatusBadge } from "./status-badge";
 
@@ -44,6 +44,10 @@ export function caseCell(
       return { text: c.contractor ?? "—", title: c.contractor ?? "" };
     case "progress":
       return { text: formatPercent(c.poc_current) };
+    case "note": {
+      const latest = latestNote(c.notes);
+      return { text: latest ?? "—", title: c.notes ?? "" };
+    }
     case "max_contractual":
       return { text: formatDate(c.max_contractual) };
     case "case_ref":

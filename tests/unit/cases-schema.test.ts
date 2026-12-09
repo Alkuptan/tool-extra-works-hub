@@ -125,7 +125,7 @@ describe("format", () => {
 });
 
 describe("All cases columns", () => {
-  it("the standard view is the owner's eleven columns, in order", () => {
+  it("the standard view is the owner's eleven columns and the latest note, in order", () => {
     expect(STANDARD_COLUMNS).toEqual([
       "unit",
       "stream",
@@ -138,6 +138,7 @@ describe("All cases columns", () => {
       "contractor",
       "progress",
       "max_contractual",
+      "note",
     ]);
   });
   it("nothing saved, or nothing usable, gives the standard view", () => {

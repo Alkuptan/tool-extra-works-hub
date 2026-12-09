@@ -7,18 +7,25 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/native-select";
 import { SCHEDULE_INDEX_LABELS } from "../labels";
 
-// Stream and status are buttons on the page itself; finance system, category
-// and record class are not offered (the list is works cases, historic left out).
-const FILTERS: { key: string; all: string; options: Record<string, string> }[] = [
-  { key: "sched", all: "Every schedule", options: SCHEDULE_INDEX_LABELS },
-];
+// Stream, status and schedule are buttons on the page itself; finance system,
+// category and record class are not offered (the list is works cases,
+// historic left out).
 
 /**
  * Filters live in the URL, so a filtered list can be bookmarked or sent on.
  * `pms` is the PMs who hold open cases; a PM picked earlier who no longer does
  * stays in the list so the choice can be seen and cleared.
  */
-export function CaseFilters({ pms }: { pms: { id: string; name: string }[] }) {
+export function CaseFilters({
+  pms,
+  contractors,
+  withSchedule = false,
+}: {
+  pms: { id: string; name: string }[];
+  contractors: string[];
+  /** The schedule as a list here, where the page has no schedule buttons. */
+  withSchedule?: boolean;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -52,21 +59,33 @@ export function CaseFilters({ pms }: { pms: { id: string; name: string }[] }) {
         </Button>
       </form>
       <div className="grid grid-cols-2 items-end gap-2 md:grid-cols-5">
-        {FILTERS.map((filter) => (
+        {withSchedule ? (
           <NativeSelect
-            key={filter.key}
-            aria-label={filter.all}
-            value={searchParams.get(filter.key) ?? ""}
-            onChange={(event) => set(filter.key, event.target.value)}
+            aria-label="Every schedule"
+            value={searchParams.get("sched") ?? ""}
+            onChange={(event) => set("sched", event.target.value)}
           >
-            <option value="">{filter.all}</option>
-            {Object.entries(filter.options).map(([key, label]) => (
+            <option value="">Every schedule</option>
+            <option value="late">Behind or delayed</option>
+            {Object.entries(SCHEDULE_INDEX_LABELS).map(([key, label]) => (
               <option key={key} value={key}>
                 {label}
               </option>
             ))}
           </NativeSelect>
-        ))}
+        ) : null}
+        <NativeSelect
+          aria-label="Contractor"
+          value={searchParams.get("contractor") ?? ""}
+          onChange={(event) => set("contractor", event.target.value)}
+        >
+          <option value="">Every contractor</option>
+          {contractors.map((name) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </NativeSelect>
         <NativeSelect
           aria-label="Project manager"
           value={searchParams.get("pm") ?? ""}

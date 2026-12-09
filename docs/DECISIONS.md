@@ -738,3 +738,26 @@ disagrees with the progress until someone saves progress on the case. Cases
 stored as Completed below 100% before this change stay as they are. A hold
 no longer returns a case to "the status it had"; `status_before` on a hold is
 kept for the record only.
+
+## 0060 — A note from the list is a dated line on top of the case's notes; the export is read through an action
+
+**What:** (plan 045, migration 0052) `add_case_note` puts
+"[date · name] text" above `cases.notes` and logs the change; the "Latest
+note" of the list and of the export is the first line. The Export button reads
+the filtered rows through the server action `exportCases` and builds the
+Excel file in the browser.
+
+**Why:** the owner wants to take notes live in a meeting from the list and
+print the list with the latest note. One notes field already exists and is
+shown on the case page, loaded from the planning sheets and used by the
+newsletter: a second kind of note would split them. An action instead of an
+API route for the export: the rules allow routes only for third-party
+webhooks, and the workbook library is browser-only (0029).
+
+**Forecloses:** notes are text, not records: they cannot be filtered by date
+or author, a PM can still rewrite old lines on the case page (the change
+history keeps every version), and a case's notes stop at 5,000 characters
+(the function says so; shorten the old ones). An export stops at 2,000 cases
+(each row's schedule is worked out on the way): narrow the filters for more.
+Someone who chose their own columns before this change adds "Latest note"
+with the Columns button.

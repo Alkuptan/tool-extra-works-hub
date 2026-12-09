@@ -27,6 +27,7 @@ export const CASE_COLUMNS = [
   { key: "contractor", label: "Contractor", width: 180 },
   { key: "progress", label: "Progress", width: 96, right: true },
   { key: "max_contractual", label: "Max contractual", width: 140, sort: "max_contractual" },
+  { key: "note", label: "Latest note", width: 300 },
   // not in the standard view; a person can add them
   { key: "case_ref", label: "Case", width: 120 },
   { key: "client", label: "Client", width: 180 },
@@ -53,6 +54,7 @@ export const STANDARD_COLUMNS: CaseColumnKey[] = [
   "contractor",
   "progress",
   "max_contractual",
+  "note",
 ];
 
 export const COLUMNS_COOKIE = "cases_columns";
