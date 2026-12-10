@@ -1243,6 +1243,14 @@ Matching rules:
      - **Enlarge** (plan 049): a button lays the list over the whole screen
        with the same boxes to type in (progress, note, PM); Close large view
        or Esc brings the page back.
+       The Targets list has the same button (plan 050).
+     - **The list as it was left** (plan 050): the filters, sort and length
+       are remembered in the browser tab. "Back to the list" on a case page
+       and the menu open the list that way; from the list itself the menu
+       opens the plain list, and "Clear every filter" is under the filters.
+     - **The unit's cases on a case page** (plan 050): under the title, one
+       box per case of the unit the person may see (reference, quotation,
+       scope, status, progress). A click opens it on the same tab.
      - **Contractor filter**: the case's main contractor, from the
        contractors on agreements the person may read.
      - **Latest note**: the first line of the case's notes. Clicking it shows

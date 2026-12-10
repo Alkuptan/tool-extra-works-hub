@@ -239,6 +239,30 @@ test.describe("admin", () => {
     ).toBeVisible();
   });
 
+  test("a case page steps to the unit's other cases, and the list comes back as it was left", async ({
+    page,
+  }) => {
+    await page.goto("/cases?q=DEMO-02&dir=asc");
+    await page.locator("tbody tr a").first().click();
+    await page.waitForURL(/\/cases\/[0-9a-f-]{36}/);
+    const strip = page.getByRole("navigation", { name: "Cases of DEMO-02" });
+    const opened = page.url();
+    await strip.locator("a:not([aria-current])").first().click();
+    await page.waitForURL((url) => url.href !== opened && /\/cases\/[0-9a-f-]{36}/.test(url.href));
+    await expect(strip.locator("a[aria-current=page]")).toHaveCount(1);
+    await page.getByRole("link", { name: /Back to the list, as you left it/ }).click();
+    await page.waitForURL(/\/cases\?q=DEMO-02&dir=asc/);
+    // the menu too, from another screen; Clear gives the full list back
+    await page.goto("/holidays");
+    await expect(page.locator("nav a", { hasText: "All cases" }).first()).toHaveAttribute(
+      "href",
+      /q=DEMO-02/,
+    );
+    await page.goto("/cases?q=DEMO-02&dir=asc");
+    await page.getByRole("link", { name: "Clear every filter" }).click();
+    await page.waitForURL((url) => url.pathname === "/cases" && url.search === "");
+  });
+
   test("the bulk sheet saves typed cells with one note, or nothing", async ({ page }) => {
     await page.goto(`/cases/bulk?q=${UNIT}`);
     await page.getByLabel(`${UNIT}: scope`).fill("Pergola and deck");

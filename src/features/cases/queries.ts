@@ -564,6 +564,43 @@ export async function listFollowers(caseId: string): Promise<{ id: string; caseR
   return rows.flatMap((row) => (row.id ? [{ id: row.id, caseRef: row.case_ref ?? "" }] : []));
 }
 
+export type UnitCase = {
+  id: string;
+  caseRef: string;
+  quotationId: number | string | null;
+  scope: string | null;
+  status: string | null;
+  poc: number | null;
+};
+
+/** Every case of the unit the person may see, this one included: to step from one to the next. */
+export async function listUnitCases(unitCode: string): Promise<UnitCase[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("case_overview")
+    .select("id, case_ref, quotation_id, scope_of_work, service, status, poc_current, category")
+    .eq("unit_code", unitCode)
+    .neq("record_class", "historic")
+    .order("category", { ascending: true })
+    .order("invoice_id", { ascending: true })
+    .limit(60);
+  if (error) throw error;
+  return data.flatMap((row) =>
+    row.id
+      ? [
+          {
+            id: row.id,
+            caseRef: row.case_ref ?? "",
+            quotationId: row.quotation_id,
+            scope: row.scope_of_work ?? row.service,
+            status: row.status,
+            poc: row.category === "works" ? row.poc_current : null,
+          },
+        ]
+      : [],
+  );
+}
+
 /** The other works cases of the unit: the ones a sequence of works can follow. */
 export async function listUnitCaseOptions(
   unitCode: string,

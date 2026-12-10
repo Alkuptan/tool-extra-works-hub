@@ -14,6 +14,7 @@ import Link from "@/components/link";
 import { cookies } from "next/headers";
 import { requireSessionPage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
+import { RememberList } from "@/components/list-memory";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { STICKY_HEAD, ScrollTable } from "@/components/scroll-table";
@@ -333,6 +334,16 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
         ))}
       </div>
       <CaseFilters pms={pms} contractors={contractors} />
+      {/* the list is remembered as it is left: coming back from a case, or
+          from the menu, opens it the same (plan 050) */}
+      <RememberList name="cases" />
+      {Object.keys(exportFilters).length > 0 ? (
+        <p className="text-sm">
+          <Link href="/cases" className="underline underline-offset-4">
+            Clear every filter
+          </Link>
+        </p>
+      ) : null}
       {/* The list scrolls inside its own frame under a heading row that stays
           put; fixed column widths keep the layout from jumping with each
           page's data. The first column opens the case and stays in view while
