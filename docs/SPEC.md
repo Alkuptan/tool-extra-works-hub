@@ -475,6 +475,16 @@ Excluded: Hold, VOID, Cancelled, Completed, Fees, historic cases.
      scope: nothing until the case has progress, then what is left in equal
      monthly parts from this month to the unit's delivery date.
    - **A case with no PM gets no target** (either stream).
+   - **External furniture is out of Targets** (the owner, 2026-12-09, plan
+     049 step 4, migration 0053): a case whose scope is External furniture
+     (the scope as the tool shows it: the scope of work, or the iGouna
+     service when none is set) gets no target and is not counted in what
+     the stream adds up to, the achieved figures or the totals, and progress
+     recorded on it is not listed as "progress with no target". A case with
+     several scopes that names furniture among other works keeps its target.
+     The case itself stays in the register and on the cases list as it is.
+     From the next time a month is generated or reset; a month already
+     issued keeps its lines until then.
    - **Held target**: the admin can hold one case's target with a note (either
      stream); it gets nothing, in the open months at once, until released.
      Cases whose status is Hold get no target, as before.
