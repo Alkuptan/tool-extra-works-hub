@@ -1,6 +1,6 @@
 # Plan 054 — saved case figures
 
-**Status: steps 1 (0056) and 2 (0057) built. Steps 3 to 6 wait for the owner's go-ahead, one at a time.**
+**Status: steps 1 (0056), 2 (0057) and 3 built. Steps 4 to 6 wait for the owner's go-ahead, one at a time.**
 
 ## Why
 
@@ -69,7 +69,13 @@ table, and let the lists read the table.
    Left running on the live site for a day; drift must stay 0 before step 2.
 2. **My cases / All cases** read `case_saved` after settling (rows, totals,
    filters, sort, export). Done. Old and new compared for the admin, a PM, a team leader, a viewer.
-3. **Due actions and Emails.**
+3. **Due actions**, the admin's Requests queue and a unit's list of cases
+   read `case_saved` after settling. Done. Measured first: the Due actions
+   case list was the one heavy read (1.5 to 2.8 s on the live site for a PM
+   with 982 cases; 0.6 s from the saved figures). Emails and the month totals
+   on My cases never read `case_overview` (`case_email_status`,
+   `case_month_progress`: 0.3 to 0.6 s each on the live site), so they are
+   left as they are.
 4. **Newsletters** (`newsletter_quotations`, the unit index).
 5. **Dashboard, Targets, Contractor targets, Data feeds.**
 6. **Ten people again**, at a quiet hour, with the owner's go-ahead.

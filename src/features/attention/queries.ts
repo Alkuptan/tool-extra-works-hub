@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { OPEN_STATUSES } from "@/features/cases/labels";
+import { caseSource } from "@/features/cases/queries";
 import type { AttentionCase } from "./checks";
 
 const COLUMNS =
@@ -11,13 +12,15 @@ const COLUMNS =
 /**
  * Every open works case the caller may see (RLS: all for admins and viewers,
  * a PM's own). Read in pages: the API returns at most 1,000 rows a request.
+ * From the saved figures when the caller's are up to date (plan 054).
  */
 export async function listOpenWorksCases(): Promise<AttentionCase[]> {
   const supabase = await createClient();
+  const source = await caseSource();
   const rows: AttentionCase[] = [];
   for (let from = 0; from < 10000; from += 1000) {
     const { data, error } = await supabase
-      .from("case_overview")
+      .from(source)
       .select(COLUMNS)
       .eq("category", "works")
       .neq("record_class", "historic")

@@ -9,6 +9,10 @@
 set -uo pipefail
 
 DB_URL="${DB_URL:-postgresql://postgres:postgres@127.0.0.1:55422/postgres}"
+# The tool's "today" is El Gouna's (schedule_today); the checks write
+# current_date. On a UTC clock the two differ between El Gouna's midnight and
+# UTC's, and checks failed for those two hours. Run them on El Gouna's clock.
+export PGTZ="${PGTZ:-Africa/Cairo}"
 total=0
 failed=0
 for file in supabase/tests/*.test.sql; do

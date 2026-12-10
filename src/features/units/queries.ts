@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/database.types";
+import { caseSource } from "@/features/cases/queries";
 import { UNIT_PAGE_SIZE } from "./schema";
 
 export type Unit = Tables<"units">;
@@ -33,8 +34,9 @@ export async function getUnit(id: string): Promise<Unit | null> {
 /** The unit's cases the caller is allowed to see. */
 export async function listUnitCases(unitCode: string) {
   const supabase = await createClient();
+  const source = await caseSource();
   const { data, error } = await supabase
-    .from("case_overview")
+    .from(source)
     .select(
       "id, case_ref, scope_of_work, service, status, category, amount_before_vat_egp, poc_current, pm_names",
     )

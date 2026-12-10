@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/database.types";
+import { caseSource } from "@/features/cases/queries";
 
 export type CaseRequest = Tables<"case_requests"> & {
   requester: Pick<Tables<"profiles">, "full_name"> | null;
@@ -72,8 +73,9 @@ export async function listWaitingRequests(): Promise<WaitingRequest[]> {
   if (error) throw error;
   const requests = data as unknown as CaseRequest[];
   if (requests.length === 0) return [];
+  const source = await caseSource();
   const { data: cases, error: casesError } = await supabase
-    .from("case_overview")
+    .from(source)
     .select(
       "id, case_ref, unit_code, scope_of_work, status, pm_names, max_planned, max_contractual",
     )
