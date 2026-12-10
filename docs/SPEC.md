@@ -898,7 +898,8 @@ figures of a case are read by whoever reads the case. On the Activity log the
 admin sees when every case was last worked out, how many wait and what the
 hourly check of 300 cases against the calculation found, and can ask for
 every case again. The cases list (All cases / My cases: rows, counts, filters,
-sorting, a PM's totals, the export) reads the saved figures: before reading,
+sorting, a PM's totals, the export), Due actions, the admin's Requests queue
+and a unit's list of cases read the saved figures: before reading,
 the tool works out at once the few cases of that person that wait, so the
 list shows what the calculation would. When too many wait (after an import,
 just after midnight) the list calculates as it used to. The other screens
