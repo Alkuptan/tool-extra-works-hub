@@ -32,6 +32,8 @@ import {
   getRequirements,
   getTargetMonth,
   listExtraProgress,
+  listQuotationsOfCases,
+  listTargetQuotations,
   listMonthTargets,
 } from "@/features/targets/queries";
 import { currentMonthInCairo, monthFromParam } from "@/features/targets/schema";
@@ -63,18 +65,38 @@ export default async function TargetsPage({
   const pmView = user.role === "project_manager";
   // A team leader reads the team's targets too (0044): they get the PM filter.
   const leads = pmView && (await myPmScope()).leads;
-  const [state, targets, extras, contractorRows, requirements, actuals, pmChoices] =
-    await Promise.all([
-      getTargetMonth(month),
-      // RLS: a PM gets the targets of their own cases, once the month is issued
-      listMonthTargets(month),
-      // progress gained on cases with no target in the month (added mid-month)
-      listExtraProgress(month),
-      listContractorTargets(month),
-      finance ? getRequirements(month) : Promise.resolve({} as Record<string, number>),
-      finance ? getActuals(month) : Promise.resolve(null),
-      admin ? listActivePmOptions() : Promise.resolve([]),
-    ]);
+  const [
+    state,
+    targets,
+    { extras, extraQuotations },
+    contractorRows,
+    requirements,
+    actuals,
+    pmChoices,
+    targetQuotations,
+  ] = await Promise.all([
+    getTargetMonth(month),
+    // RLS: a PM gets the targets of their own cases, once the month is issued
+    listMonthTargets(month),
+    // progress gained on cases with no target in the month (added mid-month)
+    listExtraProgress(month).then(async (extras) => ({
+      extras,
+      extraQuotations: await listQuotationsOfCases(
+        extras.flatMap((e) => (e.case_id ? [e.case_id] : [])),
+      ),
+    })),
+    listContractorTargets(month),
+    finance ? getRequirements(month) : Promise.resolve({} as Record<string, number>),
+    finance ? getActuals(month) : Promise.resolve(null),
+    admin ? listActivePmOptions() : Promise.resolve([]),
+    listTargetQuotations(month),
+  ]);
+  // A case is named by its quotation here (GS-quotation); with no quotation, by its invoice.
+  const refOf = (t: { case_id: string | null; case_ref: string | null }) => {
+    const quotation = targetQuotations.get(t.case_id ?? "") ?? extraQuotations.get(t.case_id ?? "");
+    const system = (t.case_ref ?? "").split("-")[0];
+    return quotation && system ? `${system}-${quotation}` : (t.case_ref ?? "");
+  };
   const issued = state?.status === "issued";
   const generated = targets.length > 0;
   const overrides = targets.filter((t) => t.override_pct !== null).length;
@@ -160,7 +182,7 @@ export default async function TargetsPage({
             return {
               pm: t.pm_names ?? "Unassigned",
               unit: t.unit_code ?? "",
-              caseRef: t.case_ref ?? "",
+              caseRef: refOf(t),
               scope: t.scope ?? "",
               stream: t.stream ? STREAM_LABELS[t.stream] : "",
               contractor: t.contractor ?? "",
@@ -415,7 +437,7 @@ export default async function TargetsPage({
                 <TableRow key={t.case_id}>
                   <TableCell className="truncate">
                     <Link href={`/cases/${t.case_id}`} className="font-medium hover:underline">
-                      {t.case_ref}
+                      {refOf(t)}
                     </Link>
                     <div className="truncate text-xs text-muted-foreground" title={t.scope ?? ""}>
                       {t.unit_code ?? "—"} · {t.scope ?? "—"}
