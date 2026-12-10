@@ -161,6 +161,14 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         ],
       },
       {
+        title: "Add the contractual durations",
+        where: { label: "All cases", href: "/cases" },
+        steps: [
+          "iGouna's file has no durations. For one case at a time: press Columns, tick Contractual days, then type the days in the row and press Save days. Only you can type there; PMs and viewers read the figure.",
+          "For many at once: Edit in bulk, then Durations for a list (paste quotation numbers with their days, Check, then Apply with a note), or tick rows and use Set days on ticked rows.",
+        ],
+      },
+      {
         title: "Give each zone to a team",
         where: { label: "Project managers", href: "/project-managers" },
         steps: [

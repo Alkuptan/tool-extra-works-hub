@@ -81,6 +81,12 @@ export const EXPORT_COLUMNS: ExportColumn[] = [
     width: 14,
     value: (c) => day(c.max_contractual),
   },
+  {
+    key: "contractual_days",
+    label: "Contractual days",
+    width: 16,
+    value: (c) => c.contractual_duration_days,
+  },
   { key: "note", label: "Latest note", width: 60, value: (c) => latestNote(c.notes) },
   { key: "notes", label: "All notes", width: 80, value: (c) => c.notes },
   { key: "hold_reason", label: "Hold reason", width: 30, value: (c) => c.hold_reason },

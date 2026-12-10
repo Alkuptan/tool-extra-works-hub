@@ -147,6 +147,9 @@ Plan 050: a case page lists the unit's cases to step between (`UnitCases`);
 a list is opened as it was left through `src/components/list-memory.tsx`
 (`RememberList` on the list's page, `RememberedLink` back to it; the browser
 tab only); Targets has `Enlarge`.
+Plan 051: the cases list has a choosable Contractual days column; the admin
+types it in the row (`DaysInput`, through `adminUpdateCaseField`). A new
+cases column goes in `columns.ts` AND `COLUMN_KEYS` in `schema.ts`.
 
 ## The five commands
 

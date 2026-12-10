@@ -263,6 +263,26 @@ test.describe("admin", () => {
     await page.waitForURL((url) => url.pathname === "/cases" && url.search === "");
   });
 
+  test("the admin shows Contractual days from Columns and types the days in the row", async ({
+    page,
+  }) => {
+    await page.goto(`/cases?q=${UNIT}`);
+    await page.getByRole("button", { name: /^Columns/ }).click();
+    await page.locator("#col-contractual_days").click();
+    await expect(page.locator("thead")).toContainText("Contractual days");
+    await page.keyboard.press("Escape");
+    const box = page.getByLabel(`Contractual days of ${UNIT}`);
+    await box.fill("64");
+    await page.getByRole("button", { name: "Save days" }).click();
+    await expect(page.getByText(`${UNIT}: 64 contractual days.`)).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel(`Contractual days of ${UNIT}`)).toHaveValue("64");
+    // back to the standard view for the tests that follow
+    await page.getByRole("button", { name: /^Columns/ }).click();
+    await page.getByRole("button", { name: "Standard view" }).click();
+    await expect(page.locator("thead")).not.toContainText("Contractual days");
+  });
+
   test("the bulk sheet saves typed cells with one note, or nothing", async ({ page }) => {
     await page.goto(`/cases/bulk?q=${UNIT}`);
     await page.getByLabel(`${UNIT}: scope`).fill("Pergola and deck");

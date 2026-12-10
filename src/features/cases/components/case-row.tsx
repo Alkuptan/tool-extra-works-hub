@@ -10,6 +10,7 @@ import { LegacyTag } from "./legacy";
 import { NoteAdd } from "./note-add";
 import { PmAssign } from "./pm-assign";
 import { PocInput } from "./poc-input";
+import { DaysInput } from "./days-input";
 import { unassignedLabel, zoneTeamName, type ZoneTeams } from "@/features/teams/zones";
 
 /** What every row of the list is drawn with: who is looking and which columns. */
@@ -81,6 +82,9 @@ export function CaseRow({
                 pms={view.assignable}
                 locked={isPmLocked(c.status!, c.poc_current)}
               />
+            ) : key === "contractual_days" && admin && c.record_class !== "historic" ? (
+              // the admin types the contractual duration in the row; a PM and a viewer read it
+              <DaysInput caseId={c.id!} label={label} days={c.contractual_duration_days} />
             ) : key === "note" ? (
               <NoteAdd
                 caseId={c.id!}

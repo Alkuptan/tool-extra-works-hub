@@ -97,6 +97,7 @@ const PLAIN_SORTS = new Set([
   "notes",
   "case_ref",
   "zone",
+  "contractual_duration_days",
 ]);
 
 type Filterable = {

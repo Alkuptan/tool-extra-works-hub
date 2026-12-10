@@ -43,6 +43,14 @@ export const CASE_COLUMNS = [
   { key: "max_planned", label: "Max planned", width: 128, sort: "max_planned" },
   { key: "backlog", label: "Backlog", width: 120, right: true, sort: "backlog_egp" },
   { key: "invoice_date", label: "Invoiced", width: 120, sort: "invoice_date" },
+  // the admin types it in the row; everyone else reads it (plan 051)
+  {
+    key: "contractual_days",
+    label: "Contractual days",
+    width: 184,
+    right: true,
+    sort: "contractual_duration_days",
+  },
 ] as const satisfies readonly CaseColumn[];
 
 export type CaseColumnKey = (typeof CASE_COLUMNS)[number]["key"];
