@@ -895,3 +895,29 @@ today's speed.
   on its own (`materialized` / `offset 0`) and a fixed plan: joined freely, the
   check once worked the whole register out per row and ran out of memory.
 - The case page keeps reading `case_overview`.
+
+## 0066 — A list settles, then reads `case_saved`; it never mixes the two sources
+
+**What:** (0057) `case_saved` is `cases` left-joined to `case_figures`, with
+the columns of `case_overview` in the same order. Before reading, a list calls
+`case_figures_settle()`: it works out at once the caller's own waiting cases
+(up to 60, only rows nobody holds) and answers true, read `case_saved`; with
+more waiting, or rows held by the job, it answers false, read `case_overview`.
+`caseSource()` in `src/features/cases/queries.ts` wraps it; a screen asks once
+and passes the answer to its reads.
+
+**Why:** the first attempt was one view that took saved rows where usable and
+`case_overview` for the rest. Measured, it gained little: the database
+prepared the whole of `case_overview` for every read even when it used none of
+it (35 ms of a 65 ms read locally). With the settle step the fast path never
+names `case_overview`: locally a PM's open-cases count went from 54 ms to
+6 ms, the admin's "behind or delayed" count from 593 ms to 8 ms, with the same
+rows (compared row for row in the database test).
+
+**Forecloses / to know:** a list read is now two requests (settle, then the
+rows). A case changed by someone else between the settle and the read shows
+the figures of a moment earlier, as a read a moment earlier would. `case_saved`
+alone is NOT safe to read: without the settle answering true it can hold
+figures that wait. A reader's settle is bounded (60 cases): right after an
+import, and for the minutes after midnight until the job has run, lists are as
+slow as before this plan, never wrong.
