@@ -150,6 +150,9 @@ tab only); Targets has `Enlarge`.
 Plan 051: the cases list has a choosable Contractual days column; the admin
 types it in the row (`DaysInput`, through `adminUpdateCaseField`). A new
 cases column goes in `columns.ts` AND `COLUMN_KEYS` in `schema.ts`.
+Plan 053 (0055): the Dashboard's functions name the columns they read. A
+function over `case_overview` never uses `select *`: it costs the whole
+schedule for every row (the Dashboard passed the 8 s limit that way).
 Plan 052: Targets names a case by its quotation (`refOf` on the page,
 `listTargetQuotations`); no quotation = the invoice reference.
 
