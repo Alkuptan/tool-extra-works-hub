@@ -1187,6 +1187,12 @@ Matching rules:
        and the Before Delivery ones, each on its own (the combined "Behind or
        delayed" button was removed 2026-12-09, plan 049). A list of late
        cases opens with the most delayed days first.
+     - **Sort by any column** (plan 049, step 2): every column of the list
+       sorts (in the database, so the whole list is sorted, not only the
+       rows on screen). On every other list of the tool a click on a heading
+       sorts the rows shown by that column, a second click turns it round;
+       blanks stay at the bottom; amounts, percentages and dates sort as such.
+       A list cut at a number of rows sorts the rows it shows.
      - **Enlarge** (plan 049): a button lays the list over the whole screen
        with the same boxes to type in (progress, note, PM); Close large view
        or Esc brings the page back.

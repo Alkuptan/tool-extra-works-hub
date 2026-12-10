@@ -28,8 +28,30 @@ The owner's answers (asked the same day):
 
 ## Step 2 — sort by any column on every list
 
-Every list screen: click a heading to sort by it. The cases list sorts in the
-database (every column gets a sort key); the short lists sort in the browser.
+Built:
+
+- **The cases list** sorts in the database, so the whole list is sorted and
+  not only the rows on screen: every column now has a sort key
+  (`SORT_KEYS`, `columns.ts`). What the case itself holds (unit, stream,
+  quotation, amount, scope, note, case, zone) is sorted without working any
+  schedule out; PM, contractor, progress, client and backlog go through the
+  view, as Max planned already did.
+- **Every other list** (22 tables: Targets, Contractor targets, Due actions,
+  Units, a unit's cases, Finance, Activity, Requests, Import history, Data
+  feeds, Dashboard, the case page's tables, Edit in bulk, Project managers,
+  Users, Holidays, the upload previews, newsletter storage): `SortBody`
+  (`src/components/sort-body.tsx`) takes the place of the table body. It reads
+  what the cells show (`cellSortValue`: amounts, percentages, dates) and
+  React puts the rows in that order, so nothing about a row changes. Blanks
+  stay at the bottom; a total row stays on top (`data-sort-fixed`); the order
+  is set at the click, so a row being typed in does not jump.
+- Emails and the newsletter Units list were sortable already and are left.
+- A list the screen cuts (Activity's latest entries, "first 200") sorts the
+  rows it shows.
+- No database change.
+
+Not checked with data: Contractor targets (the local copy has no contractor
+month); it uses the same piece as Targets.
 
 ## Step 3 — contractual durations in bulk (admin)
 

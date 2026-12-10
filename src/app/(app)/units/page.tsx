@@ -4,14 +4,8 @@ import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 import { formatDate } from "@/lib/format";
 import { listUnits } from "@/features/units/queries";
 import { UNIT_PAGE_SIZE, unitFiltersSchema } from "@/features/units/schema";
@@ -77,7 +71,7 @@ export default async function UnitsPage({ searchParams }: { searchParams: Promis
             <TableHead>Status</TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>
+        <SortBody>
           {rows.length === 0 ? (
             <TableRow>
               <TableCell colSpan={9} className="h-24 text-center text-muted-foreground">
@@ -126,7 +120,7 @@ export default async function UnitsPage({ searchParams }: { searchParams: Promis
               </TableRow>
             ))
           )}
-        </TableBody>
+        </SortBody>
       </Table>
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">

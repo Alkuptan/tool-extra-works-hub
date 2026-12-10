@@ -1,13 +1,7 @@
 import { requireRolePage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 import { formatDateTime } from "@/lib/format";
 import { REPORT_TYPE_LABELS, type ReportType } from "@/features/imports/parse";
 import { listImportBatches } from "@/features/imports/queries";
@@ -33,7 +27,7 @@ export default async function ImportHistoryPage() {
             <TableHead className="text-right">Rejected</TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>
+        <SortBody>
           {batches.length === 0 ? (
             <TableRow>
               <TableCell colSpan={8} className="h-24 text-center text-muted-foreground">
@@ -105,7 +99,7 @@ export default async function ImportHistoryPage() {
               );
             })
           )}
-        </TableBody>
+        </SortBody>
       </Table>
     </div>
   );

@@ -132,6 +132,31 @@ test.describe("admin", () => {
     expect(download.suggestedFilename()).toMatch(/^Cases \d{4}-\d{2}-\d{2}\.xlsx$/);
   });
 
+  test("a click on a heading sorts a list, here and on the cases list", async ({ page }) => {
+    // a short list sorted in the browser: Units by its first column, both ways
+    await page.goto("/units");
+    const head = page.locator("thead th[data-sortable]").first();
+    await expect(head).toBeVisible();
+    const firstColumn = () =>
+      page
+        .locator("tbody tr[data-sort-key] td:first-child")
+        .evaluateAll((cells) => cells.map((cell) => (cell.textContent ?? "").trim()));
+    const natural = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true });
+    await head.click({ position: { x: 3, y: 3 } });
+    await expect(head).toHaveAttribute("aria-sort", "ascending");
+    const up = await firstColumn();
+    expect(up).toEqual([...up].sort(natural));
+    await head.click({ position: { x: 3, y: 3 } });
+    await expect(head).toHaveAttribute("aria-sort", "descending");
+    const down = await firstColumn();
+    expect(down).toEqual([...down].sort(natural).reverse());
+    // the cases list sorts in the database: a column that had no sort before
+    await page.goto("/cases");
+    await page.locator("thead").getByRole("link", { name: /^Unit/ }).first().click();
+    await page.waitForURL(/sort=unit_code/);
+    await expect(page.locator("thead th[aria-sort]").first()).toContainText("Unit");
+  });
+
   test("adds a case by hand and lands on its page", async ({ page }) => {
     await page.goto("/cases");
     await page.getByRole("link", { name: "Add a case" }).click();
@@ -523,6 +548,9 @@ test.describe("project manager", () => {
   test("works from one cases list: the admin's filters plus the progress columns", async ({
     page,
   }) => {
+    // nine screens in one test: on a full local register it needs more than
+    // the usual half minute
+    test.slow();
     await login(page, "pm@dev.local");
     // the first screen, and the old My cases address, are the one list
     await page.goto("/");

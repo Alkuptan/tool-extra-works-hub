@@ -3,7 +3,8 @@ import { requireRolePage } from "@/lib/supabase/dal";
 import { myPmScope } from "@/features/teams/queries";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
-import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 import { STICKY_HEAD, ScrollTable } from "@/components/scroll-table";
 import { cn } from "@/lib/utils";
 import { formatDate, formatDateTime, formatEgp, formatPercent } from "@/lib/format";
@@ -389,7 +390,7 @@ export default async function TargetsPage({
             {extraCols > 0 ? <TableHead className="h-8" colSpan={extraCols} /> : null}
           </TableRow>
         </TableHeader>
-        <TableBody>
+        <SortBody>
           {shown.length === 0 ? (
             <TableRow>
               <TableCell
@@ -539,7 +540,7 @@ export default async function TargetsPage({
               </TableRow>
             ))
           )}
-        </TableBody>
+        </SortBody>
       </ScrollTable>
     </div>
   );

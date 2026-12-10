@@ -3,14 +3,8 @@ import { requireRolePage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 import { UnitImportForm } from "@/features/units/components/unit-import-form";
 import { UNIT_SOURCES, type UnitSource } from "@/features/units/parse";
 import { listUnitImports } from "@/features/units/queries";
@@ -73,7 +67,7 @@ export default async function UnitImportPage() {
                 <TableHead className="text-right">Not in list</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <SortBody>
               {history.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={8} className="h-16 text-center text-muted-foreground">
@@ -97,7 +91,7 @@ export default async function UnitImportPage() {
                   </TableRow>
                 ))
               )}
-            </TableBody>
+            </SortBody>
           </Table>
         </CardContent>
       </Card>

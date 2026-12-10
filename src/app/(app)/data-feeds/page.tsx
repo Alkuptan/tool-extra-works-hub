@@ -2,14 +2,8 @@ import { requireRolePage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 import { formatDateTime } from "@/lib/format";
 import { CreateFeed } from "@/features/data-feeds/components/create-feed";
 import { DownloadWorkbook } from "@/features/data-feeds/components/download-workbook";
@@ -87,7 +81,7 @@ export default async function DataFeedsPage() {
                 <TableHead />
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <SortBody>
               {keys.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className="text-muted-foreground">
@@ -114,7 +108,7 @@ export default async function DataFeedsPage() {
                   </TableRow>
                 ))
               )}
-            </TableBody>
+            </SortBody>
           </Table>
         </CardContent>
       </Card>

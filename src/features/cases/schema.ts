@@ -199,7 +199,11 @@ export const unassignCaseSchema = z.object({
 
 const SCHEDULE_INDEXES = Object.keys(SCHEDULE_INDEX_LABELS) as [string, ...string[]];
 
-/** Columns of All cases that sort on the server. Default: newest invoice first. */
+/**
+ * What All cases sorts by on the server, named as the database names it:
+ * every column of the list has one (plan 049, step 2). Default: newest
+ * invoice first.
+ */
 export const SORT_KEYS = [
   "invoice_date",
   "invoice_paid_on",
@@ -208,6 +212,19 @@ export const SORT_KEYS = [
   "delayed_days",
   "max_planned",
   "max_contractual",
+  "unit_code",
+  "stream",
+  "quotation_id",
+  "amount_before_vat_egp",
+  "scope_of_work",
+  "pm_names",
+  "contractor",
+  "poc_current",
+  "notes",
+  "case_ref",
+  "client_name",
+  "zone",
+  "backlog_egp",
 ] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
 

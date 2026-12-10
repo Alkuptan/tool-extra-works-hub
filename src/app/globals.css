@@ -128,3 +128,27 @@
     @apply font-sans;
   }
 }
+
+/* A heading of a list that sorts when clicked (SortBody): the arrow shows on
+   the column in use, a faint one on the others. */
+th[data-sortable] {
+  cursor: pointer;
+  user-select: none;
+}
+th[data-sortable]::after {
+  content: " ↕";
+  font-size: 0.75em;
+  opacity: 0.35;
+}
+th[data-sortable][aria-sort="ascending"]::after {
+  content: " ▲";
+  opacity: 0.8;
+}
+th[data-sortable][aria-sort="descending"]::after {
+  content: " ▼";
+  opacity: 0.8;
+}
+th[data-sortable]:hover,
+th[data-sortable]:focus-visible {
+  text-decoration: underline;
+}

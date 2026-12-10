@@ -3,14 +3,8 @@ import { requireRolePage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SortBody } from "@/components/sort-body";
 import { formatDateTime, formatEgp, formatPercent } from "@/lib/format";
 import { MonthPicker } from "@/features/targets/components/month-picker";
 import { currentMonthInCairo, monthFromParam } from "@/features/targets/schema";
@@ -244,13 +238,15 @@ export default async function ContractorTargetsPage({
                     <TableHead className="text-right">Difference (EGP)</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
+                <SortBody>
                   {[["Total", rows] as [string, ContractorTargetRow[]], ...byContractor].map(
                     ([name, list], index) => {
                       const t = index === 0 ? all : totals(list);
                       return (
                         <TableRow
                           key={index === 0 ? "__total" : name}
+                          // the total stays on top when the list is sorted
+                          data-sort-fixed={index === 0 ? "" : undefined}
                           className={index === 0 ? "bg-muted/60 font-medium" : undefined}
                         >
                           <TableCell>{index === 0 ? "Total in view" : name}</TableCell>
@@ -280,7 +276,7 @@ export default async function ContractorTargetsPage({
                       );
                     },
                   )}
-                </TableBody>
+                </SortBody>
               </Table>
             </CardContent>
           </Card>
@@ -400,7 +396,7 @@ export default async function ContractorTargetsPage({
                                   <TableHead className="h-8" colSpan={admin && !issued ? 3 : 2} />
                                 </TableRow>
                               </TableHeader>
-                              <TableBody>
+                              <SortBody>
                                 {items.map((r) => {
                                   const f = contractorTargetFigures(r);
                                   return (
@@ -471,7 +467,7 @@ export default async function ContractorTargetsPage({
                                     </TableRow>
                                   );
                                 })}
-                              </TableBody>
+                              </SortBody>
                             </Table>
                           </div>
                         ) : null}
