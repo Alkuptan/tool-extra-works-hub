@@ -621,3 +621,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-10 — Plan 050: a case page shows the unit's other cases to step between; the cases list opens as it was left (filters, sort, length) from "Back to the list" and from the menu, with "Clear every filter"; the Targets list has Enlarge.
 - 2026-12-10 — Plan 051: a Contractual days column on the cases list, shown or hidden from Columns; the admin types the days in the row, PMs and viewers read them.
 - 2026-12-10 — Plan 053 (0055): the Dashboard reads only what it shows (it failed on the live site for the admin alone after the ten-people test); same figures, about five times less database work.
+- 2026-12-10 — Plan 052: the Targets list and its Excel name a case by its quotation number (GS-quotation) instead of its invoice; a case with no quotation keeps the invoice reference.

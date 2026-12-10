@@ -38,6 +38,46 @@ export async function listMonthTargets(month: string): Promise<MonthTarget[]> {
 }
 
 /**
+ * The quotation number of each case with a target in the month: the Targets
+ * list names a case by its quotation (GS-quotation), as the planning sheets
+ * do (plan 052). RLS: a PM gets their own cases'.
+ */
+export async function listTargetQuotations(month: string): Promise<Map<string, number>> {
+  const supabase = await createClient();
+  const quotations = new Map<string, number>();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase
+      .from("case_targets")
+      .select("case_id, cases(quotation_id)")
+      .eq("month", month)
+      .order("case_id", { ascending: true })
+      .range(from, from + 999);
+    if (error) throw error;
+    for (const row of data) {
+      if (row.cases?.quotation_id) quotations.set(row.case_id, row.cases.quotation_id);
+    }
+    if (data.length < 1000) break;
+  }
+  return quotations;
+}
+
+/** The same for a few cases by id (the ones with progress and no target). */
+export async function listQuotationsOfCases(ids: string[]): Promise<Map<string, number>> {
+  const quotations = new Map<string, number>();
+  if (ids.length === 0) return quotations;
+  const supabase = await createClient();
+  for (let from = 0; from < ids.length; from += 100) {
+    const { data, error } = await supabase
+      .from("cases")
+      .select("id, quotation_id")
+      .in("id", ids.slice(from, from + 100));
+    if (error) throw error;
+    for (const row of data) if (row.quotation_id) quotations.set(row.id, row.quotation_id);
+  }
+  return quotations;
+}
+
+/**
  * Cases that gained progress in the month and have no target in it (added or
  * assigned mid-month): shaped like a target of nothing, so the review counts
  * what they gained. RLS: a PM gets their own.
