@@ -92,7 +92,7 @@ export function CaseFilters({
           onChange={(event) => set("pm", event.target.value)}
         >
           <option value="">Every PM</option>
-          <option value="none">No PM</option>
+          <option value="none">No PM (open cases)</option>
           {pms.map((pm) => (
             <option key={pm.id} value={pm.id}>
               {pm.name}

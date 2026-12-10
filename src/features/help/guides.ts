@@ -33,7 +33,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "Achieved this month is the progress each case gained since the 1st, in % and EGP (green when it has reached its target, red when not). The grey row under the headings totals all your open cases, whatever you have filtered.",
           "Above the list are the filters the admin has: stream, status, schedule, dates and a search by case, unit or client. Press Every status to see your finished cases too (they have no progress box); Open brings you back. Click a heading to sort by it. The list grows as you scroll down.",
           "The Columns button lets you choose which columns you see. Standard view puts them back.",
-          "The Schedule buttons narrow the list: Behind or delayed, Behind schedule, Delayed and the others. A list of late cases opens with the most delayed days first; click a heading to sort another way. The Contractor list narrows it to one contractor.",
+          "The Schedule buttons narrow the list: Behind schedule, Delayed and the others. A list of late cases opens with the most delayed days first; click a heading to sort another way. Enlarge puts the list over the whole screen, with the same boxes to type in; Close large view or the Esc key brings the page back. The Contractor list narrows it to one contractor.",
           "Latest note is the last column: click it to read a case's notes and add one without opening the case. The note goes on top with today's date and your name, and is kept in the case's history.",
           "Export (top right) downloads every case the filters give as an Excel sheet. Tick the columns you want, for example Unit, Status, Schedule and Latest note for a review meeting; your choice is remembered on this computer.",
           "Hold: on a case's page, click the Status card (or use the Status, notes and hold box), type the reason and press Put on hold. It takes effect at once, under your name, with no approval. Press Take off hold when work resumes: the planned and contractual finish move forward by the days it was on hold. A new finish date is still asked of the admin there.",
@@ -144,7 +144,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         where: { label: "All cases", href: "/cases" },
         steps: [
           "Current progress, at the end of each open case's row, is where you type its progress without opening the case (lowering it asks for the reason).",
-          "Click the PM of a row to assign, share or unassign one case. The PM filter has No PM for the cases nobody holds.",
+          "Click the PM of a row to assign, share or unassign one case. The PM filter has No PM (open cases) for the running cases nobody holds.",
           "For many at once: Edit in bulk, tick the rows, choose the PM, Apply to ticked rows, then Save with a note.",
           "A new invoice needs its stream (After or Before Delivery) before it can be assigned.",
         ],
@@ -277,7 +277,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         where: { label: "All cases", href: "/cases" },
         steps: [
           "Use the stream and status buttons and the search box. The Columns button changes which columns you see.",
-          "The Schedule buttons narrow the list: Behind or delayed, Behind schedule, Delayed and the others. A list of late cases opens with the most delayed days first; click a heading to sort another way. The Contractor list narrows it to one contractor.",
+          "The Schedule buttons narrow the list: Behind schedule, Delayed and the others. A list of late cases opens with the most delayed days first; click a heading to sort another way. Enlarge puts the list over the whole screen, with the same boxes to type in; Close large view or the Esc key brings the page back. The Contractor list narrows it to one contractor.",
           "Latest note is the last column: click it to read a case's notes and add one without opening the case. The note goes on top with today's date and your name, and is kept in the case's history.",
           "Export (top right) downloads every case the filters give as an Excel sheet. Tick the columns you want, for example Unit, Status, Schedule and Latest note for a review meeting; your choice is remembered on this computer.",
           "Status colours: blue ahead, cyan on schedule, orange behind, red delayed, black hold or cancelled, green completed.",

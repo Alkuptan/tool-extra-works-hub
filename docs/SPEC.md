@@ -333,7 +333,8 @@ Rules:
   Each can assign, share, or **unassign** (note required). Unassigning closes
   the assignment; the former PM stays on the history; a case not yet started
   goes back to Unassigned, one in progress keeps its status with no PM. All
-  cases has a "No PM" filter. The separate Assignments page and its bulk
+  cases has a "No PM (open cases)" filter: the running cases nobody holds
+  (since plan 049; it listed the old finished ones too and timed out). The separate Assignments page and its bulk
   handover are removed: the bulk sheet, filtered to a PM, does the same.
 
 ### 6. POC update
@@ -1182,9 +1183,13 @@ Matching rules:
      Latest note. The first column opens the case.
    - **The meeting list** (the owner, 2026-12-09, plan 045), for everyone who
      opens the list:
-     - **Schedule buttons**: Behind or delayed (both together), Behind
-       schedule, Delayed, On schedule, Ahead, and the Before Delivery ones. A
-       list of late cases opens with the most delayed days first.
+     - **Schedule buttons**: Behind schedule, Delayed, On schedule, Ahead,
+       and the Before Delivery ones, each on its own (the combined "Behind or
+       delayed" button was removed 2026-12-09, plan 049). A list of late
+       cases opens with the most delayed days first.
+     - **Enlarge** (plan 049): a button lays the list over the whole screen
+       with the same boxes to type in (progress, note, PM); Close large view
+       or Esc brings the page back.
      - **Contractor filter**: the case's main contractor, from the
        contractors on agreements the person may read.
      - **Latest note**: the first line of the case's notes. Clicking it shows

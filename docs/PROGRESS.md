@@ -613,3 +613,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-09 — Plan 046 (speed): a schedule filter on the cases list looks at the running cases only, the same rows in about a third of the time.
 - 2026-12-09 — Plan 047 (many people at once): links no longer fetch pages in advance (one request a screen instead of 68–98); a busy database shows "busy, trying again" instead of the login page or a crash page.
 - 2026-12-09 — Plan 048 (speed): "Show more" on the cases list reads the next 50 rows only and adds them under the ones on screen, instead of reading the whole longer list again at every step.
+- 2026-12-09 — Plan 049 (batch step 1 of 5): an Enlarge button lays the cases list over the whole screen with the same boxes to type in; Behind schedule and Delayed are separate buttons only; "No PM" lists the running cases nobody holds (it listed the old finished ones too and timed out).
