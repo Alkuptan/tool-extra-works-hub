@@ -9,6 +9,8 @@ import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components
 import { SortBody } from "@/components/sort-body";
 import { formatDate, formatDateTime, formatEgp, formatPercent } from "@/lib/format";
 import { PmAssign } from "@/features/cases/components/pm-assign";
+import { UnitCases } from "@/features/cases/components/unit-cases";
+import { RememberedLink } from "@/components/list-memory";
 import { LegacySwitch, LegacyTag } from "@/features/cases/components/legacy";
 import { SequenceOfWorks } from "@/features/cases/components/sequence";
 import { CaseClientEmail } from "@/features/cases/components/case-client-email";
@@ -50,6 +52,7 @@ import {
   listFollowers,
   listPocHistory,
   listUnitCaseOptions,
+  listUnitCases,
 } from "@/features/cases/queries";
 import type { AdminField } from "@/features/cases/schema";
 import { RevertButton } from "@/features/activity/components/revert-button";
@@ -209,7 +212,9 @@ export default async function CasePage({
 
   // The few reads that need something from the case itself (its unit, its
   // invoice): one more trip, and only when the tab or the role asks for them.
-  const [sequenceOptions, finance, unitLog, unitClient] = await Promise.all([
+  const [unitCases, sequenceOptions, finance, unitLog, unitClient] = await Promise.all([
+    // the unit's other cases, to step to from here
+    c.unit_code ? listUnitCases(c.unit_code) : none,
     onWork && isWorks && canSetSequence(user) && c.unit_code
       ? listUnitCaseOptions(c.unit_code, id)
       : none,
@@ -293,6 +298,20 @@ export default async function CasePage({
         ) : null}
         {!c.in_igouna_report ? <Badge variant="outline">Not in iGouna report</Badge> : null}
       </PageHeader>
+
+      <p className="text-sm">
+        <RememberedLink name="cases" href="/cases" className="underline underline-offset-4">
+          ← Back to the list, as you left it
+        </RememberedLink>
+      </p>
+      {c.unit_code ? (
+        <UnitCases
+          unitCode={c.unit_code}
+          cases={unitCases}
+          currentId={id}
+          tab={tab === "work" ? "" : tab}
+        />
+      ) : null}
 
       {/* At a glance: the same figures as the columns of All cases, in the same order. */}
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-6">
@@ -1093,9 +1112,9 @@ export default async function CasePage({
       ) : null}
 
       <p className="text-sm">
-        <Link href="/cases" className="underline underline-offset-4">
+        <RememberedLink name="cases" href="/cases" className="underline underline-offset-4">
           Back to the list
-        </Link>
+        </RememberedLink>
       </p>
     </div>
   );

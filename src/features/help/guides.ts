@@ -68,6 +68,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         steps: [
           "The cards on top are the case at a glance: status with its schedule colour, progress with the target for today (green when you are at or above it, red when below), and the target for this month.",
           "Blue is ahead, cyan on schedule, orange behind, red delayed, black hold or cancelled, green completed.",
+          "Under the title are the unit's other cases: click one to open it without going back to the list. Back to the list opens the list as you left it, with the same filters and sort; so does the menu. Clear every filter, under the filters, gives the full list again.",
           "The page opens on Status and schedule: one box with your notes, the hold and the finish date, then the dates. Details and money has the case's own figures and its agreements. History has every progress entry and assignment.",
           "The status follows the progress: 0% is Not started, above 0% In progress, 100% Completed. Nobody chooses these. Click the Status card to put the case on hold or take it off hold; when a hold ends the case goes back to the status its progress gives.",
           "Record progress is the line above the tabs. When you save 100% the case becomes Completed and today is its actual finish; the handover email stays due until you mark it sent.",

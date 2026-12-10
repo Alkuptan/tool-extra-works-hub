@@ -143,6 +143,11 @@ set on Project managers → Zones; a case's team is looked up by
 for who may assign, a team leader inside their team; `import_finish` gives a
 new case to the PMs of the unit's running case).
 
+Plan 050: a case page lists the unit's cases to step between (`UnitCases`);
+a list is opened as it was left through `src/components/list-memory.tsx`
+(`RememberList` on the list's page, `RememberedLink` back to it; the browser
+tab only); Targets has `Enlarge`.
+
 ## The five commands
 
 | Skill          | When                                                                      |

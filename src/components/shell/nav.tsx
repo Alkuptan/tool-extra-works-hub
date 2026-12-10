@@ -2,6 +2,7 @@
 
 import Link from "@/components/link";
 import { usePathname } from "next/navigation";
+import { useRememberedList } from "@/components/list-memory";
 import { cn } from "@/lib/utils";
 import { navItemsFor, type NavCounts } from "@/components/shell/nav-config";
 import { NavCount } from "@/components/shell/nav-count";
@@ -15,6 +16,7 @@ import type { Enums } from "@/lib/supabase/database.types";
  */
 export function Nav({ role, counts = {} }: { role: Enums<"app_role">; counts?: NavCounts }) {
   const pathname = usePathname();
+  const casesHref = useRememberedList("cases", "/cases");
   const items = navItemsFor(role, counts);
 
   return (
@@ -26,7 +28,8 @@ export function Nav({ role, counts = {} }: { role: Enums<"app_role">; counts?: N
         return (
           <Link
             key={item.href}
-            href={item.href}
+            // the cases list opens as it was left; from the list itself, the plain one
+            href={item.href === "/cases" && pathname !== "/cases" ? casesHref : item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
               "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
