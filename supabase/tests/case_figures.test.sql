@@ -231,7 +231,9 @@ select pg_temp.ok(public.case_figures_drift(null) = 0, 'settled rows: saved = li
 select set_config('app.schedule_today', (current_date + 2)::text, true);
 set local role authenticated;
 select pg_temp.act_as('7b111111-0000-4000-8000-000000000001');
-select pg_temp.ok(not public.case_figures_settle(), 'the day after: the admin''s settle says no until the job has run');
+-- (asked with a limit below what waits: the answer must not depend on how
+-- many cases the database under test holds)
+select pg_temp.ok(not public.case_figures_settle(2), 'the day after: the admin''s settle says no until the job has run');
 reset role;
 select pg_temp.ok(public.case_figures_batch(100000) > 0, 'the job runs');
 set local role authenticated;
