@@ -14,6 +14,7 @@ import "server-only";
  */
 
 import { createClient } from "@/lib/supabase/server";
+import { caseSource } from "@/features/cases/queries";
 import type { Database, Json, Tables } from "@/lib/supabase/database.types";
 import { suggestDisplayName } from "@/lib/newsletter/display-name";
 
@@ -240,12 +241,27 @@ export interface UnitFilters {
   delivery?: Delivery;
 }
 
-async function loadIndex(supabase: Supabase, unitIds?: string[]) {
+/**
+ * Which pair of views a list reads (plan 054 step 4): the ones over the saved
+ * case figures when the caller's are up to date, the calculated ones if not.
+ * Asked once per screen read, then passed to each loader.
+ */
+async function newsletterViews() {
+  const saved = (await caseSource()) === "case_saved";
+  return {
+    quotations: saved ? "newsletter_quotations_saved" : "newsletter_quotations",
+    index: saved ? "newsletter_unit_index_saved" : "newsletter_unit_index",
+  } as const;
+}
+type NewsletterViews = ReturnType<typeof newsletterViews>;
+
+async function loadIndex(supabase: Supabase, source: NewsletterViews, unitIds?: string[]) {
+  const views = await source;
   if (unitIds) {
     const rows = [];
     for (const ids of chunks(unitIds)) {
       const { data, error } = await supabase
-        .from("newsletter_unit_index")
+        .from(views.index)
         .select("unit_id, unit_code, project, zone")
         .in("unit_id", ids);
       if (error) throw error;
@@ -255,21 +271,22 @@ async function loadIndex(supabase: Supabase, unitIds?: string[]) {
   }
   return readAll((from, to) =>
     supabase
-      .from("newsletter_unit_index")
+      .from(views.index)
       .select("unit_id, unit_code, project, zone")
       .order("unit_code")
       .range(from, to),
   );
 }
 
-async function loadQuotations(supabase: Supabase, unitIds?: string[]) {
+async function loadQuotations(supabase: Supabase, source: NewsletterViews, unitIds?: string[]) {
+  const views = await source;
   const columns =
     "id, unit_id, case_ref, quote_number, invoice_number, invoice_value, scope_of_work, progress, planned_start_date, max_contractual_date, project_status, notes, include_in_newsletter, stream, zone, client_name, client_email, assigned_pm, bd_window_start, bd_expected_finish, contractual_delivery_date, bd_status";
   if (unitIds) {
     const rows: QuotationView[] = [];
     for (const ids of chunks(unitIds)) {
       const { data, error } = await supabase
-        .from("newsletter_quotations")
+        .from(views.quotations)
         .select(columns)
         .in("unit_id", ids);
       if (error) throw error;
@@ -280,7 +297,7 @@ async function loadQuotations(supabase: Supabase, unitIds?: string[]) {
   const rows = await readAll<QuotationView>(
     (from, to) =>
       supabase
-        .from("newsletter_quotations")
+        .from(views.quotations)
         .select(columns)
         .order("id")
         .range(from, to) as unknown as PromiseLike<{
@@ -328,9 +345,10 @@ function matches(unit: UnitRow, filters: UnitFilters): boolean {
 /** Units visible to the signed-in person, in display-name order. */
 export async function listUnits(filters: UnitFilters = {}): Promise<UnitSummary[]> {
   const supabase = await createClient();
+  const source = newsletterViews();
   const [index, quotations, settings, schedules, photos, editionUnits] = await Promise.all([
-    loadIndex(supabase),
-    loadQuotations(supabase),
+    loadIndex(supabase, source),
+    loadQuotations(supabase, source),
     readAll((from, to) =>
       supabase.from("newsletter_units").select("*").order("unit_id").range(from, to),
     ),
@@ -403,9 +421,10 @@ export async function listUnits(filters: UnitFilters = {}): Promise<UnitSummary[
 export async function getUnits(ids: string[]): Promise<UnitDetail[]> {
   if (ids.length === 0) return [];
   const supabase = await createClient();
+  const source = newsletterViews();
   const [index, quotations] = await Promise.all([
-    loadIndex(supabase, ids),
-    loadQuotations(supabase, ids),
+    loadIndex(supabase, source, ids),
+    loadQuotations(supabase, source, ids),
   ]);
   const caseIds = quotations.map((q) => q.id);
   const settings: Tables<"newsletter_units">[] = [];
@@ -493,10 +512,11 @@ export async function listUnitFacets(): Promise<{
   patches: string[];
 }> {
   const supabase = await createClient();
+  const views = await newsletterViews();
   const [index, settings] = await Promise.all([
     readAll((from, to) =>
       supabase
-        .from("newsletter_unit_index")
+        .from(views.index)
         .select("zone, project, assigned_pm")
         .order("unit_id")
         .range(from, to),
