@@ -921,3 +921,25 @@ alone is NOT safe to read: without the settle answering true it can hold
 figures that wait. A reader's settle is bounded (60 cases): right after an
 import, and for the minutes after midnight until the job has run, lists are as
 slow as before this plan, never wrong.
+
+## 0067 — Who reads a unit's newsletter rows is asked once per read, not once per row
+
+**What:** migration 0059 adds `my_nl_unit_ids()` (the units of the cases the
+caller's PMs hold) and the three SELECT rules on `newsletter_units`,
+`unit_photos` and `edition_units` become "sees all cases, or the unit is in
+that list". They were `can_read_nl_unit(unit_id)`, which ran `pm_reads_unit`
+for every row.
+
+**Why:** measured on the live site after plan 054 step 4, a PM holding 982
+cases waited 1.3 to 1.7 s for each of these three reads on the Newsletters
+screen; the admin, who skips the question, did not. Locally, 1,500 rows for a
+PM with 600 cases: 2.8 s with the old rule, 12 ms with the new. It is the
+change 0050 made for cases (`my_case_ids()`), applied to units.
+
+**Forecloses / to know:** nothing changes in who reads what: the list is the
+old rule turned round, and `newsletters.test.sql` compares the two answers for
+every unit as a PM, another PM, a team leader, a viewer and the admin. Writing
+is untouched (`can_write_nl_unit`, asked for the row written), and the photo
+files' rule in storage still asks per file. If the rule for reading a unit
+ever changes, change `pm_reads_unit` AND `my_nl_unit_ids()` together; the test
+fails when they part.

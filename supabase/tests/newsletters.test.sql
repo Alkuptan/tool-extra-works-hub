@@ -136,4 +136,62 @@ update newsletter_units set display_name = 'Viewer was here';
 select pg_temp.ok((select display_name = 'Test Unit 1' from newsletter_units where unit_id = 'b7333333-0000-4000-8000-000000000001'),
   'a viewer''s edit changes nothing');
 
+-- ================= 0059: who reads a unit's newsletter rows, asked once per read
+-- the list my_nl_unit_ids() must be exactly the units pm_reads_unit() accepts
+create or replace function pg_temp.same_units() returns boolean language sql as $$
+  select not exists (select u.id from public.units u where public.pm_reads_unit(u.id)
+                     except select x from public.my_nl_unit_ids() x)
+     and not exists (select x from public.my_nl_unit_ids() x where x is not null
+                     except select u.id from public.units u where public.pm_reads_unit(u.id))
+$$;
+create or replace function pg_temp.rows_of(p_unit uuid) returns integer language sql as $$
+  select (select count(*) from public.newsletter_units where unit_id = p_unit)::integer
+       + (select count(*) from public.unit_photos where unit_id = p_unit)::integer
+       + (select count(*) from public.edition_units where unit_id = p_unit)::integer
+$$;
+
+select pg_temp.act_as('b7111111-0000-4000-8000-000000000002');
+select pg_temp.ok(pg_temp.same_units(), 'PM: the list of units is the per-unit answer');
+select pg_temp.ok((select array_agg(x) = array['b7333333-0000-4000-8000-000000000001'::uuid] from public.my_nl_unit_ids() x),
+  'PM: the list is their one unit (a case written " nl-u1 " still finds it)');
+select pg_temp.ok(pg_temp.rows_of('b7333333-0000-4000-8000-000000000001') = 3,
+  'PM reads their unit''s settings, photo and export');
+
+select pg_temp.act_as('b7111111-0000-4000-8000-000000000003');
+select pg_temp.ok(pg_temp.same_units(), 'other PM: the list of units is the per-unit answer');
+select pg_temp.ok(pg_temp.rows_of('b7333333-0000-4000-8000-000000000001') = 0,
+  'another PM reads nothing of a unit they hold no case on');
+update newsletter_units set display_name = 'Other was here';
+delete from unit_photos;
+
+select pg_temp.act_as('b7111111-0000-4000-8000-000000000001');
+select pg_temp.ok(pg_temp.rows_of('b7333333-0000-4000-8000-000000000001') = 3,
+  'the admin reads every unit''s rows, and the other PM''s edit and delete changed nothing');
+select pg_temp.ok((select display_name = 'Test Unit 1' from newsletter_units where unit_id = 'b7333333-0000-4000-8000-000000000001'),
+  'the settings are as they were');
+
+select pg_temp.act_as('b7111111-0000-4000-8000-000000000004');
+select pg_temp.ok(pg_temp.same_units() and pg_temp.rows_of('b7333333-0000-4000-8000-000000000001') = 3,
+  'a viewer holds no unit and still reads every unit''s rows');
+
+-- the other PM becomes the team leader of the PM who holds NL-U1
+reset role;
+insert into public.teams (name, leader_name, leader_email) values ('NL Team', 'NL Other', 'nl-other@test.local');
+update public.project_managers set team = 'NL Team' where id = 'b7222222-0000-4000-8000-000000000002';
+set local role authenticated;
+select pg_temp.act_as('b7111111-0000-4000-8000-000000000003');
+select pg_temp.ok(pg_temp.same_units(), 'team leader: the list of units is the per-unit answer');
+select pg_temp.ok((select count(*) = 2 from public.my_nl_unit_ids()), 'team leader: their own unit and the team''s');
+select pg_temp.ok(pg_temp.rows_of('b7333333-0000-4000-8000-000000000001') = 3,
+  'a team leader reads the rows of a unit their team holds');
+
+-- a case that ends: the unit leaves the list
+reset role;
+update public.assignments set to_date = current_date
+ where pm_id = 'b7222222-0000-4000-8000-000000000002';
+set local role authenticated;
+select pg_temp.act_as('b7111111-0000-4000-8000-000000000002');
+select pg_temp.ok(pg_temp.same_units() and pg_temp.rows_of('b7333333-0000-4000-8000-000000000001') = 0,
+  'a PM whose assignments ended reads the unit''s rows no more');
+
 rollback;

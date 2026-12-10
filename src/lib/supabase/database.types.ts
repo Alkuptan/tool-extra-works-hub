@@ -5516,6 +5516,7 @@ export type Database = {
       };
       my_case_ids: { Args: never; Returns: string[] };
       my_led_team_ids: { Args: never; Returns: string[] };
+      my_nl_unit_ids: { Args: never; Returns: string[] };
       my_pm_ids: { Args: never; Returns: string[] };
       my_pm_scope: { Args: never; Returns: Json };
       override_contractor_target: {

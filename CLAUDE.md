@@ -92,6 +92,8 @@ that the rows do not need out of the page's `Promise.all`, as a promise.
 A PM holds / resumes their own case themselves (`pm_set_hold`, both dates
 move); a team leader reads AND acts on their team's cases: `holds_case` /
 `pm_holds_unit` ask `my_pm_ids()` (plans 038–039, DECISIONS 0052–0053).
+Reading a unit's newsletter rows is ruled by `my_nl_unit_ids()` (0059,
+DECISIONS 0067): keep it the same rule as `pm_reads_unit`.
 A PM has one cases page: `/cases` is "My cases" (opens on open cases, adds the
 progress box / targets / totals); `/my-cases` only redirects (plan 039).
 
