@@ -105,7 +105,11 @@ export async function importChunk(input: unknown): Promise<Result<ImportCounts>>
   }
 }
 
-export async function finishImport(input: unknown): Promise<Result<null>> {
+/**
+ * Closes the import. New works cases on a unit that already has a running
+ * case go to that case's PMs here (0054): the count comes back.
+ */
+export async function finishImport(input: unknown): Promise<Result<{ autoAssigned: number }>> {
   try {
     await requireRole("admin");
     const parsed = finishImportSchema.safeParse(input);
@@ -115,11 +119,15 @@ export async function finishImport(input: unknown): Promise<Result<null>> {
     const supabase = await createClient();
     const { error } = await supabase.rpc("import_finish", { p_batch_id: parsed.data.batchId });
     if (error) throw toRuleError(error);
+    const { data: batch } = await supabase
+      .from("import_batches")
+      .select("auto_assigned")
+      .eq("id", parsed.data.batchId)
+      .maybeSingle();
     revalidatePath("/import");
     revalidatePath("/import/history");
     revalidatePath("/cases");
-    revalidatePath("/cases");
-    return toResult(null);
+    return toResult({ autoAssigned: batch?.auto_assigned ?? 0 });
   } catch (err) {
     return fromError(err);
   }

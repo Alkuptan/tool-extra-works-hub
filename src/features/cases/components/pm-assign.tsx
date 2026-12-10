@@ -31,6 +31,7 @@ export function PmAssign({
   label,
   pmNames,
   pms,
+  nobody = "Unassigned",
   locked = false,
   variant = "cell",
   children,
@@ -40,6 +41,8 @@ export function PmAssign({
   label: string;
   pmNames: string | null;
   pms: { id: string; name: string }[];
+  /** What to show when nobody holds it, e.g. "Unassigned · Team 1". */
+  nobody?: string;
   /** Completed, cancelled or above 50%: changing the PM asks for a second look. */
   locked?: boolean;
   /** "cell" in a table row; "card" on the case page. */
@@ -99,7 +102,7 @@ export function PmAssign({
             !pmNames && "text-muted-foreground",
           )}
         >
-          {pmNames ?? "Unassigned"}
+          {pmNames ?? nobody}
         </span>
         {children}
       </button>

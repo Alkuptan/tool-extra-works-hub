@@ -9,7 +9,7 @@ import {
 } from "@/features/cases/components/pm-totals";
 import { currentMonthInCairo } from "@/features/targets/schema";
 import { listEmailStatus } from "@/features/client-emails/queries";
-import { myPmScope } from "@/features/teams/queries";
+import { getZoneTeams, myPmScope } from "@/features/teams/queries";
 import Link from "@/components/link";
 import { cookies } from "next/headers";
 import { requireSessionPage } from "@/lib/supabase/dal";
@@ -32,7 +32,7 @@ import {
 import { ColumnChooser } from "@/features/cases/components/column-chooser";
 import { ExportCases } from "@/features/cases/components/export-cases";
 import { LegacyRule } from "@/features/cases/components/legacy";
-import { canCreateCase } from "@/features/cases/permissions";
+import { canAssign, canCreateCase } from "@/features/cases/permissions";
 import { SortHead } from "@/features/cases/components/sort-head";
 import { STATUS_LABELS, STREAM_LABELS } from "@/features/cases/labels";
 import {
@@ -172,6 +172,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
     legacyRule,
     assignable,
     contractors,
+    zoneTeams,
   ] = await Promise.all([
     // a team leader's list is the team's (0044): the title says so
     myPmScope(),
@@ -189,9 +190,17 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
     cookies(),
     getLegacyRule(),
     // the PM column is clickable for an admin: assign, share or unassign
-    admin ? listActivePmOptions() : Promise.resolve([]),
+    // (a team leader too, among their own team: asked for every PM, kept below)
+    admin || isPm ? listActivePmOptions() : Promise.resolve([]),
     listCaseContractors(),
+    getZoneTeams(),
   ]);
+  const assigns = canAssign(user, scope.leads);
+  const mayGiveTo = admin
+    ? assignable
+    : assigns
+      ? assignable.filter((pm) => scope.pmIds.includes(pm.id))
+      : [];
   // The standard columns, or this person's own choice (kept in their browser).
   const columnKeys = parseColumns(cookieStore.get(COLUMNS_COOKIE)?.value);
   const columns = columnKeys.map(columnByKey);
@@ -199,7 +208,15 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
   const totalWidth =
     columns.reduce((sum, c) => sum + c.width, 0) + workWidths.reduce((sum, w) => sum + w, 0);
   // what each row is drawn with, here and for the rows added on scroll
-  const view: CaseRowView = { columnKeys, admin, isPm, weekStart, assignable };
+  const view: CaseRowView = {
+    columnKeys,
+    admin,
+    isPm,
+    weekStart,
+    assigns,
+    assignable: mayGiveTo,
+    zoneTeams,
+  };
   // the filters as the address carries them, for the export
   const exportFilters: Record<string, string> = {};
   for (const [key, value] of Object.entries(filters)) {

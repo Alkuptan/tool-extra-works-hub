@@ -91,7 +91,14 @@ export default async function ImportHistoryPage() {
                     {batch.uploaded_by_profile?.full_name ?? "—"}
                     <div className="text-muted-foreground">{formatDateTime(batch.uploaded_at)}</div>
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">{batch.rows_added}</TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {batch.rows_added}
+                    {batch.auto_assigned > 0 ? (
+                      <div className="text-xs text-muted-foreground">
+                        {batch.auto_assigned} given to the unit&apos;s PMs
+                      </div>
+                    ) : null}
+                  </TableCell>
                   <TableCell className="text-right tabular-nums">{batch.rows_changed}</TableCell>
                   <TableCell className="text-right tabular-nums">{batch.rows_unchanged}</TableCell>
                   <TableCell className="text-right tabular-nums">{batch.rows_rejected}</TableCell>

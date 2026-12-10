@@ -27,6 +27,7 @@ import {
   BD_GROUP_LABELS,
   STREAM_LABELS,
   isPmLocked,
+  OPEN_STATUSES,
 } from "@/features/cases/labels";
 import {
   canSetHold,
@@ -65,7 +66,8 @@ import { EmailPanel } from "@/features/client-emails/components/email-panel";
 import { getCaseMonthTarget } from "@/features/targets/queries";
 import { currentMonthInCairo } from "@/features/targets/schema";
 import { ccFor } from "@/features/teams/cc";
-import { getCcContext } from "@/features/teams/queries";
+import { getCcContext, getZoneTeams, myPmScope } from "@/features/teams/queries";
+import { unassignedLabel, zoneTeamName } from "@/features/teams/zones";
 import {
   getKeyPoints,
   getSurveyLink,
@@ -133,7 +135,7 @@ export default async function CasePage({
   const month = currentMonthInCairo();
   const [
     c,
-    [holds, assignments, margin, pms],
+    [holds, assignments, margin, allPms, scope, zoneTeams],
     [agreements, requests, holdRecords, holdTotals],
     // Sequence of works: the case this one follows, the ones following it.
     [caseLink, followers],
@@ -150,7 +152,10 @@ export default async function CasePage({
       holdsCase(id),
       listAssignments(id),
       canSeeMargin(user) ? getCaseMargin(id) : Promise.resolve(null),
-      canAssign(user) ? listActivePmOptions() : none,
+      // the admin assigns to anyone, a team leader inside their team (0054)
+      user.role === "member" ? none : listActivePmOptions(),
+      myPmScope(),
+      getZoneTeams(),
     ]),
     Promise.all([
       wanted === "details" ? listAgreements(id) : none,
@@ -185,6 +190,14 @@ export default async function CasePage({
   if (!c || !c.id || !c.status) notFound();
 
   const isWorks = c.category === "works";
+  const assigns = canAssign(user, scope.leads);
+  const pms = admin ? allPms : assigns ? allPms.filter((pm) => scope.pmIds.includes(pm.id)) : [];
+  // a running case nobody holds belongs to its zone's team
+  const nobody = unassignedLabel(
+    !c.pm_names && isWorks && OPEN_STATUSES.includes(c.status)
+      ? zoneTeamName(zoneTeams, c.zone, c.sector)
+      : null,
+  );
   // Fees have no client emails; a case without a unit has no log.
   const tabs = TABS.filter(
     (t) => (t.key !== "emails" || isWorks) && (t.key !== "updates" || Boolean(c.unit_code)),
@@ -324,9 +337,10 @@ export default async function CasePage({
         >
           <StatusBadge status={c.status} schedule={c.schedule_status} />
         </StatusCard>
-        {canAssign(user) ? (
+        {assigns ? (
           <PmAssign
             variant="card"
+            nobody={nobody}
             caseId={id}
             label={c.unit_code ?? c.case_ref ?? "this case"}
             pmNames={c.pm_names}
@@ -341,7 +355,7 @@ export default async function CasePage({
           </PmAssign>
         ) : (
           <EditableField big label="PM" {...read}>
-            {c.pm_names ?? "Unassigned"}
+            {c.pm_names ?? nobody}
             {handedOverFrom.length > 0 ? (
               <span className="block text-xs font-normal text-muted-foreground">
                 from {handedOverFrom.map((a) => a.project_manager?.name ?? "unknown").join(", ")}

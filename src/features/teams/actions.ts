@@ -5,7 +5,8 @@ import { requireRole } from "@/lib/supabase/dal";
 import { createClient } from "@/lib/supabase/server";
 import { ValidationError, fromError, toResult, type Result } from "@/lib/errors";
 import { toRuleError } from "@/lib/rule-error";
-import { deleteTeamSchema, saveMainCcSchema, saveTeamSchema } from "./schema";
+import { deleteTeamSchema, saveMainCcSchema, saveTeamSchema, setZoneTeamSchema } from "./schema";
+import { zoneKey } from "./zones";
 
 // Teams and the CC list decide who is copied on every email the tool
 // prepares. Admin only; RLS on `teams` and `app_settings` says the same.
@@ -112,6 +113,41 @@ export async function saveMainCc(input: unknown): Promise<Result<null>> {
       .eq("key", "email_cc");
     if (error) throw toRuleError(error);
     revalidateEmails();
+    return toResult(null);
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/**
+ * The team of a zone (plan 049): a case with no PM in that zone belongs to the
+ * team and its leader gives it to a PM. Admin only; `set_zone_team` and the
+ * rules on `zone_teams` say the same.
+ */
+export async function setZoneTeam(input: unknown): Promise<Result<null>> {
+  try {
+    await requireRole("admin");
+    const parsed = setZoneTeamSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const { zoneName, teamId } = parsed.data;
+    const supabase = await createClient();
+    if (teamId) {
+      const { error } = await supabase.rpc("set_zone_team", {
+        p_zone_name: zoneName,
+        p_team_id: teamId,
+      });
+      if (error) throw toRuleError(error);
+    } else {
+      const key = zoneKey(zoneName);
+      if (key) {
+        const { error } = await supabase.from("zone_teams").delete().eq("zone_key", key);
+        if (error) throw toRuleError(error);
+      }
+    }
+    revalidatePath("/project-managers");
+    revalidatePath("/cases", "layout");
     return toResult(null);
   } catch (err) {
     return fromError(err);

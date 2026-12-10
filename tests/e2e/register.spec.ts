@@ -230,6 +230,15 @@ test.describe("admin", () => {
     await expect(page.locator("tbody tr")).toHaveCount(1);
   });
 
+  test("Project managers has the Zones card: a team for each zone", async ({ page }) => {
+    await page.goto("/project-managers");
+    await expect(page.getByText("Zones", { exact: true })).toBeVisible();
+    // the seeded cases name a zone; with no team yet the card says to add one first
+    await expect(
+      page.getByLabel("Team for Demo Bay").or(page.getByText("Add a team above first.")),
+    ).toBeVisible();
+  });
+
   test("the bulk sheet saves typed cells with one note, or nothing", async ({ page }) => {
     await page.goto(`/cases/bulk?q=${UNIT}`);
     await page.getByLabel(`${UNIT}: scope`).fill("Pergola and deck");

@@ -10,6 +10,7 @@ import { LegacyTag } from "./legacy";
 import { NoteAdd } from "./note-add";
 import { PmAssign } from "./pm-assign";
 import { PocInput } from "./poc-input";
+import { unassignedLabel, zoneTeamName, type ZoneTeams } from "@/features/teams/zones";
 
 /** What every row of the list is drawn with: who is looking and which columns. */
 export type CaseRowView = {
@@ -18,8 +19,12 @@ export type CaseRowView = {
   isPm: boolean;
   /** Saturday that starts the current week: older progress shows as stale. */
   weekStart: string;
-  /** The PMs an admin may assign from the PM column. */
+  /** The admin, or a team leader: the PM column is something to click. */
+  assigns: boolean;
+  /** The PMs they may give a case to: all for the admin, the team for a leader. */
   assignable: { id: string; name: string }[];
+  /** Team by zone: a case with no PM says whose it is to give out (0054). */
+  zoneTeams: ZoneTeams;
 };
 
 export type CaseRowTarget = { final_pct: number | null; final_egp: number | null };
@@ -42,6 +47,9 @@ export function CaseRow({
 }) {
   const { admin, isPm } = view;
   const label = c.unit_code ?? c.case_ref ?? "this case";
+  // a running case nobody holds belongs to its zone's team
+  const waiting = !c.pm_names && OPEN_STATUSES.includes(c.status!);
+  const nobody = unassignedLabel(waiting ? zoneTeamName(view.zoneTeams, c.zone, c.sector) : null);
   return (
     <TableRow>
       {view.columnKeys.map((key, index) => {
@@ -64,11 +72,12 @@ export function CaseRow({
                 </Link>
                 {c.is_legacy ? <LegacyTag className="ml-1.5" /> : null}
               </>
-            ) : key === "pm" && admin ? (
+            ) : key === "pm" && view.assigns ? (
               <PmAssign
                 caseId={c.id!}
                 label={label}
                 pmNames={c.pm_names}
+                nobody={nobody}
                 pms={view.assignable}
                 locked={isPmLocked(c.status!, c.poc_current)}
               />
@@ -80,6 +89,8 @@ export function CaseRow({
                 // the admin, or a PM on the cases they see (their own)
                 canAdd={(admin || isPm) && c.record_class !== "historic" && (admin || !c.is_legacy)}
               />
+            ) : key === "pm" && waiting ? (
+              <span className="text-muted-foreground">{nobody}</span>
             ) : (
               text
             )}

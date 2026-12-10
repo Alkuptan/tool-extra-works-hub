@@ -63,9 +63,12 @@ describe("editing, assigning, importing", () => {
     expect(canEditCase(pm, false)).toBe(false);
     expect(canEditCase(viewer, true)).toBe(false);
   });
-  it("only an admin assigns and imports", () => {
+  it("an admin assigns; a PM only when they lead a team; a viewer never", () => {
     expect(canAssign(admin)).toBe(true);
     expect(canAssign(pm)).toBe(false);
+    expect(canAssign(pm, true)).toBe(true);
+    expect(canAssign(viewer, true)).toBe(false);
+    expect(canAssign({ ...pm, is_active: false }, true)).toBe(false);
     expect(canImport(admin)).toBe(true);
     expect(canImport(viewer)).toBe(false);
   });

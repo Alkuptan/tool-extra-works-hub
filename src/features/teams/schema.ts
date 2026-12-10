@@ -23,3 +23,9 @@ export function splitEmails(text: string): string[] {
 export const saveMainCcSchema = z.object({
   emails: z.array(email).max(30, "At most 30 addresses."),
 });
+
+/** A zone's team; no team clears it (its unassigned cases stay with the admin). */
+export const setZoneTeamSchema = z.object({
+  zoneName: z.string().trim().min(1, "Name the zone.").max(120),
+  teamId: z.guid().nullable(),
+});
