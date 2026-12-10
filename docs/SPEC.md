@@ -1244,6 +1244,13 @@ Matching rules:
        with the same boxes to type in (progress, note, PM); Close large view
        or Esc brings the page back.
        The Targets list has the same button (plan 050).
+     - **Contractual days** (plan 051): a column each person can show or
+       hide from Columns (not in the standard view), sorted like the others
+       and offered in the export. The admin types the days in the row and
+       presses Save days: saved as any change the admin makes to a case (on
+       its history, revertible), under the note "Contractual duration typed
+       on the cases list". A PM and a viewer read the figure and cannot
+       change it (the action and the database refuse them, as before).
      - **The list as it was left** (plan 050): the filters, sort and length
        are remembered in the browser tab. "Back to the list" on a case page
        and the menu open the list that way; from the list itself the menu

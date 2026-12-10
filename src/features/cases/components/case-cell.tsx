@@ -62,6 +62,10 @@ export function caseCell(
       return { text: c.delayed_days === null ? "—" : Math.round(c.delayed_days) };
     case "max_planned":
       return { text: formatDate(c.max_planned) };
+    case "contractual_days":
+      return {
+        text: c.contractual_duration_days === null ? "—" : c.contractual_duration_days,
+      };
     case "backlog":
       return { text: formatEgp(c.backlog_egp) };
     case "invoice_date":

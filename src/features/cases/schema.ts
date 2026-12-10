@@ -23,6 +23,7 @@ export const COLUMN_KEYS = [
   "max_planned",
   "backlog",
   "invoice_date",
+  "contractual_days",
 ] as const;
 
 /** A person's own columns for All cases: at least one, each once. */
@@ -285,6 +286,7 @@ export const SORT_KEYS = [
   "client_name",
   "zone",
   "backlog_egp",
+  "contractual_duration_days",
 ] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
 
