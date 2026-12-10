@@ -65,6 +65,7 @@ export function BulkGrid({ rows, pms }: { rows: BulkRow[]; pms: { id: string; na
   const [newRows, setNewRows] = useState<NewRow[]>([]);
   const [nextKey, setNextKey] = useState(1);
   const [bulkPm, setBulkPm] = useState("");
+  const [bulkDays, setBulkDays] = useState("");
   const [note, setNote] = useState("");
   const [isPending, startTransition] = useTransition();
 
@@ -109,6 +110,19 @@ export function BulkGrid({ rows, pms }: { rows: BulkRow[]; pms: { id: string; na
       return next;
     });
     setSelected(new Set());
+  }
+
+  // One number of contractual days for every ticked row: it lands in their
+  // cells like a typed value, to be saved (or discarded) with the rest.
+  const daysOk = /^\d+$/.test(bulkDays.trim()) && Number(bulkDays) >= 1 && Number(bulkDays) <= 3650;
+  function setDaysOnSelected() {
+    if (!daysOk || selected.size === 0) return;
+    const value = String(Number(bulkDays));
+    for (const row of rows) {
+      if (selected.has(row.id)) setCell(row, "contractual_duration_days", value);
+    }
+    setSelected(new Set());
+    setBulkDays("");
   }
 
   function addRow() {
@@ -216,6 +230,26 @@ export function BulkGrid({ rows, pms }: { rows: BulkRow[]; pms: { id: string; na
           onClick={assignSelected}
         >
           Apply to ticked rows
+        </Button>
+        <span className="ml-2 text-muted-foreground">or set their contractual days</span>
+        <Input
+          aria-label="Contractual days for the ticked rows"
+          className="h-8 w-24"
+          type="number"
+          min={1}
+          max={3650}
+          inputMode="numeric"
+          value={bulkDays}
+          onChange={(event) => setBulkDays(event.target.value)}
+        />
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          disabled={!daysOk || selected.size === 0}
+          onClick={setDaysOnSelected}
+        >
+          Set days on ticked rows
         </Button>
       </div>
 

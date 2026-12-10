@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatDate, formatPercent } from "@/lib/format";
 import { BulkGrid, type BulkRow } from "@/features/cases/components/bulk-grid";
+import { DurationList } from "@/features/cases/components/duration-list";
 import { CaseFilters } from "@/features/cases/components/case-filters";
 import { STATUS_LABELS, STREAM_LABELS } from "@/features/cases/labels";
 import { listCaseContractors, listCases } from "@/features/cases/queries";
@@ -104,9 +105,10 @@ export default async function BulkEditPage({
     <div className="space-y-4 pb-10">
       <PageHeader
         title="Edit cases in bulk"
-        description="Type into the cells, tick rows to give them to a PM, add cases as rows. Nothing is saved until you press Save."
+        description="Type into the cells, tick rows to give them to a PM or to set their contractual days, add cases as rows. Nothing is saved until you press Save."
       >
         <Badge variant="secondary">{total.toLocaleString("en-GB")} cases</Badge>
+        <DurationList />
         <Button asChild size="sm" variant="outline">
           <Link href={href({}, "/cases")}>Back to All cases</Link>
         </Button>

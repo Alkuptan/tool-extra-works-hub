@@ -55,8 +55,20 @@ month); it uses the same piece as Targets.
 
 ## Step 3 — contractual durations in bulk (admin)
 
-On Edit in bulk: tick quotations or paste a list of quotation numbers, type
-the days once, one note; each change is logged and can be reverted.
+Built, on Edit in bulk (admin only, as the page is):
+
+- **Ticked rows**: a days box beside the PM one; "Set days on ticked rows"
+  puts the number in their Contractual days cells, saved with the sheet's
+  Save and note like any typed cell.
+- **Durations for a list** (`duration-list.tsx`): paste quotation numbers,
+  one a line, with their days (two columns from Excel, or "12345, 90") or one
+  number of days for all. `readDurationList` reports any line it cannot read
+  and guesses nothing. Check (`setDurationsByQuotation`, `apply: false`)
+  changes nothing and shows every case found with its days now and the new
+  ones, and the numbers not in the register. Apply saves through
+  `admin_bulk_save`: one note, the case's history, revertible from Activity.
+- Works cases, historic left out. No database change: the admin-only check is
+  the action's `requireRole("admin")` and the database function's own.
 
 ## Step 4 — External furniture out of Targets
 
