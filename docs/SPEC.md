@@ -847,6 +847,11 @@ issued, without the admin's controls or the finance figures. For everyone,
 the list also shows the contractor's target and invoiced progress on the same
 case (weighted by agreement value when a case has several agreements).
 
+**A case is named by its quotation on Targets** (plan 052): the list and its
+Excel show "GS-quotation number" (the finance system, then the quotation), as
+the planning sheets do. A case with no quotation number keeps its invoice
+reference. The link still opens the case; the unit and scope stay under it.
+
 **Targets as Excel** (plan 025): "Download Excel" on the Targets list gives
 the cases listed (it follows the month and the filters) as a workbook made in
 the browser. A PM gets their own list with a total row. An admin or viewer

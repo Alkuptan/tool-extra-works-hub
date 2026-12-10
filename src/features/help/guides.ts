@@ -50,6 +50,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           'The cards on top total your target, what you achieved so far and the difference. Progress on a case that has no target this month (marked "no target", for example one given to you mid-month) counts as achieved too, so it can make up for a case that fell short.',
           "Contractor target and Contractor now show the contractor's own target on the same case and their progress from their invoices; hover to see each agreement. Contractor targets in the menu has the full list.",
           "The grey row under the headings totals your cases. Change the month at the top to look back.",
+          "Each case is named by its quotation number here (for example GS-12345); a case with no quotation shows its invoice number. Click it to open the case.",
           "Delivery narrows the list to After Delivery or Before Delivery. Each is listed late and nearest finish first; a deadline already passed is marked late.",
           "Download Excel gives you the same list as a spreadsheet, with a total row, to work the figures in.",
         ],
