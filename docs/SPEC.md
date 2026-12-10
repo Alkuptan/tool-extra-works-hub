@@ -114,6 +114,7 @@ Employees only. Three roles.
 | Read the Help guide                                                         | own, and the other roles' |            own             |               own                |
 | Read the Activity log (who did what, when and why, across the tool)         |            yes            |             no             |                no                |
 | Revert one recorded field change (with a note)                              |            yes            |             no             |                no                |
+| See the state of the saved case figures; ask for all to be worked out again |            yes            |             no             |                no                |
 | See a legacy case                                                           |            all            |         own cases          |               all                |
 | Change a legacy case (progress, fields, requests, updates, client emails)   |            yes            |             no             |                no                |
 | Tag a case as legacy, or remove the tag (with a note)                       |            yes            |             no             |                no                |
@@ -882,6 +883,21 @@ records, newest first: fields changed by hand, settings, progress entries,
 assignments, requests and their decisions, files brought in, client emails,
 updates and newsletters marked sent. Filters: case / unit / field, kind,
 person, dates. Nobody else can read it.
+
+**Saved case figures** (plan 054): the tool keeps a worked-out copy of what it
+calculates for each case (progress, agreements, contractor, PM names, planned
+and contractual dates, today's target, delayed days, the schedule statuses) so
+that lists can read it instead of calculating on every visit. The calculation
+stays the single rule; the copy is taken from it. A change to a case, its
+progress, agreements, PMs, sequence of works, unit dates or the holidays marks
+the cases concerned as waiting; a job inside the database works the waiting
+cases out again every 10 minutes and every case after midnight. A screen may
+use a saved row only when it is not waiting and was worked out today, and
+otherwise calculates, so a saved figure never shows an old value. The saved
+figures of a case are read by whoever reads the case. On the Activity log the
+admin sees when every case was last worked out, how many wait and what the
+hourly check of 300 cases against the calculation found, and can ask for
+every case again. In step 1 no screen reads the saved figures yet.
 
 **Revert** (plan 021): on a field change (in the Activity log and on a case's
 History tab) the admin can put the old value back, with a note. The tool does

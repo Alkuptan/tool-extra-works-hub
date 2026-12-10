@@ -331,6 +331,24 @@ test.describe("admin", () => {
     await expect(page.getByLabel(`${UNIT}: contractual days`)).toHaveValue("88");
   });
 
+  test("the activity log shows the saved case figures and asks for them again", async ({
+    page,
+  }) => {
+    await page.goto("/activity");
+    const card = page.getByRole("region", { name: "Saved case figures" });
+    await expect(card).toContainText("Every case last worked out:");
+    await expect(card).toContainText("Waiting now:");
+    const again = card.getByRole("button", { name: "Work out again" });
+    // asked already in the last 10 minutes (a second run on the same database)
+    if ((await again.count()) === 1) {
+      await again.click();
+      await expect(
+        page.getByText("Every case will be worked out again within 10 minutes."),
+      ).toBeVisible();
+    }
+    await expect(card.getByRole("button", { name: "Asked: within 10 minutes" })).toBeDisabled();
+  });
+
   test("the activity log shows a change and reverts it once", async ({ page }) => {
     await page.goto(`/activity?q=${UNIT}&kind=change`);
     await expect(page.getByRole("heading", { name: "Activity log" })).toBeVisible();

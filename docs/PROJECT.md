@@ -152,6 +152,25 @@ pages for the admin and big PMs, while a PM with few cases got through. 0043
 adds `OFFSET 0` so the lookup runs once per case. `select *` hid it (a different
 plan): time a view with the columns the screen really asks for.
 
+### An UPDATE or DELETE with no WHERE is refused through the API
+
+The API's database sessions load Supabase's "safeupdate" guard, and it applies
+inside `security definer` functions too: `update case_figures_state set …;`
+(a one-row table) failed with "UPDATE requires a WHERE clause" when an admin
+pressed the button, although the same function passed every psql test (psql
+sessions do not load the guard, and the test cannot load it). Always write a
+WHERE, and cover a new function called from the screen with a screen test.
+
+### A function that reads `case_overview` for some ids must fix the shape of the read
+
+`... from case_overview o join other t on … where o.id = any (ids)` let the
+planner work the whole register out once per row of the other table; on the
+local database the process was killed for memory. Work the view out first and
+alone (`with live as materialized (select … where id = any (ids))`, or a
+sub-select with `offset 0`), never `p is null or id = any (p)` in one
+statement, and set `plan_cache_mode = force_generic_plan` so the first call
+and the hundredth behave the same (0056).
+
 ### Working from a cloud session (Claude Code on the web)
 
 - The session's own environment holds the CLOUD keys, and they win over

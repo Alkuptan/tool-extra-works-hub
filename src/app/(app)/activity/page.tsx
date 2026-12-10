@@ -11,6 +11,9 @@ import { TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/tab
 import { SortBody } from "@/components/sort-body";
 import { formatDateTime } from "@/lib/format";
 import { RevertButton } from "@/features/activity/components/revert-button";
+import { FiguresCard } from "@/features/figures/components/figures-card";
+import { getFiguresState } from "@/features/figures/queries";
+import { figuresHealth } from "@/features/figures/schema";
 import {
   AREA_LABELS,
   KIND_LABELS,
@@ -47,7 +50,11 @@ export default async function ActivityPage({
     q: first(raw.q),
     page: first(raw.page),
   });
-  const [{ entries, total }, people] = await Promise.all([listActivity(filters), listPeople()]);
+  const [{ entries, total }, people, figures] = await Promise.all([
+    listActivity(filters),
+    listPeople(),
+    getFiguresState(),
+  ]);
   const pages = Math.max(1, Math.ceil(total / ACTIVITY_PAGE_SIZE));
   const filtered = Boolean(
     filters.from || filters.to || filters.person || filters.kind || filters.q,
@@ -72,6 +79,18 @@ export default async function ActivityPage({
       >
         <Badge variant="secondary">{total.toLocaleString("en-GB")} entries</Badge>
       </PageHeader>
+
+      <FiguresCard
+        health={figuresHealth(figures, new Date())}
+        fullAt={figures.fullAt ? formatDateTime(figures.fullAt) : null}
+        waiting={figures.waiting}
+        check={
+          figures.lastCheck
+            ? `${formatDateTime(figures.lastCheck.at)}: ${figures.lastCheck.lookedAt} cases looked at, ${figures.lastCheck.drift} differ`
+            : null
+        }
+        redoAsked={figures.redoAsked}
+      />
 
       <form method="get" className="flex flex-wrap items-end gap-3">
         <div className="flex w-56 flex-col gap-1">
