@@ -279,6 +279,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "The list holds everything recorded, newest first: fields changed, settings, progress entries, assignments, requests, files brought in, client emails and newsletters. Filter by case or unit, kind, person and date.",
           "Revert puts one changed field back to what it was, with your note. It does this only if nothing changed that field since; otherwise it tells you, and you revert the later change first or correct the field by hand.",
           "The same Revert button is on a case's History tab. Assignments, holds and requests are undone on their own screens.",
+          "Saved case figures, at the top: the tool keeps a worked-out copy of each case's dates, target and schedule status so lists can open faster. The card says when every case was last worked out, how many wait, and what the last check against the live calculation found. Work out again asks for every case to be redone within 10 minutes; use it only if the card shows a warning.",
         ],
       },
       {

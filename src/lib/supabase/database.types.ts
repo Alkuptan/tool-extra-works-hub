@@ -355,6 +355,221 @@ export type Database = {
           },
         ];
       };
+      case_figures: {
+        Row: {
+          agreement_count: number | null;
+          agreement_value_egp: number | null;
+          backlog_egp: number | null;
+          bd_group: string | null;
+          bd_status: string | null;
+          bd_target_today: number | null;
+          bd_window_end: string | null;
+          bd_window_start: string | null;
+          case_id: string;
+          contract_finish: string | null;
+          contractor: string | null;
+          contractor_serials: string | null;
+          contractual_index: string | null;
+          delayed_days: number | null;
+          max_contractual: string | null;
+          max_planned: string | null;
+          open_agreement_days: number | null;
+          planned_finish: string | null;
+          planned_start: string | null;
+          pm_ids: string[] | null;
+          pm_names: string | null;
+          pm_target_today: number | null;
+          poc_current: number | null;
+          poc_entered_at: string | null;
+          poc_previous: number | null;
+          poc_week_start: string | null;
+          project_index: string | null;
+          project_weight: number | null;
+          schedule_duration_days: number | null;
+          schedule_status: string | null;
+          stale: boolean;
+          target_today: number | null;
+          updates_by: string | null;
+          worked_day: string | null;
+          worked_out_at: string | null;
+        };
+        Insert: {
+          agreement_count?: number | null;
+          agreement_value_egp?: number | null;
+          backlog_egp?: number | null;
+          bd_group?: string | null;
+          bd_status?: string | null;
+          bd_target_today?: number | null;
+          bd_window_end?: string | null;
+          bd_window_start?: string | null;
+          case_id: string;
+          contract_finish?: string | null;
+          contractor?: string | null;
+          contractor_serials?: string | null;
+          contractual_index?: string | null;
+          delayed_days?: number | null;
+          max_contractual?: string | null;
+          max_planned?: string | null;
+          open_agreement_days?: number | null;
+          planned_finish?: string | null;
+          planned_start?: string | null;
+          pm_ids?: string[] | null;
+          pm_names?: string | null;
+          pm_target_today?: number | null;
+          poc_current?: number | null;
+          poc_entered_at?: string | null;
+          poc_previous?: number | null;
+          poc_week_start?: string | null;
+          project_index?: string | null;
+          project_weight?: number | null;
+          schedule_duration_days?: number | null;
+          schedule_status?: string | null;
+          stale?: boolean;
+          target_today?: number | null;
+          updates_by?: string | null;
+          worked_day?: string | null;
+          worked_out_at?: string | null;
+        };
+        Update: {
+          agreement_count?: number | null;
+          agreement_value_egp?: number | null;
+          backlog_egp?: number | null;
+          bd_group?: string | null;
+          bd_status?: string | null;
+          bd_target_today?: number | null;
+          bd_window_end?: string | null;
+          bd_window_start?: string | null;
+          case_id?: string;
+          contract_finish?: string | null;
+          contractor?: string | null;
+          contractor_serials?: string | null;
+          contractual_index?: string | null;
+          delayed_days?: number | null;
+          max_contractual?: string | null;
+          max_planned?: string | null;
+          open_agreement_days?: number | null;
+          planned_finish?: string | null;
+          planned_start?: string | null;
+          pm_ids?: string[] | null;
+          pm_names?: string | null;
+          pm_target_today?: number | null;
+          poc_current?: number | null;
+          poc_entered_at?: string | null;
+          poc_previous?: number | null;
+          poc_week_start?: string | null;
+          project_index?: string | null;
+          project_weight?: number | null;
+          schedule_duration_days?: number | null;
+          schedule_status?: string | null;
+          stale?: boolean;
+          target_today?: number | null;
+          updates_by?: string | null;
+          worked_day?: string | null;
+          worked_out_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "case_figures_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_figures_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "case_email_status";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_figures_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "case_margins";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_figures_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "case_month_progress";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_figures_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_figures_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_figures_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "newsletter_quotations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      case_figures_checks: {
+        Row: {
+          checked_at: string;
+          drift: number;
+          id: number;
+          looked_at: number;
+          waiting: number;
+        };
+        Insert: {
+          checked_at?: string;
+          drift: number;
+          id?: never;
+          looked_at: number;
+          waiting: number;
+        };
+        Update: {
+          checked_at?: string;
+          drift?: number;
+          id?: never;
+          looked_at?: number;
+          waiting?: number;
+        };
+        Relationships: [];
+      };
+      case_figures_state: {
+        Row: {
+          checked_at: string | null;
+          full_at: string | null;
+          full_day: string | null;
+          id: boolean;
+          ran_at: string | null;
+          redo_at: string | null;
+        };
+        Insert: {
+          checked_at?: string | null;
+          full_at?: string | null;
+          full_day?: string | null;
+          id?: boolean;
+          ran_at?: string | null;
+          redo_at?: string | null;
+        };
+        Update: {
+          checked_at?: string | null;
+          full_at?: string | null;
+          full_day?: string | null;
+          id?: boolean;
+          ran_at?: string | null;
+          redo_at?: string | null;
+        };
+        Relationships: [];
+      };
       case_financials: {
         Row: {
           case_id: string;
@@ -4374,6 +4589,16 @@ export type Database = {
         };
         Returns: number;
       };
+      case_figures_after_run: { Args: never; Returns: undefined };
+      case_figures_batch: { Args: { p_limit: number }; Returns: number };
+      case_figures_drift: { Args: { p_sample: number }; Returns: number };
+      case_figures_mark: {
+        Args: { p_ids: string[]; p_units: string[] };
+        Returns: undefined;
+      };
+      case_figures_mark_all: { Args: never; Returns: undefined };
+      case_figures_refresh: { Args: { p_ids: string[] }; Returns: number };
+      case_figures_work_out_again: { Args: never; Returns: undefined };
       case_link_dates: {
         Args: { p_lag: number; p_predecessor: string; p_relation: string };
         Returns: {

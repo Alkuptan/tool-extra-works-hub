@@ -1,6 +1,6 @@
 # Plan 054 — saved case figures
 
-**Status: plan only. Nothing is built until the owner agrees.**
+**Status: step 1 built (0056). Steps 2 to 6 wait for the owner's go-ahead, one at a time.**
 
 ## Why
 
@@ -33,33 +33,31 @@ table, and let the lists read the table.
 - **The case page keeps reading the live calculation.** What a person sees on
   the case right after saving is always exact.
 
-## Keeping the figures right
+## Keeping the figures right (as built in step 1, DECISIONS 0065)
 
-1. **On every change.** Triggers on `cases`, `poc_updates`, `agreements`,
-   `assignments`, `case_links`, `units`, `project_managers` and the holidays
-   table refresh the cases concerned in the same save: the case itself, the
-   cases that follow it in a sequence of works, and the unit's other cases
-   when a unit date or the unit's total changes. One case costs about 0.3 s.
-2. **Bulk changes.** A save that touches more than 200 cases (an import, a
-   script load, a holiday) marks them `stale` instead, so it cannot pass the
-   8 s limit. A scheduled job refreshes stale rows every 5 minutes.
-3. **Every night.** Target today, delayed days and the statuses move with the
-   date. The same job works every case out again at 00:10 Cairo time. Being a
-   full recalculation, it also repairs anything a trigger missed.
-4. **Checked.** `case_figures_drift()` counts cases whose saved figures differ
-   from the live calculation. It must be 0 in the database tests after each
-   kind of change, and the admin sees it (with the time of the last
-   recalculation and a "Work out now" button) on the Activity log page.
-
-The scheduled job is `pg_cron`, inside the database: no new service, no new
-dependency. It is the project's one scheduled job in the cloud (RULES allow
-one); recorded in DECISIONS with the build.
+1. **Every change marks, it does not recalculate.** Triggers on `cases`,
+   `poc_updates`, `agreements`, `assignments`, `case_links`, `units`,
+   `project_managers` (name) and `holidays` mark the cases concerned as
+   waiting: the case, its unit's other cases, the cases that follow it in a
+   sequence. Marking is one small write, safe inside the loops of the import
+   and the sheet loads (measured: 5 ms on one save, 0.2 s on 5,000 cases).
+2. **A waiting row is never used.** A reader takes a saved row only when it
+   is not waiting and was worked out today; otherwise it asks the live
+   calculation. So a list is never wrong, only slower for the waiting cases.
+3. **The job.** `pg_cron` every 10 minutes: batches of 250 waiting cases,
+   each saved on its own, taking only rows nobody holds. A row from an earlier
+   day waits too, so every case is redone after midnight.
+4. **Checked.** Once an hour the job compares 300 cases picked at random with
+   the live calculation and records the result; the admin sees it on the
+   Activity log, with when every case was last worked out, how many wait, and
+   a "Work out again" button. The database test compares every case after
+   each kind of change.
 
 ## What people would notice
 
 - Lists open faster. No figure, column or rule changes.
-- After a bulk import or script load, list figures catch up within 5 minutes
-  (the case page is exact at once).
+- Nothing else: right after any change, a list calculates the changed cases
+  live until the job has worked them out again (within 10 minutes).
 - Who sees what does not change: `case_figures` carries the same read rules
   as `cases` (`my_case_ids()`), tested as PM, team leader and viewer.
 
@@ -81,8 +79,8 @@ table can stay or go without touching the rules.
 
 - _A saved figure is wrong._ The drift check in tests and on the admin's
   page; the nightly full recalculation; the case page always live.
-- _A save becomes slower._ About 0.3 s more when one case changes; bulk saves
-  only mark rows. Measured in step 1 before anything reads the table.
+- _A save becomes slower._ Marking only: 5 ms on one save, 0.2 s on 5,000
+  cases (measured locally).
 - _The job stops._ The admin's page shows when figures were last worked out
   and warns after 26 hours; "Work out now" runs it by hand.
 - _Database size._ About 7,000 small rows: negligible against the 400 MB budget.

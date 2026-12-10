@@ -853,3 +853,45 @@ it: the admin does. Zone names are matched as text: a zone written two ways
 in the sources is two rows on the Zones list. The fourth role stays inside
 the three sign-in roles: a team leader is a PM named as a team's leader, as
 since 0052.
+
+## 0065 — Case figures are saved; one scheduled job in the database keeps them
+
+**What:** `case_figures` (0056) holds, per case, the 31 columns `case_overview`
+adds to `cases`. Triggers on `cases`, `poc_updates`, `agreements`,
+`assignments`, `case_links`, `units`, `project_managers` (name) and `holidays`
+only MARK the cases concerned (the case, its unit's cases, the cases that
+follow it) as waiting. `pg_cron` calls `case_figures_run()` every 10 minutes:
+batches of 250 waiting rows, each committed on its own, taking only rows
+nobody holds (`skip locked`); a row worked out on an earlier day waits too, so
+every case is redone after midnight (Cairo). Once an hour the job compares
+300 random cases with `case_overview` and records the result
+(`case_figures_checks`). A reader must use a row only when `not stale and
+worked_day = schedule_today()`, and ask `case_overview` otherwise.
+
+**Why:** ten people at once failed on nine screens in ten on the live site
+(2026-12-10), and one PM alone waited 7 to 9 s. Every read of `case_overview`
+costs 1 to 1.5 s on the free database and a screen makes 5 to 12; the same
+reads are 10 to 20 times faster locally. The owner chose saving the figures
+over a paid database and over hosting on a PC. Marking, not recalculating, in
+the triggers: the import and the sheet loads write row by row in loops, and a
+recalculation per statement would pass the 8 s limit. Because a waiting row
+is never used, a saved figure cannot show an old value; the worst case is
+today's speed.
+
+**Forecloses / to know at handover:**
+
+- This is the project's one scheduled job (RULES allow one). It needs the
+  `pg_cron` extension; on another Postgres host, schedule
+  `call public.case_figures_run()` every 10 minutes by other means. If it
+  stops, nothing is wrong on screen, lists are only slow again; the admin's
+  card on the Activity log warns after 26 hours.
+- `cron.job_run_details` grows by about 144 rows a day and is not pruned
+  (the migration lint forbids deletes); about 10 MB a year.
+- A new table or setting that `case_overview` reads needs its own marking
+  trigger, and a new column of `case_overview` must be added to
+  `case_figures`, `case_figures_refresh` and `case_figures_drift`; the
+  database test `case_figures.test.sql` and the hourly check catch a miss.
+- A function that reads `case_overview` for a list of ids keeps the live side
+  on its own (`materialized` / `offset 0`) and a fixed plan: joined freely, the
+  check once worked the whole register out per row and ran out of memory.
+- The case page keeps reading `case_overview`.

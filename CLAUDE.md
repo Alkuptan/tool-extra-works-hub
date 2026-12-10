@@ -155,6 +155,12 @@ function over `case_overview` never uses `select *`: it costs the whole
 schedule for every row (the Dashboard passed the 8 s limit that way).
 Plan 052: Targets names a case by its quotation (`refOf` on the page,
 `listTargetQuotations`); no quotation = the invoice reference.
+Plan 054 (DECISIONS 0065): `case_figures` is a saved copy of what
+`case_overview` works out, kept by marking triggers and one `pg_cron` job
+(`case_figures_run`). Step 1 only: nothing reads it yet. A reader uses a row
+only when `not stale and worked_day = schedule_today()`. A new column of
+`case_overview`, or a new table it reads, must be added to 0056's functions
+/ get a marking trigger (`case_figures.test.sql` catches a miss).
 
 ## The five commands
 
