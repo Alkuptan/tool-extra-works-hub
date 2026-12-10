@@ -1,6 +1,6 @@
 # Plan 054 — saved case figures
 
-**Status: steps 1 (0056), 2 (0057) and 3 built. Steps 4 to 6 wait for the owner's go-ahead, one at a time.**
+**Status: steps 1 (0056), 2 (0057), 3 and 4 (0058) built. Steps 5 and 6 wait for the owner's go-ahead, one at a time.**
 
 ## Why
 
@@ -76,7 +76,11 @@ table, and let the lists read the table.
    on My cases never read `case_overview` (`case_email_status`,
    `case_month_progress`: 0.3 to 0.6 s each on the live site), so they are
    left as they are.
-4. **Newsletters** (`newsletter_quotations`, the unit index).
+4. **Newsletters** (0058). Done. `newsletter_quotations_saved` and
+   `newsletter_unit_index_saved`: the same two lists with the figures taken
+   from `case_figures`; the Newsletters list, a unit's page and the
+   newsletters part of Due actions read them after settling. The views of
+   0043 stay for the single-case checks and when settle says no.
 5. **Dashboard, Targets, Contractor targets, Data feeds.**
 6. **Ten people again**, at a quiet hour, with the owner's go-ahead.
 

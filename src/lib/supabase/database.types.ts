@@ -215,6 +215,13 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "agreements_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "agreements_last_batch_id_fkey";
             columns: ["last_batch_id"];
             isOneToOne: false;
@@ -344,6 +351,13 @@ export type Database = {
             columns: ["case_id"];
             isOneToOne: false;
             referencedRelation: "newsletter_quotations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assignments_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
             referencedColumns: ["id"];
           },
           {
@@ -538,6 +552,13 @@ export type Database = {
             referencedRelation: "newsletter_quotations";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "case_figures_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "newsletter_quotations_saved";
+            referencedColumns: ["id"];
+          },
         ];
       };
       case_figures_checks: {
@@ -670,6 +691,13 @@ export type Database = {
             referencedRelation: "newsletter_quotations";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "case_financials_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "newsletter_quotations_saved";
+            referencedColumns: ["id"];
+          },
         ];
       };
       case_holds: {
@@ -758,6 +786,13 @@ export type Database = {
             columns: ["case_id"];
             isOneToOne: false;
             referencedRelation: "newsletter_quotations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_holds_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
             referencedColumns: ["id"];
           },
           {
@@ -859,6 +894,13 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "case_links_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "newsletter_quotations_saved";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "case_links_created_by_fkey";
             columns: ["created_by"];
             isOneToOne: false;
@@ -919,6 +961,13 @@ export type Database = {
             columns: ["predecessor_id"];
             isOneToOne: false;
             referencedRelation: "newsletter_quotations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_links_predecessor_id_fkey";
+            columns: ["predecessor_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
             referencedColumns: ["id"];
           },
         ];
@@ -1021,6 +1070,13 @@ export type Database = {
             columns: ["case_id"];
             isOneToOne: false;
             referencedRelation: "newsletter_quotations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_log_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
             referencedColumns: ["id"];
           },
           {
@@ -1172,6 +1228,13 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "case_requests_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "case_requests_decided_by_fkey";
             columns: ["decided_by"];
             isOneToOne: false;
@@ -1264,6 +1327,13 @@ export type Database = {
             columns: ["case_id"];
             isOneToOne: true;
             referencedRelation: "newsletter_quotations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_target_holds_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "newsletter_quotations_saved";
             referencedColumns: ["id"];
           },
           {
@@ -1379,6 +1449,13 @@ export type Database = {
             columns: ["case_id"];
             isOneToOne: false;
             referencedRelation: "newsletter_quotations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
             referencedColumns: ["id"];
           },
           {
@@ -1931,6 +2008,13 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "contractor_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "contractor_targets_month_fkey";
             columns: ["month"];
             isOneToOne: false;
@@ -2060,7 +2144,21 @@ export type Database = {
             foreignKeyName: "edition_units_unit_id_fkey";
             columns: ["unit_id"];
             isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
+            referencedColumns: ["unit_id"];
+          },
+          {
+            foreignKeyName: "edition_units_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
             referencedRelation: "newsletter_unit_index";
+            referencedColumns: ["unit_id"];
+          },
+          {
+            foreignKeyName: "edition_units_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_unit_index_saved";
             referencedColumns: ["unit_id"];
           },
           {
@@ -2403,6 +2501,13 @@ export type Database = {
             referencedRelation: "newsletter_quotations";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "gantt_schedules_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "newsletter_quotations_saved";
+            referencedColumns: ["id"];
+          },
         ];
       };
       holidays: {
@@ -2736,6 +2841,13 @@ export type Database = {
             referencedRelation: "newsletter_quotations";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "newsletter_case_ticks_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: true;
+            referencedRelation: "newsletter_quotations_saved";
+            referencedColumns: ["id"];
+          },
         ];
       };
       newsletter_templates: {
@@ -2865,7 +2977,21 @@ export type Database = {
             foreignKeyName: "newsletter_units_unit_id_fkey";
             columns: ["unit_id"];
             isOneToOne: true;
+            referencedRelation: "newsletter_quotations_saved";
+            referencedColumns: ["unit_id"];
+          },
+          {
+            foreignKeyName: "newsletter_units_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: true;
             referencedRelation: "newsletter_unit_index";
+            referencedColumns: ["unit_id"];
+          },
+          {
+            foreignKeyName: "newsletter_units_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: true;
+            referencedRelation: "newsletter_unit_index_saved";
             referencedColumns: ["unit_id"];
           },
           {
@@ -2998,6 +3124,13 @@ export type Database = {
             columns: ["case_id"];
             isOneToOne: false;
             referencedRelation: "newsletter_quotations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "poc_updates_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
             referencedColumns: ["id"];
           },
           {
@@ -3403,7 +3536,21 @@ export type Database = {
             foreignKeyName: "unit_photos_unit_id_fkey";
             columns: ["unit_id"];
             isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
+            referencedColumns: ["unit_id"];
+          },
+          {
+            foreignKeyName: "unit_photos_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
             referencedRelation: "newsletter_unit_index";
+            referencedColumns: ["unit_id"];
+          },
+          {
+            foreignKeyName: "unit_photos_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_unit_index_saved";
             referencedColumns: ["unit_id"];
           },
           {
@@ -3658,6 +3805,13 @@ export type Database = {
             referencedRelation: "newsletter_quotations";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "agreements_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
+            referencedColumns: ["id"];
+          },
         ];
       };
       case_current_pms: {
@@ -3721,6 +3875,13 @@ export type Database = {
             columns: ["case_id"];
             isOneToOne: false;
             referencedRelation: "newsletter_quotations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assignments_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
             referencedColumns: ["id"];
           },
         ];
@@ -3823,6 +3984,13 @@ export type Database = {
             referencedRelation: "newsletter_quotations";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "case_holds_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
+            referencedColumns: ["id"];
+          },
         ];
       };
       case_latest_poc: {
@@ -3888,6 +4056,13 @@ export type Database = {
             columns: ["case_id"];
             isOneToOne: false;
             referencedRelation: "newsletter_quotations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "poc_updates_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
             referencedColumns: ["id"];
           },
         ];
@@ -4220,6 +4395,13 @@ export type Database = {
             referencedRelation: "newsletter_quotations";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "agreements_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
+            referencedColumns: ["id"];
+          },
         ];
       };
       contractor_month_targets: {
@@ -4316,6 +4498,13 @@ export type Database = {
             columns: ["case_id"];
             isOneToOne: false;
             referencedRelation: "newsletter_quotations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contractor_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
             referencedColumns: ["id"];
           },
           {
@@ -4575,6 +4764,13 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "case_targets_month_fkey";
             columns: ["month"];
             isOneToOne: false;
@@ -4621,7 +4817,52 @@ export type Database = {
         };
         Relationships: [];
       };
+      newsletter_quotations_saved: {
+        Row: {
+          actual_finish: string | null;
+          assigned_pm: string | null;
+          bd_expected_finish: string | null;
+          bd_status: string | null;
+          bd_window_start: string | null;
+          case_ref: string | null;
+          client_email: string | null;
+          client_name: string | null;
+          contractual_delivery_date: string | null;
+          finance_system: string | null;
+          id: string | null;
+          include_in_newsletter: boolean | null;
+          invoice_number: string | null;
+          invoice_value: number | null;
+          max_contractual_date: string | null;
+          notes: string | null;
+          planned_start_date: string | null;
+          progress: number | null;
+          project_status: string | null;
+          quote_number: string | null;
+          scope_of_work: string | null;
+          status: Database["public"]["Enums"]["case_status"] | null;
+          stream: Database["public"]["Enums"]["ew_stream"] | null;
+          unit_id: string | null;
+          updated_at: string | null;
+          zone: string | null;
+        };
+        Relationships: [];
+      };
       newsletter_unit_index: {
+        Row: {
+          all_completed: boolean | null;
+          assigned_pm: string | null;
+          case_count: number | null;
+          has_after_delivery: boolean | null;
+          has_before_delivery: boolean | null;
+          project: string | null;
+          unit_code: string | null;
+          unit_id: string | null;
+          zone: string | null;
+        };
+        Relationships: [];
+      };
+      newsletter_unit_index_saved: {
         Row: {
           all_completed: boolean | null;
           assigned_pm: string | null;

@@ -190,6 +190,19 @@ select pg_temp.ok(
   and (select count(*) from (select * from public.case_overview except select * from public.case_saved) x) = 0,
   'with nothing waiting, case_saved is case_overview, row for row');
 
+-- step 4 (0058): the newsletter lists over the saved figures
+select pg_temp.ok((select count(*) from public.newsletter_quotations_saved
+                   where id in (pg_temp.c('a1'), pg_temp.c('a2'), pg_temp.c('b1'))) = 3,
+                  'the test cases are on the saved newsletter list');
+select pg_temp.ok(
+  (select count(*) from (select * from public.newsletter_quotations_saved except select * from public.newsletter_quotations) x) = 0
+  and (select count(*) from (select * from public.newsletter_quotations except select * from public.newsletter_quotations_saved) x) = 0,
+  'with nothing waiting, newsletter_quotations_saved is newsletter_quotations, row for row');
+select pg_temp.ok(
+  (select count(*) from (select * from public.newsletter_unit_index_saved except select * from public.newsletter_unit_index) x) = 0
+  and (select count(*) from (select * from public.newsletter_unit_index except select * from public.newsletter_unit_index_saved) x) = 0,
+  'with nothing waiting, newsletter_unit_index_saved is newsletter_unit_index, row for row');
+
 -- the PM's case and another PM's case both change
 update public.cases set contractual_duration_days = 75 where id in (pg_temp.c('a1'), pg_temp.c('b1'));
 insert into public.assignments (case_id, pm_id, assignment_type, from_date) values
@@ -208,6 +221,13 @@ select pg_temp.ok(
           (o.contractual_duration_days, o.max_contractual, o.target_today, o.schedule_status, o.pm_names)
    from public.case_saved s join public.case_overview o on o.id = s.id where s.id = pg_temp.c('a1')),
   'after settling, the PM''s saved row equals the live calculation');
+select pg_temp.ok((select count(*) from public.newsletter_quotations_saved where id = pg_temp.c('a1')) = 1
+                  and (select count(*) from public.newsletter_quotations_saved where id = pg_temp.c('b1')) = 0,
+                  'a PM reads their own case on the saved newsletter list and not another PM''s');
+select pg_temp.ok(
+  (select count(*) from (select * from public.newsletter_quotations_saved except select * from public.newsletter_quotations) x) = 0
+  and (select count(*) from (select * from public.newsletter_unit_index_saved except select * from public.newsletter_unit_index) x) = 0,
+  'after settling, the PM''s saved newsletter lists equal the calculated ones');
 reset role;
 select pg_temp.ok(not pg_temp.waits('a1'), 'the PM''s case no longer waits');
 select pg_temp.ok(pg_temp.waits('b1'), 'the other PM''s case still waits: a PM settles only their own');
@@ -223,6 +243,8 @@ select pg_temp.act_as('7b111111-0000-4000-8000-000000000004');
 select pg_temp.ok(public.case_figures_settle(), 'a viewer settles what waits in the whole register');
 select pg_temp.ok((select count(*) from public.case_saved where id in (pg_temp.c('a1'), pg_temp.c('b1'))) = 2,
                   'a viewer reads every case in case_saved');
+select pg_temp.ok((select count(*) from public.newsletter_quotations_saved where id in (pg_temp.c('a1'), pg_temp.c('b1'))) = 2,
+                  'a viewer reads every case on the saved newsletter list');
 reset role;
 select pg_temp.ok(not pg_temp.waits('b1'), 'the viewer''s settle worked the waiting case out');
 select pg_temp.ok(public.case_figures_drift(null) = 0, 'settled rows: saved = live');
