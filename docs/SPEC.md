@@ -897,7 +897,12 @@ otherwise calculates, so a saved figure never shows an old value. The saved
 figures of a case are read by whoever reads the case. On the Activity log the
 admin sees when every case was last worked out, how many wait and what the
 hourly check of 300 cases against the calculation found, and can ask for
-every case again. In step 1 no screen reads the saved figures yet.
+every case again. The cases list (All cases / My cases: rows, counts, filters,
+sorting, a PM's totals, the export) reads the saved figures: before reading,
+the tool works out at once the few cases of that person that wait, so the
+list shows what the calculation would. When too many wait (after an import,
+just after midnight) the list calculates as it used to. The other screens
+still calculate (later steps of plan 054).
 
 **Revert** (plan 021): on a field change (in the Activity log and on a case's
 History tab) the admin can put the old value back, with a note. The tool does

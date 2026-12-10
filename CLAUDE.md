@@ -157,8 +157,10 @@ Plan 052: Targets names a case by its quotation (`refOf` on the page,
 `listTargetQuotations`); no quotation = the invoice reference.
 Plan 054 (DECISIONS 0065): `case_figures` is a saved copy of what
 `case_overview` works out, kept by marking triggers and one `pg_cron` job
-(`case_figures_run`). Step 1 only: nothing reads it yet. A reader uses a row
-only when `not stale and worked_day = schedule_today()`. A new column of
+(`case_figures_run`). A list asks `caseSource()` once (it settles the
+caller's waiting cases) and reads `case_saved` or, when told, `case_overview`
+(0057, DECISIONS 0066); never read `case_saved` without it. The cases list
+does; the other screens still read `case_overview` (plan 054 steps 3 to 5). A new column of
 `case_overview`, or a new table it reads, must be added to 0056's functions
 / get a marking trigger (`case_figures.test.sql` catches a miss).
 

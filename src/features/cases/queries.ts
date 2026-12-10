@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { log } from "@/lib/log";
 import type { Tables } from "@/lib/supabase/database.types";
 import { OPEN_STATUSES } from "./labels";
 import {
@@ -144,6 +145,24 @@ function plainFilters<Q>(query: Q, filters: CaseFilters): Q {
 }
 
 /**
+ * Where a list reads the cases' worked-out figures from (plan 054). The
+ * database first brings the caller's waiting cases up to date; if it can,
+ * `case_saved` (two plain tables) shows exactly what `case_overview` would.
+ * If too many wait (after an import, just after midnight), or the settle
+ * itself fails, the list reads the live calculation as it always did.
+ */
+export type CaseSource = "case_saved" | "case_overview";
+export async function caseSource(): Promise<CaseSource> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("case_figures_settle");
+  if (error) {
+    log.warn("case_figures_settle failed; reading the live calculation", { code: error.code });
+    return "case_overview";
+  }
+  return data === true ? "case_saved" : "case_overview";
+}
+
+/**
  * One page of the register. RLS decides which cases the caller can see at all.
  *
  * Sorted and filtered by plain case fields (the usual case), the page's ids
@@ -157,9 +176,11 @@ export async function listCases(
   pageSize: number = PAGE_SIZE,
   // `offset` reads the rows after the ones already on screen (the list growing,
   // plan 048); `count: false` then leaves the total out: the screen has it.
-  options: { offset?: number; count?: boolean } = {},
+  // `source`: a screen with several reads asks once (caseSource) and passes it on
+  options: { offset?: number; count?: boolean; source?: CaseSource | Promise<CaseSource> } = {},
 ): Promise<{ rows: CaseListRow[]; total: number }> {
   const supabase = await createClient();
+  const source = await (options.source ?? caseSource());
   const page = filters.page ?? 1;
   const sort = filters.sort ?? "invoice_date";
   const ascending = (filters.dir ?? (filters.sort ? "asc" : "desc")) === "asc";
@@ -188,8 +209,12 @@ export async function listCases(
     const batches: string[][] = [];
     for (let at = 0; at < order.length; at += 100) batches.push(order.slice(at, at + 100));
     const parts = await Promise.all(
-      // the view through its plan-keeping function (0050)
-      batches.map((ids) => supabase.rpc("case_overview_many", { p_ids: ids }).select(LIST_COLUMNS)),
+      batches.map((ids) =>
+        source === "case_saved"
+          ? supabase.from("case_saved").select(LIST_COLUMNS).in("id", ids)
+          : // the live view through its plan-keeping function (0050)
+            supabase.rpc("case_overview_many", { p_ids: ids }).select(LIST_COLUMNS),
+      ),
     );
     const data: CaseListRow[] = [];
     for (const part of parts) {
@@ -205,7 +230,7 @@ export async function listCases(
 
   let query = plainFilters(
     supabase
-      .from("case_overview")
+      .from(source)
       .select(LIST_COLUMNS, { count: counted })
       .order(sort, { ascending, nullsFirst: false })
       .order("invoice_id", { ascending: false })
@@ -243,8 +268,9 @@ export async function listCasesForExport(
 ): Promise<{ rows: CaseListRow[]; total: number }> {
   const rows: CaseListRow[] = [];
   let total = 0;
+  const source = await caseSource();
   for (let page = 1; (page - 1) * 1000 < EXPORT_MOST; page += 1) {
-    const part = await listCases({ ...filters, page }, 1000);
+    const part = await listCases({ ...filters, page }, 1000, { source });
     total = part.total;
     rows.push(...part.rows);
     if (part.rows.length < 1000) break;
@@ -268,12 +294,16 @@ export type MyCaseFigures = {
 };
 
 /** The few figures of every open case of mine, for the totals (read in pages). */
-export async function listMyCaseFigures(pmId?: string | null): Promise<MyCaseFigures[]> {
+export async function listMyCaseFigures(
+  pmId?: string | null,
+  source?: CaseSource | Promise<CaseSource>,
+): Promise<MyCaseFigures[]> {
   const supabase = await createClient();
+  const from_ = await (source ?? caseSource());
   const all: MyCaseFigures[] = [];
   for (let from = 0; from < 20000; from += 1000) {
     let query = supabase
-      .from("case_overview")
+      .from(from_)
       .select("id, amount_before_vat_egp, poc_current, poc_week_start")
       .eq("category", "works")
       .neq("record_class", "historic")

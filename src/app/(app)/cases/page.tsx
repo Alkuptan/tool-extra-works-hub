@@ -42,6 +42,7 @@ import {
   listCases,
   listMonthGains,
   listMonthProgress,
+  caseSource,
   listMyCaseFigures,
 } from "@/features/cases/queries";
 import {
@@ -158,10 +159,15 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
   // here and arrive after the rows, each in its own place (plan 043).
   const weekStart = currentWeekStart();
   const month = currentMonthInCairo();
+  // asked once for the rows and the totals: saved figures, or the live
+  // calculation when too many cases wait (plan 054)
+  const source = caseSource();
   const totals = isPm
-    ? Promise.all([listMyCaseFigures(), listMonthGains(), listMonthTargetValues(month)]).then(
-        ([figures, gains, targets]) => pmTotals(figures, gains, targets, weekStart),
-      )
+    ? Promise.all([
+        listMyCaseFigures(null, source),
+        listMonthGains(),
+        listMonthTargetValues(month),
+      ]).then(([figures, gains, targets]) => pmTotals(figures, gains, targets, weekStart))
     : null;
   const dueEmails = isPm ? listEmailStatus({ state: "due" }) : null;
 
@@ -179,7 +185,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
     myPmScope(),
     // the month's progress and target of the rows shown follow the list in
     // the same wait as the other reads, not after all of them
-    listCases(filters, show).then(async (list) => {
+    listCases(filters, show, { source }).then(async (list) => {
       const ids = list.rows.map((c) => c.id!);
       const [progress, targetByCase] = await Promise.all([
         isPm ? listMonthProgress(ids) : Promise.resolve(new Map<string, never>()),

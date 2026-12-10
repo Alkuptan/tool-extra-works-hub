@@ -1,6 +1,6 @@
 # Plan 054 — saved case figures
 
-**Status: step 1 built (0056). Steps 2 to 6 wait for the owner's go-ahead, one at a time.**
+**Status: steps 1 (0056) and 2 (0057) built. Steps 3 to 6 wait for the owner's go-ahead, one at a time.**
 
 ## Why
 
@@ -28,8 +28,10 @@ table, and let the lists read the table.
   planned and contractual dates, target today, delayed days, the schedule
   statuses, Before Delivery window and status, legacy tag), plus
   `worked_out_at`.
-- New view `case_list`: `cases` joined to `case_figures`, same column names as
-  `case_overview`, so a list changes one word to read it.
+- New view `case_saved`: `cases` joined to `case_figures`, same column names as
+  `case_overview`. A list first calls `case_figures_settle()` and reads
+  `case_saved` when it answers true, `case_overview` otherwise (step 2,
+  DECISIONS 0066: `caseSource()`).
 - **The case page keeps reading the live calculation.** What a person sees on
   the case right after saving is always exact.
 
@@ -65,8 +67,8 @@ table, and let the lists read the table.
 
 1. **The table, the triggers, the job, the check.** Nothing reads it yet.
    Left running on the live site for a day; drift must stay 0 before step 2.
-2. **My cases / All cases** read `case_list` (rows, totals, filters, sort,
-   export). Old and new compared for the admin, a PM, a team leader, a viewer.
+2. **My cases / All cases** read `case_saved` after settling (rows, totals,
+   filters, sort, export). Done. Old and new compared for the admin, a PM, a team leader, a viewer.
 3. **Due actions and Emails.**
 4. **Newsletters** (`newsletter_quotations`, the unit index).
 5. **Dashboard, Targets, Contractor targets, Data feeds.**
