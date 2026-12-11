@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/database.types";
+import { caseSource, type CaseSource } from "@/features/cases/queries";
 
 export type MonthTarget = Tables<"month_targets">;
 export type TargetMonth = Tables<"target_months">;
@@ -17,13 +18,19 @@ export async function getTargetMonth(month: string): Promise<TargetMonth | null>
 }
 
 /** The month's current targets. RLS: everything for admins and viewers; a PM, own issued ones. */
-export async function listMonthTargets(month: string): Promise<MonthTarget[]> {
+export async function listMonthTargets(
+  month: string,
+  // the page asks once (caseSource) and passes it on: the list over the saved
+  // case figures when they are up to date, the calculated one if not (0061)
+  source: Promise<CaseSource> = caseSource(),
+): Promise<MonthTarget[]> {
   const supabase = await createClient();
+  const view = (await source) === "case_saved" ? "month_targets_saved" : "month_targets";
   const rows: MonthTarget[] = [];
   // the API returns at most 1,000 rows per request
   for (let from = 0; from < 20000; from += 1000) {
     const { data, error } = await supabase
-      .from("month_targets")
+      .from(view)
       .select("*")
       .eq("month", month)
       .order("stream", { ascending: true })
@@ -42,14 +49,22 @@ export async function listMonthTargets(month: string): Promise<MonthTarget[]> {
  * list names a case by its quotation (GS-quotation), as the planning sheets
  * do (plan 052). RLS: a PM gets their own cases'.
  */
-export async function listTargetQuotations(month: string): Promise<Map<string, number>> {
+export async function listTargetQuotations(
+  month: string,
+  // the month's row, when the page already reads it: only its current
+  // generation is listed (an earlier recalculation's rows are kept, unused)
+  state: Promise<TargetMonth | null> = getTargetMonth(month),
+): Promise<Map<string, number>> {
   const supabase = await createClient();
   const quotations = new Map<string, number>();
+  const current = await state;
+  if (!current) return quotations;
   for (let from = 0; ; from += 1000) {
     const { data, error } = await supabase
       .from("case_targets")
       .select("case_id, cases(quotation_id)")
       .eq("month", month)
+      .eq("generation", current.generation)
       .order("case_id", { ascending: true })
       .range(from, from + 999);
     if (error) throw error;
@@ -82,9 +97,15 @@ export async function listQuotationsOfCases(ids: string[]): Promise<Map<string, 
  * assigned mid-month): shaped like a target of nothing, so the review counts
  * what they gained. RLS: a PM gets their own.
  */
-export async function listExtraProgress(month: string): Promise<MonthTarget[]> {
+export async function listExtraProgress(
+  month: string,
+  source: Promise<CaseSource> = caseSource(),
+): Promise<MonthTarget[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("month_extra_progress", { p_month: month });
+  const { data, error } = await supabase.rpc(
+    (await source) === "case_saved" ? "month_extra_progress_saved" : "month_extra_progress",
+    { p_month: month },
+  );
   if (error) throw error;
   return (data ?? []).map((row) => ({
     month,

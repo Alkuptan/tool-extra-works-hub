@@ -5055,6 +5055,122 @@ export type Database = {
           },
         ];
       };
+      month_targets_saved: {
+        Row: {
+          amount_before_vat_egp: number | null;
+          case_id: string | null;
+          case_ref: string | null;
+          case_status: Database["public"]["Enums"]["case_status"] | null;
+          contractor: string | null;
+          current_poc: number | null;
+          deadline_date: string | null;
+          deadline_pct: number | null;
+          final_egp: number | null;
+          final_pct: number | null;
+          generation: number | null;
+          month: string | null;
+          month_status: string | null;
+          override_by: string | null;
+          override_note: string | null;
+          override_pct: number | null;
+          pm_ids: string[] | null;
+          pm_names: string | null;
+          poc_now: number | null;
+          proposal_pct: number | null;
+          raised_pct: number | null;
+          scope: string | null;
+          stream: Database["public"]["Enums"]["ew_stream"] | null;
+          target_hold: boolean | null;
+          target_hold_note: string | null;
+          unit_code: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_email_status";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_margins";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_month_progress";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_saved";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "dashboard_case_rows_saved";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_targets_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "case_targets_month_fkey";
+            columns: ["month"];
+            isOneToOne: false;
+            referencedRelation: "target_months";
+            referencedColumns: ["month"];
+          },
+          {
+            foreignKeyName: "case_targets_override_by_fkey";
+            columns: ["override_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       newsletter_quotations: {
         Row: {
           actual_finish: string | null;
@@ -5799,6 +5915,23 @@ export type Database = {
         Returns: string;
       };
       month_extra_progress: {
+        Args: { p_month: string };
+        Returns: {
+          amount_before_vat_egp: number;
+          case_id: string;
+          case_ref: string;
+          case_status: Database["public"]["Enums"]["case_status"];
+          contractor: string;
+          pm_ids: string[];
+          pm_names: string;
+          poc_now: number;
+          poc_start: number;
+          scope: string;
+          stream: Database["public"]["Enums"]["ew_stream"];
+          unit_code: string;
+        }[];
+      };
+      month_extra_progress_saved: {
         Args: { p_month: string };
         Returns: {
           amount_before_vat_egp: number;

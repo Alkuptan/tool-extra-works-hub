@@ -18,6 +18,7 @@ import { RequirementForm } from "@/features/targets/components/requirement-form"
 import { TargetFilters } from "@/features/targets/components/target-filters";
 import { TargetHoldButton } from "@/features/targets/components/target-hold-button";
 import { listActivePmOptions } from "@/features/project-managers/queries";
+import { caseSource } from "@/features/cases/queries";
 import { TargetsExport } from "@/features/targets/components/targets-export";
 import {
   contractorSideByCase,
@@ -65,6 +66,9 @@ export default async function TargetsPage({
   const pmView = user.role === "project_manager";
   // A team leader reads the team's targets too (0044): they get the PM filter.
   const leads = pmView && (await myPmScope()).leads;
+  // asked once for the page: the saved case figures, or the calculation (plan 054)
+  const source = caseSource();
+  const stateRead = getTargetMonth(month);
   const [
     state,
     targets,
@@ -75,11 +79,11 @@ export default async function TargetsPage({
     pmChoices,
     targetQuotations,
   ] = await Promise.all([
-    getTargetMonth(month),
+    stateRead,
     // RLS: a PM gets the targets of their own cases, once the month is issued
-    listMonthTargets(month),
+    listMonthTargets(month, source),
     // progress gained on cases with no target in the month (added mid-month)
-    listExtraProgress(month).then(async (extras) => ({
+    listExtraProgress(month, source).then(async (extras) => ({
       extras,
       extraQuotations: await listQuotationsOfCases(
         extras.flatMap((e) => (e.case_id ? [e.case_id] : [])),
@@ -89,7 +93,7 @@ export default async function TargetsPage({
     finance ? getRequirements(month) : Promise.resolve({} as Record<string, number>),
     finance ? getActuals(month) : Promise.resolve(null),
     admin ? listActivePmOptions() : Promise.resolve([]),
-    listTargetQuotations(month),
+    listTargetQuotations(month, stateRead),
   ]);
   // A case is named by its quotation here (GS-quotation); with no quotation, by its invoice.
   const refOf = (t: { case_id: string | null; case_ref: string | null }) => {
