@@ -902,8 +902,8 @@ sorting, a PM's totals, the export), Due actions, the admin's Requests queue,
 a unit's list of cases, the Newsletters lists and the Dashboard read the saved figures: before reading,
 the tool works out at once the few cases of that person that wait, so the
 list shows what the calculation would. When too many wait (after an import,
-just after midnight) the list calculates as it used to. A single case's page reads them the
-same way. The Data feeds and every save still calculate.
+just after midnight) the list calculates as it used to. A single case's page and the Targets
+list read them the same way. The Data feeds and every save still calculate.
 
 **Revert** (plan 021): on a field change (in the Activity log and on a case's
 History tab) the admin can put the old value back, with a note. The tool does

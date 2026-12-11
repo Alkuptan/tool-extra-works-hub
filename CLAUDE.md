@@ -165,7 +165,7 @@ caller's waiting cases) and reads `case_saved` or, when told, `case_overview`
 Due actions, Requests, a unit's cases and the newsletter lists (0058:
 `newsletter_quotations_saved` / `newsletter_unit_index_saved`, chosen by
 `newsletterViews()`), the Dashboard (0060) and the case page (`getCase(id,
-source)`) do; feeds and writes read `case_overview`. After changing `dashboard` or `dashboard_cases`
+source)`) and Targets (0061: `month_targets_saved`, `month_extra_progress_saved`: change each with its original) do; feeds and writes read `case_overview`. After changing `dashboard` or `dashboard_cases`
 in a migration, end it with `select public.dashboard_make_saved();` (their
 `_saved` twins are made from their text; `dashboard.test.sql` checks).
 A new column of `newsletter_quotations` goes in its `_saved` twin too. A new column of

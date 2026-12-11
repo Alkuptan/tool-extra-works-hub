@@ -219,4 +219,40 @@ select pg_temp.ok((select count(*) = 0 from public.month_extra_progress('2026-04
 select pg_temp.act_as('7a111111-0000-4000-8000-000000000002');
 select pg_temp.ok((select count(*) = 1 from public.month_extra_progress('2026-04-01')), 'its own PM does');
 
+-- ================= 0061: the targets list and the extra progress over the saved figures
+create or replace function pg_temp.twins_agree(p_who text) returns void language plpgsql as $$
+begin
+  perform pg_temp.ok(public.case_figures_settle(1000000), p_who || ': the saved figures are settled');
+  perform pg_temp.ok(
+    not exists (select * from public.month_targets except select * from public.month_targets_saved)
+    and not exists (select * from public.month_targets_saved except select * from public.month_targets),
+    p_who || ': month_targets_saved is month_targets, row for row');
+  perform pg_temp.ok(
+    not exists (select * from public.month_extra_progress('2026-04-01') except select * from public.month_extra_progress_saved('2026-04-01'))
+    and not exists (select * from public.month_extra_progress_saved('2026-04-01') except select * from public.month_extra_progress('2026-04-01')),
+    p_who || ': month_extra_progress_saved is month_extra_progress, row for row');
+end $$;
+
+select pg_temp.act_as('7a111111-0000-4000-8000-000000000001');
+select pg_temp.twins_agree('admin');
+select pg_temp.ok((select count(*) = 1 and min(poc_now) = 0.3 and min(pm_names) = 'TR PM A'
+                   from public.month_extra_progress_saved('2026-04-01')),
+  'admin: the saved list has the case added mid-month, with its PM');
+select pg_temp.ok((select count(*) > 0 from public.month_targets_saved where month = '2026-04-01'),
+  'admin: the saved targets list has the month''s targets');
+
+select pg_temp.act_as('7a111111-0000-4000-8000-000000000003');
+select pg_temp.twins_agree('PM B');
+select pg_temp.ok((select count(*) = 0 from public.month_extra_progress_saved('2026-04-01')),
+  'PM B: another PM''s case is not on the saved list either');
+select pg_temp.ok(
+  (select count(*) from public.month_targets_saved) = (select count(*) from public.month_targets)
+  and not exists (select 1 from public.month_targets_saved t
+                  where not ('7a222222-0000-4000-8000-00000000000b'::uuid = any (t.pm_ids))),
+  'PM B: the saved targets list holds their own cases only');
+
+select pg_temp.act_as('7a111111-0000-4000-8000-000000000002');
+select pg_temp.twins_agree('PM A');
+select pg_temp.ok((select count(*) = 1 from public.month_extra_progress_saved('2026-04-01')), 'PM A: their own case is');
+
 rollback;

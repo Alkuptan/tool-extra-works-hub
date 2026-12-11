@@ -93,6 +93,12 @@ table, and let the lists read the table.
    **5b. The case page** reads `case_saved` after settling (the case, the
    unit's cases, the sequence links); its month target comes from
    `case_targets` + `target_months`, not the 8-table view. Done.
+   **5c. Targets** (0061). Done. Measured on the live site: each part of
+   `month_targets` is quick, the three worked-out views together (PMs,
+   progress, contractor) make it 1.0 s. `month_targets_saved` and
+   `month_extra_progress_saved` take the three from `case_figures`; the
+   quotation numbers are read for the month's current generation only
+   (3,631 rows over 7 generations on the live site, 520 current).
 6. **Ten people again**, at a quiet hour, with the owner's go-ahead.
 
 Any step can be undone by pointing its screen back at `case_overview`; the
