@@ -812,6 +812,12 @@ as of today sits beside the progress — green at or above it, red below.
 2026-11-16): the dashboard's "Studied against paid" block and the fields on the
 month's figures form are removed. What was entered stays in the database.
 
+**A Due actions list is drawn a part at a time** (plan 055): it opens on its
+first 50 cases (or units, for newsletters) and adds 50 as it is scrolled, with
+"Show more" and "Show all" under it; every case of the list can be reached (it
+used to stop at the first 200). The boxes' counts and sorting by a heading
+cover the whole list.
+
 **Due actions** (plans 020 and 022; the menu entry was "Needs attention"): the
 one hub of what is due on the open works cases, each as a count and a list,
 grouped by whose move it is.

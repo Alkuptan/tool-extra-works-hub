@@ -1,19 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/link";
+import { useGrowingRows } from "@/components/grow-rows";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { STICKY_HEAD, ScrollTable } from "@/components/scroll-table";
 import { cn } from "@/lib/utils";
 import { formatDate, formatEgp, formatPercent } from "@/lib/format";
-import { sortRows, type SortDirection } from "@/lib/sort";
 import type { ProgressTotals } from "../progress";
 import type { TargetRow } from "../rows";
 import { OverrideCell } from "./override-cell";
 import { TargetHoldButton } from "./target-hold-button";
-
-/** Rows drawn first, and added by each step down the list. */
-const STEP = 50;
 
 const signed = (value: number | null, digits = 1) =>
   value === null ? "—" : `${value > 0 ? "+" : ""}${formatPercent(value, digits)}`;
@@ -107,8 +103,6 @@ const COLUMNS: Column[] = [
 const ACTUAL: Column = { name: "Actual EGP", right: true, width: 120, value: (r) => r.actual };
 const CHANGE: Column = { name: "Change", width: 190, value: (r) => r.override };
 
-type Sorted = { column: string; direction: SortDirection; keys: string[] };
-
 /**
  * The Targets list. The page hands over every line as plain values; the first
  * ones are drawn at once and the rest as the list is scrolled, so opening the
@@ -140,75 +134,12 @@ export function TargetsTable({
   inView: boolean;
   emptyText: string;
 }) {
-  const [count, setCount] = useState(STEP);
-  const [sorted, setSorted] = useState<Sorted | null>(null);
-  const mark = useRef<HTMLDivElement>(null);
+  const { shown, head, footer } = useGrowingRows(rows);
   const columns = [...COLUMNS, ...(hasActuals ? [ACTUAL] : []), ...(canChange ? [CHANGE] : [])];
   const extraCols = columns.length - COLUMNS.length;
 
-  const ordered = useMemo(() => {
-    if (!sorted) return rows;
-    const byId = new Map(rows.map((row) => [row.id, row]));
-    const placed = sorted.keys.flatMap((key) => byId.get(key) ?? []);
-    const seen = new Set(placed);
-    // lines that came since the click keep their place after the sorted ones
-    return [...placed, ...rows.filter((row) => !seen.has(row))];
-  }, [rows, sorted]);
-  const shown = ordered.slice(0, count);
-  const more = ordered.length > shown.length;
-
-  useEffect(() => {
-    const node = mark.current;
-    if (!node || !more) return;
-    const watcher = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) setCount((now) => now + STEP);
-      },
-      { rootMargin: "200px" },
-    );
-    watcher.observe(node);
-    return () => watcher.disconnect();
-    // `count`: looked at again after each step, the marker may still be in view
-  }, [more, count]);
-
-  function sortBy(column: Column) {
-    const direction: SortDirection =
-      sorted?.column === column.name && sorted.direction === "asc" ? "desc" : "asc";
-    setSorted({
-      column: column.name,
-      direction,
-      keys: sortRows(rows, column.value, direction).map((row) => row.id),
-    });
-  }
-
   return (
-    <ScrollTable
-      minWidth={1950 + extraCols * 160}
-      footer={
-        more ? (
-          <div ref={mark} className="flex items-center justify-center gap-3 py-2 text-sm">
-            <span className="text-muted-foreground">
-              Showing {shown.length.toLocaleString("en-GB")} of{" "}
-              {ordered.length.toLocaleString("en-GB")}
-            </span>
-            <button
-              type="button"
-              className="rounded-md border px-3 py-1.5 text-muted-foreground hover:bg-muted"
-              onClick={() => setCount((now) => now + STEP)}
-            >
-              Show more
-            </button>
-            <button
-              type="button"
-              className="rounded-md border px-3 py-1.5 text-muted-foreground hover:bg-muted"
-              onClick={() => setCount(ordered.length)}
-            >
-              Show all
-            </button>
-          </div>
-        ) : null
-      }
-    >
+    <ScrollTable minWidth={1950 + extraCols * 160} footer={footer}>
       <colgroup>
         {columns.map((column) => (
           <col key={column.name} style={{ width: `${column.width}px` }} />
@@ -220,22 +151,7 @@ export function TargetsTable({
             <TableHead
               key={column.name}
               className={column.right ? "text-right" : undefined}
-              title={column.title ?? "Click to sort"}
-              data-sortable=""
-              tabIndex={0}
-              aria-sort={
-                sorted?.column === column.name
-                  ? sorted.direction === "asc"
-                    ? "ascending"
-                    : "descending"
-                  : undefined
-              }
-              onClick={() => sortBy(column)}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter" && event.key !== " ") return;
-                event.preventDefault();
-                sortBy(column);
-              }}
+              {...head(column.name, column.value, column.title)}
             >
               {column.name}
             </TableHead>
