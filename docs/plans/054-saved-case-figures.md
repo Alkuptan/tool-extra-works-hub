@@ -87,6 +87,12 @@ table, and let the lists read the table.
    Targets and Contractor targets never read `case_overview` (their views
    read the targets tables); the Data feeds have no signed-in reader to
    settle for, are read a few times a day, and stay on the calculation.
+   After step 5 the ten-people test was run again (2026-12-11): 57 of 120
+   screens worked (6 of 55 the first time). Targets and the single case
+   page, still calculating, jammed the database for the rest.
+   **5b. The case page** reads `case_saved` after settling (the case, the
+   unit's cases, the sequence links); its month target comes from
+   `case_targets` + `target_months`, not the 8-table view. Done.
 6. **Ten people again**, at a quiet hour, with the owner's go-ahead.
 
 Any step can be undone by pointing its screen back at `case_overview`; the

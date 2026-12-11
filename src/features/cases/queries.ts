@@ -435,8 +435,24 @@ export async function listMonthProgress(caseIds: string[]): Promise<Map<string, 
   return byCase;
 }
 
-export async function getCase(id: string): Promise<CaseOverview | null> {
+type Source = CaseSource | Promise<CaseSource>;
+
+/**
+ * One case with its worked-out figures. The case page passes `source`
+ * (caseSource(), asked once for the whole page): the saved figures when the
+ * caller's are up to date (plan 054), the calculation otherwise.
+ */
+export async function getCase(id: string, source?: Source): Promise<CaseOverview | null> {
   const supabase = await createClient();
+  if ((await source) === "case_saved") {
+    const { data, error } = await supabase
+      .from("case_saved")
+      .select("*")
+      .eq("id", id)
+      .maybeSingle();
+    if (error) throw error;
+    return data as CaseOverview | null;
+  }
   // through the function that keeps its plan (0050): the same row and the
   // same read rules as the view, without planning the view on every read
   const { data, error } = await supabase.rpc("case_overview_one", { p_id: id }).maybeSingle();
@@ -550,7 +566,7 @@ export type UnitCaseOption = {
   plannedFinish: string | null;
 };
 
-export async function getCaseLink(caseId: string): Promise<CaseLink | null> {
+export async function getCaseLink(caseId: string, source?: Source): Promise<CaseLink | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("case_links")
@@ -560,7 +576,7 @@ export async function getCaseLink(caseId: string): Promise<CaseLink | null> {
   if (error) throw error;
   if (!data) return null;
   const { data: other, error: otherError } = await supabase
-    .from("case_overview")
+    .from((await source) ?? "case_overview")
     .select("case_ref, scope_of_work")
     .eq("id", data.predecessor_id)
     .maybeSingle();
@@ -575,7 +591,10 @@ export async function getCaseLink(caseId: string): Promise<CaseLink | null> {
 }
 
 /** The cases whose dates follow this one. */
-export async function listFollowers(caseId: string): Promise<{ id: string; caseRef: string }[]> {
+export async function listFollowers(
+  caseId: string,
+  source?: Source,
+): Promise<{ id: string; caseRef: string }[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("case_links")
@@ -584,7 +603,7 @@ export async function listFollowers(caseId: string): Promise<{ id: string; caseR
   if (error) throw error;
   if (data.length === 0) return [];
   const { data: rows, error: rowsError } = await supabase
-    .from("case_overview")
+    .from((await source) ?? "case_overview")
     .select("id, case_ref")
     .in(
       "id",
@@ -605,10 +624,10 @@ export type UnitCase = {
 };
 
 /** Every case of the unit the person may see, this one included: to step from one to the next. */
-export async function listUnitCases(unitCode: string): Promise<UnitCase[]> {
+export async function listUnitCases(unitCode: string, source?: Source): Promise<UnitCase[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
-    .from("case_overview")
+    .from((await source) ?? "case_overview")
     .select("id, case_ref, quotation_id, scope_of_work, service, status, poc_current, category")
     .eq("unit_code", unitCode)
     .neq("record_class", "historic")
@@ -636,10 +655,11 @@ export async function listUnitCases(unitCode: string): Promise<UnitCase[]> {
 export async function listUnitCaseOptions(
   unitCode: string,
   exceptCaseId: string,
+  source?: Source,
 ): Promise<UnitCaseOption[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
-    .from("case_overview")
+    .from((await source) ?? "case_overview")
     .select("id, case_ref, scope_of_work, planned_start, max_planned, planned_finish")
     .eq("unit_code", unitCode)
     .eq("category", "works")

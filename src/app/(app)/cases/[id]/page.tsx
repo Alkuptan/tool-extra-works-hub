@@ -53,6 +53,7 @@ import {
   listPocHistory,
   listUnitCaseOptions,
   listUnitCases,
+  caseSource,
 } from "@/features/cases/queries";
 import type { AdminField } from "@/features/cases/schema";
 import { RevertButton } from "@/features/activity/components/revert-button";
@@ -136,6 +137,8 @@ export default async function CasePage({
   const onWork = wanted === "work";
   const onEmails = wanted === "emails";
   const month = currentMonthInCairo();
+  // asked once for the page: the saved figures, or the calculation (plan 054)
+  const source = caseSource();
   const [
     c,
     [holds, assignments, margin, allPms, scope, zoneTeams],
@@ -150,7 +153,7 @@ export default async function CasePage({
     monthTargetRead,
     mayFinance,
   ] = await Promise.all([
-    getCase(id),
+    getCase(id, source),
     Promise.all([
       holdsCase(id),
       listAssignments(id),
@@ -167,8 +170,8 @@ export default async function CasePage({
       onWork ? getHoldTotals(id) : Promise.resolve(null),
     ]),
     Promise.all([
-      onWork ? getCaseLink(id) : Promise.resolve(null),
-      onWork ? listFollowers(id) : none,
+      onWork ? getCaseLink(id, source) : Promise.resolve(null),
+      onWork ? listFollowers(id, source) : none,
     ]),
     Promise.all([
       wanted === "history" ? listPocHistory(id) : none,
@@ -214,9 +217,9 @@ export default async function CasePage({
   // invoice): one more trip, and only when the tab or the role asks for them.
   const [unitCases, sequenceOptions, finance, unitLog, unitClient] = await Promise.all([
     // the unit's other cases, to step to from here
-    c.unit_code ? listUnitCases(c.unit_code) : none,
+    c.unit_code ? listUnitCases(c.unit_code, source) : none,
     onWork && isWorks && canSetSequence(user) && c.unit_code
-      ? listUnitCaseOptions(c.unit_code, id)
+      ? listUnitCaseOptions(c.unit_code, id, source)
       : none,
     mayFinance
       ? getCaseFinance(c.finance_system ?? "", c.invoice_id, c.quotation_id)
