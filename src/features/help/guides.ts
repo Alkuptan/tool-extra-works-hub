@@ -47,6 +47,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         where: { label: "Targets", href: "/targets" },
         steps: [
           "Once the admin issues the month, My targets lists each of your cases: progress at the start of the month, what to add, the target, the progress now and the difference (green when you are at or above the target, red when below), then the same in EGP.",
+          "The list opens on its first 50 cases and adds more as you scroll down; Show all under the list draws every case at once. The cards, the totals row, sorting by a heading and Download Excel always cover every case.",
           'The cards on top total your target, what you achieved so far and the difference. Progress on a case that has no target this month (marked "no target", for example one given to you mid-month) counts as achieved too, so it can make up for a case that fell short.',
           "Contractor target and Contractor now show the contractor's own target on the same case and their progress from their invoices; hover to see each agreement. Contractor targets in the menu has the full list.",
           "The grey row under the headings totals your cases. Change the month at the top to look back.",
@@ -219,6 +220,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "Hold target, in the Change column, keeps one case out of the targets until you press Release target; the note says why. Override types a case's target by hand.",
           'The filters are on top (delivery, PM, contractor); the two cards under them follow the filters and show the target, what was achieved so far and the difference. A case marked "no target" gained progress this month without having a target (added mid-month): what it gained counts in the achieved figures.',
           "The Targets list shows, per case, the progress at the start of the month, the target, the progress now and the difference, the contractor's target and progress on the same case, then the target, achieved and difference in EGP. Each PM sees the same list for their own cases.",
+          "The Targets list opens on its first 50 cases and adds more as you scroll; Show all under the list draws them all (do that before using the browser's find on page). The cards, the totals row, sorting and Download Excel always cover every case.",
           "Download Excel on Targets gives one workbook for the cases listed: a summary by PM, every case on one sheet, and a sheet per PM. Filter first to export one PM or one contractor.",
           "Contractor targets: upload the contractor progress template, then generate after the PM targets. Its figures are the contractor's own progress from their invoices; the PM's figure is shown beside it to compare. The same PM and contractor filters and totals apply.",
         ],

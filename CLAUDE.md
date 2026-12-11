@@ -172,6 +172,12 @@ A new column of `newsletter_quotations` goes in its `_saved` twin too. A new col
 `case_overview`, or a new table it reads, must be added to 0056's functions
 / get a marking trigger (`case_figures.test.sql` catches a miss).
 
+Plan 055 (DECISIONS 0068): the free hosting plan allows 10 ms of processing
+per request, and the time follows the size of the page drawn. A long list
+hands its lines over as plain values and draws 50 at a time (Targets:
+`targetRow` in `rows.ts`, `TargetsTable`; it sorts its own lines, `SortBody`
+reads only what is drawn). Do not draw hundreds of rows on the server.
+
 ## The five commands
 
 | Skill          | When                                                                      |

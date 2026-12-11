@@ -943,3 +943,23 @@ is untouched (`can_write_nl_unit`, asked for the row written), and the photo
 files' rule in storage still asks per file. If the rule for reading a unit
 ever changes, change `pm_reads_unit` AND `my_nl_unit_ids()` together; the test
 fails when they part.
+
+## 0068 — Long lists are drawn a part at a time: the free hosting plan allows 10 ms of processing per request
+
+**What:** a screen with a long list hands the browser its lines as plain
+values and draws the first 50; the rest are drawn as the list is scrolled
+(plan 055; Targets first: `targetRow`, `TargetsTable`). Totals, filters,
+sorting and downloads are still worked out over every line.
+
+**Why:** the ten-people test of 2026-12-11 showed the database no longer the
+limit (1.5 s a screen) while Cloudflare refused 118 of 302 screens with error 1102. Its free plan allows 10 ms of processing per request and tolerates going
+over only "infrequently". Measured on the built tool, the time follows the
+size of the page drawn: Targets, drawing 646 lines, took 360 to 479 ms.
+
+**Forecloses / to know:** every screen is still above 10 ms (sign-in alone is
+14 ms), so the tool runs on Cloudflare's tolerance; the paid plan removes the
+limit and the owner has ruled it out. A list drawn in parts cannot use
+`SortBody` (it sorts what is drawn): it sorts its own lines. The browser's
+"find on page" sees only the lines drawn. Measure a screen's processing with a
+built tool (`next build`, `next start`, the server's processor time per open),
+never with `pnpm dev`.
