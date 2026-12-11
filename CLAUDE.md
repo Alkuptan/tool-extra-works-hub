@@ -181,6 +181,15 @@ sortable headings, the footer; `SortBody` reads only what is drawn). Targets
 draw hundreds of rows on the server. Sort text with `naturalCompare` /
 `sortRows` (`@/lib/sort`), never `localeCompare` with options in a loop.
 
+Plan 056 (DECISIONS 0069): a progress figure saved from the cases list
+(`recordPoc` with `fromList`) marks no screen: a `revalidatePath` in an action
+makes Next draw the open screen again in the same answer. The row shows its
+own saved figure (`useProgressFigure` in `list-refresh.tsx`), and one
+`refreshAfterListSaves` follows 8 s after the last save or on a move to
+another screen. A save with no answer is tried again by itself (`again`: the
+action then checks it was not already recorded). Do not make what a person
+just saved depend on the screen being drawn again.
+
 ## The five commands
 
 | Skill          | When                                                                      |

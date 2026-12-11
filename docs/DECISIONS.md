@@ -963,3 +963,28 @@ limit and the owner has ruled it out. A list drawn in parts cannot use
 "find on page" sees only the lines drawn. Measure a screen's processing with a
 built tool (`next build`, `next start`, the server's processor time per open),
 never with `pnpm dev`.
+
+## 0069 — A progress figure saved from the list draws nothing again; the row keeps its own note of it
+
+**What:** `recordPoc` called from the cases list (`fromList`) marks no screen
+to be drawn again. The row shows what it saved from a note kept in the browser
+tab (`useProgressFigure`), and one request, `refreshAfterListSaves`, marks
+every screen 8 seconds after the last save or when the person moves on. A save
+with no answer is tried again three times (`again`), and the action then
+checks the latest entry first so a figure is not recorded twice (plan 056).
+
+**Why:** the free hosting plan carries about six screens a minute (step test
+of 2026-12-11), and each figure saved from the list cost a whole list: 124 ms
+of processing against 20 ms for the save alone. A refused answer left the PM
+with an error and no way to tell whether the figure was saved.
+
+**Forecloses / to know:** any `revalidatePath` inside an action makes Next
+draw the open screen again in the same answer, whatever path is named: an
+action meant to be light must mark nothing. Measured on a production-type
+build, a screen is not always drawn again from such an answer although it
+carries the new figures (the case page before this plan too), so what a
+person has just saved must not depend on it: show it from the browser's own
+note. The list's other figures can be up to 8 seconds behind a save. The
+"not twice" check is by person, figure and five minutes: the same figure
+typed again on purpose within that time by the same person is answered
+"saved" without a second entry (it would add nothing).

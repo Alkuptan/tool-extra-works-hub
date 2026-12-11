@@ -45,6 +45,10 @@ export const recordPocSchema = z.object({
     .min(0, "Progress cannot be below 0%.")
     .max(100, "Progress cannot be above 100%."),
   reason: z.string().trim().max(500).optional(),
+  /** Typed in a row of the cases list: the list is not drawn again for each save (plan 056). */
+  fromList: z.boolean().optional(),
+  /** A second try after an answer that never arrived: do not record the figure twice. */
+  again: z.boolean().optional(),
 });
 
 export const pmUpdateCaseSchema = z.object({

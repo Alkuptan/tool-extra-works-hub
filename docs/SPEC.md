@@ -1245,6 +1245,11 @@ Matching rules:
    to type the current cumulative POC (open, non-legacy cases only), the
    totals row over all their open cases, the "not updated this week" count
    and the emails-to-send box. The old `/my-cases` address lands on it.
+   A figure saved in the box shows in its row at once; the rest of the list
+   (schedule, achieved this month, totals) is drawn again once, a few seconds
+   after the last figure saved. A save that gets no answer because the tool
+   is busy is tried again by itself (three times) with the figure kept in the
+   box, and is never recorded twice (plan 056, 2026-12-11).
 2. **All cases** (admin/viewer): the same list with no working columns; a PM
    gets no editing, bulk sheet or adding. The list grows as it is scrolled
    (25 rows first, then 50 at a time, up to 500) in place of numbered pages.

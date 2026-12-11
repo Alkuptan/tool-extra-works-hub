@@ -30,6 +30,23 @@ describe("recordPocSchema", () => {
     expect(recordPocSchema.safeParse({ caseId: id, percent: -1 }).success).toBe(false);
     expect(recordPocSchema.safeParse({ caseId: id, percent: "abc" }).success).toBe(false);
   });
+  it("takes the list's two marks, and only as yes / no", () => {
+    // from the list: no screen is drawn again; again: a second try of the same save
+    const marked = recordPocSchema.safeParse({
+      caseId: id,
+      percent: 40,
+      fromList: true,
+      again: true,
+    });
+    expect(marked.success && marked.data.fromList && marked.data.again).toBe(true);
+    const plain = recordPocSchema.safeParse({ caseId: id, percent: 40 });
+    expect(
+      plain.success && plain.data.fromList === undefined && plain.data.again === undefined,
+    ).toBe(true);
+    expect(recordPocSchema.safeParse({ caseId: id, percent: 40, again: "yes" }).success).toBe(
+      false,
+    );
+  });
 });
 
 describe("adminUpdateFieldSchema", () => {

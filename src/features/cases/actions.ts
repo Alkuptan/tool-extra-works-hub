@@ -50,21 +50,55 @@ function revalidateCase(caseId: string) {
   revalidatePath(`/cases/${caseId}`);
 }
 
-export async function recordPoc(input: unknown): Promise<Result<{ increment: number }>> {
+/** How long a second try still counts as the same save. */
+const SAME_SAVE_MS = 5 * 60 * 1000;
+
+export async function recordPoc(
+  input: unknown,
+): Promise<Result<{ increment: number; alreadySaved?: boolean }>> {
   try {
-    await requireUser();
+    const user = await requireUser();
     const parsed = recordPocSchema.safeParse(input);
     if (!parsed.success) {
       throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
     }
+    const { caseId, fromList, again } = parsed.data;
+    const poc = Math.round(parsed.data.percent * 100) / 10000;
     const supabase = await createClient();
+    // From the list nothing is marked here: marking any screen makes the tool
+    // draw the list again in the same answer, for every figure typed (that
+    // cost several times the save itself). The list asks for one refresh once
+    // the person pauses: `refreshAfterListSaves` (plan 056, DECISIONS 0069).
+    const seen = () => {
+      if (!fromList) revalidateCase(caseId);
+    };
+    if (again) {
+      // The first try may have been saved although its answer never arrived
+      // (the hosting plan refused it on the way back): do not record it twice.
+      const { data: last } = await supabase
+        .from("poc_updates")
+        .select("poc, entered_by, entered_at")
+        .eq("case_id", caseId)
+        .order("entered_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (
+        last &&
+        Number(last.poc) === poc &&
+        last.entered_by === user.id &&
+        Date.now() - Date.parse(last.entered_at) < SAME_SAVE_MS
+      ) {
+        seen();
+        return toResult({ increment: 0, alreadySaved: true });
+      }
+    }
     const { data, error } = await supabase.rpc("record_poc", {
-      p_case_id: parsed.data.caseId,
-      p_poc: Math.round(parsed.data.percent * 100) / 10000,
+      p_case_id: caseId,
+      p_poc: poc,
       p_reason: parsed.data.reason || undefined,
     });
     if (error) throw toRuleError(error);
-    revalidateCase(parsed.data.caseId);
+    seen();
     return toResult({ increment: Number(data ?? 0) });
   } catch (err) {
     return fromError(err);
@@ -559,6 +593,23 @@ export async function removeCaseLink(input: unknown): Promise<Result<null>> {
     }
     revalidateCase(parsed.data.caseId);
     revalidatePath("/cases/[id]", "page");
+    return toResult(null);
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/**
+ * Asked by the cases list a few seconds after the last progress figure saved
+ * in it: the screen is drawn again once, and the browser forgets the screens
+ * it kept, so the saved figures show everywhere (plan 056).
+ */
+export async function refreshAfterListSaves(): Promise<Result<null>> {
+  try {
+    await requireUser();
+    // every screen, not "/cases" alone: the person may already have clicked
+    // through to a case, and that page must be drawn again too
+    revalidatePath("/", "layout");
     return toResult(null);
   } catch (err) {
     return fromError(err);
