@@ -427,7 +427,7 @@ test.describe("admin", () => {
         await expect(page.locator("thead").first()).toContainText("Achieved EGP");
         // After / Before Delivery narrows the list and stays chosen
         await page.locator("#filter-stream").selectOption("before_delivery");
-        await page.getByRole("button", { name: "Show" }).click();
+        await page.getByRole("button", { name: "Show", exact: true }).click();
         await expect(page).toHaveURL(/stream=before_delivery/);
         await expect(page.locator("#filter-stream")).toHaveValue("before_delivery");
       } else {

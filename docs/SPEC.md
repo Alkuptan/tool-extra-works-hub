@@ -853,6 +853,11 @@ Excel show "GS-quotation number" (the finance system, then the quotation), as
 the planning sheets do. A case with no quotation number keeps its invoice
 reference. The link still opens the case; the unit and scope stay under it.
 
+**The Targets list is drawn a part at a time** (plan 055): it opens on its
+first 50 cases and adds 50 as it is scrolled, with "Show more" and "Show all"
+under it. The cards, the totals row, the filters, sorting by a heading and the
+download cover every case, drawn or not.
+
 **Targets as Excel** (plan 025): "Download Excel" on the Targets list gives
 the cases listed (it follows the month and the filters) as a workbook made in
 the browser. A PM gets their own list with a total row. An admin or viewer
