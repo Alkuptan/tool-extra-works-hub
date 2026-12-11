@@ -899,11 +899,11 @@ admin sees when every case was last worked out, how many wait and what the
 hourly check of 300 cases against the calculation found, and can ask for
 every case again. The cases list (All cases / My cases: rows, counts, filters,
 sorting, a PM's totals, the export), Due actions, the admin's Requests queue,
-a unit's list of cases and the Newsletters lists read the saved figures: before reading,
+a unit's list of cases, the Newsletters lists and the Dashboard read the saved figures: before reading,
 the tool works out at once the few cases of that person that wait, so the
 list shows what the calculation would. When too many wait (after an import,
-just after midnight) the list calculates as it used to. The other screens
-still calculate (later steps of plan 054).
+just after midnight) the list calculates as it used to. A single case's page, the
+Data feeds and every save still calculate.
 
 **Revert** (plan 021): on a field change (in the Activity log and on a case's
 History tab) the admin can put the old value back, with a note. The tool does

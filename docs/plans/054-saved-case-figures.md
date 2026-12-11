@@ -1,6 +1,6 @@
 # Plan 054 — saved case figures
 
-**Status: steps 1 (0056), 2 (0057), 3 and 4 (0058) built. Steps 5 and 6 wait for the owner's go-ahead, one at a time.**
+**Status: steps 1 (0056), 2 (0057), 3, 4 (0058) and 5 (0060) built. Step 6 wait for the owner's go-ahead, one at a time.**
 
 ## Why
 
@@ -81,7 +81,12 @@ table, and let the lists read the table.
    from `case_figures`; the Newsletters list, a unit's page and the
    newsletters part of Due actions read them after settling. The views of
    0043 stay for the single-case checks and when settle says no.
-5. **Dashboard, Targets, Contractor targets, Data feeds.**
+5. **Dashboard** (0060). Done. `dashboard_case_rows_saved` and the twins
+   `dashboard_saved` / `dashboard_cases_saved`, made from the originals' own
+   text by `dashboard_make_saved()`. Looked at and left as they are:
+   Targets and Contractor targets never read `case_overview` (their views
+   read the targets tables); the Data feeds have no signed-in reader to
+   settle for, are read a few times a day, and stay on the calculation.
 6. **Ten people again**, at a quiet hour, with the owner's go-ahead.
 
 Any step can be undone by pointing its screen back at `case_overview`; the

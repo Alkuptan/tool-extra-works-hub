@@ -121,4 +121,53 @@ select pg_temp.ok((
     from (select public.dashboard('after_delivery', 2026, null, null, null, null, null) as d) x),
   'updates sent count the log entries of the month');
 
+-- ================= 0060: the Dashboard over the saved figures
+select pg_temp.ok(public.case_figures_settle(), 'the admin settles what waits');
+select pg_temp.ok(
+  public.dashboard('after_delivery', 2026, 3, 'Dash Zone', null, null, null, null, null)
+    = public.dashboard_saved('after_delivery', 2026, 3, 'Dash Zone', null, null, null, null, null)
+  and public.dashboard('after_delivery', 2026, null, null, null, null, null, null, null)
+    = public.dashboard_saved('after_delivery', 2026, null, null, null, null, null, null, null)
+  and public.dashboard('before_delivery', null, null, null, null, null, null, null, null)
+    = public.dashboard_saved('before_delivery', null, null, null, null, null, null, null, null)
+  and public.dashboard('after_delivery', 2026, 3, 'Dash Zone', null, null, 'a7222222-0000-4000-8000-000000000002', null, null)
+    = public.dashboard_saved('after_delivery', 2026, 3, 'Dash Zone', null, null, 'a7222222-0000-4000-8000-000000000002', null, null),
+  'admin: the Dashboard over the saved figures is the calculated one');
+select pg_temp.ok(
+  public.dashboard_cases('after_delivery', 2026, 3, 'Dash Zone', null, null, null, null, null, 50, 0)
+    = public.dashboard_cases_saved('after_delivery', 2026, 3, 'Dash Zone', null, null, null, null, null, 50, 0)
+  and public.dashboard_cases('after_delivery', 2026, null, null, null, null, null, null, null, 50, 0)
+    = public.dashboard_cases_saved('after_delivery', 2026, null, null, null, null, null, null, null, 50, 0),
+  'admin: and so is its list of cases');
+select pg_temp.ok(
+  (select (d ->> 'cases')::int = 2 and (d ->> 'invoice_value')::numeric = 1500000
+   from (select public.dashboard_saved('after_delivery', 2026, 3, 'Dash Zone', null, null, null, null, null) as d) x),
+  'the saved Dashboard counts the two test cases (EGP 1.5M)');
+
+select pg_temp.act_as('a7111111-0000-4000-8000-000000000003');
+select pg_temp.ok(
+  public.dashboard('after_delivery', 2099, null, null, null, null, null, null, null)
+    = public.dashboard_saved('after_delivery', 2099, null, null, null, null, null, null, null)
+  and (select (d -> 'monthly' -> 2 ->> 'revenue') is null
+       from (select public.dashboard_saved('after_delivery', 2099, null, null, null, null, null, null, null) as d) x),
+  'viewer: the same Dashboard, and still no revenue while finance is hidden');
+
+select pg_temp.act_as('a7111111-0000-4000-8000-000000000002');
+select pg_temp.ok(
+  public.dashboard_cases('after_delivery', 2026, 3, 'Dash Zone', null, null, null, null, null, 50, 0)
+    = public.dashboard_cases_saved('after_delivery', 2026, 3, 'Dash Zone', null, null, null, null, null, 50, 0)
+  and (select (d ->> 'cases')::int = 1
+       from (select public.dashboard_saved('after_delivery', 2026, 3, 'Dash Zone', null, null, null, null, null) as d) x),
+  'PM: the saved Dashboard holds their own case only, as the calculated one does');
+select pg_temp.refused($$select public.dashboard_make_saved()$$, 'a PM cannot remake the twins');
+
+-- a twin is its original with the two names changed, nothing else
+reset role;
+select pg_temp.ok(
+  pg_get_functiondef('public.dashboard_saved(ew_stream, integer, integer, text, text, text, uuid, text, text)'::regprocedure)
+    = public.dashboard_saved_text('public.dashboard(ew_stream, integer, integer, text, text, text, uuid, text, text)'::regprocedure)
+  and pg_get_functiondef('public.dashboard_cases_saved(ew_stream, integer, integer, text, text, text, uuid, text, text, integer, integer)'::regprocedure)
+    = public.dashboard_saved_text('public.dashboard_cases(ew_stream, integer, integer, text, text, text, uuid, text, text, integer, integer)'::regprocedure),
+  'dashboard_saved and dashboard_cases_saved are their originals: after changing an original, call dashboard_make_saved()');
+
 rollback;
