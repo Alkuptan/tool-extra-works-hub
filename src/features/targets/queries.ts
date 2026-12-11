@@ -122,18 +122,30 @@ export async function getCaseMonthTarget(
   month: string,
 ): Promise<{ pct: number | null; egp: number | null; issued: boolean } | null> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("month_targets")
-    .select("final_pct, final_egp, month_status")
-    .eq("month", month)
-    .eq("case_id", caseId)
-    .maybeSingle();
+  // The two tables behind `month_targets`, not the view: the view also joins
+  // the PMs, the progress, the agreements and the holds, each under its own
+  // read rule, for three figures that need none of them. Same rows: the same
+  // read rules apply to `case_targets` and `target_months` here.
+  const [{ data: monthRow, error: monthError }, { data: rows, error }] = await Promise.all([
+    supabase.from("target_months").select("generation, status").eq("month", month).maybeSingle(),
+    supabase
+      .from("case_targets")
+      .select("generation, final_pct, amount_before_vat_egp")
+      .eq("month", month)
+      .eq("case_id", caseId),
+  ]);
+  if (monthError) throw monthError;
   if (error) throw error;
-  if (!data) return null;
+  const data = monthRow ? (rows ?? []).find((r) => r.generation === monthRow.generation) : null;
+  if (!data || !monthRow) return null;
+  const pct = data.final_pct === null ? null : Number(data.final_pct);
   return {
-    pct: data.final_pct === null ? null : Number(data.final_pct),
-    egp: data.final_egp === null ? null : Number(data.final_egp),
-    issued: data.month_status === "issued",
+    pct,
+    egp:
+      pct === null || data.amount_before_vat_egp === null
+        ? null
+        : pct * Number(data.amount_before_vat_egp),
+    issued: monthRow.status === "issued",
   };
 }
 
