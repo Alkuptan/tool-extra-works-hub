@@ -34,8 +34,31 @@ screen's text is the same as before for the admin, a PM and a viewer.
 **To know.** The browser's own "find on page" finds only the lines drawn:
 press Show all first.
 
+## Step 2 — Due actions (done)
+
+Profiled first: the largest single costs were not the rows. Sorting text with
+`localeCompare(…, { numeric })` builds a comparer on every call; the page's
+sort by unit, the newsletter list's sort (`compare` in `src/lib/sort.ts`) and
+a "nothing due" count that searched every list for every case took about a
+quarter of the time.
+
+- One comparer made once (`naturalCompare`, and inside `sortRows`): the same
+  order, for every sorted list in the tool. The count uses a set.
+- The cases list and the newsletters list of the screen are `DueCasesTable` /
+  `DueNewslettersTable`: plain lines, 50 drawn, the rest on scroll.
+- The shared part is `useGrowingRows` (`src/components/grow-rows.tsx`);
+  Targets uses it too.
+- A list used to stop at its first 200 cases ("the rest appear as these are
+  dealt with"): every case is now reachable, and sorting covers them all.
+
+**Measured (test copy).** PM: 222 → 118 ms, 770 → 330 KB. Admin: 155 → 127 ms,
+358 → 203 KB. All 45 lists (15 boxes for the admin, a PM and a viewer) show
+the same lines and links as before, up to the old 200.
+
+**Left.** For the admin most of what remains is reading 6,000 open cases to
+count the boxes; counting in the database would be the next cut.
+
 ## Next (each needs the owner's go-ahead)
 
-2. Due actions: the same for its long groups.
 3. The admin's case page (930 KB against a PM's 87 KB).
 4. The ten-people test again, at a quiet hour.

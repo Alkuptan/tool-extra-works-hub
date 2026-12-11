@@ -29,6 +29,16 @@ export interface SortOption<Field extends string = string> {
   descendingFirst?: boolean;
 }
 
+// Made once: `localeCompare` with options builds a comparer on every call,
+// which was the largest single cost of opening a long sorted list (plan 055).
+const TEXT = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+const NATURAL = new Intl.Collator(undefined, { numeric: true });
+
+/** Text in reading order with numbers by value ("U-2" before "U-10"); for `Array.sort`. */
+export function naturalCompare(a: string, b: string): number {
+  return NATURAL.compare(a, b);
+}
+
 function isBlank(value: unknown): boolean {
   return value === null || value === undefined || value === "";
 }
@@ -37,7 +47,7 @@ function isBlank(value: unknown): boolean {
 function compare(a: unknown, b: unknown): number {
   if (typeof a === "number" && typeof b === "number") return a - b;
   if (typeof a === "boolean" && typeof b === "boolean") return Number(a) - Number(b);
-  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
+  return TEXT.compare(String(a), String(b));
 }
 
 /**

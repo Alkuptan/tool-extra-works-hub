@@ -17,6 +17,7 @@ import { createClient } from "@/lib/supabase/server";
 import { caseSource } from "@/features/cases/queries";
 import type { Database, Json, Tables } from "@/lib/supabase/database.types";
 import { suggestDisplayName } from "@/lib/newsletter/display-name";
+import { naturalCompare } from "@/lib/sort";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 type QuotationView = Database["public"]["Views"]["newsletter_quotations"]["Row"];
@@ -320,7 +321,7 @@ function groupBy<T, K>(rows: T[], key: (row: T) => K): Map<K, T[]> {
 }
 
 function quoteOrder(a: QuotationRow, b: QuotationRow) {
-  return a.quote_number.localeCompare(b.quote_number, undefined, { numeric: true });
+  return naturalCompare(a.quote_number, b.quote_number);
 }
 
 function matches(unit: UnitRow, filters: UnitFilters): boolean {

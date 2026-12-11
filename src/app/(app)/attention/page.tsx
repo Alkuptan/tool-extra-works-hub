@@ -2,12 +2,9 @@ import { myPmScope } from "@/features/teams/queries";
 import Link from "@/components/link";
 import { requireSessionPage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
-import { STICKY_HEAD, ScrollTable } from "@/components/scroll-table";
 import { Badge } from "@/components/ui/badge";
-import { TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { SortBody } from "@/components/sort-body";
 import { cn } from "@/lib/utils";
-import { formatDate, formatPercent } from "@/lib/format";
+import { naturalCompare } from "@/lib/sort";
 import {
   ATTENTION_CHECKS,
   NEWSLETTER_CHECK,
@@ -19,8 +16,8 @@ import {
 } from "@/features/attention/checks";
 import { listDueFacts, listOpenWorksCases } from "@/features/attention/queries";
 import { listNewsletterStatus } from "@/features/newsletter-units/status";
-import { StatusBadge } from "@/features/cases/components/status-badge";
-import { STREAM_LABELS, type CaseStatus } from "@/features/cases/labels";
+import { STREAM_LABELS } from "@/features/cases/labels";
+import { DueCasesTable, DueNewslettersTable } from "@/features/attention/components/due-tables";
 import { isProjectManager } from "@/features/cases/permissions";
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -32,9 +29,6 @@ const first = (value: string | string[] | undefined) => (Array.isArray(value) ? 
  * decides): their actions, then what waits on the admin. An admin sees every
  * case: their own actions, then the PMs'.
  */
-/** The most cases one list shows at a time: a longer one is too heavy a page. */
-const MOST_SHOWN = 200;
-
 export default async function AttentionPage({
   searchParams,
 }: {
@@ -91,9 +85,10 @@ export default async function AttentionPage({
   const check = onNewsletters ? NEWSLETTER_CHECK : ATTENTION_CHECKS.find((c) => c.key === active)!;
   const inPm = (list: typeof cases) => (pm ? list.filter((c) => c.pm_names === pm) : list);
   const shown = inPm(lists.find((l) => l.key === active)?.cases ?? []).sort((a, b) =>
-    (a.unit_code ?? "").localeCompare(b.unit_code ?? "", undefined, { numeric: true }),
+    naturalCompare(a.unit_code ?? "", b.unit_code ?? ""),
   );
-  const clean = inPm(cases).filter((c) => !lists.some((l) => l.cases.includes(c))).length;
+  const listed = new Set(lists.flatMap((l) => l.cases));
+  const clean = inPm(cases).filter((c) => !listed.has(c)).length;
 
   const href = (change: Record<string, string>) => {
     const params = new URLSearchParams();
@@ -232,115 +227,41 @@ export default async function AttentionPage({
             Nothing here. Good.
           </p>
         ) : (
-          <ScrollTable minWidth={900}>
-            <colgroup>
-              {[150, 220, 190, 130, 130, 110].map((width, index) => (
-                <col key={index} style={{ width: `${width}px` }} />
-              ))}
-            </colgroup>
-            <TableHeader className={STICKY_HEAD}>
-              <TableRow>
-                <TableHead>Unit</TableHead>
-                <TableHead>Client</TableHead>
-                <TableHead>PM</TableHead>
-                <TableHead>Last sent</TableHead>
-                <TableHead>Due since</TableHead>
-                <TableHead className="text-right">Days waiting</TableHead>
-              </TableRow>
-            </TableHeader>
-            <SortBody>
-              {dueNewsletters.slice(0, MOST_SHOWN).map((n) => (
-                <TableRow key={n.unitId}>
-                  <TableCell className="truncate">
-                    <Link
-                      href={`/newsletters/units/${n.unitId}`}
-                      className="font-medium hover:underline"
-                    >
-                      {n.unitCode}
-                    </Link>
-                  </TableCell>
-                  <TableCell className="truncate" title={n.clientName ?? ""}>
-                    {n.clientName ?? "—"}
-                  </TableCell>
-                  <TableCell className="truncate" title={n.pm ?? ""}>
-                    {n.pm ?? "—"}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                    {n.sentOn ? formatDate(n.sentOn) : "Never sent"}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                    {n.dueOn ? formatDate(n.dueOn) : "Now"}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">{n.daysWaiting ?? "—"}</TableCell>
-                </TableRow>
-              ))}
-            </SortBody>
-          </ScrollTable>
+          <DueNewslettersTable
+            rows={dueNewsletters.map((n) => ({
+              id: n.unitId,
+              unitCode: n.unitCode,
+              clientName: n.clientName,
+              pm: n.pm,
+              sentOn: n.sentOn,
+              dueOn: n.dueOn,
+              daysWaiting: n.daysWaiting,
+            }))}
+          />
         )
       ) : shown.length === 0 ? (
         <p className="rounded-lg border p-6 text-center text-sm text-muted-foreground">
           Nothing here. Good.
         </p>
       ) : (
-        <ScrollTable minWidth={1040}>
-          <colgroup>
-            {[130, 140, 100, 190, 190, 170, 100, 130].map((width, index) => (
-              <col key={index} style={{ width: `${width}px` }} />
-            ))}
-          </colgroup>
-          <TableHeader className={STICKY_HEAD}>
-            <TableRow>
-              <TableHead>Unit</TableHead>
-              <TableHead>Stream</TableHead>
-              <TableHead>Quotation</TableHead>
-              <TableHead>Scope</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>PM</TableHead>
-              <TableHead className="text-right">Progress</TableHead>
-              <TableHead>Max contractual</TableHead>
-            </TableRow>
-          </TableHeader>
-          <SortBody>
-            {shown.slice(0, MOST_SHOWN).map((c) => (
-              <TableRow key={c.id}>
-                <TableCell className="truncate">
-                  <Link href={actionHref(active!, c, isPm)} className="font-medium hover:underline">
-                    {c.unit_code ?? c.case_ref ?? "—"}
-                  </Link>
-                </TableCell>
-                <TableCell>
-                  {c.stream ? STREAM_LABELS[c.stream as keyof typeof STREAM_LABELS] : "—"}
-                </TableCell>
-                <TableCell className="tabular-nums">{c.quotation_id ?? "—"}</TableCell>
-                <TableCell className="truncate" title={c.scope_of_work ?? c.service ?? ""}>
-                  {c.scope_of_work ?? c.service ?? "—"}
-                </TableCell>
-                <TableCell>
-                  <StatusBadge status={c.status as CaseStatus} schedule={c.schedule_status} />
-                </TableCell>
-                <TableCell className="truncate" title={c.pm_names ?? ""}>
-                  {c.pm_names ?? "—"}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {formatPercent(c.poc_current)}
-                  {c.poc_week_start ? (
-                    <span className="block text-xs text-muted-foreground">
-                      {formatDate(c.poc_week_start)}
-                    </span>
-                  ) : null}
-                </TableCell>
-                <TableCell className="whitespace-nowrap">{formatDate(c.max_contractual)}</TableCell>
-              </TableRow>
-            ))}
-          </SortBody>
-        </ScrollTable>
+        // every case of the list as plain values: 50 are drawn, the rest on scroll (plan 055)
+        <DueCasesTable
+          rows={shown.map((c) => ({
+            id: c.id,
+            href: actionHref(active!, c, isPm),
+            unit: c.unit_code ?? c.case_ref ?? "",
+            stream: c.stream ? (STREAM_LABELS[c.stream as keyof typeof STREAM_LABELS] ?? "") : "",
+            quotation: c.quotation_id,
+            scope: c.scope_of_work ?? c.service ?? "",
+            status: c.status,
+            schedule: c.schedule_status,
+            pm: c.pm_names ?? "",
+            poc: c.poc_current,
+            pocWeek: c.poc_week_start,
+            maxContractual: c.max_contractual,
+          }))}
+        />
       )}
-      {!onNewsletters && shown.length > MOST_SHOWN ? (
-        <p className="text-sm text-muted-foreground">
-          Showing the first {MOST_SHOWN} of {shown.length.toLocaleString("en-GB")}. The rest appear
-          as these are dealt with.
-        </p>
-      ) : null}
     </div>
   );
 }

@@ -463,10 +463,15 @@ test.describe("admin", () => {
   test("Due actions lists the new case under what it is missing", async ({ page }) => {
     await page.goto("/attention?check=no_pm");
     await expect(page.getByRole("heading", { name: /^No PM:/ })).toBeVisible();
+    // a long list draws its first 50 cases: Show all draws the rest (plan 055)
+    const showAll = page.getByRole("button", { name: "Show all" });
+    if (await showAll.isVisible()) await showAll.click();
     await expect(page.locator("tbody")).toContainText(UNIT);
     await expect(page.getByRole("heading", { name: /^The PMs' actions/ })).toBeVisible();
     await page.getByRole("link", { name: /No client email/ }).click();
     await page.waitForURL(/check=no_client_email/);
+    await expect(page.getByRole("heading", { name: /^No client email:/ })).toBeVisible();
+    if (await showAll.isVisible()) await showAll.click();
     await expect(page.locator("tbody")).toContainText(UNIT);
   });
 
