@@ -11,7 +11,7 @@ import { canSeeFinance } from "@/features/finance/queries";
 import { listAllPmOptions } from "@/features/project-managers/queries";
 import { MonthlyBars, RankedBars } from "@/features/dashboard/components/charts";
 import { DashboardFilters } from "@/features/dashboard/components/dashboard-filters";
-import { getDashboard, getDashboardCases } from "@/features/dashboard/queries";
+import { dashboardSource, getDashboard, getDashboardCases } from "@/features/dashboard/queries";
 import {
   DASHBOARD_PAGE_SIZE,
   DASHBOARD_STATUSES,
@@ -86,9 +86,11 @@ export default async function DashboardPage({
   const filters = dashboardFiltersSchema.parse(
     Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, first(v) || undefined])),
   );
+  // one question for both reads: saved figures, or the calculation (plan 054)
+  const source = dashboardSource();
   const [data, table, pms, finance] = await Promise.all([
-    getDashboard(filters),
-    getDashboardCases(filters),
+    getDashboard(filters, source),
+    getDashboardCases(filters, source),
     listAllPmOptions(),
     canSeeFinance(),
   ]);
