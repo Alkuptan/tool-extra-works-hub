@@ -21,27 +21,6 @@ export type PmTotals = {
   notUpdated: number;
 };
 
-export function pmTotals(
-  figures: { id: string; amount: number; poc: number; pocWeekStart: string | null }[],
-  gains: Map<string, number>,
-  targets: { case_id: string | null; final_egp: number | null; month_status: string | null }[],
-  weekStart: string,
-): PmTotals {
-  // Only an issued month counts here (RLS already hides drafts from PMs).
-  const targetByCase = new Map(
-    targets.filter((t) => t.month_status === "issued").map((t) => [t.case_id, t]),
-  );
-  return {
-    openCases: figures.length,
-    totalAmount: figures.reduce((sum, c) => sum + c.amount, 0),
-    earned: figures.reduce((sum, c) => sum + c.poc * c.amount, 0),
-    hasTargets: targetByCase.size > 0,
-    monthTotal: figures.reduce((sum, c) => sum + Number(targetByCase.get(c.id)?.final_egp ?? 0), 0),
-    totalAchieved: figures.reduce((sum, c) => sum + (gains.get(c.id) ?? 0), 0),
-    notUpdated: figures.filter((c) => !c.pocWeekStart || c.pocWeekStart < weekStart).length,
-  };
-}
-
 /** The two badges beside the title. */
 export async function PmBadges({ totals }: { totals: Promise<PmTotals> }) {
   const t = await totals;

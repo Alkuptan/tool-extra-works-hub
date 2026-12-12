@@ -1,11 +1,10 @@
 import { Suspense } from "react";
-import { listMonthTargetValues, listMonthTargetsOfCases } from "@/features/targets/queries";
+import { listMonthTargetsOfCases } from "@/features/targets/queries";
 import {
   PmBadges,
   PmDueEmails,
   PmTotalsRow,
   PmTotalsRowWaiting,
-  pmTotals,
 } from "@/features/cases/components/pm-totals";
 import { currentMonthInCairo } from "@/features/targets/schema";
 import { listEmailStatus } from "@/features/client-emails/queries";
@@ -40,10 +39,9 @@ import {
   getLegacyRule,
   listCaseContractors,
   listCases,
-  listMonthGains,
   listMonthProgress,
   caseSource,
-  listMyCaseFigures,
+  getMyOpenTotals,
 } from "@/features/cases/queries";
 import {
   LATE_SCHEDULES,
@@ -167,13 +165,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
   // held back for them. Held back, the new rows were sometimes never shown
   // (plan 058, DECISIONS 0071).
   const drawn = crypto.randomUUID();
-  const totals = isPm
-    ? Promise.all([
-        listMyCaseFigures(null, source),
-        listMonthGains(),
-        listMonthTargetValues(month),
-      ]).then(([figures, gains, targets]) => pmTotals(figures, gains, targets, weekStart))
-    : null;
+  const totals = isPm ? getMyOpenTotals(weekStart, month, source) : null;
   const dueEmails = isPm ? listEmailStatus({ state: "due" }) : null;
 
   const [

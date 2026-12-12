@@ -245,24 +245,3 @@ export async function listMonthTargetsOfCases(
   }
   return byCase;
 }
-
-/** Each case's target value of the month, for totals: three columns, not the whole row. */
-export async function listMonthTargetValues(
-  month: string,
-): Promise<{ case_id: string | null; final_egp: number | null; month_status: string | null }[]> {
-  const supabase = await createClient();
-  const rows: { case_id: string | null; final_egp: number | null; month_status: string | null }[] =
-    [];
-  for (let from = 0; from < 20000; from += 1000) {
-    const { data, error } = await supabase
-      .from("month_targets")
-      .select("case_id, final_egp, month_status")
-      .eq("month", month)
-      .order("case_id", { ascending: true })
-      .range(from, from + 999);
-    if (error) throw error;
-    rows.push(...data);
-    if (data.length < 1000) break;
-  }
-  return rows;
-}
