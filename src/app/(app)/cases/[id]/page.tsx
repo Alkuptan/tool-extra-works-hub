@@ -17,6 +17,7 @@ import { CaseClientEmail } from "@/features/cases/components/case-client-email";
 import { UnitClientDialog } from "@/features/units/components/unit-client-dialog";
 import { getUnitClientByCode } from "@/features/units/queries";
 import { CaseEditForm } from "@/features/cases/components/case-edit-form";
+import { CaseProgressFigure } from "@/features/cases/components/case-progress-figure";
 import { PocInput } from "@/features/cases/components/poc-input";
 import { EditableField } from "@/features/cases/components/editable-field";
 import { ScheduleBadge, StatusBadge } from "@/features/cases/components/status-badge";
@@ -390,27 +391,12 @@ export default async function CasePage({
         </EditableField>
         <EditableField big label="Progress" {...read}>
           {isWorks ? (
-            <>
-              <span className="tabular-nums">{formatPercent(c.poc_current, 1)}</span>
-              {target !== null ? (
-                <span
-                  className={cn(
-                    "ml-2 text-xs font-medium tabular-nums",
-                    (c.poc_current ?? 0) >= target ? "text-green-600" : "text-red-600",
-                  )}
-                  title={
-                    (c.poc_current ?? 0) >= target
-                      ? "At or above where the schedule says it should be today"
-                      : "Below where the schedule says it should be today"
-                  }
-                >
-                  target {formatPercent(target)}
-                </span>
-              ) : null}
-              <span className="block text-xs font-normal text-muted-foreground">
-                previous {formatPercent(c.poc_previous, 1)}
-              </span>
-            </>
+            <CaseProgressFigure
+              caseId={c.id}
+              current={c.poc_current}
+              previous={c.poc_previous}
+              target={target}
+            />
           ) : (
             "—"
           )}
