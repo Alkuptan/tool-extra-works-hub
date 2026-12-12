@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ageText, drawnAt, noteDrawn, notingFetch, onDrawn, screenKey } from "@/lib/screen-age";
+import { ageText, drawnAt, noteDrawn, notingFetch, screenKey } from "@/lib/screen-age";
 
 declare global {
   interface Window {
@@ -21,12 +21,8 @@ export function ScreenAge() {
   const key = screenKey(pathname + (search ? `?${search}` : ""));
   const router = useRouter();
   const [asking, startAsking] = useTransition();
-  const [now, setNow] = useState(0);
-  const at = useSyncExternalStore(
-    onDrawn,
-    () => drawnAt(key),
-    () => undefined,
-  );
+  // what is shown is worked out on a tick, never when a request is answered
+  const [shown, setShown] = useState<{ key: string; text: string | null }>({ key, text: null });
 
   useEffect(() => {
     if (!window.__screenAge) {
@@ -39,13 +35,17 @@ export function ScreenAge() {
   useEffect(() => {
     // a screen that arrived with the page itself (a full load) is new now
     if (drawnAt(key) === undefined) noteDrawn(key, Date.now());
-    const tick = () => setNow(Date.now());
+    const tick = () => {
+      const at = drawnAt(key);
+      const text = at === undefined ? null : ageText(Date.now() - at);
+      setShown((was) => (was.key === key && was.text === text ? was : { key, text }));
+    };
     tick();
-    const timer = window.setInterval(tick, 20_000);
+    const timer = window.setInterval(tick, 10_000);
     return () => window.clearInterval(timer);
-  }, [key, at]);
+  }, [key, asking]);
 
-  const text = at === undefined || now === 0 ? null : ageText(now - at);
+  const text = shown.key === key ? shown.text : null;
   if (!text) return null;
   return (
     <p className="text-xs text-muted-foreground" aria-live="off" data-screen-age>

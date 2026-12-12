@@ -15,18 +15,16 @@ export function screenKey(address: string, base = "http://x"): string {
 }
 
 const drawn = new Map<string, number>();
-const listeners = new Set<() => void>();
 
+// Noting is silent on purpose: nothing on screen is drawn again when a
+// request is answered. A component redrawn at the very moment a save's answer
+// arrives is what made a saved screen keep its old figures (DECISIONS 0071);
+// the header reads the note on its own tick instead.
 export function noteDrawn(key: string, at: number): void {
   drawn.set(key, at);
-  for (const listener of listeners) listener();
 }
 export function drawnAt(key: string): number | undefined {
   return drawn.get(key);
-}
-export function onDrawn(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
 }
 
 /** Below this a screen counts as current and nothing is said. */
