@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SortBody } from "@/components/sort-body";
+import { Enlarge } from "@/components/enlarge";
 import { formatDateTime, formatEgp, formatPercent } from "@/lib/format";
 import { MonthPicker } from "@/features/targets/components/month-picker";
 import { currentMonthInCairo, monthFromParam } from "@/features/targets/schema";
@@ -224,60 +225,67 @@ export default async function ContractorTargetsPage({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Contractor</TableHead>
-                    <TableHead className="text-right">Agreements</TableHead>
-                    <TableHead className="text-right">At start</TableHead>
-                    <TableHead className="text-right">Target</TableHead>
-                    <TableHead className="text-right">Invoiced now</TableHead>
-                    <TableHead className="text-right">Difference</TableHead>
-                    <TableHead className="text-right">Target (EGP)</TableHead>
-                    <TableHead className="text-right">Achieved (EGP)</TableHead>
-                    <TableHead className="text-right">Difference (EGP)</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <SortBody>
-                  {[["Total", rows] as [string, ContractorTargetRow[]], ...byContractor].map(
-                    ([name, list], index) => {
-                      const t = index === 0 ? all : totals(list);
-                      return (
-                        <TableRow
-                          key={index === 0 ? "__total" : name}
-                          // the total stays on top when the list is sorted
-                          data-sort-fixed={index === 0 ? "" : undefined}
-                          className={index === 0 ? "bg-muted/60 font-medium" : undefined}
-                        >
-                          <TableCell>{index === 0 ? "Total in view" : name}</TableCell>
-                          <TableCell className="text-right tabular-nums">{t.agreements}</TableCell>
-                          <TableCell className="text-right tabular-nums">
-                            {formatPercent(t.start, 1)}
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums">
-                            {formatPercent(t.targetPoc, 1)}
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums">
-                            {formatPercent(t.now, 1)}
-                          </TableCell>
-                          <TableCell className={cn("text-right tabular-nums", tone(t.diff))}>
-                            {signed(t.diff)}
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums">
-                            {formatEgp(t.targetEgp)}
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums">
-                            {formatEgp(t.achievedEgp)}
-                          </TableCell>
-                          <TableCell className={cn("text-right tabular-nums", tone(t.diffEgp))}>
-                            {formatEgp(t.diffEgp)}
-                          </TableCell>
-                        </TableRow>
-                      );
-                    },
-                  )}
-                </SortBody>
-              </Table>
+              {/* Enlarge lays the table over the whole screen, as on Targets (plan 060). */}
+              <Enlarge title="By contractor">
+                <div className="min-h-0 flex-1 overflow-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Contractor</TableHead>
+                        <TableHead className="text-right">Agreements</TableHead>
+                        <TableHead className="text-right">At start</TableHead>
+                        <TableHead className="text-right">Target</TableHead>
+                        <TableHead className="text-right">Invoiced now</TableHead>
+                        <TableHead className="text-right">Difference</TableHead>
+                        <TableHead className="text-right">Target (EGP)</TableHead>
+                        <TableHead className="text-right">Achieved (EGP)</TableHead>
+                        <TableHead className="text-right">Difference (EGP)</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <SortBody>
+                      {[["Total", rows] as [string, ContractorTargetRow[]], ...byContractor].map(
+                        ([name, list], index) => {
+                          const t = index === 0 ? all : totals(list);
+                          return (
+                            <TableRow
+                              key={index === 0 ? "__total" : name}
+                              // the total stays on top when the list is sorted
+                              data-sort-fixed={index === 0 ? "" : undefined}
+                              className={index === 0 ? "bg-muted/60 font-medium" : undefined}
+                            >
+                              <TableCell>{index === 0 ? "Total in view" : name}</TableCell>
+                              <TableCell className="text-right tabular-nums">
+                                {t.agreements}
+                              </TableCell>
+                              <TableCell className="text-right tabular-nums">
+                                {formatPercent(t.start, 1)}
+                              </TableCell>
+                              <TableCell className="text-right tabular-nums">
+                                {formatPercent(t.targetPoc, 1)}
+                              </TableCell>
+                              <TableCell className="text-right tabular-nums">
+                                {formatPercent(t.now, 1)}
+                              </TableCell>
+                              <TableCell className={cn("text-right tabular-nums", tone(t.diff))}>
+                                {signed(t.diff)}
+                              </TableCell>
+                              <TableCell className="text-right tabular-nums">
+                                {formatEgp(t.targetEgp)}
+                              </TableCell>
+                              <TableCell className="text-right tabular-nums">
+                                {formatEgp(t.achievedEgp)}
+                              </TableCell>
+                              <TableCell className={cn("text-right tabular-nums", tone(t.diffEgp))}>
+                                {formatEgp(t.diffEgp)}
+                              </TableCell>
+                            </TableRow>
+                          );
+                        },
+                      )}
+                    </SortBody>
+                  </Table>
+                </div>
+              </Enlarge>
             </CardContent>
           </Card>
 
@@ -320,155 +328,172 @@ export default async function ContractorTargetsPage({
                           </span>
                         </Link>
                         {isOpen ? (
-                          <div className="space-y-2 px-3 pb-3">
-                            <div className="flex justify-end">
-                              <EngineerExport
-                                contractor={contractor}
-                                engineer={engineer}
-                                monthLabel={label}
-                                rows={items.map((r) => ({
-                                  unit: r.unit_code ?? "",
-                                  caseRef: r.case_ref ?? "",
-                                  scope: r.scope ?? "",
-                                  agreement: r.agreement_ref ?? "",
-                                  value: n(r.value_egp),
-                                  current: n(r.current_poc),
-                                  target: n(r.final_pct),
-                                  targetEgp: n(r.target_egp),
-                                }))}
-                              />
-                            </div>
-                            <Table className="min-w-[1500px]">
-                              <TableHeader>
-                                <TableRow>
-                                  <TableHead>Unit</TableHead>
-                                  <TableHead>Case · scope</TableHead>
-                                  <TableHead>Agreement</TableHead>
-                                  <TableHead className="text-right">Value</TableHead>
-                                  <TableHead className="text-right">At start</TableHead>
-                                  <TableHead className="text-right">Target</TableHead>
-                                  <TableHead className="text-right">Invoiced now</TableHead>
-                                  <TableHead className="text-right">Difference</TableHead>
-                                  <TableHead className="text-right">Target EGP</TableHead>
-                                  <TableHead className="text-right">Achieved EGP</TableHead>
-                                  <TableHead className="text-right">Difference EGP</TableHead>
-                                  <TableHead>PM</TableHead>
-                                  <TableHead
-                                    className="text-right"
-                                    title="The PM's own progress figure on the case, to compare"
-                                  >
-                                    PM progress
-                                  </TableHead>
-                                  {admin && !issued ? <TableHead /> : null}
-                                </TableRow>
-                                <TableRow className="bg-muted/60 text-xs font-medium hover:bg-muted/60">
-                                  <TableHead className="h-8 text-foreground" colSpan={3}>
-                                    {t.agreements} agreement{t.agreements === 1 ? "" : "s"}
-                                  </TableHead>
-                                  <TableHead className="h-8 text-right text-foreground tabular-nums">
-                                    {formatEgp(t.value)}
-                                  </TableHead>
-                                  <TableHead className="h-8 text-right text-foreground tabular-nums">
-                                    {formatPercent(t.start, 1)}
-                                  </TableHead>
-                                  <TableHead className="h-8 text-right text-foreground tabular-nums">
-                                    {formatPercent(t.targetPoc, 1)}
-                                  </TableHead>
-                                  <TableHead className="h-8 text-right text-foreground tabular-nums">
-                                    {formatPercent(t.now, 1)}
-                                  </TableHead>
-                                  <TableHead
-                                    className={cn("h-8 text-right tabular-nums", tone(t.diff))}
-                                  >
-                                    {signed(t.diff)}
-                                  </TableHead>
-                                  <TableHead className="h-8 text-right text-foreground tabular-nums">
-                                    {formatEgp(t.targetEgp)}
-                                  </TableHead>
-                                  <TableHead className="h-8 text-right text-foreground tabular-nums">
-                                    {formatEgp(t.achievedEgp)}
-                                  </TableHead>
-                                  <TableHead
-                                    className={cn("h-8 text-right tabular-nums", tone(t.diffEgp))}
-                                  >
-                                    {formatEgp(t.diffEgp)}
-                                  </TableHead>
-                                  <TableHead className="h-8" colSpan={admin && !issued ? 3 : 2} />
-                                </TableRow>
-                              </TableHeader>
-                              <SortBody>
-                                {items.map((r) => {
-                                  const f = contractorTargetFigures(r);
-                                  return (
-                                    <TableRow key={r.agreement_id}>
-                                      <TableCell className="font-medium">{r.unit_code}</TableCell>
-                                      <TableCell>
-                                        {r.case_ref}
-                                        <span className="text-muted-foreground block text-xs">
-                                          {r.scope}
-                                        </span>
-                                      </TableCell>
-                                      <TableCell>{r.agreement_ref}</TableCell>
-                                      <TableCell className="text-right tabular-nums">
-                                        {formatEgp(n(r.value_egp))}
-                                      </TableCell>
-                                      <TableCell className="text-right tabular-nums">
-                                        {formatPercent(n(r.current_poc))}
-                                      </TableCell>
-                                      <TableCell className="text-right tabular-nums">
-                                        {formatPercent(n(r.final_pct))}
-                                        {r.override_pct !== null ? (
-                                          <span
-                                            className="text-muted-foreground block text-xs"
-                                            title={r.override_note ?? undefined}
-                                          >
-                                            changed
-                                          </span>
-                                        ) : null}
-                                      </TableCell>
-                                      <TableCell className="text-right tabular-nums">
-                                        {formatPercent(n(r.progress_now))}
-                                      </TableCell>
-                                      <TableCell
-                                        className={cn("text-right tabular-nums", tone(f.diff))}
+                          <div className="px-3 pb-3">
+                            <Enlarge title={`${contractor} · ${engineer}`}>
+                              <div className="min-h-0 flex-1 space-y-2 overflow-auto">
+                                <div className="flex justify-end">
+                                  <EngineerExport
+                                    contractor={contractor}
+                                    engineer={engineer}
+                                    monthLabel={label}
+                                    rows={items.map((r) => ({
+                                      unit: r.unit_code ?? "",
+                                      caseRef: r.case_ref ?? "",
+                                      scope: r.scope ?? "",
+                                      agreement: r.agreement_ref ?? "",
+                                      value: n(r.value_egp),
+                                      current: n(r.current_poc),
+                                      target: n(r.final_pct),
+                                      targetEgp: n(r.target_egp),
+                                    }))}
+                                  />
+                                </div>
+                                <Table className="min-w-[1500px]">
+                                  <TableHeader>
+                                    <TableRow>
+                                      <TableHead>Unit</TableHead>
+                                      <TableHead>Case · scope</TableHead>
+                                      <TableHead>Agreement</TableHead>
+                                      <TableHead className="text-right">Value</TableHead>
+                                      <TableHead className="text-right">At start</TableHead>
+                                      <TableHead className="text-right">Target</TableHead>
+                                      <TableHead className="text-right">Invoiced now</TableHead>
+                                      <TableHead className="text-right">Difference</TableHead>
+                                      <TableHead className="text-right">Target EGP</TableHead>
+                                      <TableHead className="text-right">Achieved EGP</TableHead>
+                                      <TableHead className="text-right">Difference EGP</TableHead>
+                                      <TableHead>PM</TableHead>
+                                      <TableHead
+                                        className="text-right"
+                                        title="The PM's own progress figure on the case, to compare"
                                       >
-                                        {signed(f.diff)}
-                                      </TableCell>
-                                      <TableCell className="text-right tabular-nums">
-                                        {formatEgp(f.targetEgp)}
-                                      </TableCell>
-                                      <TableCell className="text-right tabular-nums">
-                                        {formatEgp(f.achievedEgp)}
-                                      </TableCell>
-                                      <TableCell
-                                        className={cn("text-right tabular-nums", tone(f.diffEgp))}
-                                      >
-                                        {formatEgp(f.diffEgp)}
-                                      </TableCell>
-                                      <TableCell className="text-xs">{r.pm_names ?? "—"}</TableCell>
-                                      <TableCell className="text-right tabular-nums text-muted-foreground">
-                                        {r.pm_poc_now === null
-                                          ? "—"
-                                          : formatPercent(n(r.pm_poc_now))}
-                                      </TableCell>
-                                      {admin && !issued ? (
-                                        <TableCell>
-                                          <ContractorOverrideCell
-                                            month={month}
-                                            agreementId={r.agreement_id!}
-                                            current={
-                                              r.override_pct === null
-                                                ? null
-                                                : Math.round(n(r.override_pct) * 1000) / 10
-                                            }
-                                          />
-                                        </TableCell>
-                                      ) : null}
+                                        PM progress
+                                      </TableHead>
+                                      {admin && !issued ? <TableHead /> : null}
                                     </TableRow>
-                                  );
-                                })}
-                              </SortBody>
-                            </Table>
+                                    <TableRow className="bg-muted/60 text-xs font-medium hover:bg-muted/60">
+                                      <TableHead className="h-8 text-foreground" colSpan={3}>
+                                        {t.agreements} agreement{t.agreements === 1 ? "" : "s"}
+                                      </TableHead>
+                                      <TableHead className="h-8 text-right text-foreground tabular-nums">
+                                        {formatEgp(t.value)}
+                                      </TableHead>
+                                      <TableHead className="h-8 text-right text-foreground tabular-nums">
+                                        {formatPercent(t.start, 1)}
+                                      </TableHead>
+                                      <TableHead className="h-8 text-right text-foreground tabular-nums">
+                                        {formatPercent(t.targetPoc, 1)}
+                                      </TableHead>
+                                      <TableHead className="h-8 text-right text-foreground tabular-nums">
+                                        {formatPercent(t.now, 1)}
+                                      </TableHead>
+                                      <TableHead
+                                        className={cn("h-8 text-right tabular-nums", tone(t.diff))}
+                                      >
+                                        {signed(t.diff)}
+                                      </TableHead>
+                                      <TableHead className="h-8 text-right text-foreground tabular-nums">
+                                        {formatEgp(t.targetEgp)}
+                                      </TableHead>
+                                      <TableHead className="h-8 text-right text-foreground tabular-nums">
+                                        {formatEgp(t.achievedEgp)}
+                                      </TableHead>
+                                      <TableHead
+                                        className={cn(
+                                          "h-8 text-right tabular-nums",
+                                          tone(t.diffEgp),
+                                        )}
+                                      >
+                                        {formatEgp(t.diffEgp)}
+                                      </TableHead>
+                                      <TableHead
+                                        className="h-8"
+                                        colSpan={admin && !issued ? 3 : 2}
+                                      />
+                                    </TableRow>
+                                  </TableHeader>
+                                  <SortBody>
+                                    {items.map((r) => {
+                                      const f = contractorTargetFigures(r);
+                                      return (
+                                        <TableRow key={r.agreement_id}>
+                                          <TableCell className="font-medium">
+                                            {r.unit_code}
+                                          </TableCell>
+                                          <TableCell>
+                                            {r.case_ref}
+                                            <span className="text-muted-foreground block text-xs">
+                                              {r.scope}
+                                            </span>
+                                          </TableCell>
+                                          <TableCell>{r.agreement_ref}</TableCell>
+                                          <TableCell className="text-right tabular-nums">
+                                            {formatEgp(n(r.value_egp))}
+                                          </TableCell>
+                                          <TableCell className="text-right tabular-nums">
+                                            {formatPercent(n(r.current_poc))}
+                                          </TableCell>
+                                          <TableCell className="text-right tabular-nums">
+                                            {formatPercent(n(r.final_pct))}
+                                            {r.override_pct !== null ? (
+                                              <span
+                                                className="text-muted-foreground block text-xs"
+                                                title={r.override_note ?? undefined}
+                                              >
+                                                changed
+                                              </span>
+                                            ) : null}
+                                          </TableCell>
+                                          <TableCell className="text-right tabular-nums">
+                                            {formatPercent(n(r.progress_now))}
+                                          </TableCell>
+                                          <TableCell
+                                            className={cn("text-right tabular-nums", tone(f.diff))}
+                                          >
+                                            {signed(f.diff)}
+                                          </TableCell>
+                                          <TableCell className="text-right tabular-nums">
+                                            {formatEgp(f.targetEgp)}
+                                          </TableCell>
+                                          <TableCell className="text-right tabular-nums">
+                                            {formatEgp(f.achievedEgp)}
+                                          </TableCell>
+                                          <TableCell
+                                            className={cn(
+                                              "text-right tabular-nums",
+                                              tone(f.diffEgp),
+                                            )}
+                                          >
+                                            {formatEgp(f.diffEgp)}
+                                          </TableCell>
+                                          <TableCell className="text-xs">
+                                            {r.pm_names ?? "—"}
+                                          </TableCell>
+                                          <TableCell className="text-right tabular-nums text-muted-foreground">
+                                            {r.pm_poc_now === null
+                                              ? "—"
+                                              : formatPercent(n(r.pm_poc_now))}
+                                          </TableCell>
+                                          {admin && !issued ? (
+                                            <TableCell>
+                                              <ContractorOverrideCell
+                                                month={month}
+                                                agreementId={r.agreement_id!}
+                                                current={
+                                                  r.override_pct === null
+                                                    ? null
+                                                    : Math.round(n(r.override_pct) * 1000) / 10
+                                                }
+                                              />
+                                            </TableCell>
+                                          ) : null}
+                                        </TableRow>
+                                      );
+                                    })}
+                                  </SortBody>
+                                </Table>
+                              </div>
+                            </Enlarge>
                           </div>
                         ) : null}
                       </div>

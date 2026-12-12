@@ -227,7 +227,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "The Targets list shows, per case, the progress at the start of the month, the target, the progress now and the difference, the contractor's target and progress on the same case, then the target, achieved and difference in EGP. Each PM sees the same list for their own cases.",
           "The Targets list opens on its first 50 cases and adds more as you scroll; Show all under the list draws them all (do that before using the browser's find on page). The cards, the totals row, sorting and Download Excel always cover every case.",
           "Download Excel on Targets gives one workbook for the cases listed: a summary by PM, every case on one sheet, and a sheet per PM. Filter first to export one PM or one contractor.",
-          "Contractor targets: upload the contractor progress template, then generate after the PM targets. Its figures are the contractor's own progress from their invoices; the PM's figure is shown beside it to compare. The same PM and contractor filters and totals apply.",
+          "Contractor targets: upload the contractor progress template, then generate after the PM targets. Its figures are the contractor's own progress from their invoices; the PM's figure is shown beside it to compare. The same PM and contractor filters and totals apply. Enlarge above a table lays it over the whole screen; Close large view or Esc puts it back.",
         ],
       },
       {

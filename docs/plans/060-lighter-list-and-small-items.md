@@ -69,3 +69,13 @@ left open 70 s says "1 minute ago"; the list returned to (kept, not asked for)
 says its own age; Refresh asks once and the note goes; after a save on the
 case page no note; the Progress card follows 6 of 6 saves as before. Unit
 tests for the wording and the noting; a screen test with the clock moved on.
+
+## Step 6 — Enlarge on Contractor targets
+
+The "By contractor" table and the opened site engineer's agreements table
+(thirteen columns) are each inside `Enlarge`, the same button as on Targets
+and the cases list: the table over the whole screen, Close large view or Esc
+to put it back; the Excel button of an engineer stays with its table.
+
+**Checked** (built tool, admin, a month generated on the test copy): both
+buttons open and close; the large view shows the title, the rows and Excel.

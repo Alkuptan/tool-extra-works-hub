@@ -876,7 +876,8 @@ headings: progress at the start of the month, the target, progress now, the
 difference (now − target), target EGP, achieved EGP (value gained since the
 start) and difference EGP. On Contractor targets the progress is the
 contractor's own, from their invoices; the PM's figure on the case is shown
-beside it to compare.
+beside it to compare. Its two tables (by contractor, and the opened site
+engineer's agreements) have Enlarge, as Targets has (plan 060 step 6).
 
 **Help** (plan 020): a short guide per role (PM, admin, viewer) in the menu,
 kept in `src/features/help/guides.ts`; when a screen changes, its lines there
