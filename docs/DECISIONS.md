@@ -1028,3 +1028,19 @@ shows its fallback for a moment after each save). Check "is the screen drawn
 again after a save" on `next build` + `next start`, never on `pnpm dev`. The
 skeleton needs `@/components/link`: a `router.push` shows none. After a full
 reload nothing shows until the screen is whole.
+
+## 0072 — Screens are kept in the browser for three minutes, not 30 seconds
+
+**What:** (plan 059) `experimental.staleTimes.dynamic = 180` in
+`next.config.ts` (it was 30, DECISIONS 0058).
+
+**Why:** the free hosting plan carries about four people opening screens in
+the same minutes (step test of 2026-12-12); a screen that comes back from the
+browser is not asked for at all. Step 3 of the owner's idea of turns.
+
+**Forecloses / to know:** a change made by SOMEONE ELSE can take up to three
+minutes to show on a screen one already had open (a reload of the page shows
+it at once). One's own saves still show at once: every save clears the kept
+screens, so an action that changes data must keep its `revalidatePath` (or,
+like the list's progress box, be followed by `refreshAfterListSaves`). The
+setting is one number for everyone, and still experimental in Next.

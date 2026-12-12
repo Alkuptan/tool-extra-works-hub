@@ -32,6 +32,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "The red count at the top says how many open cases you have not updated this week.",
           "Progress cannot go down. If a figure was typed wrongly, ask the admin to correct it.",
           "When many people use the tool in the same minute, a screen may say it is waiting for its turn: leave it, it opens by itself within a minute. Reloading the page or clicking again only makes the wait longer for everyone.",
+          "A screen you had open in the last three minutes comes back at once, as you left it. What you save yourself always shows straight away; a change made by someone else can take up to three minutes to appear. To see it now, reload the page in the browser.",
           "Achieved this month is the progress each case gained since the 1st, in % and EGP (green when it has reached its target, red when not). The grey row under the headings totals all your open cases, whatever you have filtered.",
           "Above the list are the filters the admin has: stream, status, schedule, dates and a search by case, unit or client. Press Every status to see your finished cases too (they have no progress box); Open brings you back. Click a heading to sort by it. The list grows as you scroll down.",
           "The Columns button lets you choose which columns you see. Standard view puts them back.",
