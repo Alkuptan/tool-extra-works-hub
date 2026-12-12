@@ -14,6 +14,7 @@ import { WaitTurn } from "@/components/wait-turn";
 import { MenuWithCounts } from "@/components/shell/menu-with-counts";
 import { PageFrame } from "@/components/shell/page-frame";
 import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { ScreenAge } from "@/components/shell/screen-age";
 
 /**
  * The numbers and switches the menu shows. Asked once per page view and not
@@ -67,7 +68,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Link href="/" className="font-heading text-base font-semibold">
           {SHELL_CONFIG.toolName}
         </Link>
-        <UserMenu name={user.full_name} email={user.email} role={user.role} />
+        <div className="flex items-center gap-4">
+          <ScreenAge />
+          <UserMenu name={user.full_name} email={user.email} role={user.role} />
+        </div>
       </header>
       <div className="flex flex-1 overflow-hidden">
         <aside className="hidden w-60 shrink-0 overflow-y-auto border-r md:block">

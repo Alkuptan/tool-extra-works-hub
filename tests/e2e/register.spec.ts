@@ -676,6 +676,21 @@ test.describe("project manager", () => {
     await expect(page.getByText(/this screen is waiting for its turn/)).toHaveCount(0);
   });
 
+  test("a screen left open says how old it is, and Refresh brings it up to date", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await login(page, "pm@dev.local");
+    await page.goto("/help");
+    await expect(page.getByRole("heading", { name: "Help" }).first()).toBeVisible();
+    // a screen that has just arrived says nothing
+    await expect(page.locator("[data-screen-age]")).toHaveCount(0);
+    await page.clock.runFor("02:10");
+    await expect(page.locator("[data-screen-age]")).toContainText("2 minutes ago");
+    await page.locator("[data-screen-age]").getByRole("button", { name: "Refresh" }).click();
+    await expect(page.locator("[data-screen-age]")).toHaveCount(0);
+  });
+
   test("a progress figure saved in the list is tried again by itself when its answer is lost", async ({
     page,
   }) => {
