@@ -1,0 +1,51 @@
+# Plan 060 — A lighter cases list and six small items
+
+Asked by the owner, 2026-12-12, after the step test (four project managers at
+a calm pace with no failed screen, a fifth meets refusals). One pull request
+per step, each measured or checked before and after.
+
+1. The cases list, lighter (this step).
+2. A kept screen says how old it is: "as of 2 minutes ago · Refresh".
+3. A change on the case page shows before the page is drawn again.
+4. Due actions counts for the admin worked out in the database.
+5. A warning when a hand-set date conflicts with a sequence of works link.
+6. Enlarge on Contractor targets.
+7. Data feeds read the saved figures.
+
+## Step 1 — the cases list
+
+**Measured first** (test copy, built tool, a PM holding 601 cases, processing
+time of the server per opening from inside the tool): Help 15 ms, the case
+page 28 ms, the cases list 57 ms. The list with no rows found: 45 ms; with 25
+rows 57 ms; with 100 rows 68 ms. So the rows are not the weight. A profile
+shows no single heavy function: the time is spread over the list's fifteen or
+so reads. With the PM's totals switched off: 48 ms, and the wait 162 → 111 ms.
+
+**Tried and dropped:** one database client per drawing of a screen in place of
+one per read. No gain (60 against 54 ms over 160 openings each).
+
+**Changed:** the totals over a PM's open cases (open cases, amount, earned,
+target this month, achieved this month, not updated this week) were added up
+in the server from every open case, every gain of the month and every target
+of the month: five to eight reads of hundreds of rows. Migration 0062 adds
+`my_open_totals(week start, month, saved?)`, which adds them up in the
+database under the caller's own read rules and answers with one row
+(`getMyOpenTotals`). The reads it replaces are removed (`listMyCaseFigures`,
+`listMonthGains`, `listMonthTargetValues`, `pmTotals`).
+
+**Measured after:** 57 → 50 ms of processing (the list with no rows 45 → 35),
+the wait 162 → 130 ms.
+
+**Checked:**
+
+- Both ways side by side for the test PM before the old reads were removed:
+  the same seven figures (the old sums carried rounding dust in the twelfth
+  digit; the database's are exact). The screen shows the same badges and
+  totals row as before.
+- `my_open_totals.test.sql` (10 checks): own open cases only, earned,
+  achieved this month, not updated this week, a draft month is no target, the
+  admin reads all, a cancelled case leaves, saved = live, signed out refused.
+
+**Left for the list:** the other reads are small lists for the filters
+(project managers, contractors, zones, the legacy rule); putting them into one
+read would save a few more milliseconds for more risk. Not now.

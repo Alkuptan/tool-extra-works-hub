@@ -286,110 +286,45 @@ export async function listCaseContractors(): Promise<string[]> {
   return (data ?? []) as string[];
 }
 
-export type MyCaseFigures = {
-  id: string;
-  amount: number;
-  poc: number;
-  pocWeekStart: string | null;
+export type MyOpenTotals = {
+  openCases: number;
+  totalAmount: number;
+  earned: number;
+  hasTargets: boolean;
+  monthTotal: number;
+  totalAchieved: number;
+  notUpdated: number;
 };
 
-/** The few figures of every open case of mine, for the totals (read in pages). */
-export async function listMyCaseFigures(
-  pmId?: string | null,
+/**
+ * The totals over the caller's open cases, added up in the database in one
+ * read (0062, plan 060): the cases list no longer reads every open case, every
+ * gain and every target of the month to add them up here.
+ */
+export async function getMyOpenTotals(
+  weekStart: string,
+  month: string,
   source?: CaseSource | Promise<CaseSource>,
-): Promise<MyCaseFigures[]> {
+): Promise<MyOpenTotals> {
   const supabase = await createClient();
   const from_ = await (source ?? caseSource());
-  const all: MyCaseFigures[] = [];
-  for (let from = 0; from < 20000; from += 1000) {
-    let query = supabase
-      .from(from_)
-      .select("id, amount_before_vat_egp, poc_current, poc_week_start")
-      .eq("category", "works")
-      .neq("record_class", "historic")
-      .in("status", OPEN_STATUSES);
-    if (pmId) query = query.contains("pm_ids", [pmId]);
-    const { data, error } = await query.order("id", { ascending: true }).range(from, from + 999);
-    if (error) throw error;
-    for (const row of data ?? []) {
-      if (!row.id) continue;
-      all.push({
-        id: row.id,
-        amount: Number(row.amount_before_vat_egp ?? 0),
-        poc: Number(row.poc_current ?? 0),
-        pocWeekStart: row.poc_week_start,
-      });
-    }
-    if ((data ?? []).length < 1000) break;
-  }
-  return all;
-}
-
-/**
- * EGP gained this month by each case that gained anything.
- *
- * Only a case with a progress entry since the month began can have gained, so
- * those are found first (a plain read of the entries) and the month's figures
- * are asked for them alone: working the view out for every case took the
- * longest of all the list's reads (plan 043).
- */
-export async function listMonthGains(): Promise<Map<string, number>> {
-  const supabase = await createClient();
-  const month = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" })
-    .format(new Date())
-    .slice(0, 7);
-  // a day early, so the hours between El Gouna's midnight and UTC's are never missed
-  const since = new Date(Date.parse(`${month}-01T00:00:00Z`) - 24 * 3600 * 1000).toISOString();
-  const touched = new Set<string>();
-  for (let from = 0; from < 20000; from += 1000) {
-    const { data, error } = await supabase
-      .from("poc_updates")
-      .select("case_id")
-      .or(`entered_at.gte.${since},week_start.gte.${month}-01`)
-      .order("id", { ascending: true })
-      .range(from, from + 999);
-    if (error) throw error;
-    for (const row of data ?? []) touched.add(row.case_id);
-    if ((data ?? []).length < 1000) break;
-  }
-  const ids = [...touched];
-  const byCase = new Map<string, number>();
-  // After a planning-sheet load nearly every case has an entry: asking for
-  // them in batches would be slower than asking for all at once, as before.
-  if (ids.length > 300) {
-    for (let from = 0; from < 20000; from += 1000) {
-      const { data, error } = await supabase
-        .from("case_month_progress")
-        .select("case_id, achieved_egp")
-        .gt("achieved_egp", 0)
-        .order("case_id", { ascending: true })
-        .range(from, from + 999);
-      if (error) throw error;
-      for (const row of data ?? []) {
-        if (row.case_id) byCase.set(row.case_id, Number(row.achieved_egp ?? 0));
-      }
-      if ((data ?? []).length < 1000) break;
-    }
-    return byCase;
-  }
-  const batches: string[][] = [];
-  for (let from = 0; from < ids.length; from += 100) batches.push(ids.slice(from, from + 100));
-  const parts = await Promise.all(
-    batches.map((batch) =>
-      supabase
-        .from("case_month_progress")
-        .select("case_id, achieved_egp")
-        .gt("achieved_egp", 0)
-        .in("case_id", batch),
-    ),
-  );
-  for (const { data, error } of parts) {
-    if (error) throw error;
-    for (const row of data ?? []) {
-      if (row.case_id) byCase.set(row.case_id, Number(row.achieved_egp ?? 0));
-    }
-  }
-  return byCase;
+  const { data, error } = await supabase
+    .rpc("my_open_totals", {
+      p_week_start: weekStart,
+      p_month: month,
+      p_saved: from_ === "case_saved",
+    })
+    .single();
+  if (error) throw error;
+  return {
+    openCases: Number(data.open_cases ?? 0),
+    totalAmount: Number(data.total_amount ?? 0),
+    earned: Number(data.earned ?? 0),
+    hasTargets: data.has_targets === true,
+    monthTotal: Number(data.month_total ?? 0),
+    totalAchieved: Number(data.total_achieved ?? 0),
+    notUpdated: Number(data.not_updated ?? 0),
+  };
 }
 
 export type MonthProgress = {

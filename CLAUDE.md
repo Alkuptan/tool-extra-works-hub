@@ -210,3 +210,8 @@ list). Check "drawn again after a save" on `next build` + `next start`.
 | `/new-feature` | add a capability after kickoff                                            |
 | `/fix-it`      | anything is broken, or a fresh machine where nothing runs yet             |
 | `/handover`    | audit + package the project for the dev team                              |
+
+Plan 060 (owner's batch of 2026-12-12, one pull request per step, list in
+`docs/plans/060-lighter-list-and-small-items.md`): step 1 done, a PM's totals
+on the cases list come from `my_open_totals` (0062, `getMyOpenTotals`): add a
+new total there, not as another read of every open case.

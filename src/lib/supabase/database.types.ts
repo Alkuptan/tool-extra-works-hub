@@ -5951,6 +5951,18 @@ export type Database = {
       my_case_ids: { Args: never; Returns: string[] };
       my_led_team_ids: { Args: never; Returns: string[] };
       my_nl_unit_ids: { Args: never; Returns: string[] };
+      my_open_totals: {
+        Args: { p_month: string; p_saved: boolean; p_week_start: string };
+        Returns: {
+          earned: number;
+          has_targets: boolean;
+          month_total: number;
+          not_updated: number;
+          open_cases: number;
+          total_achieved: number;
+          total_amount: number;
+        }[];
+      };
       my_pm_ids: { Args: never; Returns: string[] };
       my_pm_scope: { Args: never; Returns: Json };
       override_contractor_target: {
