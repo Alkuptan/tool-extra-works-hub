@@ -63,6 +63,24 @@ select pg_temp.ok((select public.feed_cases_part((select key from k where label 
                      and public.feed_cases_part((select key from k where label = 'plain'), 99) = ''
                      and public.feed_cases_part('0000000000000000000000000000000000000000', 0) is null),
   'the cases table in parts: a header first, nothing past the end, nothing for a wrong key');
+
+-- the cases feed reads the saved figures of a case when they are today's, and
+-- works the case out when they wait (0063, plan 060 step 7)
+reset role;
+select public.case_figures_refresh(array(select id from public.cases where unit_code = 'DF-U1'));
+update public.case_figures set backlog_egp = 987654321
+ where case_id = (select id from public.cases where unit_code = 'DF-U1');
+set local role anon;
+select pg_temp.ok((select position('987654321' in string_agg(public.feed_cases_part((select key from k where label = 'plain'), g), ''))
+                     > 0 from generate_series(0, 30) g),
+  'the cases feed reads a case''s saved figures when they are current');
+reset role;
+update public.case_figures set stale = true
+ where case_id = (select id from public.cases where unit_code = 'DF-U1');
+set local role anon;
+select pg_temp.ok((select position('987654321' in string_agg(public.feed_cases_part((select key from k where label = 'plain'), g), ''))
+                     = 0 from generate_series(0, 30) g),
+  'a case whose saved figures wait is worked out now, as before');
 select pg_temp.ok((select position('Secret Client' in public.feed_csv((select key from k where label = 'plain'), 'cases')) = 0
                      and position('secret@example.com' in public.feed_csv((select key from k where label = 'plain'), 'cases')) = 0),
   'no client name or email is shared');
