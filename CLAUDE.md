@@ -218,3 +218,6 @@ new total there, not as another read of every open case.
 Step 2: the header's "As of 2 minutes ago · Refresh" (`ScreenAge`,
 `src/lib/screen-age.ts`) notes when a screen's data arrived through `fetch`
 (GET with `rsc`, or a server action): re-check after a Next upgrade.
+Its noting is silent: do not redraw anything at the moment a request is
+answered (a first version did, and saved screens again kept old figures in
+the screen tests).

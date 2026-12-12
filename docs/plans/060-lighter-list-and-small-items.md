@@ -70,6 +70,14 @@ says its own age; Refresh asks once and the note goes; after a save on the
 case page no note; the Progress card follows 6 of 6 saves as before. Unit
 tests for the wording and the noting; a screen test with the clock moved on.
 
+**Corrected the same day.** The first version redrew the note at the moment
+a request was answered. The pull requests' screen tests then failed on
+different tests each run (5 of 10 runs), always "the screen did not show what
+was just saved": the fault of plan 058 again. The noting is now silent and
+the note is worked out on its own ten-second tick; 5 of 6 runs passed, the
+sixth on the test machine's own database error and passed when run again.
+After a save a note already on show can stay up to ten seconds.
+
 ## Step 6 — Enlarge on Contractor targets
 
 The "By contractor" table and the opened site engineer's agreements table
