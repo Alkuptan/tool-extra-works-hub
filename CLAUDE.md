@@ -84,8 +84,8 @@ Placement), screens show a skeleton at once (`PageFrame`, shown by the link:
 plan 058, never a `loading.tsx`), menu counts arrive after the page. Pages ask for their data together, not in a chain
 (plan 037): add a new read to the page's one `Promise.all`, not after it.
 Read one case / a page of cases with `case_overview_one` / `_many` (0050, they
-keep their plan); a screen seen in the last 30 s is kept in the browser
-(`staleTimes`, plan 042, DECISIONS 0058). The cases list shows 25 rows first;
+keep their plan); a screen seen in the last 3 minutes is kept in the browser
+(`staleTimes`, plans 042 and 059, DECISIONS 0058 and 0072). The cases list shows 25 rows first;
 a PM's totals arrive after them in `Suspense` (plan 043): keep a slow read
 that the rows do not need out of the page's `Promise.all`, as a promise.
 

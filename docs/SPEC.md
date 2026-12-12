@@ -1256,6 +1256,10 @@ Matching rules:
    A screen always shows what was just saved on it (plan 058, 2026-12-12:
    before, it often kept the old figures until reopened), and the loading
    skeleton shows at the press on a link.
+   A screen opened in the last three minutes comes back from the person's
+   browser without being asked for again; one's own save always shows at
+   once, another person's change within three minutes or on a reload of the
+   page (plan 059, 2026-12-12).
 2. **All cases** (admin/viewer): the same list with no working columns; a PM
    gets no editing, bulk sheet or adding. The list grows as it is scrolled
    (25 rows first, then 50 at a time, up to 500) in place of numbered pages.
