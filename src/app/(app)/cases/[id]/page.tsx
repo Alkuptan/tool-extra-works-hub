@@ -542,6 +542,7 @@ export default async function CasePage({
                     followers={followers}
                     options={sequenceOptions}
                     canSet={canSetSequence(user)}
+                    handSet={{ start: c.planned_start_set, finish: c.planned_finish_set }}
                   />
                 </div>
                 <EditableField label="Contractual schedule" {...read}>

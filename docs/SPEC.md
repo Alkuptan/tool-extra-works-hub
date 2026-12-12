@@ -236,6 +236,10 @@ Two cases of the same unit can be linked so that one **follows** the other.
 An admin sets it on the following case's page: the case it follows, the kind
 of link, a gap in days (0 for none, minus for an overlap) and a note. A case
 follows one case at a time; two cases cannot follow each other in a circle.
+When a planned date of the following case was set by hand, it wins over the
+link: the Sequence of works line says so in amber, naming the date, for
+everyone who reads the case, and the dialog says it before a link is saved
+(plan 060 step 5).
 
 | Kind             | The following case                                    |
 | ---------------- | ----------------------------------------------------- |

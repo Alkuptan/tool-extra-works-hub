@@ -265,7 +265,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "Open the case that comes second. Under Schedule, press Follow another case and choose the case of the same unit it follows.",
           "Choose how: finish to start (it starts the day after the other finishes), start to start, finish to finish, or start to finish. Add a gap in days if there is one (minus for an overlap) and a short reason.",
           "Its planned start and finish now follow the other case's planned dates as they stand (after a hold or a revised date), not its contractual finish, and no 30 days of mobilization are added. When the first case moves, the second moves by itself.",
-          "A date you set by hand on the case still wins. Change or Remove the sequence from the same place; both are kept in the history.",
+          "A date you set by hand on the case still wins: the Sequence of works line then says in amber which date is set by hand and does not follow. Clear that date to let it follow. Change or Remove the sequence from the same place; both are kept in the history.",
         ],
       },
       {

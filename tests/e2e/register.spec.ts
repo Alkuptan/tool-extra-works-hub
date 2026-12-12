@@ -451,6 +451,8 @@ test.describe("admin", () => {
       page.getByText(/finish to start, no gap\. No mobilization is added\./),
     ).toBeVisible();
     await expect(page.getByText("follows GS-900001", { exact: true })).toHaveCount(2);
+    // no date of this case was set by hand: nothing to warn about
+    await expect(page.locator("[data-sequence-warning]")).toHaveCount(0);
     await page.goto("/cases/33333333-0000-4000-8000-000000000001");
     await expect(page.getByText(/Followed by/)).toContainText("GS-900002");
     await page.goto("/cases/33333333-0000-4000-8000-000000000002");
