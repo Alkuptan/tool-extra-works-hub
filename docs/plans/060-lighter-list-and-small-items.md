@@ -79,3 +79,24 @@ to put it back; the Excel button of an engineer stays with its table.
 
 **Checked** (built tool, admin, a month generated on the test copy): both
 buttons open and close; the large view shows the title, the rows and Excel.
+
+## Step 3 — the case page's Progress box follows a save by itself
+
+Since plan 058 the case page is drawn again in the save's own answer, so the
+Progress box already changes when "Saved" shows. What was missing: the box
+depended on that drawing. A row of the cases list does not (plan 056: it
+shows what this browser saved).
+
+- `CaseProgressFigure` (the figure, "target" in green or red, "previous")
+  reads the same note as the list's rows (`useProgressFigure`): the figure
+  saved here shows whether or not the page's new drawing arrives, and
+  "previous" becomes the figure the page showed until then.
+- So a figure saved in the cases list also shows in the Progress box of a
+  case page the browser had kept, at once.
+- No request added, nothing changed on the server.
+
+**Checked** (built tool): the box showed the saved figure at the moment of
+"Saved" 5 of 5 and the same after a reload; the checks of plan 056 pass.
+
+**To know.** This does not make saving faster: the figure shows when the
+server has answered, never before (an unsaved figure is not shown as saved).
