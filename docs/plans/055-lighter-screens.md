@@ -60,5 +60,7 @@ count the boxes; counting in the database would be the next cut.
 
 ## Next (each needs the owner's go-ahead)
 
-3. The admin's case page (930 KB against a PM's 87 KB).
+3. Looked at, nothing to change: the case page is 139–151 KB for the admin and
+   87–104 KB for a PM, its cost spread thin. (The 930 KB first written here was
+   the admin's Edit in bulk sheet, measured by mistake.)
 4. The ten-people test again, at a quiet hour.

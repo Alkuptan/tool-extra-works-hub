@@ -10,6 +10,7 @@ import { LegacyTag } from "./legacy";
 import { NoteAdd } from "./note-add";
 import { PmAssign } from "./pm-assign";
 import { PocInput } from "./poc-input";
+import { ProgressFigure } from "./list-refresh";
 import { DaysInput } from "./days-input";
 import { unassignedLabel, zoneTeamName, type ZoneTeams } from "@/features/teams/zones";
 
@@ -95,6 +96,9 @@ export function CaseRow({
               />
             ) : key === "pm" && waiting ? (
               <span className="text-muted-foreground">{nobody}</span>
+            ) : key === "progress" ? (
+              // follows a figure saved in this row at once (plan 056)
+              <ProgressFigure caseId={c.id!} current={c.poc_current} />
             ) : (
               text
             )}
@@ -106,7 +110,7 @@ export function CaseRow({
       ) : admin ? (
         <TableCell>
           {OPEN_STATUSES.includes(c.status!) && c.record_class !== "historic" ? (
-            <PocInput caseId={c.id!} current={c.poc_current} canLower />
+            <PocInput caseId={c.id!} current={c.poc_current} canLower inList />
           ) : null}
         </TableCell>
       ) : null}
@@ -133,7 +137,7 @@ function WorkCells({
   return (
     <>
       <TableCell className="text-right tabular-nums">
-        {formatPercent(c.poc_current)}
+        <ProgressFigure caseId={c.id!} current={c.poc_current} />
         <div
           className={stale && open ? "text-xs text-destructive" : "text-xs text-muted-foreground"}
         >
@@ -163,7 +167,7 @@ function WorkCells({
         )}
       </TableCell>
       <TableCell>
-        {open ? <PocInput caseId={c.id!} current={c.poc_current} canLower={false} /> : null}
+        {open ? <PocInput caseId={c.id!} current={c.poc_current} canLower={false} inList /> : null}
       </TableCell>
     </>
   );

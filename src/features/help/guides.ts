@@ -28,6 +28,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         where: { label: "My cases", href: "/cases" },
         steps: [
           "My cases is your one list: it opens on your open cases. Each row is one case. Type the current total progress in the box at the end of the row and press Save. Type the total (for example 60), not what was added this week.",
+          "The row shows the saved figure at once; the rest of the list (schedule, achieved this month, the totals) follows a few seconds after your last figure, so you can go down the list without waiting. If the tool is busy the button says Trying again… and the save is repeated by itself; your figure stays in the box. Only if you are told it is not saved yet, press Save again a moment later.",
           "The red count at the top says how many open cases you have not updated this week.",
           "Progress cannot go down. If a figure was typed wrongly, ask the admin to correct it.",
           "Achieved this month is the progress each case gained since the 1st, in % and EGP (green when it has reached its target, red when not). The grey row under the headings totals all your open cases, whatever you have filtered.",

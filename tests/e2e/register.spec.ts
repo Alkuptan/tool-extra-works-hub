@@ -648,6 +648,31 @@ test.describe("viewer", () => {
 });
 
 test.describe("project manager", () => {
+  test("a progress figure saved in the list is tried again by itself when its answer is lost", async ({
+    page,
+  }) => {
+    await login(page, "pm@dev.local");
+    await page.goto("/cases?q=DEMO-02");
+    const row = page
+      .locator("tbody tr")
+      .filter({ has: page.getByLabel("Current cumulative progress, percent") })
+      .first();
+    const box = row.getByLabel("Current cumulative progress, percent");
+    const next = Math.round((Number(await box.inputValue()) + 0.01) * 100) / 100;
+    // the first try never gets an answer, as when the hosting plan refuses it
+    let lost = 1;
+    await page.route("**/cases**", (route) =>
+      route.request().method() === "POST" && lost-- > 0 ? route.abort() : route.continue(),
+    );
+    await box.fill(String(next));
+    await row.getByRole("button", { name: "Save" }).click();
+    await expect(row.getByRole("button", { name: "Trying again…" })).toBeVisible();
+    await expect(page.getByText(`Saved ${next}%`).first()).toBeVisible({ timeout: 15_000 });
+    // the row has taken the figure: the box keeps it and there is nothing left to save
+    await expect(box).toHaveValue(String(next));
+    await expect(row.getByRole("button", { name: "Save" })).toBeDisabled();
+  });
+
   test("works from one cases list: the admin's filters plus the progress columns", async ({
     page,
   }) => {
