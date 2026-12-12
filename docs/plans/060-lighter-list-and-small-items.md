@@ -100,3 +100,22 @@ shows what this browser saved).
 
 **To know.** This does not make saving faster: the figure shows when the
 server has answered, never before (an unsaved figure is not shown as saved).
+
+## Step 5 — a hand-set date on a case that follows another
+
+A planned date set by hand wins over a sequence of works link (DECISIONS
+0048). The page said "set by hand" under the date and "Follows GS-…" in the
+Sequence line: nothing said that the two disagree, and the link looked as if
+it were moving a date it does not move.
+
+- The Sequence of works line adds, in amber: "Planned start (12 Mar 2026) is
+  set by hand on this case, so it does not follow GS-…", for one date or
+  both; for the admin also how to let it follow (clear the date).
+- The admin's dialog says the same before a link is saved or changed.
+- Wording only (`handSetText`, `src/features/cases/sequence-text.ts`): no
+  rule changes, nothing in the database.
+
+**Checked** (built tool): no warning on a link with no hand-set date; the
+warning for the admin and for a viewer with the start, then both dates, set
+by hand; gone when the dates are cleared. Unit tests for the wording; the
+screen test of the link checks that a plain link shows no warning.

@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/native-select";
 import { formatDate } from "@/lib/format";
 import { removeCaseLink, setCaseLink } from "../actions";
+import { handSetText } from "../sequence-text";
 import {
   CASE_LINK_LABELS,
   CASE_LINK_RELATIONS,
@@ -56,12 +57,15 @@ export function SequenceOfWorks({
   followers,
   options,
   canSet,
+  handSet,
 }: {
   caseId: string;
   link: Link_ | null;
   followers: { id: string; caseRef: string }[];
   options: Option[];
   canSet: boolean;
+  /** the case's planned dates when they were set by hand: those win over a link */
+  handSet: { start: string | null; finish: string | null };
 }) {
   const [open, setOpen] = useState(false);
   const [predecessorId, setPredecessorId] = useState(link?.predecessorId ?? "");
@@ -104,6 +108,7 @@ export function SequenceOfWorks({
   }
 
   if (!link && followers.length === 0 && !(canSet && options.length > 0)) return null;
+  const byHand = handSetText(handSet);
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border bg-muted/30 px-3 py-2 text-sm">
@@ -120,6 +125,16 @@ export function SequenceOfWorks({
       ) : (
         <span className="text-muted-foreground">Does not follow another case.</span>
       )}
+      {link && byHand ? (
+        // a date set by hand wins over the link (DECISIONS 0048): say so, or
+        // the link looks as if it were moving a date it does not move
+        <span className="basis-full text-amber-700 dark:text-amber-500" data-sequence-warning>
+          {byHand} set by hand on this case, so{" "}
+          {handSet.start && handSet.finish ? "they do" : "it does"} not follow {link.predecessorRef}
+          .
+          {canSet ? " Clear the date (Planned start / Planned finish below) to let it follow." : ""}
+        </span>
+      ) : null}
       {followers.length > 0 ? (
         <span className="text-muted-foreground">
           Followed by{" "}
@@ -148,6 +163,14 @@ export function SequenceOfWorks({
                 This case&apos;s planned dates will follow the other case and move with it, with no
                 mobilization added. A date set by hand on this case still wins.
               </DialogDescription>
+              {byHand ? (
+                <p className="text-sm text-amber-700 dark:text-amber-500">
+                  {byHand} set by hand on this case and will stay as{" "}
+                  {handSet.start && handSet.finish ? "they are" : "it is"}: clear{" "}
+                  {handSet.start && handSet.finish ? "them" : "it"} afterwards if the link should
+                  move {handSet.start && handSet.finish ? "them" : "it"}.
+                </p>
+              ) : null}
             </DialogHeader>
             <div className="flex flex-col gap-2">
               <Label htmlFor="sequence-case">Follows</Label>
