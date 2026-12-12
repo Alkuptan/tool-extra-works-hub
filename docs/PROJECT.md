@@ -171,6 +171,17 @@ sub-select with `offset 0`), never `p is null or id = any (p)` in one
 statement, and set `plan_cache_mode = force_generic_plan` so the first call
 and the hundredth behave the same (0056).
 
+### A Suspense boundary on screen can swallow the redraw after a save
+
+On a production build (`next build` + `next start`; not `pnpm dev`), a server
+action that revalidates sends the screen drawn again in its answer. When a
+Suspense boundary that is already showing its content has to wait for a part
+of that answer (a `loading.tsx` around the page, a late promise inside it),
+the new drawing was often never shown: the screen kept the old figures until
+reopened, with no error anywhere. Found on the case page's Progress card
+(2 of 8 saves followed). See DECISIONS 0071 for what replaces the boundaries.
+Worth an issue on the template repo: its `loading.tsx` advice leads here.
+
 ### Working from a cloud session (Claude Code on the web)
 
 - The session's own environment holds the CLOUD keys, and they win over

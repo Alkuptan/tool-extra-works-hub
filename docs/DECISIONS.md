@@ -1007,3 +1007,24 @@ upgrade; the screen test fails if it stops working). Saves (POST) are left
 alone on purpose: a refused save may have run. A real 503 of the tool's own
 would also wait about a minute before showing. No service worker: it would
 also cover a full reload, but a faulty one stays in people's browsers.
+
+## 0071 — No "waiting" boundary around a page: the skeleton is shown by the link
+
+**What:** `(app)/loading.tsx` is removed. The tool's link shows the skeleton
+when pressed (`screenOpening`, `PageFrame`); the menu's numbers arrive through
+a promise read in an effect (`MenuWithCounts`), not a Suspense boundary; the
+cases list's late parts take a new `key` on each drawing (plan 058).
+
+**Why:** on a production build, a screen drawn again in a save's answer was
+often not shown when a Suspense boundary already on screen had to wait for a
+part of that answer: the Progress card of a case followed 2 of 8 saves (8 of 8
+without the boundary). People saw old figures after saving. `pnpm dev` and the
+screen tests did not show it.
+
+**Forecloses / to know:** do not add a `loading.tsx` under `(app)` (a unit
+test refuses it) nor a Suspense around a whole page. A late part inside a page
+may keep its Suspense only with a `key` that changes on every drawing (it then
+shows its fallback for a moment after each save). Check "is the screen drawn
+again after a save" on `next build` + `next start`, never on `pnpm dev`. The
+skeleton needs `@/components/link`: a `router.push` shows none. After a full
+reload nothing shows until the screen is whole.
