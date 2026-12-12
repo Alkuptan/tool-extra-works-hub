@@ -80,8 +80,8 @@ duration / paid date asked on Before Delivery cases; a sign-in link's Continue
 is a posted button (plan 035). Read rules use `my_case_ids()` (DECISIONS 0050).
 
 Speed (plan 036, DECISIONS 0051): the Worker runs near the database (Smart
-Placement), screens show a skeleton at once (`(app)/loading.tsx`), menu counts
-arrive after the page. Pages ask for their data together, not in a chain
+Placement), screens show a skeleton at once (`PageFrame`, shown by the link:
+plan 058, never a `loading.tsx`), menu counts arrive after the page. Pages ask for their data together, not in a chain
 (plan 037): add a new read to the page's one `Promise.all`, not after it.
 Read one case / a page of cases with `case_overview_one` / `_many` (0050, they
 keep their plan); a screen seen in the last 30 s is kept in the browser
@@ -193,6 +193,13 @@ just saved depend on the screen being drawn again.
 Plan 057 (DECISIONS 0070): a screen the host refuses (503) is asked for again
 by the browser in turns (`WaitTurn` in the layout, `src/lib/wait-turn.ts`):
 GET with the `rsc` header only, never a save. Re-check after a Next upgrade.
+
+Plan 058 (DECISIONS 0071): a Suspense boundary already on screen made Next
+often not show a screen drawn again after a save. No `loading.tsx` under
+`(app)` and no Suspense around a whole page; the menu's numbers come through
+`MenuWithCounts` (an effect, no boundary); a late part inside a page keeps its
+Suspense only with a `key` that changes each drawing (`drawn` on the cases
+list). Check "drawn again after a save" on `next build` + `next start`.
 
 ## The five commands
 

@@ -1,17 +1,8 @@
 "use client";
 
-import { Suspense, use } from "react";
+import { useEffect, useState } from "react";
 
-function Number_({
-  base,
-  more,
-  variant,
-}: {
-  base: number;
-  more?: Promise<number>;
-  variant: "badge" | "text";
-}) {
-  const total = base + (more ? use(more) : 0);
+function Number_({ total, variant }: { total: number; variant: "badge" | "text" }) {
   if (total <= 0) return null;
   return variant === "badge" ? (
     <span className="ml-auto rounded-full bg-primary px-2 text-xs text-primary-foreground tabular-nums">
@@ -24,8 +15,8 @@ function Number_({
 
 /**
  * The small number beside a menu entry. `more` is a part that takes longer to
- * work out (the newsletters due): the number shows `base` at once and grows
- * when that part arrives, so no page waits for it.
+ * work out: the number shows `base` at once and grows when that part arrives,
+ * so no page waits for it. (No Suspense boundary: see `MenuWithCounts`.)
  */
 export function NavCount({
   base,
@@ -36,9 +27,19 @@ export function NavCount({
   more?: Promise<number>;
   variant: "badge" | "text";
 }) {
-  return (
-    <Suspense fallback={<Number_ base={base} variant={variant} />}>
-      <Number_ base={base} more={more} variant={variant} />
-    </Suspense>
-  );
+  const [extra, setExtra] = useState(0);
+  useEffect(() => {
+    if (!more) return;
+    let wanted = true;
+    more.then(
+      (arrived) => {
+        if (wanted) setExtra(arrived);
+      },
+      () => {},
+    );
+    return () => {
+      wanted = false;
+    };
+  }, [more]);
+  return <Number_ total={base + (more ? extra : 0)} variant={variant} />;
 }

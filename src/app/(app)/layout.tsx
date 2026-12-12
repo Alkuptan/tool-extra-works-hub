@@ -1,18 +1,19 @@
-import { Suspense, cache } from "react";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import Link from "@/components/link";
 import { currentUser } from "@/lib/supabase/dal";
 import { SHELL_CONFIG, type NavCounts } from "@/components/shell/nav-config";
 import { log } from "@/lib/log";
 import type { Role } from "@/lib/supabase/dal";
-import { Nav } from "@/components/shell/nav";
-import { MobileNav } from "@/components/shell/mobile-nav";
 import { UserMenu } from "@/components/shell/user-menu";
 import { countWaitingRequests } from "@/features/requests/queries";
 import { canSeeFinance } from "@/features/finance/queries";
 import { countDueEmails } from "@/features/client-emails/queries";
 import { ListRefreshOnMove } from "@/features/cases/components/list-refresh";
 import { WaitTurn } from "@/components/wait-turn";
+import { MenuWithCounts } from "@/components/shell/menu-with-counts";
+import { PageFrame } from "@/components/shell/page-frame";
+import { PageSkeleton } from "@/components/shell/page-skeleton";
 
 /**
  * The numbers and switches the menu shows. Asked once per page view and not
@@ -44,11 +45,6 @@ function firstCounts(role: Role): NavCounts {
   return { flags: { finance: role === "admin" } };
 }
 
-async function MenuWithCounts({ role, mobile }: { role: Role; mobile?: boolean }) {
-  const counts = await navCounts(role);
-  return mobile ? <MobileNav role={role} counts={counts} /> : <Nav role={role} counts={counts} />;
-}
-
 /**
  * THE auth gate. Every route in the (app) group renders inside this layout,
  * so anonymous (and deactivated) users can never see a page here. This gate
@@ -60,6 +56,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const user = await currentUser();
   if (!user) redirect("/login");
   const first = firstCounts(user.role);
+  // not waited for: the menu takes the numbers when they arrive
+  const counts = navCounts(user.role);
 
   return (
     <div className="flex h-dvh flex-col">
@@ -74,18 +72,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <div className="flex flex-1 overflow-hidden">
         <aside className="hidden w-60 shrink-0 overflow-y-auto border-r md:block">
           {/* Role computed here, server-side; nav components only receive it. */}
-          <Suspense fallback={<Nav role={user.role} counts={first} />}>
-            <MenuWithCounts role={user.role} />
-          </Suspense>
+          <MenuWithCounts role={user.role} first={first} counts={counts} />
         </aside>
         <main className="flex-1 overflow-y-auto">
           {/* pb-20 keeps content clear of the fixed mobile bottom bar. */}
-          <div className="mx-auto w-full max-w-6xl px-4 py-6 pb-20 md:px-6 md:pb-6">{children}</div>
+          <div className="mx-auto w-full max-w-6xl px-4 py-6 pb-20 md:px-6 md:pb-6">
+            <PageFrame skeleton={<PageSkeleton />}>{children}</PageFrame>
+          </div>
         </main>
       </div>
-      <Suspense fallback={<MobileNav role={user.role} counts={first} />}>
-        <MenuWithCounts role={user.role} mobile />
-      </Suspense>
+      <MenuWithCounts role={user.role} first={first} counts={counts} mobile />
     </div>
   );
 }

@@ -1,11 +1,11 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
- * Shown the moment a menu item or link is pressed, while the screen's own
- * data is on its way: a title, a row of filters and a table's worth of lines.
- * The menu and header stay as they are.
+ * Shown when a menu item or link is pressed, while the screen's own data is
+ * on its way: a title, a row of filters and a table's worth of lines. The
+ * menu and header stay as they are. Put around the page by `PageFrame`.
  */
-export default function Loading() {
+export function PageSkeleton() {
   return (
     <div className="space-y-6" role="status" aria-label="Loading">
       <div className="space-y-2">

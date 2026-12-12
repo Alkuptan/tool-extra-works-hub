@@ -162,6 +162,11 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
   // asked once for the rows and the totals: saved figures, or the live
   // calculation when too many cases wait (plan 054)
   const source = caseSource();
+  // Each drawing of the list gives its late parts (the PM's totals, badges and
+  // emails box) new boundaries: drawn again after a save, the rows are not
+  // held back for them. Held back, the new rows were sometimes never shown
+  // (plan 058, DECISIONS 0071).
+  const drawn = crypto.randomUUID();
   const totals = isPm
     ? Promise.all([
         listMyCaseFigures(null, source),
@@ -270,7 +275,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
         }
       >
         {totals ? (
-          <Suspense fallback={null}>
+          <Suspense key={drawn} fallback={null}>
             <PmBadges totals={totals} />
           </Suspense>
         ) : null}
@@ -293,7 +298,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
         ) : null}
       </PageHeader>
       {dueEmails ? (
-        <Suspense fallback={null}>
+        <Suspense key={drawn} fallback={null}>
           <PmDueEmails emails={dueEmails} shown={DUE_EMAILS_SHOWN} />
         </Suspense>
       ) : null}
@@ -411,6 +416,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
               {/* A project manager's totals: every open case, whatever is filtered. */}
               {totals ? (
                 <Suspense
+                  key={drawn}
                   fallback={<PmTotalsRowWaiting span={columns.length + WORK_WIDTHS.length} />}
                 >
                   <PmTotalsRow
