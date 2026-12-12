@@ -165,7 +165,7 @@ caller's waiting cases) and reads `case_saved` or, when told, `case_overview`
 Due actions, Requests, a unit's cases and the newsletter lists (0058:
 `newsletter_quotations_saved` / `newsletter_unit_index_saved`, chosen by
 `newsletterViews()`), the Dashboard (0060) and the case page (`getCase(id,
-source)`) and Targets (0061: `month_targets_saved`, `month_extra_progress_saved`: change each with its original) do; feeds and writes read `case_overview`. After changing `dashboard` or `dashboard_cases`
+source)`) and Targets (0061: `month_targets_saved`, `month_extra_progress_saved`: change each with its original) do; writes read `case_overview`; the Cases feed (`feed_cases_part`, 0063) reads `case_saved` case by case when the figures are current. After changing `dashboard` or `dashboard_cases`
 in a migration, end it with `select public.dashboard_make_saved();` (their
 `_saved` twins are made from their text; `dashboard.test.sql` checks).
 A new column of `newsletter_quotations` goes in its `_saved` twin too. A new column of
@@ -218,3 +218,6 @@ new total there, not as another read of every open case.
 Step 2: the header's "As of 2 minutes ago · Refresh" (`ScreenAge`,
 `src/lib/screen-age.ts`) notes when a screen's data arrived through `fetch`
 (GET with `rsc`, or a server action): re-check after a Next upgrade.
+Its noting is silent: do not redraw anything at the moment a request is
+answered (a first version did, and saved screens again kept old figures in
+the screen tests).

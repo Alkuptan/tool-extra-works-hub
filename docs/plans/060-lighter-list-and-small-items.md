@@ -70,6 +70,14 @@ says its own age; Refresh asks once and the note goes; after a save on the
 case page no note; the Progress card follows 6 of 6 saves as before. Unit
 tests for the wording and the noting; a screen test with the clock moved on.
 
+**Corrected the same day.** The first version redrew the note at the moment
+a request was answered. The pull requests' screen tests then failed on
+different tests each run (5 of 10 runs), always "the screen did not show what
+was just saved": the fault of plan 058 again. The noting is now silent and
+the note is worked out on its own ten-second tick; 5 of 6 runs passed, the
+sixth on the test machine's own database error and passed when run again.
+After a save a note already on show can stay up to ten seconds.
+
 ## Step 6 — Enlarge on Contractor targets
 
 The "By contractor" table and the opened site engineer's agreements table
@@ -119,3 +127,27 @@ it were moving a date it does not move.
 warning for the admin and for a viewer with the start, then both dates, set
 by hand; gone when the dates are cleared. Unit tests for the wording; the
 screen test of the link checks that a plain link shows no warning.
+
+## Step 7 — the Cases data feed reads the saved figures
+
+`feed_cases_part` worked the schedule of every case out on each call: a
+download is ten parts and more of 1,000 cases, for each team's link and each
+refresh of a workbook. Migration 0063: a case whose saved figures
+(`case_figures`, plan 054) are today's and not waiting is read from
+`case_saved`; any other case is worked out now, as before. The feed is never
+older than the tool's own screens. Columns, order and text unchanged; the
+other feed tables do not read the calculation.
+
+**Checked** (test copy, 10,276 cases): the twelve parts are the same text
+before and after (2.1 million characters); the same again with 300 cases
+marked as waiting; 3.6 s → 1.2 s for the whole download. Two checks added to
+`data_feeds.test.sql` (reads the saved figure when current; works the case
+out when it waits).
+
+**To know.** The old whole-table `feed_csv(…, 'cases')` is left as it is: the
+feed link has not used it since 0021.
+
+## Step 4 — Due actions counts for the admin: not built yet
+
+Left for a session of its own: it needs the boxes' rules written a second
+time in the database and compared box by box on the test copy.
