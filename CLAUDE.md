@@ -215,3 +215,6 @@ Plan 060 (owner's batch of 2026-12-12, one pull request per step, list in
 `docs/plans/060-lighter-list-and-small-items.md`): step 1 done, a PM's totals
 on the cases list come from `my_open_totals` (0062, `getMyOpenTotals`): add a
 new total there, not as another read of every open case.
+Step 2: the header's "As of 2 minutes ago · Refresh" (`ScreenAge`,
+`src/lib/screen-age.ts`) notes when a screen's data arrived through `fetch`
+(GET with `rsc`, or a server action): re-check after a Next upgrade.

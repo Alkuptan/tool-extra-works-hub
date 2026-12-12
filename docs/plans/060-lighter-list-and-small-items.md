@@ -49,3 +49,23 @@ the wait 162 → 130 ms.
 **Left for the list:** the other reads are small lists for the filters
 (project managers, contractors, zones, the legacy rule); putting them into one
 read would save a few more milliseconds for more risk. Not now.
+
+## Step 2 — a kept screen says how old it is
+
+Since plan 059 a screen comes back from the browser for three minutes, and a
+tab can stay open all day. Nothing said how old the figures on show were.
+
+- The browser notes when each screen's data last arrived (`notingFetch` in
+  `src/lib/screen-age.ts`: a screen asked for by the tool, under its address;
+  a save, which draws the open screen again, under the address the person is
+  on; a full load, when the page starts).
+- `ScreenAge` in the header: once the screen on show is a minute old, "As of
+  2 minutes ago · Refresh". Refresh asks for the screen again (and, as any
+  refresh does, drops the other kept screens). Under a minute: nothing.
+- In the browser only: no server or database change, no request added.
+
+**Checked** (built tool): a list and a case just opened say nothing; a case
+left open 70 s says "1 minute ago"; the list returned to (kept, not asked for)
+says its own age; Refresh asks once and the note goes; after a save on the
+case page no note; the Progress card follows 6 of 6 saves as before. Unit
+tests for the wording and the noting; a screen test with the clock moved on.

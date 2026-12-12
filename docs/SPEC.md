@@ -1260,6 +1260,9 @@ Matching rules:
    browser without being asked for again; one's own save always shows at
    once, another person's change within three minutes or on a reload of the
    page (plan 059, 2026-12-12).
+   A screen more than a minute old (kept in the browser, or a tab left
+   open) says so at the top, "As of 2 minutes ago", with a Refresh that asks
+   for it again; a current screen says nothing (plan 060 step 2).
 2. **All cases** (admin/viewer): the same list with no working columns; a PM
    gets no editing, bulk sheet or adding. The list grows as it is scrolled
    (25 rows first, then 50 at a time, up to 500) in place of numbered pages.
