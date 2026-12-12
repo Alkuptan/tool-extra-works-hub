@@ -190,6 +190,10 @@ another screen. A save with no answer is tried again by itself (`again`: the
 action then checks it was not already recorded). Do not make what a person
 just saved depend on the screen being drawn again.
 
+Plan 057 (DECISIONS 0070): a screen the host refuses (503) is asked for again
+by the browser in turns (`WaitTurn` in the layout, `src/lib/wait-turn.ts`):
+GET with the `rsc` header only, never a save. Re-check after a Next upgrade.
+
 ## The five commands
 
 | Skill          | When                                                                      |

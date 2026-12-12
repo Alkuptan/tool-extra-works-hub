@@ -465,13 +465,19 @@ test.describe("admin", () => {
     await expect(page.getByRole("heading", { name: /^No PM:/ })).toBeVisible();
     // a long list draws its first 50 cases: Show all draws the rest (plan 055)
     const showAll = page.getByRole("button", { name: "Show all" });
-    if (await showAll.isVisible()) await showAll.click();
+    // the list also grows by itself, which can move the button mid-click: try again
+    const drawAll = async () => {
+      for (let i = 0; i < 5 && (await showAll.isVisible()); i++) {
+        await showAll.click({ timeout: 3000 }).catch(() => {});
+      }
+    };
+    await drawAll();
     await expect(page.locator("tbody")).toContainText(UNIT);
     await expect(page.getByRole("heading", { name: /^The PMs' actions/ })).toBeVisible();
     await page.getByRole("link", { name: /No client email/ }).click();
     await page.waitForURL(/check=no_client_email/);
     await expect(page.getByRole("heading", { name: /^No client email:/ })).toBeVisible();
-    if (await showAll.isVisible()) await showAll.click();
+    await drawAll();
     await expect(page.locator("tbody")).toContainText(UNIT);
   });
 
@@ -648,6 +654,28 @@ test.describe("viewer", () => {
 });
 
 test.describe("project manager", () => {
+  test("a screen the hosting plan refuses waits for its turn and opens by itself", async ({
+    page,
+  }) => {
+    test.slow();
+    await login(page, "pm@dev.local");
+    await page.goto("/cases");
+    await expect(page.getByRole("heading", { name: "My cases" })).toBeVisible();
+    // the host refuses the first request for the Help screen, as it does in a busy minute
+    let refusals = 1;
+    await page.route("**/help**", (route) =>
+      route.request().method() === "GET" && route.request().headers()["rsc"] && refusals-- > 0
+        ? route.fulfill({ status: 503, contentType: "text/plain", body: "error code: 1102" })
+        : route.continue(),
+    );
+    await page.getByRole("link", { name: "Help" }).first().click();
+    await expect(page.getByText(/this screen is waiting for its turn/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Help" }).first()).toBeVisible({
+      timeout: 20_000,
+    });
+    await expect(page.getByText(/this screen is waiting for its turn/)).toHaveCount(0);
+  });
+
   test("a progress figure saved in the list is tried again by itself when its answer is lost", async ({
     page,
   }) => {
