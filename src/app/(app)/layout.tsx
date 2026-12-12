@@ -12,6 +12,7 @@ import { countWaitingRequests } from "@/features/requests/queries";
 import { canSeeFinance } from "@/features/finance/queries";
 import { countDueEmails } from "@/features/client-emails/queries";
 import { ListRefreshOnMove } from "@/features/cases/components/list-refresh";
+import { WaitTurn } from "@/components/wait-turn";
 
 /**
  * The numbers and switches the menu shows. Asked once per page view and not
@@ -63,6 +64,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="flex h-dvh flex-col">
       <ListRefreshOnMove />
+      <WaitTurn />
       <header className="flex h-16 shrink-0 items-center justify-between border-b px-4 md:px-6">
         <Link href="/" className="font-heading text-base font-semibold">
           {SHELL_CONFIG.toolName}

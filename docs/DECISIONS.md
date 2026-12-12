@@ -988,3 +988,22 @@ note. The list's other figures can be up to 8 seconds behind a save. The
 "not twice" check is by person, figure and five minutes: the same figure
 typed again on purpose within that time by the same person is answered
 "saved" without a second entry (it would add nothing).
+
+## 0070 — A screen the host refuses is asked for again by the browser, in turns
+
+**What:** in the signed-in layout, `WaitTurn` wraps the browser's `fetch` once
+per tab: a GET for a screen's data (the `rsc` header) answered 503 is asked
+again up to five times with growing, randomly spread waits, under a notice
+(`src/lib/wait-turn.ts`, plan 057).
+
+**Why:** the host's refusal made Next reload the whole address, the person
+saw the host's error page and reloaded by hand: the most expensive request,
+repeated by everyone refused in the same minute. Waiting in turns asks for
+less and shows no error.
+
+**Forecloses / to know:** it relies on Next asking for screens with the
+global `fetch` and the `rsc` header (checked on Next 16.2: re-check after an
+upgrade; the screen test fails if it stops working). Saves (POST) are left
+alone on purpose: a refused save may have run. A real 503 of the tool's own
+would also wait about a minute before showing. No service worker: it would
+also cover a full reload, but a faulty one stays in people's browsers.

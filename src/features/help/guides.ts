@@ -31,6 +31,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "The row shows the saved figure at once; the rest of the list (schedule, achieved this month, the totals) follows a few seconds after your last figure, so you can go down the list without waiting. If the tool is busy the button says Trying again… and the save is repeated by itself; your figure stays in the box. Only if you are told it is not saved yet, press Save again a moment later.",
           "The red count at the top says how many open cases you have not updated this week.",
           "Progress cannot go down. If a figure was typed wrongly, ask the admin to correct it.",
+          "When many people use the tool in the same minute, a screen may say it is waiting for its turn: leave it, it opens by itself within a minute. Reloading the page or clicking again only makes the wait longer for everyone.",
           "Achieved this month is the progress each case gained since the 1st, in % and EGP (green when it has reached its target, red when not). The grey row under the headings totals all your open cases, whatever you have filtered.",
           "Above the list are the filters the admin has: stream, status, schedule, dates and a search by case, unit or client. Press Every status to see your finished cases too (they have no progress box); Open brings you back. Click a heading to sort by it. The list grows as you scroll down.",
           "The Columns button lets you choose which columns you see. Standard view puts them back.",

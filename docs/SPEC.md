@@ -1250,6 +1250,9 @@ Matching rules:
    after the last figure saved. A save that gets no answer because the tool
    is busy is tried again by itself (three times) with the figure kept in the
    box, and is never recorded twice (plan 056, 2026-12-11).
+   Everywhere in the tool, a screen the hosting plan refuses in a busy minute
+   waits for its turn and opens by itself (up to five tries, about a minute),
+   under a notice, in place of an error page (plan 057, 2026-12-12).
 2. **All cases** (admin/viewer): the same list with no working columns; a PM
    gets no editing, bulk sheet or adding. The list grows as it is scrolled
    (25 rows first, then 50 at a time, up to 500) in place of numbered pages.
