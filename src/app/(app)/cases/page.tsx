@@ -250,8 +250,10 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
         description={
           isPm
             ? scope.leads
-              ? "Your cases and your team's. Type the current total progress of a case; the increment is worked out for you. Amounts are in EGP before VAT."
-              : "Your cases. Type the current total progress of each one; the increment is worked out for you. Amounts are in EGP before VAT."
+              ? "Your cases, your team's, and the open cases of your team's zones that nobody holds yet. Type the current total progress of a case; the increment is worked out for you. Amounts are in EGP before VAT."
+              : scope.teamIds.length > 0
+                ? "Your cases, and the open cases of your team's zones that nobody holds yet: work on them until your team leader gives them to someone. Type the current total progress of each one; the increment is worked out for you. Amounts are in EGP before VAT."
+                : "Your cases. Type the current total progress of each one; the increment is worked out for you. Amounts are in EGP before VAT."
             : "Works cases, one per paid extra-works invoice. Amounts are in EGP before VAT."
         }
       >
