@@ -101,3 +101,22 @@ export async function listHandoverCompanions(
   if (error) throw error;
   return data;
 }
+
+/** What the handover page prints for the companion cases: amount and start. */
+export async function listHandoverFigures(
+  caseIds: string[],
+): Promise<Record<string, { amountEgp: number; start: string | null }>> {
+  if (caseIds.length === 0) return {};
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("cases")
+    .select("id, total_incl_vat_egp, actual_start")
+    .in("id", caseIds);
+  if (error) throw error;
+  return Object.fromEntries(
+    (data ?? []).map((row) => [
+      row.id,
+      { amountEgp: Number(row.total_incl_vat_egp ?? 0), start: row.actual_start },
+    ]),
+  );
+}

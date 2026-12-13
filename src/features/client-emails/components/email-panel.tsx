@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { createClient } from "@/lib/supabase/client";
 import { formatDate } from "@/lib/format";
 import { CLIENT_TITLES, splitSheetTitle } from "@/lib/newsletter/clients";
+import type { ThemeOverrides } from "@/lib/newsletter/theme";
 import { markEmailSent, setClientEmail, undoEmailSent } from "../actions";
 import {
   buildEml,
@@ -21,6 +22,7 @@ import {
   renderSubject,
   type EmailFields,
 } from "../render";
+import { HANDOVER_PAGE_ATTR, HandoverPage, type PagePhoto } from "./handover-page";
 
 export type PanelCase = {
   id: string;
@@ -31,6 +33,9 @@ export type PanelCase = {
   quotation: string;
   scope: string;
   pmName: string;
+  /** For the handover page: total with VAT in LE, and the day the works started. */
+  amountEgp: number;
+  start: string | null;
 };
 export type PanelTemplate = { subject: string; body: string; cc: string };
 export type PanelSent = {
@@ -73,6 +78,7 @@ export function EmailPanel({
   surveyLink,
   companions,
   sent,
+  pageDesign,
 }: {
   c: PanelCase;
   today: string;
@@ -85,6 +91,8 @@ export function EmailPanel({
   surveyLink: string;
   companions: PanelCase[];
   sent: PanelSent[];
+  /** The newsletter's photo design, sent only while a handover email is due. */
+  pageDesign?: ThemeOverrides | null;
 }) {
   const [to, setTo] = useState(c.clientEmail);
   // what the email writes after "Dear": a title to pick and the name, both
@@ -99,6 +107,10 @@ export function EmailPanel({
   const [file, setFile] = useState<{ path: string; name: string; type: string } | null>(null);
   const [uploading, setUploading] = useState(false);
   const [sentOn, setSentOn] = useState(today);
+  // the handover page: off until asked for, so the case page draws nothing extra
+  const [withPage, setWithPage] = useState(false);
+  const [pagePhotos, setPagePhotos] = useState<PagePhoto[]>([]);
+  const [pageNote, setPageNote] = useState("");
   const [isPending, startTransition] = useTransition();
 
   const included = [c, ...companions.filter((x) => withCases.includes(x.id))];
@@ -144,9 +156,40 @@ export function EmailPanel({
         base64: bytesBase64(new Uint8Array(await data.arrayBuffer())),
       };
     }
+    // the handover page: in the body as a picture and attached as a PDF
+    let picture: { name: string; base64: string; widthPx: number } | undefined;
+    const attachments: { name: string; type: string; base64: string }[] = [];
+    if (kind === "handover" && withPage && pagePhotos.length > 0) {
+      const page = document.querySelector<HTMLElement>(
+        `[${HANDOVER_PAGE_ATTR}] [data-newsletter-canvas]`,
+      );
+      if (!page) {
+        toast.error("The handover page is not on the screen. Tick it again.");
+        return;
+      }
+      try {
+        const { pageForEmail } = await import("@/lib/newsletter/raster");
+        const drawn = await pageForEmail(page, 600);
+        const base = `${safeName(c.unit) || "Unit"} Work Handover`;
+        picture = { name: `${base}.jpg`, base64: drawn.jpegBase64, widthPx: 600 };
+        attachments.push({ name: `${base}.pdf`, type: "application/pdf", base64: drawn.pdfBase64 });
+      } catch {
+        toast.error("The handover page could not be drawn. Try again, or untick it.");
+        return;
+      }
+    }
     download(
       `${safeName(subject) || "email"}.eml`,
-      buildEml({ to, cc: template.cc, subject, html: body.html, text: body.text, attachment }),
+      buildEml({
+        to,
+        cc: template.cc,
+        subject,
+        html: body.html,
+        text: body.text,
+        attachment,
+        attachments,
+        picture,
+      }),
     );
     toast.success("Draft downloaded. Open it to send from your Outlook.");
   }
@@ -440,6 +483,27 @@ export function EmailPanel({
                 className="max-w-md"
               />
               {file ? <p className="text-xs text-muted-foreground">Attached: {file.name}</p> : null}
+            </div>
+            <div className="flex flex-col gap-3">
+              <label className="flex items-center gap-2 text-sm">
+                <Checkbox checked={withPage} onCheckedChange={(on) => setWithPage(on === true)} />
+                Add a handover page: one page with the final photos, like the newsletter
+              </label>
+              {withPage ? (
+                <HandoverPage
+                  unit={c.unit}
+                  clientLine={[title, greetName.trim()].filter(Boolean).join(" ")}
+                  pmName={c.pmName}
+                  // a case with no quotation number is named by its reference
+                  cases={included.map((x) => ({ ...x, quotation: x.quotation || x.caseRef }))}
+                  completion={completion || today}
+                  design={pageDesign ?? null}
+                  photos={pagePhotos}
+                  onPhotos={setPagePhotos}
+                  note={pageNote}
+                  onNote={setPageNote}
+                />
+              ) : null}
             </div>
             {actions("handover")}
           </>

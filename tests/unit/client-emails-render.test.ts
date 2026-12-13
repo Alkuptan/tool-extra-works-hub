@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { handoverPageView } from "@/features/client-emails/handover-page";
 import {
   buildEml,
   dlpEnd,
@@ -82,5 +83,65 @@ describe("dates", () => {
     expect(emailDate("2026-11-10")).toBe("10-11-2026");
     expect(dlpEnd("2026-11-10")).toBe("2027-11-10");
     expect(dlpEnd("2028-02-29")).toBe("2029-02-28");
+  });
+});
+
+describe("the handover page in the email (plan 064 step 3)", () => {
+  it("puts the picture in the body and keeps every attachment", () => {
+    const eml = buildEml({
+      to: "client@example.com",
+      cc: "",
+      subject: "Handover",
+      html: "<p>Dear client</p>",
+      text: "Dear client",
+      attachment: { name: "photos.zip", type: "application/zip", base64: "QUJD" },
+      attachments: [{ name: "page.pdf", type: "application/pdf", base64: "REVG" }],
+      picture: { name: "page.jpg", base64: "R0hJ", widthPx: 600 },
+    });
+    expect(eml).toContain("multipart/related");
+    expect(eml).toContain("Content-ID: <handover-page>");
+    expect(eml).toContain('Content-Disposition: inline; filename="page.jpg"');
+    expect(eml).toContain('filename="photos.zip"');
+    expect(eml).toContain('filename="page.pdf"');
+    // the related part closes before the attachments begin
+    expect(eml.indexOf("page.jpg")).toBeLessThan(eml.indexOf("photos.zip"));
+  });
+
+  it("an email without the page is built as before", () => {
+    const eml = buildEml({
+      to: "a@example.com",
+      cc: "",
+      subject: "S",
+      html: "<p>x</p>",
+      text: "x",
+    });
+    expect(eml).not.toContain("multipart/related");
+    expect(eml).not.toContain("cid:");
+  });
+
+  it("the page shows the handed-over cases as completed on the completion date", () => {
+    const view = handoverPageView({
+      unit: "AH-34",
+      clientLine: "Mr. Mohamed Idris",
+      pmName: "A PM",
+      cases: [
+        { quotation: "3151", scope: "Unit Extension", amountEgp: 1000, start: "2026-06-01" },
+        { quotation: "2925", scope: "Outdoor room", amountEgp: 500, start: "2026-05-01" },
+      ],
+      completion: "2026-12-10",
+      photos: Array.from({ length: 8 }, (_, i) => ({ url: `blob:${i}`, description: "p" })),
+      notes: ["", " snag list closed "],
+    });
+    expect(view.verdict).toBe("COMPLETED");
+    expect(view.progressPercent).toBe(100);
+    expect(view.stage).toBe("handover");
+    expect(view.quotationAmount).toBe(1500);
+    expect(view.quoteReferences).toContain("3151");
+    expect(view.startDate?.getMonth()).toBe(4);
+    expect(view.finishDate?.getDate()).toBe(10);
+    expect(view.photos).toHaveLength(6);
+    expect(view.concerns).toEqual(["Snag list closed"]);
+    expect(view.footerLabel).toBe("Work Handover");
+    expect(view.ganttRows).toHaveLength(0);
   });
 });
