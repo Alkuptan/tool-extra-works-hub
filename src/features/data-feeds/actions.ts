@@ -59,3 +59,31 @@ export async function revokeFeedKey(input: unknown): Promise<Result<null>> {
     return fromError(err);
   }
 }
+
+/**
+ * Notes that a full copy of the data was just downloaded (plan 061): the day
+ * and who, in the setting `full_copy_last`. Admin only, as the copy itself;
+ * the rules on `app_settings` say the same.
+ */
+export async function noteFullCopy(): Promise<Result<null>> {
+  try {
+    const user = await requireRole("admin");
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("app_settings")
+      .update({
+        value: { at: new Date().toISOString(), by: user.full_name || null },
+        updated_by: user.id,
+      })
+      .eq("key", "full_copy_last")
+      .select("key");
+    if (error) throw toRuleError(error);
+    // a refused change is silent: nothing changed means it was not noted
+    if (!data || data.length === 0) throw new Error("The full copy could not be noted.");
+    revalidatePath("/data-feeds");
+    revalidatePath("/attention");
+    return toResult(null);
+  } catch (err) {
+    return fromError(err);
+  }
+}

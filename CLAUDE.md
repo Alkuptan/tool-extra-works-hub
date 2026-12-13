@@ -230,3 +230,7 @@ database (`due_actions`, `getDueActions`); a rule changes there AND in
 `checks.ts` AND in `due_actions.test.sql`. Its newsletters come after the
 screen (`dueNewsletters`, `late-newsletters.tsx`): do not read
 `listNewsletterStatus` in that page again.
+Step 3 (0065): "Download a full copy" notes its day in the setting
+`full_copy_last` (`noteFullCopy`); Data feeds shows it and the admin's Due
+actions reminds after 7 days (`full-copy.ts`). A reminder only: no scheduled
+backup is to be added (template rule).

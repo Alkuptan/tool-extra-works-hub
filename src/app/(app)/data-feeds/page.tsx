@@ -8,13 +8,18 @@ import { formatDateTime } from "@/lib/format";
 import { CreateFeed } from "@/features/data-feeds/components/create-feed";
 import { DownloadWorkbook } from "@/features/data-feeds/components/download-workbook";
 import { RevokeFeed } from "@/features/data-feeds/components/revoke-feed";
-import { FEED_TABLES, listFeedKeys } from "@/features/data-feeds/queries";
+import { FEED_TABLES, getLastFullCopy, listFeedKeys } from "@/features/data-feeds/queries";
+import { fullCopyAge } from "@/features/data-feeds/full-copy";
 
 export const metadata = { title: "Data feeds" };
 
 export default async function DataFeedsPage() {
   await requireRolePage("admin");
-  const keys = await listFeedKeys();
+  const [keys, note] = await Promise.all([listFeedKeys(), getLastFullCopy()]);
+  const age = fullCopyAge(note, new Date());
+  const lastCopy = note
+    ? { when: formatDateTime(note.at), by: note.by, days: age.days ?? 0, due: age.due }
+    : null;
 
   return (
     <div className="space-y-6">
@@ -31,7 +36,7 @@ export default async function DataFeedsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <DownloadWorkbook />
+          <DownloadWorkbook lastCopy={lastCopy} />
         </CardContent>
       </Card>
 

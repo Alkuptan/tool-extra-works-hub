@@ -293,7 +293,8 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         title: "Keep a copy",
         where: { label: "Data feeds", href: "/data-feeds" },
         steps: [
-          "The tool has no automatic backup. Press Download a full copy regularly (weekly is sensible) and keep the file in a safe shared folder. It holds every table and the full history.",
+          "The tool has no automatic backup. Press Download a full copy every week and keep the file in a safe shared folder. It holds every table and the full history.",
+          "Data feeds shows when the last full copy was downloaded and by whom. After seven days your Due actions shows a reminder at the top until a new one is downloaded.",
           "Newsletters → Storage shows the space used by photos, and can remove old ones.",
         ],
       },

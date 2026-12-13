@@ -84,3 +84,35 @@ test copy has 700 open cases, the live tool 6,000.
 cost inside the screen): the work is the same, split over two requests, each
 with its own allowance. Making that read itself lighter would mean writing
 the newsletter state rule a second time in the database; not done.
+
+## Step 3: a full copy every week
+
+The full copy is the only backup, made by hand, and nothing said when the
+last one was made.
+
+**Kept inside the template.** No scheduled job and no automatic backup are
+added (RULES.md: "that's a handover trigger, not a DIY cron"). The tool
+reminds; a person downloads and files the workbook.
+
+**Changed.**
+
+- The setting `full_copy_last` (0065): the day and the name, written by
+  `noteFullCopy` when "Download a full copy" has made its file. A setting like
+  the others: admin only to change, its changes kept by the Activity log (so
+  the log lists every copy made).
+- Data feeds, under the button: "Last full copy: 13 Dec 2026, 11:36 (today),
+  by …"; amber with "A new one is due" from the seventh day, or "No full copy
+  has been downloaded yet".
+- Due actions, for the admin only: an amber line with a link to Data feeds
+  while a copy is due. It goes when the copy is made.
+- The rules are in `src/features/data-feeds/full-copy.ts`
+  (`FULL_COPY_EVERY_DAYS` = 7), unit-tested.
+
+**Checked** in a browser on the built tool: never copied → both lines show;
+download → the file, the toast, "today, by Dev Admin", the reminder gone;
+6 days → no reminder; 7 and 9 days → reminder with the days; a project
+manager and a viewer never see it.
+
+**To know.** The note says the file was downloaded, not where it was kept:
+filing it in the safe shared folder stays the admin's step. Until the first
+copy is made on the live tool, the admin sees the reminder.

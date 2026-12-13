@@ -3,13 +3,20 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { noteFullCopy } from "../actions";
+import { FULL_COPY_EVERY_DAYS, fullCopyAgeText } from "../full-copy";
 import { FULL_COPY_TABLES, WORKBOOK_TABLES, buildWorkbook } from "../workbook";
 
 /**
  * Every feed table, as of now, in one Excel workbook — the same file as the
  * daily script. Read with the admin's own sign-in; finance figures included.
  */
-export function DownloadWorkbook() {
+export function DownloadWorkbook({
+  lastCopy,
+}: {
+  /** The last full copy noted: its day and time as text, who, how old, whether one is due. */
+  lastCopy: { when: string; by: string | null; days: number; due: boolean } | null;
+}) {
   const [step, setStep] = useState<string | null>(null);
 
   async function download(full: boolean) {
@@ -32,9 +39,15 @@ export function DownloadWorkbook() {
         buildWorkbook(XLSX, tables, stamp),
         `Extra Works Hub ${full ? "full copy" : "data"} ${day}.xlsx`,
       );
-      toast.success(
-        full ? "Full copy downloaded. Keep it somewhere safe." : "Workbook downloaded.",
-      );
+      // the day of a full copy is noted, so the tool can say when the next is due
+      const noted = full ? await noteFullCopy().catch(() => null) : null;
+      if (full && !noted?.ok) {
+        toast.warning("Full copy downloaded, but its date could not be noted. Keep the file.");
+      } else {
+        toast.success(
+          full ? "Full copy downloaded. Keep it somewhere safe." : "Workbook downloaded.",
+        );
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "The workbook could not be made.");
     } finally {
@@ -63,6 +76,23 @@ export function DownloadWorkbook() {
           this regularly and keep it in a safe folder.
         </span>
       </div>
+      <p
+        data-full-copy
+        className={
+          !lastCopy || lastCopy.due
+            ? "text-sm font-medium text-amber-700 dark:text-amber-400"
+            : "text-muted-foreground text-sm"
+        }
+      >
+        {lastCopy
+          ? `Last full copy: ${lastCopy.when} (${fullCopyAgeText(lastCopy.days)})${
+              lastCopy.by ? `, by ${lastCopy.by}` : ""
+            }.${lastCopy.due ? " A new one is due." : ""}`
+          : "No full copy has been downloaded yet."}{" "}
+        {!lastCopy || lastCopy.due
+          ? `Download one every ${FULL_COPY_EVERY_DAYS} days and keep it in the safe shared folder.`
+          : null}
+      </p>
     </div>
   );
 }

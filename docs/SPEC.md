@@ -899,6 +899,12 @@ requests, holds, agreements, PMs and teams, unit clients). It is made when the
 admin asks; the tool has no automatic backup (PROJECT.md → graduation
 triggers).
 
+**A full copy every week** (plan 061): the download notes its day and who made
+it. Data feeds shows "Last full copy: day (how long ago), by whom"; from the
+seventh day, or when none was ever made, it says a new one is due and the
+admin's Due actions carries a reminder with a link. Only the admin sees the
+reminder. The copy is still made by a person: nothing is scheduled.
+
 **Activity log** (plan 021): an admin screen listing everything the tool
 records, newest first: fields changed by hand, settings, progress entries,
 assignments, requests and their decisions, files brought in, client emails,
