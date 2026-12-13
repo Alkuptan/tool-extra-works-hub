@@ -1127,3 +1127,20 @@ unit is next written). The trigger runs only when one of the columns it reads
 is written (`update of …`): a new column the rule should read must be added
 to that list. Triggers on `cases` run in name order: a rule that must run
 before the stream is worked out needs a name before `cases_stream_default`.
+
+## 0077 — Whoever holds a case saves the client's email
+
+**What:** (plan 062 step 2, 0069, owner 2026-12-13) `set_case_client_email`
+lets the admin or whoever holds the case (`holds_case`: the PM, their team
+leader) add or change the client's email from the case's Client emails tab.
+It writes where the admin's tools write: `units.client_emails` when the unit
+is in Units, else `cases.client_email`.
+
+**Why:** 450 of 581 open cases had no client email, and only the admin could
+add one; the PM is the person who has the address.
+
+**Forecloses / to know:** a PM's save on a unit reaches the unit's other
+cases, another PM's included (one unit, one client: DECISIONS 0039), but not
+its legacy cases (the legacy guard would refuse the whole save; they take it
+at the admin's next change). A PM cannot empty the address: an empty unit
+email means "follow the invoice file again", which stays the admin's choice.

@@ -32,3 +32,9 @@ export const saveKeyPointsSchema = z.object({
 export const surveyLinkSchema = z.object({
   link: z.url({ message: "Enter a full link starting with https://." }).max(1000),
 });
+
+/** The client's email, saved from a case by whoever holds it (0069). */
+export const setClientEmailSchema = z.object({
+  caseId: z.guid(),
+  emails: z.string().trim().min(3, "Enter the client's email address.").max(1000),
+});

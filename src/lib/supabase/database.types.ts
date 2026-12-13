@@ -6096,6 +6096,10 @@ export type Database = {
       seed_units: { Args: { p_rows: Json }; Returns: number };
       sees_all_cases: { Args: never; Returns: boolean };
       sees_finance: { Args: never; Returns: boolean };
+      set_case_client_email: {
+        Args: { p_case_id: string; p_emails: string; p_note: string };
+        Returns: number;
+      };
       set_case_legacy: {
         Args: { p_case_id: string; p_legacy: boolean; p_note: string };
         Returns: undefined;

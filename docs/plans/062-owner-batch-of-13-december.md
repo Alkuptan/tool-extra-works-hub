@@ -54,3 +54,30 @@ unit; type the right date instead of emptying it.
 
 **Not now:** a unit that has no delivery / handover date gives no stream
 (3,398 units): the dates come from Units → Unit dates sheet.
+
+## Step 2 — the Client emails tab
+
+**Asked:** "the handover screen attached have no details for the email make it
+availabe but also be able to hide it"; "be able to edit the prefix before the
+name … like what is done in the newsletter tab"; "allow pms to modify and
+access the client email not admin only".
+
+**Changed:**
+
+- Under each email still to send, the tab shows the email as it will be
+  written (To, Cc, subject, text), with Hide / Show the email text. It follows
+  what is typed above it (key points, completion date, the greeting).
+- "The email greets": a title to pick and the name after "Dear". A title
+  already written in front of the client's name is lifted out and picked.
+  Not stored: it serves the email being prepared.
+- "Save for this client" beside the Client email box, for the admin and for
+  whoever holds the case (0069 `set_case_client_email`): on the unit when it
+  is in Units (all its cases and its newsletter follow), else on the case.
+  Not on a legacy case, never emptied, each change in the history.
+
+**Checked:** `supabase/tests/client_email.test.sql` (16 checks: viewer and
+another PM refused, legacy refused, not emptied, bad address refused, kept on
+the unit, history under the PM's name); in a browser as a PM and as a viewer.
+
+**Not now:** remembering the chosen title per client (the newsletter's titles
+are kept per unit for the newsletter page; the emails do not read them yet).
