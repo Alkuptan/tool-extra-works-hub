@@ -59,7 +59,34 @@ update public.cases set invoice_paid_on = null where invoice_id = 990940004;
 update public.cases set notes = 'x' where invoice_id = 990940004;
 select pg_temp.ok((select invoice_paid_on is null from cases where invoice_id = 990940004), 'historic stays empty on a later save');
 
+-- the client's name from the unit's other cases (0072), when they agree on one
+update public.cases set client_name = 'Mr.  Unit Owner' where invoice_id = 990940001;
+update public.cases set client_name = 'mr. unit owner' where invoice_id = 990940002;
+insert into public.cases (finance_system, invoice_id, category, status, invoice_date, unit_code, client_name, record_class,
+                          amount_before_vat_egp, total_incl_vat_egp) values
+  ('RE', 990940007, 'works', 'not_started', '2026-12-01', 'PZ-UNIT-1', null, 'active', 1000, 1140),
+  ('RE', 990940008, 'works', 'not_started', '2026-12-01', 'PZ-UNIT-1', 'Typed Name', 'active', 1000, 1140),
+  ('RE', 990940009, 'works', 'completed', '2020-12-01', 'PZ-UNIT-1', null, 'historic', 1000, 1140);
+select pg_temp.ok((select lower(regexp_replace(client_name, '\s+', ' ', 'g')) = 'mr. unit owner' from cases where invoice_id = 990940007),
+  'a new case with no client name takes the one name the unit''s other cases carry (case and spacing apart)');
+select pg_temp.ok((select client_name = 'Typed Name' from cases where invoice_id = 990940008), 'a name that came with the case is kept');
+select pg_temp.ok((select client_name is null from cases where invoice_id = 990940009), 'a historic record takes none');
+insert into public.cases (finance_system, invoice_id, category, status, invoice_date, unit_code,
+                          amount_before_vat_egp, total_incl_vat_egp) values
+  ('RE', 990940010, 'works', 'not_started', '2026-12-01', 'PZ-UNIT-1', 1000, 1140),
+  ('RE', 990940011, 'works', 'not_started', '2026-12-01', 'PZ-UNIT-2', 1000, 1140);
+select pg_temp.ok((select client_name is null from cases where invoice_id = 990940010),
+  'the unit''s cases now carry two different names: none is taken');
+select pg_temp.ok((select client_name is null from cases where invoice_id = 990940011), 'a unit with no named case gives none');
+-- a unit's own client still wins
+update public.units set client_name = 'Units Screen Name' where unit_code = 'PZ-UNIT-2';
+insert into public.cases (finance_system, invoice_id, category, status, invoice_date, unit_code,
+                          amount_before_vat_egp, total_incl_vat_egp) values
+  ('RE', 990940012, 'works', 'not_started', '2026-12-01', 'PZ-UNIT-2', 1000, 1140);
+select pg_temp.ok((select client_name = 'Units Screen Name' from cases where invoice_id = 990940012), 'a client set on Units wins');
+
 -- the client from the planning sheet: only where there is none
+update public.cases set client_name = null where invoice_id = 990940002;
 update public.cases set client_name = 'Stored Name', client_email = null where invoice_id = 990940001;
 select pg_temp.ok(
   (select jsonb_array_length(public.fill_client_from_sheet('GS', '[

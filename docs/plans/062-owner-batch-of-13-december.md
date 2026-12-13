@@ -126,3 +126,20 @@ adds nothing; a load by script adds nothing; notes that are full (5,000
 characters) are left alone and the reason still saves in its box.
 
 **Checked:** `supabase/tests/hold_reason_notes.test.sql` (8 checks).
+
+## Step 5 — the client's name from the unit's other cases
+
+**Asked** (after the fills on live): "yes make it a standing rule".
+
+On live, 2026-12-13: 11 names filled from the After Delivery sheet of
+2026-12-06 (the client fill alone; nothing else of the sheet was applied),
+then 9 open cases took the name of their unit's other case by hand. 5 open
+cases remain without a name: no other case of the unit has one.
+
+**Changed** (0072): the rule of step 1 (`case_fill_from_invoice`) also gives a
+case with no client name the name the unit's other cases carry, when they
+agree on one (compared without case and spacing). It runs on a new case and
+when the case's unit is written. Not on historic records; a client set on
+Units still wins; different names on the unit's cases give none.
+
+**Checked:** six more checks in `paid_date_zone.test.sql` (20 in all).

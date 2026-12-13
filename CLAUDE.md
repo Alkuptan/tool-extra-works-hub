@@ -260,3 +260,5 @@ every PM of the team. `holds_case` is no longer "is assigned": ask
 `assignments` when that is meant. Assigning: leader and admin, as before.
 Step 4 (0071): a new `cases.hold_reason` written by a signed-in person also
 puts a dated line on top of `cases.notes` (trigger `cases_hold_reason_to_notes`).
+Step 5 (0072): the same trigger gives a case with no client name the one name
+the unit's other cases carry (not historic; a client set on Units still wins).
