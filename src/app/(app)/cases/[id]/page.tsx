@@ -73,6 +73,7 @@ import {
   listEmailStatus,
   listHandoverCompanions,
   listHandoverFigures,
+  listUnitNewsletterPhotos,
 } from "@/features/client-emails/queries";
 
 // "work" opens first: what changes day to day. The figures that seldom change
@@ -232,9 +233,10 @@ export default async function CasePage({
   // Only while a handover email is due: the cases to combine, and the
   // newsletter's photo design for the handover page (plan 064).
   const handoverDue = handoverRow?.email_state === "due";
-  const [companions, pageDesign] = await Promise.all([
+  const [companions, pageDesign, newsletterPhotos] = await Promise.all([
     handoverDue && c.unit_code ? listHandoverCompanions(id, c.unit_code) : [],
     handoverDue ? getTemplateOverride("photos") : null,
+    handoverDue && c.unit_code ? listUnitNewsletterPhotos(c.unit_code) : [],
   ]);
   const companionFigures = await listHandoverFigures(
     companions.map((x) => x.case_id ?? "").filter(Boolean),
@@ -863,6 +865,7 @@ export default async function CasePage({
                 start: c.actual_start ?? c.planned_start ?? null,
               }}
               pageDesign={pageDesign}
+              newsletterPhotos={newsletterPhotos}
               today={cairoToday}
               canAct={admin || (holds && !legacy)}
               isAdmin={admin}

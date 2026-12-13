@@ -711,8 +711,9 @@ registration — a dev-team item (PROJECT.md → graduation triggers).
   **Handover page** (plan 064, owner 2026-12-13): the PM can add a one-page
   picture in the After Delivery newsletter's photo design: unit and client,
   PM, quotations, amount, start and completion dates, Completed, 100%, the
-  Hand Over stage, optional notes, and up to six photos picked from the PM's
-  computer. It goes into the draft's body and as a PDF attachment. Nothing of
+  Hand Over stage, optional notes, and up to six photos: the ones chosen on
+  the unit's newsletter to start with, which the PM can replace with photos
+  from their computer (and go back). It goes into the draft's body and as a PDF attachment. Nothing of
   it is stored: the photos stay in the browser, and the page is made again
   for another draft.
 - **Marking the handover sent** completes the case(s): status Completed,

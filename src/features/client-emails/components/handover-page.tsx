@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,9 +15,9 @@ export type PagePhoto = { url: string; description: string };
 export const HANDOVER_PAGE_ATTR = "data-handover-page";
 
 /**
- * The handover page on the Client emails tab: the PM picks the final photos
- * from their computer and sees the page that goes into the email. Nothing is
- * uploaded: the photos stay in the browser until the draft is made.
+ * The handover page on the Client emails tab. It starts with the photos chosen
+ * on the unit's newsletter; the PM can put photos from their computer in their
+ * place (those stay in the browser, nothing is uploaded) and go back again.
  */
 export function HandoverPage({
   unit,
@@ -26,6 +27,7 @@ export function HandoverPage({
   completion,
   design,
   photos,
+  newsletterPhotos,
   onPhotos,
   note,
   onNote,
@@ -37,6 +39,8 @@ export function HandoverPage({
   completion: string;
   design: ThemeOverrides | null;
   photos: PagePhoto[];
+  /** The photos chosen on the unit's newsletter, to go back to. */
+  newsletterPhotos: PagePhoto[];
   onPhotos: (photos: PagePhoto[]) => void;
   note: string;
   onNote: (note: string) => void;
@@ -61,15 +65,23 @@ export function HandoverPage({
       const { file: small } = await shrinkPhoto(file);
       picked.push({ url: URL.createObjectURL(small), description: file.name });
     }
-    for (const old of photos) URL.revokeObjectURL(old.url);
-    onPhotos(picked);
+    replace(picked);
   }
+
+  /** Put other photos on the page; the ones picked from the computer are let go. */
+  function replace(next: PagePhoto[]) {
+    for (const old of photos) if (old.url.startsWith("blob:")) URL.revokeObjectURL(old.url);
+    onPhotos(next);
+  }
+
+  const fromNewsletter =
+    photos.length > 0 && photos.every((photo) => !photo.url.startsWith("blob:"));
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2">
         <Label htmlFor="handover-photos">
-          Photos for the page (up to {HANDOVER_MAX_PHOTOS}, from your computer)
+          Change the photos (up to {HANDOVER_MAX_PHOTOS}, from your computer)
         </Label>
         <Input
           id="handover-photos"
@@ -81,9 +93,23 @@ export function HandoverPage({
         />
         <p className="text-xs text-muted-foreground">
           {photos.length === 0
-            ? "The page goes into the email once at least one photo is chosen."
-            : `${photos.length} photo${photos.length === 1 ? "" : "s"} on the page. Choose again to replace them.`}
+            ? "The unit's newsletter has no photos chosen. The page goes into the email once at least one photo is chosen here."
+            : fromNewsletter
+              ? `The page shows the ${photos.length} photo${photos.length === 1 ? "" : "s"} chosen on the unit's newsletter. Choose files to use others.`
+              : `${photos.length} photo${photos.length === 1 ? "" : "s"} from your computer on the page. Choose again to replace them.`}
         </p>
+        {!fromNewsletter && newsletterPhotos.length > 0 ? (
+          <div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => replace(newsletterPhotos)}
+            >
+              Use the newsletter&apos;s photos
+            </Button>
+          </div>
+        ) : null}
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="handover-note">Notes on the page (optional, one per line)</Label>

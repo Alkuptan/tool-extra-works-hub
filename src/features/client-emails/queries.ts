@@ -120,3 +120,32 @@ export async function listHandoverFigures(
     ]),
   );
 }
+
+/**
+ * The photos chosen on the unit's newsletter, in its order: what the handover
+ * page starts with. RLS: whoever reads the unit's newsletter. Served from this
+ * origin (`/photo/<id>`), as the page's picture is drawn in the browser.
+ */
+export async function listUnitNewsletterPhotos(
+  unitCode: string,
+): Promise<{ url: string; description: string }[]> {
+  const supabase = await createClient();
+  const { data: unitId, error: unitError } = await supabase.rpc("unit_id_for_code", {
+    p_code: unitCode,
+  });
+  if (unitError) throw unitError;
+  if (!unitId) return [];
+  const { data, error } = await supabase
+    .from("unit_photos")
+    .select("id, description")
+    .eq("unit_id", unitId)
+    .eq("is_selected", true)
+    .order("sort_order")
+    .order("created_at")
+    .limit(6);
+  if (error) throw error;
+  return (data ?? []).map((photo) => ({
+    url: `/photo/${photo.id}`,
+    description: photo.description,
+  }));
+}
