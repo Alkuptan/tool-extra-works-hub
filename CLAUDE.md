@@ -234,3 +234,8 @@ Step 3 (0065): "Download a full copy" notes its day in the setting
 `full_copy_last` (`noteFullCopy`); Data feeds shows it and the admin's Due
 actions reminds after 7 days (`full-copy.ts`). A reminder only: no scheduled
 backup is to be added (template rule).
+Step 4 (0066, DECISIONS 0075): the case page reads `case_page` once
+(`getCasePage`, `src/features/cases/case-page.ts`): a new read that needs only
+the case's id goes into that function, not beside it; a filter or order
+changed in a separate read (`listAssignments`, `listCaseRequests`, …) changes
+there too (`case_page.test.sql`).

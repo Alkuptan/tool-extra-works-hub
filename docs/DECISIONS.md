@@ -1083,3 +1083,22 @@ database function (what the screen shows) and `attentionFor` in `checks.ts`
 like `moreCases` (0062): it changes nothing. The newsletters' number shows
 "…" until it arrives; a read that fails is tried once more, then shows a
 dash.
+
+## 0075 — A case page is read in one database call
+
+**What:** (plan 061, 0066) `case_page(id, month, work, pms)` returns the case
+and every part of its page that needs only the id, as one JSON value;
+`getCasePage` shapes it into what the separate reads returned.
+
+**Why:** a read costs about a millisecond of processing on the free plan
+(DECISIONS 0068) whatever its size; the page made 16 (22 for the admin).
+36 → 19 ms for a project manager.
+
+**Forecloses / to know:** the parts are written twice: in `case_page` and in
+the separate reads other screens still use (`listAssignments`,
+`listCaseRequests`, `getCaseMonthTarget`, …). A new field of one of those
+tables comes through by itself (`to_jsonb` of the row); a new filter or order
+must be made in both. A new id-only read for the case page goes INTO
+`case_page`, not beside it. The function calls `case_figures_settle()` itself
+and says which source it read (`saved`), so the page no longer calls
+`caseSource()`.

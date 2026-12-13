@@ -116,3 +116,37 @@ manager and a viewer never see it.
 **To know.** The note says the file was downloaded, not where it was kept:
 filing it in the safe shared folder stays the admin's step. Until the first
 copy is made on the live tool, the admin sees the reminder.
+
+## Step 4: the case page in one read
+
+**Found by counting.** Opening a case made 16 database reads for a project
+manager and 22 for the admin (the case, who holds it, the assignments, the PM
+list, the zones' teams, the month's target, the requests, the holds, their
+totals, the sequence of works both ways, the unit's other cases…), two of
+them only after the case had arrived. Tab by tab the processing followed the
+number of reads, about a millisecond each, whatever their size.
+
+**Changed.** `case_page` (0066): one database function gives every part that
+needs only the case's id, and the unit's other cases with it. `getCasePage`
+(`src/features/cases/case-page.ts`) hands the page the same values as before;
+the separate reads stay for the other screens that use them. What depends on
+the tab or the role is still read beside it: margin and the unit's client
+(admin), agreements, history, emails, the unit's log.
+
+**Compared before the switch**: 186 cases chosen to cover requests, holds,
+fees, historic cases and both test PMs, for the admin, a project manager and
+a viewer: 6,520 values against the separate reads, none different, and the
+170 cases the PM may not see came back as "not found" with nothing else. The
+test copy has no linked cases: sequences of works, and the live calculation
+against the saved copy, are fixed by `case_page.test.sql` (21 checks).
+
+**Measured** (built tool, test copy, a move inside the tool):
+
+|                             | reads       | processing       |
+| --------------------------- | ----------- | ---------------- |
+| Project manager, first tab  | 16 → 2      | 36 → 19 ms       |
+| Project manager, other tabs | 12–13 → 2–3 | 27–39 → 18–25 ms |
+| Admin, first tab            | 22 → 8      | 45 → 30 ms       |
+
+A project manager's case page now costs about what an empty screen does (18
+ms on this machine). The wait is one trip to the database instead of two.
