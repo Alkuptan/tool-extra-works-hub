@@ -1168,3 +1168,24 @@ moment it is assigned. A rule that must mean "is the assigned PM" has to ask
 `assignments`, not `holds_case`. Newsletter rules (`pm_holds_unit`,
 `my_nl_unit_ids`) still ask assignments only. A PM's team is matched by name
 (`project_managers.team` = `teams.name`, trimmed, any case), as elsewhere.
+
+## 0079 — The Before Delivery newsletter is the After Delivery page with its own items
+
+**What:** (plan 064 step 1, 0074, owner 2026-12-13) a Before Delivery
+newsletter now carries a time schedule and the left column of the owner's
+monthly example (`src/lib/newsletter/before-delivery.ts`: one planned finish
+card, EW Status, EW Actual Progress, no elapsed time, a delivery-date line and
+a "Unit Handing Over" line on the schedule, the amount in dollars, the footer
+"Monthly Newsletter"). The view carries `beforeDelivery.monthly`; the page and
+the PowerPoint both branch on it.
+
+**Why:** the owner sends these monthly and wants the page the clients already
+know from the earlier monthly newsletter, at the After Delivery page's sizes.
+
+**Forecloses / to know:** a snapshot frozen before this has no `monthly` mark
+and keeps the earlier page (both code paths stay). The dollar amount is the
+invoice total in its own currency where the rate is above 1.5: `cases` stores
+no currency name, and the foreign-currency invoices are in US dollars; one
+ticked case without it and the page shows LE. `newsletter_quotations` and its
+`_saved` twin gained `amount_usd` at the end. The schedule editor still frames
+a Before Delivery case by its planned start and Max Contractual.

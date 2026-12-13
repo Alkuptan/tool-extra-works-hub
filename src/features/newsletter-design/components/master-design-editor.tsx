@@ -75,7 +75,7 @@ export function MasterDesignEditor({
         {kind === "timeline" && "Used by every unit whose ticked quotations have a time schedule."}
         {kind === "photos" && "Used by every unit whose ticked quotations have no time schedule."}
         {kind === "before_delivery" &&
-          "Reserved for the Before Delivery programme, which is not built yet — changes here affect nothing today."}
+          "Used by every Before Delivery unit: the monthly page, with a time schedule when one is built."}
       </p>
 
       {canEdit && (

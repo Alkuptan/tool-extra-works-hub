@@ -144,6 +144,8 @@ export interface GanttGeometry {
    * find out from an exported slide.
    */
   crowded: boolean;
+  /** Where the marked day falls, relative to the panel; null when none is marked. */
+  markerX: number | null;
 }
 
 /**
@@ -206,13 +208,18 @@ export function layoutGantt(
    * 16pt would put the overlap straight back.
    */
   textSizes: GanttTextSizes = DEFAULT_TEXT_SIZES,
+  /**
+   * A day to mark with a line down the panel (Before Delivery: the unit's
+   * delivery date). The ruler is stretched to reach it.
+   */
+  marker: Date | null = null,
 ): GanttGeometry | null {
   const activityDates = rows.flatMap((row) => row.activities.flatMap((a) => [a.start, a.finish]));
   if (activityDates.length === 0) return null;
 
   const dates = [
     ...activityDates,
-    ...[coverRange?.start, coverRange?.finish].filter((d): d is Date => Boolean(d)),
+    ...[coverRange?.start, coverRange?.finish, marker].filter((d): d is Date => Boolean(d)),
   ];
 
   const { barHeight, band } = LAYOUT.withSchedule;
@@ -370,6 +377,7 @@ export function layoutGantt(
     comfortableBars,
     textScale,
     crowded: totalBars > comfortableBars,
+    markerX: marker ? toX(marker) : null,
   };
 }
 

@@ -34,6 +34,13 @@ export type ScheduleVerdict =
  */
 export interface BeforeDeliveryFacts {
   contractualDelivery: Date | null;
+  /**
+   * True on the monthly page of plan 064 (time schedule, one planned finish
+   * card, no elapsed time). Absent on a newsletter frozen before it.
+   */
+  monthly?: boolean;
+  /** The amount in US dollars, when every ticked case was invoiced in dollars. */
+  amountUsd?: number | null;
 }
 
 /** The five icons along the stage track, in order. */

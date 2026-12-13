@@ -2,6 +2,16 @@ import { describe, expect, it } from "vitest";
 import { beforeDeliveryVerdict, figuresForCase, unitFigures } from "@/features/newsletters/to-view";
 import { finishCardLabel, thirdPanel } from "@/lib/newsletter/card-labels";
 import { buildNewsletterView } from "@/lib/newsletter/view-model";
+import {
+  BD_FOOTER_LABEL,
+  deliveryDateLine,
+  formatQuotationAmount,
+  isMonthlyPage,
+  scheduleMarker,
+} from "@/lib/newsletter/before-delivery";
+import { layoutGantt } from "@/lib/newsletter/gantt-geometry";
+import { deserialiseNewsletter, serialiseNewsletter } from "@/lib/newsletter/snapshot";
+import { DEFAULT_THEME } from "@/lib/newsletter/theme";
 import type { QuotationRow } from "@/features/newsletter-units/queries";
 
 function q(over: Partial<QuotationRow>): QuotationRow {
@@ -28,6 +38,7 @@ function q(over: Partial<QuotationRow>): QuotationRow {
     bd_expected_finish: "2026-12-01",
     contractual_delivery_date: "2027-01-01",
     bd_status: "on_track",
+    amount_usd: null,
     ...over,
   };
 }
@@ -149,5 +160,61 @@ describe("concern points", () => {
       footerDate: new Date(2026, 10, 12),
     });
     expect(view.concerns).toEqual(["Client to choose the paint", "Delivery of pumps delayed"]);
+  });
+});
+
+describe("the monthly Before Delivery page (plan 064)", () => {
+  const rows = [
+    {
+      label: "Pool",
+      activities: [
+        {
+          name: "Concrete",
+          start: new Date(2026, 5, 10),
+          finish: new Date(2026, 8, 20),
+          tone: "normal" as const,
+        },
+      ],
+    },
+  ];
+  const build = (bd: { monthly?: boolean; amountUsd?: number | null }) =>
+    buildNewsletterView({
+      unit: { displayName: "AH 34", clientName: null },
+      quotations: [figuresForCase(q({}), "A PM", "before_delivery")],
+      ganttRows: rows,
+      footerLabel: BD_FOOTER_LABEL,
+      footerDate: new Date(2026, 6, 1),
+      beforeDelivery: { contractualDelivery: new Date(2027, 0, 20), verdict: "ON TRACK", ...bd },
+    });
+
+  it("keeps its time schedule; a newsletter frozen before it has none", () => {
+    expect(build({ monthly: true }).ganttRows).toHaveLength(1);
+    expect(build({}).ganttRows).toHaveLength(0);
+    expect(isMonthlyPage(build({}))).toBe(false);
+  });
+
+  it("prints dollars when every ticked case was invoiced in dollars, else LE", () => {
+    expect(formatQuotationAmount(build({ monthly: true, amountUsd: 122263 }))).toBe("122,263 $");
+    expect(formatQuotationAmount(build({ monthly: true, amountUsd: null }))).toBe("100 LE");
+    expect(formatQuotationAmount(build({ amountUsd: 122263 }))).toBe("100 LE");
+  });
+
+  it("writes the delivery date as in the owner's example and marks it on the schedule", () => {
+    const view = build({ monthly: true });
+    expect(deliveryDateLine(view)).toBe("January 20, 2027");
+    const marker = scheduleMarker(view);
+    expect(marker.label).toBe("Unit Handing Over");
+    const chart = layoutGantt(view.ganttRows, 806, 208, undefined, undefined, marker.date);
+    expect(chart?.markerX).toBeGreaterThan(chart!.rows[0]!.activities[0]!.barX);
+    // the ruler is stretched to reach the delivery month
+    expect(chart?.columns.some((c) => c.label === "Jan" && c.year === 2027)).toBe(true);
+    expect(layoutGantt(view.ganttRows, 806)?.markerX).toBeNull();
+  });
+
+  it("survives being frozen and read back", () => {
+    const view = build({ monthly: true, amountUsd: 5000 });
+    const back = deserialiseNewsletter(serialiseNewsletter(view, DEFAULT_THEME));
+    expect(back?.view.beforeDelivery).toMatchObject({ monthly: true, amountUsd: 5000 });
+    expect(back?.view.ganttRows).toHaveLength(1);
   });
 });

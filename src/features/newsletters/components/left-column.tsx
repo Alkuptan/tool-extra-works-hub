@@ -11,16 +11,17 @@
  * (docs/SPEC.md, "Template editor").
  */
 
+import {
+  deliveryDateLine,
+  formatQuotationAmount,
+  isMonthlyPage,
+  monthlyLeftBoxes,
+} from "@/lib/newsletter/before-delivery";
 import { finishCardLabel, thirdPanel } from "@/lib/newsletter/card-labels";
 import { formatCardDay, formatCardMonthYear } from "@/lib/newsletter/dates";
 import { PALETTE } from "@/lib/newsletter/layout";
 import type { LeftColumnLayout, NewsletterTheme } from "@/lib/newsletter/theme";
 import type { NewsletterView } from "@/lib/newsletter/view-model";
-
-/** Egyptian pounds, grouped, no decimals — "1,940,880 LE". */
-function formatMoney(amount: number): string {
-  return `${amount.toLocaleString("en-US")} LE`;
-}
 
 function Panel({
   x,
@@ -144,18 +145,26 @@ function ProgressDial({
   percent,
   theme,
   column,
+  box,
+  label = "Actual Progress",
 }: {
   percent: number;
   theme: NewsletterTheme;
   column: LeftColumnLayout;
+  /** The monthly page's taller box; the artwork and the figure grow with it. */
+  box?: ReturnType<typeof monthlyLeftBoxes>["dial"];
+  label?: string;
 }) {
   const { colA, metricsRow } = column;
+  const scale = box?.scale ?? 1;
+  const height = box?.height ?? metricsRow.height;
+  const artTop = box?.artTop ?? 12;
   return (
     <Panel
-      x={colA.x}
-      y={metricsRow.y}
-      width={colA.width}
-      height={metricsRow.height}
+      x={box?.x ?? colA.x}
+      y={box?.y ?? metricsRow.y}
+      width={box?.width ?? colA.width}
+      height={height}
       background={PALETTE.white}
       border={`1px solid ${PALETTE.ringTrack}`}
     >
@@ -163,17 +172,17 @@ function ProgressDial({
       <img
         src="/newsletter/icon-progress-clock.svg"
         alt=""
-        width={78}
-        height={86}
-        style={{ position: "absolute", left: 14, top: 12 }}
+        width={78 * scale}
+        height={86 * scale}
+        style={{ position: "absolute", left: 14, top: artTop }}
       />
       {/* Overlaps the clock's lower right, as in the templates. */}
       <div
         style={{
           position: "absolute",
           right: 12,
-          bottom: 32,
-          fontSize: theme.text.progressValue,
+          bottom: box ? height - box.figureBottom : 32,
+          fontSize: theme.text.progressValue * scale,
           fontWeight: 700,
           color: theme.colours.orange,
           lineHeight: 1,
@@ -193,7 +202,7 @@ function ProgressDial({
           color: PALETTE.text,
         }}
       >
-        Actual Progress
+        {label}
       </div>
     </Panel>
   );
@@ -312,6 +321,8 @@ export function LeftColumn({
   const { colA, colB, cardRow, statusRow, concern } = column;
   const secondCardX = colA.x + 8 + cardRow.cardWidth + cardRow.chevronWidth + 8;
   const { fields } = theme;
+  const monthly = isMonthlyPage(view);
+  const boxes = monthly ? monthlyLeftBoxes(column) : null;
 
   return (
     <>
@@ -377,6 +388,12 @@ export function LeftColumn({
               {view.projectSummary ? "." : ""}
             </div>
           )}
+          {monthly && (
+            <div>
+              <strong>Unit Delivery Date:</strong> {deliveryDateLine(view)}
+              {view.beforeDelivery?.contractualDelivery ? "." : ""}
+            </div>
+          )}
         </div>
       </Panel>
 
@@ -409,121 +426,131 @@ export function LeftColumn({
             color: PALETTE.text,
           }}
         >
-          Quotation Amount: {formatMoney(view.quotationAmount)}
+          Quotation Amount: {formatQuotationAmount(view)}
         </div>
       </Panel>
 
-      {/* Start → Finish calendar cards. */}
-      <CalendarCard
-        x={colA.x + 8}
-        date={view.startDate}
-        label="Start Date"
-        theme={theme}
-        column={column}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: colA.x + 8 + cardRow.cardWidth + 2,
-          top: cardRow.y + 16,
-          width: cardRow.chevronWidth,
-          textAlign: "center",
-          // Tied to the day number so the arrow keeps pace if the cards are resized.
-          fontSize: theme.text.cardDay + 1,
-          color: PALETTE.text,
-        }}
-      >
-        ❯
-      </div>
-      <CalendarCard
-        x={secondCardX}
-        date={view.finishDate}
-        label={finishCardLabel(view)}
-        theme={theme}
-        column={column}
-      />
+      {boxes ? (
+        <MonthlyBoxes view={view} theme={theme} boxes={boxes} />
+      ) : (
+        <>
+          {/* Start → Finish calendar cards. */}
+          <CalendarCard
+            x={colA.x + 8}
+            date={view.startDate}
+            label="Start Date"
+            theme={theme}
+            column={column}
+          />
+          <div
+            style={{
+              position: "absolute",
+              left: colA.x + 8 + cardRow.cardWidth + 2,
+              top: cardRow.y + 16,
+              width: cardRow.chevronWidth,
+              textAlign: "center",
+              // Tied to the day number so the arrow keeps pace if the cards are resized.
+              fontSize: theme.text.cardDay + 1,
+              color: PALETTE.text,
+            }}
+          >
+            ❯
+          </div>
+          <CalendarCard
+            x={secondCardX}
+            date={view.finishDate}
+            label={finishCardLabel(view)}
+            theme={theme}
+            column={column}
+          />
 
-      {/* Status pill. */}
-      <Panel
-        x={colA.x + 8}
-        y={statusRow.y}
-        width={cardRow.cardWidth}
-        height={statusRow.height}
-        background={theme.colours.orangePale}
-      >
-        <div
-          style={{
-            textAlign: "center",
-            fontSize: theme.text.statusHeading,
-            fontWeight: 700,
-            color: PALETTE.text,
-            paddingTop: 10,
-          }}
-        >
-          Status
-        </div>
-        <div
-          style={{
-            margin: "8px 6px 0",
-            background: PALETTE.white,
-            border: `1.5px solid ${theme.colours.orange}`,
-            borderRadius: 14,
-            textAlign: "center",
-            padding: "5px 0",
-            fontSize: theme.text.statusPill,
-            fontWeight: 700,
-            color: PALETTE.text,
-            whiteSpace: "nowrap",
-          }}
-        >
-          {view.verdict ?? "—"}
-        </div>
-      </Panel>
+          {/* Status pill. */}
+          <Panel
+            x={colA.x + 8}
+            y={statusRow.y}
+            width={cardRow.cardWidth}
+            height={statusRow.height}
+            background={theme.colours.orangePale}
+          >
+            <div
+              style={{
+                textAlign: "center",
+                fontSize: theme.text.statusHeading,
+                fontWeight: 700,
+                color: PALETTE.text,
+                paddingTop: 10,
+              }}
+            >
+              Status
+            </div>
+            <div
+              style={{
+                margin: "8px 6px 0",
+                background: PALETTE.white,
+                border: `1.5px solid ${theme.colours.orange}`,
+                borderRadius: 14,
+                textAlign: "center",
+                padding: "5px 0",
+                fontSize: theme.text.statusPill,
+                fontWeight: 700,
+                color: PALETTE.text,
+                whiteSpace: "nowrap",
+              }}
+            >
+              {view.verdict ?? "—"}
+            </div>
+          </Panel>
 
-      {/* Duration. */}
-      <Panel
-        x={secondCardX}
-        y={statusRow.y}
-        width={cardRow.cardWidth}
-        height={statusRow.height}
-        background={theme.colours.orangePale}
-      >
-        <div
-          style={{
-            textAlign: "center",
-            fontSize: theme.text.durationHeading,
-            fontWeight: 700,
-            color: PALETTE.text,
-            paddingTop: 8,
-          }}
-        >
-          {thirdPanel(view).heading}
-        </div>
-        <div
-          style={{
-            textAlign: "center",
-            fontSize: theme.text.durationValue,
-            fontWeight: 700,
-            color: PALETTE.text,
-            lineHeight: 1.1,
-          }}
-        >
-          {thirdPanel(view).value}
-        </div>
-        <div
-          style={{ textAlign: "center", fontSize: theme.text.durationUnit, color: PALETTE.text }}
-        >
-          {thirdPanel(view).unit}
-        </div>
-      </Panel>
+          {/* Duration. */}
+          <Panel
+            x={secondCardX}
+            y={statusRow.y}
+            width={cardRow.cardWidth}
+            height={statusRow.height}
+            background={theme.colours.orangePale}
+          >
+            <div
+              style={{
+                textAlign: "center",
+                fontSize: theme.text.durationHeading,
+                fontWeight: 700,
+                color: PALETTE.text,
+                paddingTop: 8,
+              }}
+            >
+              {thirdPanel(view).heading}
+            </div>
+            <div
+              style={{
+                textAlign: "center",
+                fontSize: theme.text.durationValue,
+                fontWeight: 700,
+                color: PALETTE.text,
+                lineHeight: 1.1,
+              }}
+            >
+              {thirdPanel(view).value}
+            </div>
+            <div
+              style={{
+                textAlign: "center",
+                fontSize: theme.text.durationUnit,
+                color: PALETTE.text,
+              }}
+            >
+              {thirdPanel(view).unit}
+            </div>
+          </Panel>
+        </>
+      )}
 
       {/* Area of Concern. */}
       {fields.areaOfConcern && (
         <Panel
           x={colB.x}
-          y={concern.y}
+          y={boxes ? boxes.concern.y : concern.y}
           width={colB.width}
-          height={concern.height}
+          height={boxes ? boxes.concern.height : concern.height}
           background={PALETTE.white}
           border={`1px solid ${PALETTE.ringTrack}`}
         >
@@ -557,15 +584,157 @@ export function LeftColumn({
         </Panel>
       )}
 
-      <ProgressDial percent={view.progressPercent} theme={theme} column={column} />
-      <ElapsedRing
-        days={view.elapsedDays}
-        percent={view.elapsedPercent}
-        overrunDays={view.overrunDays}
-        durationDays={view.durationDays}
-        theme={theme}
-        column={column}
-      />
+      {boxes ? (
+        <ProgressDial
+          percent={view.progressPercent}
+          theme={theme}
+          column={column}
+          box={boxes.dial}
+          label="EW Actual Progress"
+        />
+      ) : (
+        <>
+          <ProgressDial percent={view.progressPercent} theme={theme} column={column} />
+          <ElapsedRing
+            days={view.elapsedDays}
+            percent={view.elapsedPercent}
+            overrunDays={view.overrunDays}
+            durationDays={view.durationDays}
+            theme={theme}
+            column={column}
+          />
+        </>
+      )}
+    </>
+  );
+}
+
+/**
+ * The monthly Before Delivery page's two tiles: "EW Status" over its pill, and
+ * the one "Planned Finish date" card.
+ */
+function MonthlyBoxes({
+  view,
+  theme,
+  boxes,
+}: {
+  view: NewsletterView;
+  theme: NewsletterTheme;
+  boxes: ReturnType<typeof monthlyLeftBoxes>;
+}) {
+  const { status, finish } = boxes;
+  const half = (status.height - 8) / 2;
+  const centred = {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontWeight: 700,
+    color: PALETTE.text,
+  } as const;
+  return (
+    <>
+      <Panel
+        x={status.x}
+        y={status.y}
+        width={status.width}
+        height={half}
+        background={theme.colours.orangePale}
+      >
+        <div style={{ ...centred, height: "100%", fontSize: theme.text.statusHeading }}>
+          EW Status
+        </div>
+      </Panel>
+      <div
+        style={{
+          ...centred,
+          position: "absolute",
+          left: status.x,
+          top: status.y + half + 8,
+          width: status.width,
+          height: half,
+          boxSizing: "border-box",
+          background: PALETTE.white,
+          border: `1.5px solid ${theme.colours.orange}`,
+          borderRadius: 8,
+          fontSize: theme.text.statusPill,
+          whiteSpace: "nowrap",
+        }}
+      >
+        {view.verdict ?? "—"}
+      </div>
+
+      <Panel
+        x={finish.x}
+        y={finish.y}
+        width={finish.width}
+        height={finish.height}
+        background={theme.colours.orangePale}
+      >
+        <div
+          style={{
+            position: "absolute",
+            top: 2,
+            left: 0,
+            width: "100%",
+            textAlign: "center",
+            fontSize: theme.text.cardLabel - 1,
+            fontWeight: 600,
+            color: PALETTE.text,
+          }}
+        >
+          Planned
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- see stage-track.tsx */}
+        <img
+          src="/newsletter/icon-calendar.png"
+          alt=""
+          width={42}
+          height={42}
+          style={{ position: "absolute", top: 14, left: "50%", marginLeft: -21 }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            top: 29,
+            left: 0,
+            width: "100%",
+            textAlign: "center",
+            fontSize: theme.text.cardDay - 1,
+            fontWeight: 700,
+            color: PALETTE.text,
+            lineHeight: 1,
+          }}
+        >
+          {view.finishDate ? formatCardDay(view.finishDate) : "—"}
+        </div>
+        <div
+          style={{
+            position: "absolute",
+            top: 43,
+            left: 0,
+            width: "100%",
+            textAlign: "center",
+            fontSize: theme.text.cardMonth,
+            color: PALETTE.text,
+          }}
+        >
+          {view.finishDate ? formatCardMonthYear(view.finishDate) : ""}
+        </div>
+        <div
+          style={{
+            position: "absolute",
+            bottom: 2,
+            left: 0,
+            width: "100%",
+            textAlign: "center",
+            fontSize: theme.text.cardLabel - 1,
+            fontWeight: 600,
+            color: PALETTE.text,
+          }}
+        >
+          Finish date
+        </div>
+      </Panel>
     </>
   );
 }

@@ -1154,11 +1154,18 @@ sent that day, and "Last sent" shows the date.
 - **Site photos folder** (plan 028): the section folds away, and its pictures
   scroll inside a short window of their own.
 
-**Before Delivery units** use the photos-only page (up to six photos, no
-Gantt). The date cards show **Start** (the Before Delivery window start),
-**Expected finish** and **Contractual delivery**; the status pill shows the
-hub's Before Delivery status (On track / Ahead / Behind / At risk for handover
-/ Completed / Not due). It has its own master design ("Before Delivery").
+**Before Delivery units** (plan 064, owner 2026-12-13) use the After Delivery
+page with these items changed: a time schedule like After Delivery's, with a
+dashed "Unit Handing Over" line at the unit's contractual delivery date; a
+"Unit Delivery Date" line in the info box; the amount in US dollars (the
+invoice total in its own currency; LE when a ticked case was not invoiced in
+a foreign currency); "EW Status" with the hub's Before Delivery status (On
+track / Ahead / Behind / At risk for handover / Completed / Not due); one
+"Planned Finish date" card (the expected finish); "EW Actual Progress" and no
+Elapsed Time; the footer reads "Monthly Newsletter". A unit with no time
+schedule built keeps the photo area (up to six photos). It has its own master
+design ("Before Delivery"). A Before Delivery newsletter frozen before plan
+064 re-exports as it was sent.
 
 **Kept from the old tool, unchanged**: per-case Gantt timelines (built once,
 recalled every cycle, flagged when the case dates have moved under them);

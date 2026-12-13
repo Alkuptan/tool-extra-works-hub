@@ -265,3 +265,9 @@ the unit's other cases carry (not historic; a client set on Units still wins).
 Plan 063 (0073): the same trigger gives a case with no sector and no other
 case of its unit the zone its neighbours carry (same leading letters of the
 unit code, 10+ cases, 95% agree). The Invoice Summary has no Sector column.
+Plan 064 (`docs/plans/064-before-delivery-page-and-handover-page.md`, one pull
+request per step). Step 1 (0074, DECISIONS 0079): a Before Delivery newsletter
+is the After Delivery page with its own items, all in
+`src/lib/newsletter/before-delivery.ts`; `left-column.tsx` and `pptx.ts` both
+branch on `isMonthlyPage(view)`: change the two together. A frozen newsletter
+without `beforeDelivery.monthly` keeps the earlier page.

@@ -13,6 +13,7 @@
 import { fromIsoDate } from "@/lib/newsletter/dates";
 import type { QuotationFigures, ScheduleVerdict, Stage } from "@/lib/newsletter/types";
 import { aggregateQuotations } from "@/lib/newsletter/aggregate";
+import { BD_FOOTER_LABEL } from "@/lib/newsletter/before-delivery";
 import { clientLine } from "@/lib/newsletter/clients";
 import {
   buildNewsletterView,
@@ -116,6 +117,20 @@ function latestDelivery(ticked: readonly QuotationRow[]): Date | null {
     .sort()
     .at(-1);
   return latest ? toDate(latest) : null;
+}
+
+/**
+ * The ticked cases' total in US dollars, or null when any of them was not
+ * invoiced in dollars: the page then keeps the amount in LE.
+ */
+function dollars(ticked: readonly QuotationRow[]): number | null {
+  if (ticked.length === 0) return null;
+  let sum = 0;
+  for (const q of ticked) {
+    if (q.amount_usd === null) return null;
+    sum += q.amount_usd;
+  }
+  return Math.round(sum);
 }
 
 /**
@@ -241,20 +256,20 @@ export function unitToNewsletterView(unit: UnitDetail, options: ToViewOptions): 
     },
     quotations: included.map((q) => figuresForCase(q, unit.assigned_pm, unit.delivery)),
     // "Photos only" is a choice: a timeline that is built is kept, not shown.
-    ganttRows:
-      unit.delivery === "before_delivery" || unit.schedule_plan === "photos_only"
-        ? []
-        : toGanttRows(unit, includedIds),
+    ganttRows: unit.schedule_plan === "photos_only" ? [] : toGanttRows(unit, includedIds),
     beforeDelivery:
       unit.delivery === "before_delivery"
         ? {
             contractualDelivery: latestDelivery(included),
             verdict: beforeDeliveryVerdict(included),
+            monthly: true,
+            amountUsd: dollars(included),
           }
         : null,
     photos: toPhotos(unit.unit_photos, options.photoUrl),
     photoSplit: unit.photo_split === "side_by_side" ? "side_by_side" : null,
-    footerLabel: options.footerLabel,
+    // Before Delivery goes out once a month, whatever the cycle is called.
+    footerLabel: unit.delivery === "before_delivery" ? BD_FOOTER_LABEL : options.footerLabel,
     footerDate: options.footerDate,
   });
 }

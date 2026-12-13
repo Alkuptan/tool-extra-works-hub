@@ -93,8 +93,9 @@ export interface BuildNewsletterInput {
   footerDate: Date;
   /**
    * Before Delivery: the contractual delivery date and the hub's status. The
-   * pill shows that status (unless every ticked case is finished), and there is
-   * never a Gantt: the photos page is used.
+   * pill shows that status (unless every ticked case is finished). The monthly
+   * page (plan 064) carries a time schedule like After Delivery; a newsletter
+   * frozen before it never had one.
    */
   beforeDelivery?: (BeforeDeliveryFacts & { verdict: ScheduleVerdict | null }) | null;
 }
@@ -115,7 +116,9 @@ export function buildNewsletterView(input: BuildNewsletterInput): NewsletterView
     pocOverridePercent: input.unit.pocOverridePercent,
   });
   const bd = input.beforeDelivery ?? null;
-  const ganttRows = bd ? [] : (input.ganttRows ?? []).filter((row) => row.activities.length > 0);
+  const ganttRows = (bd && !bd.monthly ? [] : (input.ganttRows ?? [])).filter(
+    (row) => row.activities.length > 0,
+  );
 
   const derivedConcerns = areaOfConcernBullets(input.quotations.map((q) => q.notes));
 
@@ -129,7 +132,13 @@ export function buildNewsletterView(input: BuildNewsletterInput): NewsletterView
         : bd
           ? bd.verdict
           : figures.verdict,
-    beforeDelivery: bd ? { contractualDelivery: bd.contractualDelivery } : null,
+    beforeDelivery: bd
+      ? {
+          contractualDelivery: bd.contractualDelivery,
+          monthly: bd.monthly ?? false,
+          amountUsd: bd.amountUsd ?? null,
+        }
+      : null,
     displayName: input.unit.displayName,
     clientName: input.unit.clientName,
     // An override of [] is meaningful — the owner clearing the box must clear it.
