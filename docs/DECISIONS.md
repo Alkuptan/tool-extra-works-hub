@@ -1044,3 +1044,21 @@ it at once). One's own saves still show at once: every save clears the kept
 screens, so an action that changes data must keep its `revalidatePath` (or,
 like the list's progress box, be followed by `refreshAfterListSaves`). The
 setting is one number for everyone, and still experimental in Next.
+
+## 0073 — The screen tests run on the built tool, with the local database forced
+
+**What:** (plan 061) `pnpm e2e` builds the tool and starts it (`next start`)
+instead of `pnpm dev`; expectations wait ten seconds; the started tool gets
+`.env.local`'s values directly and the run is refused unless they point at
+127.0.0.1 / localhost.
+
+**Why:** half the check runs of 2026-12-12 failed on tests unrelated to the
+change (first-use compiling in developer mode); developer mode also hides the
+"screen not drawn again after a save" fault (0071); and a cloud session's own
+keys once pointed the tests at the live project.
+
+**Forecloses / to know:** a deviation from the template's note that `pnpm
+e2e` "starts its own dev server". A run takes a build first (a minute or
+two). `E2E_BASE_URL` still runs the tests against a deployed address, with no
+build and no check of the database: never give it the live tool, the tests
+write.

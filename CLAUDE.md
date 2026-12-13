@@ -221,3 +221,7 @@ Step 2: the header's "As of 2 minutes ago · Refresh" (`ScreenAge`,
 Its noting is silent: do not redraw anything at the moment a request is
 answered (a first version did, and saved screens again kept old figures in
 the screen tests).
+
+Plan 061 (owner's batch of 2026-12-13, `docs/plans/061-finish-and-lighten.md`):
+step 1, `pnpm e2e` builds the tool and starts it with `.env.local` forced
+(DECISIONS 0073): it takes a build first, and never runs on `pnpm dev`.

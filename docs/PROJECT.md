@@ -185,8 +185,10 @@ Worth an issue on the template repo: its `loading.tsx` advice leads here.
 ### Working from a cloud session (Claude Code on the web)
 
 - The session's own environment holds the CLOUD keys, and they win over
-  `.env.local`: a plain `pnpm dev` or `pnpm e2e` points at the live project.
-  Start them with the local values exported (`set -a; . ./.env.local; set +a`).
+  `.env.local`: a plain `pnpm dev`, `pnpm build` or `next start` points at the
+  live project. Start them with the local values exported
+  (`set -a; . ./.env.local; set +a`). `pnpm e2e` forces the local values by
+  itself and refuses any other database (DECISIONS 0073).
 - Docker is there but not running: start `dockerd`, then
   `pnpm exec supabase start -x edge-runtime,functions,analytics,vector,realtime,imgproxy,studio`
   (the edge runtime cannot start there).
