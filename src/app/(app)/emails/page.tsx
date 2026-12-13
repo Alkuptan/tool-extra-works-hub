@@ -90,7 +90,7 @@ export default async function EmailsPage({
     <div className="space-y-6">
       <PageHeader
         title="Emails"
-        description={`Welcome and work handover emails, and each unit's newsletter (every ${NEWSLETTER_EVERY_DAYS} days, counted from the latest one sent): what is due, how long it has waited, and what was sent.`}
+        description={`Welcome and work handover emails, and each unit's newsletter (every ${NEWSLETTER_EVERY_DAYS} days, Before Delivery every month, counted from the latest one sent): what is due, how long it has waited, and what was sent.`}
       >
         <Badge variant="secondary">{rows.length}</Badge>
       </PageHeader>

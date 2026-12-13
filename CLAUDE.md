@@ -271,3 +271,5 @@ is the After Delivery page with its own items, all in
 `src/lib/newsletter/before-delivery.ts`; `left-column.tsx` and `pptx.ts` both
 branch on `isMonthlyPage(view)`: change the two together. A frozen newsletter
 without `beforeDelivery.monthly` keeps the earlier page.
+Step 2: `newsletterDue(lastSent, today, monthly)`; `isMonthlyNewsletter(delivery)`
+is the one place that says which units are monthly (Before Delivery).

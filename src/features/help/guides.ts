@@ -43,7 +43,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "Hold: on a case's page, click the Status card (or use the Status, notes and hold box), type the reason and press Put on hold. It takes effect at once, under your name, with no approval. Press Take off hold when work resumes: the planned and contractual finish move forward by the days it was on hold. A new finish date is still asked of the admin there.",
           "If you lead a team, the list is My team's cases: yours and your team's, with a PM filter. You can do on a team mate's case what they can: record progress, put it on hold or take it off, ask for a new finish date, prepare the client emails and the unit's newsletter. Whatever you do is recorded under your name. Targets and Due actions cover the team too.",
           "On Due actions, a row opens where the action is done: an email to send opens the case's Client emails, old progress opens My cases on that case.",
-          "Newsletter to send, on Due actions, lists the units whose newsletter is due (14 days after the last one sent, or never sent), with the last one sent and the days waiting. A row opens the unit's newsletter page. Its number shows a moment after the screen opens.",
+          "Newsletter to send, on Due actions, lists the units whose newsletter is due (14 days after the last one sent, a month for a Before Delivery unit, or never sent), with the last one sent and the days waiting. A row opens the unit's newsletter page. Its number shows a moment after the screen opens.",
         ],
       },
       {
@@ -131,7 +131,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         title: "When a newsletter is due",
         where: { label: "Newsletters", href: "/newsletters/units" },
         steps: [
-          "Every newsletter is bi-weekly: the next one is due 14 days after the last one you ticked as sent. A unit that never had one is due now.",
+          "An After Delivery newsletter is bi-weekly: the next one is due 14 days after the last one you ticked as sent. A Before Delivery newsletter is monthly: due on the same day of the next month. A unit that never had one is due now.",
           "A Before Delivery unit has its own page: the time schedule with a dashed line at the unit's delivery date, the delivery date, the amount in dollars, EW Status, one Planned Finish card and EW Actual Progress. Its footer reads Monthly Newsletter. Build its time schedule under Schedules as for any unit; without one the page shows photos only.",
           "On the Units list, under Last sent, a unit says due now or the date of the next one. The line at the top right counts the newsletters due.",
         ],
@@ -246,7 +246,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         title: "Emails and newsletters: due and sent",
         where: { label: "Emails", href: "/emails" },
         steps: [
-          "Due lists the welcome and handover emails waiting, and every unit whose newsletter is due: 14 days after its last one sent, or never sent. Waiting is how many days past the due day; Last newsletter is the date of the last one sent.",
+          "Due lists the welcome and handover emails waiting, and every unit whose newsletter is due: 14 days after its last one sent (a month for Before Delivery), or never sent. Waiting is how many days past the due day; Last newsletter is the date of the last one sent.",
           "Sent lists what went out: each welcome and handover email, and every newsletter ticked as sent, with its date.",
           "All, Welcome, Work handover and Newsletter narrow the list. Type in Search to find a case, unit, client or PM; click a heading to sort by it, and again to reverse.",
           "Click a line to open the case's emails, or the unit's newsletter page.",

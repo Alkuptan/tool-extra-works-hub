@@ -1,6 +1,6 @@
 import "server-only";
 import { newsletterToday, toIsoDate } from "@/lib/newsletter/dates";
-import { newsletterDue, sentDay } from "@/lib/newsletter/due";
+import { isMonthlyNewsletter, newsletterDue, sentDay } from "@/lib/newsletter/due";
 import { log } from "@/lib/log";
 import { listFilteredUnits } from "./list";
 
@@ -21,8 +21,8 @@ export interface NewsletterStatusRow {
 
 /**
  * Due: every unit that can produce a newsletter (work started, not finished,
- * not on hold) whose latest sent newsletter is 14 days old or more, or that
- * never had one. Sent: every newsletter recorded as sent, one row per send.
+ * not on hold) whose latest sent newsletter is 14 days old or more (Before
+ * Delivery: a month old or more), or that never had one. Sent: every newsletter recorded as sent, one row per send.
  * RLS decides which units the caller sees.
  */
 export async function listNewsletterStatus(state: "due" | "sent"): Promise<NewsletterStatusRow[]> {
@@ -31,7 +31,7 @@ export async function listNewsletterStatus(state: "due" | "sent"): Promise<Newsl
     const { units } = await listFilteredUnits({});
     return units.flatMap((row) => {
       if (!row.needsNewsletter) return [];
-      const due = newsletterDue(row.lastSent, today);
+      const due = newsletterDue(row.lastSent, today, isMonthlyNewsletter(row.unit.delivery));
       if (!due.isDue) return [];
       return [
         {
