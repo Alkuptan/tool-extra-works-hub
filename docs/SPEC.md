@@ -822,6 +822,11 @@ first 50 cases (or units, for newsletters) and adds 50 as it is scrolled, with
 used to stop at the first 200). The boxes' counts and sorting by a heading
 cover the whole list.
 
+**Due actions is counted in the database** (plan 061): the boxes' numbers and
+the open box's cases come in one read, by the same rules. The "Newsletter to
+send" number, and its list, arrive a moment after the screen (the box shows
+"…" until then).
+
 **Due actions** (plans 020 and 022; the menu entry was "Needs attention"): the
 one hub of what is due on the open works cases, each as a count and a list,
 grouped by whose move it is.

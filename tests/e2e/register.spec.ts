@@ -763,6 +763,11 @@ test.describe("project manager", () => {
     await expect(page.getByRole("heading", { name: /^My actions/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: /^Waiting on the admin/ })).toBeVisible();
     await expect(page.getByRole("link", { name: /Welcome email to send/ })).toBeVisible();
+    // the newsletters due arrive after the screen: a number, then their list
+    const newsletters = page.getByRole("link", { name: /Newsletter to send/ });
+    await expect(newsletters).toHaveText(/Newsletter to send\s*[\d,]+$/);
+    await newsletters.click();
+    await expect(page.getByRole("heading", { name: /^Newsletter to send: [\d,]+$/ })).toBeVisible();
     // their own targets as a list, with the contractor's beside them
     await page.goto("/targets");
     await expect(page.getByRole("heading", { name: "My targets" })).toBeVisible();

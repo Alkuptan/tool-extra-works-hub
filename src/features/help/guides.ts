@@ -42,7 +42,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "Hold: on a case's page, click the Status card (or use the Status, notes and hold box), type the reason and press Put on hold. It takes effect at once, under your name, with no approval. Press Take off hold when work resumes: the planned and contractual finish move forward by the days it was on hold. A new finish date is still asked of the admin there.",
           "If you lead a team, the list is My team's cases: yours and your team's, with a PM filter. You can do on a team mate's case what they can: record progress, put it on hold or take it off, ask for a new finish date, prepare the client emails and the unit's newsletter. Whatever you do is recorded under your name. Targets and Due actions cover the team too.",
           "On Due actions, a row opens where the action is done: an email to send opens the case's Client emails, old progress opens My cases on that case.",
-          "Newsletter to send, on Due actions, lists the units whose newsletter is due (14 days after the last one sent, or never sent), with the last one sent and the days waiting. A row opens the unit's newsletter page.",
+          "Newsletter to send, on Due actions, lists the units whose newsletter is due (14 days after the last one sent, or never sent), with the last one sent and the days waiting. A row opens the unit's newsletter page. Its number shows a moment after the screen opens.",
         ],
       },
       {

@@ -1,8 +1,10 @@
 /**
  * The hub of due actions: what an open works case still needs, and whose
- * move it is (the PM's or the admin's). Pure: the page reads the open cases
- * once and these rules sort them into lists, so the rules are unit-tested and
- * the same for every role (a PM simply gets only their own cases to check).
+ * move it is (the PM's or the admin's).
+ *
+ * The screen takes its boxes from the database (`due_actions`, 0064, plan
+ * 061), which holds the same rules: `attentionFor` below is their tested
+ * wording. Change a rule in both, and in `due_actions.test.sql`.
  */
 
 export type AttentionCase = {

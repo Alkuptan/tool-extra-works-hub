@@ -1062,3 +1062,24 @@ e2e` "starts its own dev server". A run takes a build first (a minute or
 two). `E2E_BASE_URL` still runs the tests against a deployed address, with no
 build and no check of the database: never give it the live tool, the tests
 write.
+
+## 0074 — Due actions: the rules in the database, the newsletters asked for after the screen
+
+**What:** (plan 061, 0064) `due_actions` sorts the open works cases into the
+thirteen boxes and counts them in the database, in one read; the screen gets
+the numbers and the cases of the open box only. The newsletters due (number
+and list) are read by the browser once the screen is shown, through the
+server action `dueNewsletters`.
+
+**Why:** the screen took 55 to 66 ms of processing against the free plan's 10
+ms (DECISIONS 0068); half was working out every unit's newsletter state for
+one number, the rest carrying every open case to the server to count there.
+26 to 28 ms after.
+
+**Forecloses / to know:** the thirteen rules now live in two places: the
+database function (what the screen shows) and `attentionFor` in `checks.ts`
+(the tested wording). Change both, and the made-up case in
+`due_actions.test.sql`. `dueNewsletters` is a read through a server action,
+like `moreCases` (0062): it changes nothing. The newsletters' number shows
+"…" until it arrives; a read that fails is tried once more, then shows a
+dash.
