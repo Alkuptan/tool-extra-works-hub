@@ -1,8 +1,10 @@
 /**
  * When a unit's next newsletter is due (plan 034).
  *
- * Every newsletter is bi-weekly: the next one is due 14 days after the latest
- * one recorded as sent. A unit that never had one sent is due now.
+ * An After Delivery newsletter is bi-weekly: the next one is due 14 days after
+ * the latest one recorded as sent. A Before Delivery newsletter is monthly
+ * (plan 064): due on the same day of the next month. A unit that never had
+ * one sent is due now.
  */
 
 export const NEWSLETTER_EVERY_DAYS = 14;
@@ -29,11 +31,29 @@ export interface NewsletterDue {
   daysWaiting: number | null;
 }
 
+/** The same day of the next month; the 31st of a shorter month is its last day. */
+function monthLater(day: number): number {
+  const d = new Date(day);
+  const next = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
+  const last = new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0)).getUTCDate();
+  return Date.UTC(next.getUTCFullYear(), next.getUTCMonth(), Math.min(d.getUTCDate(), last));
+}
+
+/** True for a unit whose newsletter goes out once a month. */
+export function isMonthlyNewsletter(delivery: string | null | undefined): boolean {
+  return delivery === "before_delivery";
+}
+
 /** `today` is the Cairo calendar day, as YYYY-MM-DD. */
-export function newsletterDue(lastSentAt: string | null, today: string): NewsletterDue {
+export function newsletterDue(
+  lastSentAt: string | null,
+  today: string,
+  /** Before Delivery: a month after the last one, not 14 days. */
+  monthly = false,
+): NewsletterDue {
   if (!lastSentAt) return { dueOn: null, isDue: true, daysWaiting: null };
   const sent = Date.parse(`${sentDay(lastSentAt)}T00:00:00Z`);
-  const due = sent + NEWSLETTER_EVERY_DAYS * DAY;
+  const due = monthly ? monthLater(sent) : sent + NEWSLETTER_EVERY_DAYS * DAY;
   const now = Date.parse(`${today}T00:00:00Z`);
   const waited = Math.round((now - due) / DAY);
   return {

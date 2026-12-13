@@ -14,7 +14,7 @@
 import { myPmScope } from "@/features/teams/queries";
 import { LoadProblem, isNextSignal } from "@/components/load-problem";
 import { newsletterToday, toIsoDate } from "@/lib/newsletter/dates";
-import { newsletterDue } from "@/lib/newsletter/due";
+import { isMonthlyNewsletter, newsletterDue } from "@/lib/newsletter/due";
 import { requireSessionPage } from "@/lib/supabase/dal";
 import { latestEdition, listUnitFacets } from "@/features/newsletter-units/queries";
 import { listFilteredUnits, type UnitListFilters } from "@/features/newsletter-units/list";
@@ -91,9 +91,9 @@ export default async function UnitsPage({
     quotesTotal: row.unit.quotations.length,
     lastReleased: row.lastReleased,
     lastSent: row.lastSent,
-    // bi-weekly: due 14 days after the latest one sent, or now if none was
-    nextDue: newsletterDue(row.lastSent, today).dueOn,
-    dueNow: newsletterDue(row.lastSent, today).isDue,
+    // 14 days after the latest one sent (Before Delivery: a month), or now if none was
+    nextDue: newsletterDue(row.lastSent, today, isMonthlyNewsletter(row.unit.delivery)).dueOn,
+    dueNow: newsletterDue(row.lastSent, today, isMonthlyNewsletter(row.unit.delivery)).isDue,
     sentThisCycle: Boolean(
       edition &&
       row.unit.edition_units?.some(
@@ -144,7 +144,7 @@ export default async function UnitsPage({
           <p className="text-muted-foreground text-xs">
             {owed === 0
               ? "no newsletter due here"
-              : `${owed} due (every 14 days from the last one sent)`}
+              : `${owed} due (every 14 days from the last one sent; Before Delivery every month)`}
           </p>
         </div>
       </div>

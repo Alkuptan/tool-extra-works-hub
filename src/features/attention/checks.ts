@@ -143,7 +143,7 @@ export const NEWSLETTER_CHECK = {
   key: "newsletter_due",
   owner: "pm",
   label: "Newsletter to send",
-  why: "The unit has work under way and its last newsletter was sent 14 days ago or more, or it never had one.",
+  why: "The unit has work under way and its last newsletter was sent 14 days ago or more (Before Delivery: a month ago or more), or it never had one.",
   fix: "Open the unit's newsletter page, prepare the newsletter, send it and mark it sent.",
 } as const;
 

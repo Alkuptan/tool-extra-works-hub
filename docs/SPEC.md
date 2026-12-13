@@ -1162,7 +1162,9 @@ invoice total in its own currency; LE when a ticked case was not invoiced in
 a foreign currency); "EW Status" with the hub's Before Delivery status (On
 track / Ahead / Behind / At risk for handover / Completed / Not due); one
 "Planned Finish date" card (the expected finish); "EW Actual Progress" and no
-Elapsed Time; the footer reads "Monthly Newsletter". A unit with no time
+Elapsed Time; the footer reads "Monthly Newsletter". Its newsletter is **monthly**: due on the same day of the month after
+the last one sent (After Delivery stays 14 days), on the Newsletters list,
+Emails (Due) and Due actions. A unit with no time
 schedule built keeps the photo area (up to six photos). It has its own master
 design ("Before Delivery"). A Before Delivery newsletter frozen before plan
 064 re-exports as it was sent.

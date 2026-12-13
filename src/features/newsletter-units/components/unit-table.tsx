@@ -71,7 +71,7 @@ export interface UnitRow {
   quotesTotal: number;
   lastReleased: string | null;
   lastSent: string | null;
-  /** YYYY-MM-DD the next newsletter is due (14 days after the last sent); null if never sent. */
+  /** YYYY-MM-DD the next newsletter is due (14 days after the last sent; a month for Before Delivery); null if never sent. */
   nextDue: string | null;
   /** True when the next newsletter is due today or overdue. */
   dueNow: boolean;
