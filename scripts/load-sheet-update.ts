@@ -12,7 +12,9 @@
  * database (0026 / 0032 apply_sheet_update_for): a blank never wipes a stored value,
  * progress only goes up, a PM is set only on a case nobody holds, Hold is
  * never entered or left, and every change lands in the change history.
- * Unit codes, money and notes are not taken from the sheet.
+ * Unit codes, money and notes are not taken from the sheet. The client's name
+ * and email are taken only where the case has none (0068
+ * fill_client_from_sheet).
  *
  * With --reassign-pms it does one thing instead: brings the PMs of OPEN cases
  * in line with the sheet (0034 reassign_from_sheet), handing a case over where
@@ -137,6 +139,30 @@ async function main() {
   }
   console.log(`\n${skipped.length} left alone:`);
   for (const s of skipped) console.log(`  invoice ${s.invoice}: ${s.why}`);
+
+  // the client, only where the case has none
+  const clients = rows
+    .filter((r) => r.client_name || r.client_email)
+    .map((r) => ({
+      invoice_id: r.invoice_id,
+      client_name: r.client_name,
+      client_email: r.client_email,
+    }));
+  const filled: { case: string; field: string }[] = [];
+  for (let i = 0; i < clients.length; i += 200) {
+    const { data, error } = await db.rpc("fill_client_from_sheet", {
+      p_system: book.system,
+      p_rows: clients.slice(i, i + 200),
+      p_note: note,
+      p_apply: APPLY,
+    });
+    if (error) throw error;
+    filled.push(...(data as { changes: typeof filled }).changes);
+  }
+  const names = filled.filter((c) => c.field === "client_name").length;
+  console.log(
+    `\nClient ${APPLY ? "filled" : "would be filled"} where the case has none: ${names} names, ${filled.length - names} emails.`,
+  );
 }
 
 main().catch((err) => {

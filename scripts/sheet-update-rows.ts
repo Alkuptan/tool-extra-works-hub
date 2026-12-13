@@ -45,6 +45,9 @@ export type SheetRow = {
   pm_name: string;
   poc: string;
   fields: Record<string, string>;
+  /** Taken only where the case has none (0068 fill_client_from_sheet). */
+  client_name: string;
+  client_email: string;
 };
 
 export function toRow(r: Record<string, unknown>): SheetRow | null {
@@ -69,6 +72,9 @@ export function toRow(r: Record<string, unknown>): SheetRow | null {
       handover_email_status: text(r["Handover Email Status"]),
       status: sheetStatus(r["Project Status"], poc),
     },
+    client_name: text(r["Client Name"]).replace(/\s+/g, " "),
+    // the After Delivery sheet only; several addresses may share the cell
+    client_email: text(r["Client E-Mail"]).replace(/\s+/g, " "),
   };
 }
 
