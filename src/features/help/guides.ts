@@ -260,7 +260,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "Change or add dates in Excel, add rows for new units, and upload it back. You see what would change before anything is saved, then give one note and apply. An empty date cell clears that date. Dates you set here are kept: the source files do not replace them.",
           "A unit that has cases and is not in the sheet you upload becomes a legacy unit: already delivered, no dates. The preview names them; untick the box if you uploaded only part of the list. Writing Yes in the Legacy unit column does the same, and clearing it removes the tag.",
           "A new case with no After / Before Delivery takes it from these dates: paid from 6 months before the delivery date onwards, after the handover, or on a legacy unit is After Delivery; paid earlier is Before Delivery. Cases that already have it set are never changed.",
-          "A case with no paid date takes its invoice date (the invoice files have no paid-on column), and a case with no zone takes its sector. A paid date or zone you typed is never replaced.",
+          "A case with no paid date takes its invoice date (the invoice files have no paid-on column), and a case with no zone takes its sector. A paid date or zone you typed is never replaced. A case with no client name takes the name of the unit's other cases when they all carry the same one.",
         ],
       },
       {

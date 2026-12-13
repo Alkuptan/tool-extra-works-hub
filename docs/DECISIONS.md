@@ -1121,6 +1121,10 @@ once, each value in the change history.
 no paid date, and with it no stream, no planned dates and a line on Due
 actions. The owner's rule: an extra-works invoice is entered when it is paid.
 
+The same trigger gives a case with no client name the one name the unit's
+other cases carry (0072, plan 062 step 5): a unit has one client, and cases
+that never passed through an invoice file came in nameless.
+
 **Forecloses / to know:** an empty paid date cannot be kept on a case that has
 an invoice date (it is filled again when the invoice date, zone, sector or
 unit is next written). The trigger runs only when one of the columns it reads

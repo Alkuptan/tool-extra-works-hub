@@ -198,6 +198,8 @@ Typed in the tool:
     and when an invoice date arrives later. A paid date already there is kept.
   - **The zone is the sector** where no zone is set; with no sector either,
     the zone of the unit's other cases.
+  - **A case with no client name takes the unit's**: the name the unit's
+    other cases carry, when they agree on one (plan 062 step 5).
   - **The client's name and email** come from the invoice file; the planning
     sheet's are taken only where the case has none; a unit's client set on
     Units wins everywhere.
