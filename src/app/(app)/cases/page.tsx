@@ -8,7 +8,6 @@ import {
 } from "@/features/cases/components/pm-totals";
 import { currentMonthInCairo } from "@/features/targets/schema";
 import { listEmailStatus } from "@/features/client-emails/queries";
-import { getZoneTeams, myPmScope } from "@/features/teams/queries";
 import Link from "@/components/link";
 import { cookies } from "next/headers";
 import { requireSessionPage } from "@/lib/supabase/dal";
@@ -35,9 +34,8 @@ import { LegacyRule } from "@/features/cases/components/legacy";
 import { canAssign, canCreateCase } from "@/features/cases/permissions";
 import { SortHead } from "@/features/cases/components/sort-head";
 import { STATUS_LABELS, STREAM_LABELS } from "@/features/cases/labels";
+import { getCasesListFrame } from "@/features/cases/list-frame";
 import {
-  getLegacyRule,
-  listCaseContractors,
   listCases,
   listMonthProgress,
   caseSource,
@@ -51,7 +49,6 @@ import {
   caseFiltersSchema,
   type SortKey,
 } from "@/features/cases/schema";
-import { listActivePmOptions, listPmsWithOpenCases } from "@/features/project-managers/queries";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -169,17 +166,16 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
   const dueEmails = isPm ? listEmailStatus({ state: "due" }) : null;
 
   const [
-    scope,
+    // what stands around the rows, in ONE read (`cases_list_frame`, plan 061):
+    // the person's scope (a team leader's list is the team's, 0044), the PM
+    // and contractor filters, the PMs a case can be given to (the PM column is
+    // clickable for an admin, and for a team leader among their own team),
+    // the legacy dates and the zones' teams
+    { scope, zoneTeams, pms, assignable, legacyRule, contractors },
     { rows, total, progress, targetByCase },
-    pms,
     cookieStore,
-    legacyRule,
-    assignable,
-    contractors,
-    zoneTeams,
   ] = await Promise.all([
-    // a team leader's list is the team's (0044): the title says so
-    myPmScope(),
+    getCasesListFrame({ pms: admin || isPm, keepPm: filters.pm }),
     // the month's progress and target of the rows shown follow the list in
     // the same wait as the other reads, not after all of them
     listCases(filters, show, { source }).then(async (list) => {
@@ -190,14 +186,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
       ]);
       return { ...list, progress, targetByCase };
     }),
-    listPmsWithOpenCases(filters.pm),
     cookies(),
-    getLegacyRule(),
-    // the PM column is clickable for an admin: assign, share or unassign
-    // (a team leader too, among their own team: asked for every PM, kept below)
-    admin || isPm ? listActivePmOptions() : Promise.resolve([]),
-    listCaseContractors(),
-    getZoneTeams(),
   ]);
   const assigns = canAssign(user, scope.leads);
   const mayGiveTo = admin

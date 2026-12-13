@@ -473,8 +473,13 @@ export async function getLegacyRule(): Promise<LegacyRule> {
     .select("key, value")
     .in("key", ["legacy_finished_before", "legacy_paid_before"]);
   if (error) throw error;
+  return toLegacyRule(data ?? []);
+}
+
+/** The legacy rule from its two settings. Shared with the cases list's one read of its frame. */
+export function toLegacyRule(rows: { key: string; value: unknown }[]): LegacyRule {
   const date = (key: string, fallback: string) => {
-    const value = data?.find((row) => row.key === key)?.value;
+    const value = rows.find((row) => row.key === key)?.value;
     return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : fallback;
   };
   return {

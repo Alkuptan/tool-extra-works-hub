@@ -239,3 +239,7 @@ Step 4 (0066, DECISIONS 0075): the case page reads `case_page` once
 the case's id goes into that function, not beside it; a filter or order
 changed in a separate read (`listAssignments`, `listCaseRequests`, …) changes
 there too (`case_page.test.sql`).
+Step 5 (0067): the cases list's frame (scope, zones' teams, PM and contractor
+filters, assignable PMs, legacy dates) is one read: `cases_list_frame`,
+`getCasesListFrame` in `src/features/cases/list-frame.ts`. A new choice list
+for the cases list goes into it, not into the page's `Promise.all`.

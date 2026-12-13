@@ -5703,6 +5703,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      cases_list_frame: { Args: { p_pms?: boolean }; Returns: Json };
       change_is_revertable: {
         Args: { l: Database["public"]["Tables"]["change_log"]["Row"] };
         Returns: boolean;

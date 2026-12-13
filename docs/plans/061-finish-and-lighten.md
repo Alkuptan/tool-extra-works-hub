@@ -150,3 +150,41 @@ against the saved copy, are fixed by `case_page.test.sql` (21 checks).
 
 A project manager's case page now costs about what an empty screen does (18
 ms on this machine). The wait is one trip to the database instead of two.
+
+## Step 5: what stands around the cases list, in one read
+
+Each opening of the cases list asked six separate questions beside the rows:
+the person's scope, the zones' teams, the PMs with open cases (the filter),
+the active PMs (to give a case to), the two legacy dates and the contractors
+(the filter).
+
+**Changed.** `cases_list_frame` (0067) answers them together;
+`getCasesListFrame` (`src/features/cases/list-frame.ts`) hands the page the
+same values. The rows, the month's figures of the rows, a PM's totals and
+emails box are read as before. The separate reads stay for the other screens
+(Edit in bulk among them).
+
+**Compared**: every part against its separate read for the admin, a project
+manager and a viewer on the test copy, none different; the test copy has no
+zone with a team, so `cases_list_frame.test.sql` (10 checks) makes one.
+
+**Measured** (built tool, test copy, a move inside the tool, before and after
+on the same machine): reads 14 → 9 for a project manager; processing 46 → 40
+ms (PM), 42 → 36 ms (admin), 38 → 31 ms (viewer).
+
+**Left as it is.** The rows still take two reads (the ids from `cases`, then
+their figures) and a PM's month figures two more: they depend on the filters
+and on each other, and merging them would mean a second copy of the list's
+filter rules in the database. That was the "some risk" of this item; not
+taken.
+
+## Where the screens stand after plan 061
+
+Processing of a move inside the tool, built tool on the test copy (the free
+plan allows 10 ms; an empty screen costs about 18 on this machine):
+
+| Screen                            | before          | after           |
+| --------------------------------- | --------------- | --------------- |
+| Due actions (PM / admin)          | 55–66 ms        | 26–28 ms        |
+| Case page, first tab (PM / admin) | 36 / 45 ms      | 19 / 30 ms      |
+| Cases list (PM / admin / viewer)  | 46 / 42 / 38 ms | 40 / 36 / 31 ms |
