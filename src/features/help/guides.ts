@@ -64,6 +64,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         where: { label: "Due actions", href: "/attention" },
         steps: [
           "My actions are yours: cases with old progress, past their contractual finish, and the welcome and handover emails waiting to be sent.",
+          "Cases with No PM on your list are the open cases of your team's zones that nobody holds yet. Anyone in the team can work on them; your team leader gives each one to a PM, and then it is only that PM's.",
           "Waiting on the admin shows what your cases need from the admin: a request to decide, a missing duration, client email and so on.",
           "Click a box to see its cases, and the unit to open one.",
           "A long list opens on its first 50 cases and adds more as you scroll down; Show all under the list draws every case. Sorting by a heading always covers the whole list.",

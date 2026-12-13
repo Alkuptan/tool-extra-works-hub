@@ -81,3 +81,35 @@ the unit, history under the PM's name); in a browser as a PM and as a viewer.
 
 **Not now:** remembering the chosen title per client (the newsletter's titles
 are kept per unit for the newsletter page; the emails do not read them yet).
+
+## Step 3 — a team's unassigned cases
+
+**Asked:** "the team to see all the unassigned cases for them and work on it
+but only the pm to assign" (earlier the same day: "only the leader to asign").
+Built as: the team leader and the admin assign.
+
+**Was:** only the team's leader read the running cases nobody holds in the
+team's zones, and could only give them out; the PMs of the team did not see
+them at all.
+
+**Changed** (0070): `my_team_ids()` (the team my PM record names, and the ones
+I lead; an inactive PM has none). `my_case_ids()` reads the unassigned cases
+of those teams' zones; `holds_case()` is also true on such a case, so every
+rule that asks it (progress, notes, hold, updates, emails, requests, client
+email) lets the team's PMs work on it. `assign_refusal` / `unassign_case` are
+not touched. Once the case is given to someone, the others no longer read it.
+
+**On screen:** the cases appear on each team member's list with "No PM" and
+the team's name, as they did for the leader; the "No PM (open cases)" filter
+finds them; the list's description says so. A member's count of open cases
+and "weekly update missing" include them. No target (no PM = no target).
+
+**To know:** a zone with no team (Siba on live) shows its unassigned cases to
+nobody but the admin: set the team on Project managers → Zones. Newsletters
+are not part of this: a unit's newsletter still belongs to the PMs who hold
+its cases.
+
+**Checked:** `supabase/tests/team_unassigned.test.sql` (14 checks);
+`zones_teams.test.sql` updated (one check said the old rule). Timed as a PM
+holding 601 cases with 103 unassigned in the team's zone: the list's read
+rule 30 ms.

@@ -1144,3 +1144,20 @@ cases, another PM's included (one unit, one client: DECISIONS 0039), but not
 its legacy cases (the legacy guard would refuse the whole save; they take it
 at the admin's next change). A PM cannot empty the address: an empty unit
 email means "follow the invoice file again", which stays the admin's choice.
+
+## 0078 — A team's PMs read and work on the team's unassigned cases
+
+**What:** (plan 062 step 3, 0070, owner 2026-12-13) `my_case_ids()` and
+`holds_case()` count, for every active PM of a team, the running works cases
+nobody holds in the team's zones (`my_team_ids()`). Assigning stays with the
+leader and the admin (`assign_refusal`, untouched).
+
+**Why:** new cases waited unseen until the leader gave them out; the team
+wants to start on them.
+
+**Forecloses / to know:** "holds" no longer means "is assigned": on an
+unassigned case several people hold it at once, and it ends for the others the
+moment it is assigned. A rule that must mean "is the assigned PM" has to ask
+`assignments`, not `holds_case`. Newsletter rules (`pm_holds_unit`,
+`my_nl_unit_ids`) still ask assignments only. A PM's team is matched by name
+(`project_managers.team` = `teams.name`, trimmed, any case), as elsewhere.

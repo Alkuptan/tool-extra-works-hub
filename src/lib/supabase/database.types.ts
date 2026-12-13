@@ -5993,6 +5993,7 @@ export type Database = {
       };
       my_pm_ids: { Args: never; Returns: string[] };
       my_pm_scope: { Args: never; Returns: Json };
+      my_team_ids: { Args: never; Returns: string[] };
       override_contractor_target: {
         Args: {
           p_agreement_id: string;

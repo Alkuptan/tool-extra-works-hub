@@ -66,6 +66,8 @@ export type PmScope = {
   pmIds: string[];
   /** The teams they lead: they assign in those teams' zones. */
   ledTeamIds: string[];
+  /** The teams they belong to or lead: they read and work on those zones' unassigned cases (0070). */
+  teamIds: string[];
 };
 
 /** Asked of the database (`my_pm_scope`, 0044): the lists the read rules use. Once per page view. */
@@ -84,6 +86,7 @@ export function toPmScope(raw: unknown): PmScope {
     leads?: boolean;
     pm_ids?: string[];
     led_team_ids?: string[];
+    team_ids?: string[];
   };
   return {
     ownPmId: scope.own_pm_id ?? null,
@@ -91,6 +94,7 @@ export function toPmScope(raw: unknown): PmScope {
     leads: scope.leads === true,
     pmIds: scope.pm_ids ?? [],
     ledTeamIds: scope.led_team_ids ?? [],
+    teamIds: scope.team_ids ?? [],
   };
 }
 

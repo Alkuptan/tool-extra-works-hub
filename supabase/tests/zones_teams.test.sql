@@ -104,9 +104,9 @@ select pg_temp.ok((public.my_pm_scope() -> 'led_team_ids') ? '7a444444-0000-4000
   'the screens are told which team they lead and whose cases are theirs');
 
 select pg_temp.act_as('7a111111-0000-4000-8000-000000000003');
-select pg_temp.ok((select array_agg(right(id::text, 2) order by id) = array['b1', 'b3']
+select pg_temp.ok((select array_agg(right(id::text, 2) order by id) = array['a1', 'a3', 'b1', 'b3']
                    from public.cases where id::text like '7a333333-%'),
-  'a PM who leads nothing reads their own cases only, as before');
+  'a PM who leads nothing reads their own cases and the team''s zones'' unassigned ones (0070), not the rest of the team''s');
 select pg_temp.refused($$select public.assign_case(pg_temp.c('b1'), '7a222222-0000-4000-8000-00000000000a')$$,
   'a PM who leads nothing cannot assign');
 select pg_temp.refused($$select public.unassign_case(pg_temp.c('b1'), 'not mine any more')$$,

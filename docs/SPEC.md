@@ -126,6 +126,12 @@ Employees only. Three roles.
 | Create and revoke data feed links for other teams                           |            yes            |             no             |                no                |
 
 ¹ "Own cases" = cases where the signed-in person has a **current** assignment.
+For a team leader also their team's PMs' cases. And, for every project manager
+of a team (plan 062, migration 0070): the running cases **nobody holds** in
+one of the team's zones. Each of the team's PMs reads them and works on them
+(progress, notes, hold, updates, client emails) until the team leader or the
+admin gives the case to someone; from then on it is that person's. Only the
+leader and the admin give a case to someone².
 
 ² A team leader gives a case only to the active PMs of their own team (themselves
 included): a case their team holds, or a running case nobody holds in one of
