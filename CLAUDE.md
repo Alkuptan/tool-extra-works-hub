@@ -225,3 +225,8 @@ the screen tests).
 Plan 061 (owner's batch of 2026-12-13, `docs/plans/061-finish-and-lighten.md`):
 step 1, `pnpm e2e` builds the tool and starts it with `.env.local` forced
 (DECISIONS 0073): it takes a build first, and never runs on `pnpm dev`.
+Step 2 (0064, DECISIONS 0074): Due actions is sorted and counted in the
+database (`due_actions`, `getDueActions`); a rule changes there AND in
+`checks.ts` AND in `due_actions.test.sql`. Its newsletters come after the
+screen (`dueNewsletters`, `late-newsletters.tsx`): do not read
+`listNewsletterStatus` in that page again.

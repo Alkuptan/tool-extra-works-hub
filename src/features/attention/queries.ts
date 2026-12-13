@@ -1,69 +1,82 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { OPEN_STATUSES } from "@/features/cases/labels";
 import { caseSource } from "@/features/cases/queries";
-import type { AttentionCase } from "./checks";
+import { ATTENTION_CHECKS, type AttentionKey } from "./checks";
 
-const COLUMNS =
-  "id, case_ref, unit_code, quotation_id, stream, scope_of_work, service, status, pm_names, client_email, " +
-  "contractual_duration_days, duration_days, invoice_paid_on, amount_before_vat_egp, poc_current, " +
-  "poc_week_start, schedule_status, max_contractual, placeholder_invoice_number";
+/** One case of the opened Due actions list, as the database hands it over. */
+export type DueCase = {
+  id: string;
+  case_ref: string | null;
+  unit_code: string | null;
+  quotation_id: number | null;
+  stream: string | null;
+  scope_of_work: string | null;
+  service: string | null;
+  status: string;
+  schedule_status: string | null;
+  pm_names: string | null;
+  poc_current: number | null;
+  poc_week_start: string | null;
+  max_contractual: string | null;
+};
+
+export type DueActions = {
+  /** Open works cases the caller may see (of the chosen PM, when one is chosen). */
+  open: number;
+  /** Of those, the cases with nothing due. */
+  clean: number;
+  /** Every PM name on the open cases, for the PM buttons. */
+  pmNames: string[];
+  /** Cases in each box (of the chosen PM, when one is chosen). */
+  counts: Record<AttentionKey, number>;
+  /** The box opened; null when the newsletters' box is. */
+  active: AttentionKey | null;
+  /** The cases of the opened box. */
+  rows: DueCase[];
+};
+
+const KEYS = ATTENTION_CHECKS.map((check) => check.key) as AttentionKey[];
 
 /**
- * Every open works case the caller may see (RLS: all for admins and viewers,
- * a PM's own). Read in pages: the API returns at most 1,000 rows a request.
- * From the saved figures when the caller's are up to date (plan 054).
+ * Due actions, sorted and counted in the database in one read (`due_actions`,
+ * 0064, plan 061): the boxes' numbers and the cases of the one box opened.
+ * The caller's read rules decide the cases (all for admins and viewers, a
+ * PM's own). `order`: the boxes as this person sees them, their own first:
+ * with no box asked for, the first that has cases opens. From the saved
+ * figures when the caller's are up to date (plan 054).
  */
-export async function listOpenWorksCases(): Promise<AttentionCase[]> {
+export async function getDueActions(
+  order: AttentionKey[],
+  check: string | undefined,
+  pm: string,
+): Promise<DueActions> {
   const supabase = await createClient();
   const source = await caseSource();
-  const rows: AttentionCase[] = [];
-  for (let from = 0; from < 10000; from += 1000) {
-    const { data, error } = await supabase
-      .from(source)
-      .select(COLUMNS)
-      .eq("category", "works")
-      .neq("record_class", "historic")
-      .in("status", OPEN_STATUSES)
-      .order("id", { ascending: true })
-      .range(from, from + 999);
-    if (error) throw error;
-    rows.push(...((data ?? []) as unknown as AttentionCase[]));
-    if (!data || data.length < 1000) break;
-  }
-  return rows;
-}
-
-/**
- * What is due on cases beyond their own fields: client emails to send and
- * requests waiting for a decision. RLS: a PM gets their own cases' only.
- */
-export async function listDueFacts(): Promise<{
-  emailsDue: Map<string, ("welcome" | "handover")[]>;
-  requestsWaiting: Set<string>;
-}> {
-  const supabase = await createClient();
-  const emailsDue = new Map<string, ("welcome" | "handover")[]>();
-  for (let from = 0; from < 10000; from += 1000) {
-    const { data, error } = await supabase
-      .from("case_email_status")
-      .select("case_id, kind")
-      .eq("email_state", "due")
-      .order("case_id")
-      .order("kind")
-      .range(from, from + 999);
-    if (error) throw error;
-    for (const row of data ?? []) {
-      if (!row.case_id || (row.kind !== "welcome" && row.kind !== "handover")) continue;
-      emailsDue.set(row.case_id, [...(emailsDue.get(row.case_id) ?? []), row.kind]);
-    }
-    if (!data || data.length < 1000) break;
-  }
-  const { data: waiting, error: waitingError } = await supabase
-    .from("case_requests")
-    .select("case_id")
-    .eq("status", "waiting")
-    .limit(1000);
-  if (waitingError) throw waitingError;
-  return { emailsDue, requestsWaiting: new Set((waiting ?? []).map((r) => r.case_id)) };
+  const { data, error } = await supabase.rpc("due_actions", {
+    p_saved: source === "case_saved",
+    p_order: order,
+    // the generated types make every argument a required string (PROJECT.md)
+    p_check: (check || null) as unknown as string,
+    p_pm: (pm || null) as unknown as string,
+  });
+  if (error) throw error;
+  const got = (data ?? {}) as {
+    open?: number;
+    clean?: number;
+    pm_names?: string[];
+    counts?: Record<string, number>;
+    active?: string | null;
+    rows?: DueCase[];
+  };
+  const counts = Object.fromEntries(
+    KEYS.map((key) => [key, Number(got.counts?.[key] ?? 0)]),
+  ) as Record<AttentionKey, number>;
+  return {
+    open: Number(got.open ?? 0),
+    clean: Number(got.clean ?? 0),
+    pmNames: got.pm_names ?? [],
+    counts,
+    active: KEYS.find((key) => key === got.active) ?? null,
+    rows: got.rows ?? [],
+  };
 }

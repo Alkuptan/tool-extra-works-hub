@@ -5805,6 +5805,15 @@ export type Database = {
         };
         Returns: undefined;
       };
+      due_actions: {
+        Args: {
+          p_check?: string;
+          p_order: string[];
+          p_pm?: string;
+          p_saved: boolean;
+        };
+        Returns: Json;
+      };
       feed_cases_part: {
         Args: { p_key: string; p_part: number };
         Returns: string;
