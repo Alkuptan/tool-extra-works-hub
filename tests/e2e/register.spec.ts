@@ -602,6 +602,11 @@ test.describe("admin", () => {
       /^Extra Works Hub full copy \d{4}-\d{2}-\d{2}\.xlsx$/,
     );
     await expect(page.getByText("Full copy downloaded")).toBeVisible();
+    // the day is noted: Data feeds says so, and Due actions does not remind
+    await expect(page.locator("[data-full-copy]")).toContainText(/Last full copy: .* \(today\)/);
+    await page.goto("/attention");
+    await expect(page.getByRole("heading", { name: "Due actions" })).toBeVisible();
+    await expect(page.locator("[data-full-copy-due]")).toHaveCount(0);
   });
 
   test("the removed pages are gone and Help shows the admin's guide", async ({ page }) => {

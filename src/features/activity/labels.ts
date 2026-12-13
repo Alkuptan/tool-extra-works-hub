@@ -68,6 +68,7 @@ const FIELD_LABELS: Record<string, string> = {
   planned_finish_set: "planned finish",
   bd_product_group: "product group",
   email_cc: "CC on every email",
+  full_copy_last: "full copy downloaded",
   override_pct: "target set by hand",
   value: "value",
   assigned: "given to",

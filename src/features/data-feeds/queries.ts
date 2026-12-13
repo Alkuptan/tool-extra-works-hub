@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
+import { readFullCopyNote, type FullCopyNote } from "./full-copy";
 
 /** Every data feed link, newest first (admin only, by RLS). */
 export async function listFeedKeys() {
@@ -22,3 +23,15 @@ export const FEED_TABLES = [
   { path: "monthly-figures", label: "Monthly figures", finance: true },
   { path: "product-counts", label: "Studied / paid per product", finance: true },
 ] as const;
+
+/** When the last full copy was downloaded and by whom; null when none was noted. */
+export async function getLastFullCopy(): Promise<FullCopyNote | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("app_settings")
+    .select("value")
+    .eq("key", "full_copy_last")
+    .maybeSingle();
+  if (error) throw error;
+  return readFullCopyNote(data?.value);
+}

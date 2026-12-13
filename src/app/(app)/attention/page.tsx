@@ -14,6 +14,8 @@ import {
   type AttentionKey,
 } from "@/features/attention/checks";
 import { getDueActions } from "@/features/attention/queries";
+import { getLastFullCopy } from "@/features/data-feeds/queries";
+import { fullCopyAge, fullCopyAgeText } from "@/features/data-feeds/full-copy";
 import { STREAM_LABELS } from "@/features/cases/labels";
 import { DueCasesTable } from "@/features/attention/components/due-tables";
 import {
@@ -53,10 +55,13 @@ export default async function AttentionPage({
   // A team leader reads the team's cases (0044): the list says whose, and can be narrowed to one PM.
   // The newsletters due (units, not cases) are asked for by the screen once it
   // is shown: working them out here was half of this screen's processing.
-  const [due, scope] = await Promise.all([
+  const [due, scope, lastCopy] = await Promise.all([
     getDueActions(order, wanted, pm),
     isPm ? myPmScope() : null,
+    // the admin's own reminder: the full copy is the only backup (plan 061)
+    user.role === "admin" ? getLastFullCopy() : null,
   ]);
+  const copyAge = user.role === "admin" ? fullCopyAge(lastCopy, new Date()) : null;
   const leads = scope?.leads ?? false;
   const groups: { owner: ActionOwner; title: string }[] = isPm
     ? [
@@ -112,6 +117,22 @@ export default async function AttentionPage({
             nothing due
           </Badge>
         </PageHeader>
+
+        {copyAge?.due ? (
+          <p
+            data-full-copy-due
+            className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
+          >
+            {copyAge.days === null
+              ? "No full copy of the data has been downloaded yet."
+              : `The last full copy of the data was downloaded ${fullCopyAgeText(copyAge.days)}.`}{" "}
+            The tool has no automatic backup:{" "}
+            <Link href="/data-feeds" className="font-medium underline">
+              download a full copy on Data feeds
+            </Link>{" "}
+            and keep it in the safe shared folder.
+          </p>
+        ) : null}
 
         {pmNames.length > 1 ? (
           <div className="flex flex-wrap gap-2" role="group" aria-label="Project manager">
