@@ -79,6 +79,7 @@ export function EmailPanel({
   companions,
   sent,
   pageDesign,
+  newsletterPhotos = [],
 }: {
   c: PanelCase;
   today: string;
@@ -93,6 +94,8 @@ export function EmailPanel({
   sent: PanelSent[];
   /** The newsletter's photo design, sent only while a handover email is due. */
   pageDesign?: ThemeOverrides | null;
+  /** The photos chosen on the unit's newsletter: what the handover page starts with. */
+  newsletterPhotos?: PagePhoto[];
 }) {
   const [to, setTo] = useState(c.clientEmail);
   // what the email writes after "Dear": a title to pick and the name, both
@@ -109,7 +112,7 @@ export function EmailPanel({
   const [sentOn, setSentOn] = useState(today);
   // the handover page: off until asked for, so the case page draws nothing extra
   const [withPage, setWithPage] = useState(false);
-  const [pagePhotos, setPagePhotos] = useState<PagePhoto[]>([]);
+  const [pagePhotos, setPagePhotos] = useState<PagePhoto[]>(newsletterPhotos);
   const [pageNote, setPageNote] = useState("");
   const [isPending, startTransition] = useTransition();
 
@@ -499,6 +502,7 @@ export function EmailPanel({
                   completion={completion || today}
                   design={pageDesign ?? null}
                   photos={pagePhotos}
+                  newsletterPhotos={newsletterPhotos}
                   onPhotos={setPagePhotos}
                   note={pageNote}
                   onNote={setPageNote}
