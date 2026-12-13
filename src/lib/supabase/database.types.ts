@@ -5174,6 +5174,7 @@ export type Database = {
       newsletter_quotations: {
         Row: {
           actual_finish: string | null;
+          amount_usd: number | null;
           assigned_pm: string | null;
           bd_expected_finish: string | null;
           bd_status: string | null;
@@ -5205,6 +5206,7 @@ export type Database = {
       newsletter_quotations_saved: {
         Row: {
           actual_finish: string | null;
+          amount_usd: number | null;
           assigned_pm: string | null;
           bd_expected_finish: string | null;
           bd_status: string | null;

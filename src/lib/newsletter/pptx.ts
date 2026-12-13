@@ -15,6 +15,16 @@
  * bundle, which has a 3 MiB budget (docs/template/RULES.md, free-tier facts).
  */
 
+import {
+  MARKER_COLOUR,
+  MARKER_LABEL_WIDTH,
+  deliveryDateLine,
+  formatQuotationAmount,
+  isMonthlyPage,
+  monthlyLeftBoxes,
+  scheduleMarker,
+  themeForView,
+} from "./before-delivery";
 import { finishCardLabel, thirdPanel } from "./card-labels";
 import type PptxGenJS from "pptxgenjs";
 import { formatCardDay, formatCardMonthYear, formatFooterDate } from "./dates";
@@ -87,11 +97,6 @@ function hex(colour: string): string {
 
 const FONT = "Aptos";
 
-/** Egyptian pounds, grouped, no decimals. */
-function formatMoney(amount: number): string {
-  return `${amount.toLocaleString("en-US")} LE`;
-}
-
 type Slide = PptxGenJS.Slide;
 
 /** A rounded panel, in stage pixels. */
@@ -150,6 +155,163 @@ function text(
 }
 
 const { right, footer } = LAYOUT;
+
+/** The Area of Concern box, wherever the page puts it. */
+function addConcern(
+  slide: Slide,
+  pptx: PptxGenJS,
+  view: NewsletterView,
+  theme: NewsletterTheme,
+  box: { x: number; y: number; width: number; height: number },
+) {
+  panel(slide, pptx, { x: box.x, y: box.y, w: box.width, h: box.height }, PALETTE.white, {
+    line: PALETTE.ringTrack,
+  });
+  text(
+    slide,
+    "Area of Concern",
+    { x: box.x, y: box.y + 8, w: box.width, h: 16 },
+    { size: theme.text.concernHeading, bold: true, align: "center" },
+  );
+  if (view.concerns.length > 0) {
+    text(
+      slide,
+      view.concerns.map((concernText, index) => ({
+        text: concernText,
+        options: {
+          // A hyphen, matching the templates. Must be FOUR hex digits —
+          // "2D" is silently rejected by PowerPoint and logs a warning.
+          bullet: { characterCode: "002D" },
+          fontSize: pt(theme.text.concernBullet),
+          breakLine: index < view.concerns.length - 1,
+        },
+      })),
+      { x: box.x + 10, y: box.y + 28, w: box.width - 20, h: box.height - 36 },
+      { size: theme.text.concernBullet, valign: "top" },
+    );
+  }
+}
+
+/**
+ * The monthly Before Delivery page under the amount: EW Status over its pill,
+ * the one Planned Finish card, the Area of Concern and the progress dial. The
+ * same boxes as `MonthlyBoxes` in left-column.tsx.
+ */
+function addMonthlyBoxes(
+  slide: Slide,
+  pptx: PptxGenJS,
+  view: NewsletterView,
+  theme: NewsletterTheme,
+  left: LeftColumnLayout,
+) {
+  const { status, finish, dial, concern } = monthlyLeftBoxes(left);
+  const half = (status.height - 8) / 2;
+
+  panel(
+    slide,
+    pptx,
+    { x: status.x, y: status.y, w: status.width, h: half },
+    theme.colours.orangePale,
+  );
+  text(
+    slide,
+    "EW Status",
+    { x: status.x, y: status.y, w: status.width, h: half },
+    { size: theme.text.statusHeading, bold: true, align: "center" },
+  );
+  slide.addShape(pptx.ShapeType.roundRect, {
+    x: inches(status.x),
+    y: inches(status.y + half + 8),
+    w: inches(status.width),
+    h: inches(half),
+    fill: { color: hex(PALETTE.white) },
+    line: { color: hex(theme.colours.orange), width: 1.25 },
+    rectRadius: 0.08,
+  });
+  text(
+    slide,
+    view.verdict ?? "—",
+    { x: status.x, y: status.y + half + 8, w: status.width, h: half },
+    { size: theme.text.statusPill, bold: true, align: "center" },
+  );
+
+  panel(
+    slide,
+    pptx,
+    { x: finish.x, y: finish.y, w: finish.width, h: finish.height },
+    theme.colours.orangePale,
+  );
+  text(
+    slide,
+    "Planned",
+    { x: finish.x, y: finish.y + 1, w: finish.width, h: 13 },
+    { size: theme.text.cardLabel - 1, bold: true, align: "center" },
+  );
+  slide.addImage({
+    path: "/newsletter/icon-calendar.png",
+    x: inches(finish.x + (finish.width - 42) / 2),
+    y: inches(finish.y + 14),
+    w: inches(42),
+    h: inches(42),
+  });
+  text(
+    slide,
+    view.finishDate ? formatCardDay(view.finishDate) : "—",
+    { x: finish.x, y: finish.y + 26, w: finish.width, h: 14 },
+    { size: theme.text.cardDay - 1, bold: true, align: "center" },
+  );
+  text(
+    slide,
+    view.finishDate ? formatCardMonthYear(view.finishDate) : "",
+    { x: finish.x, y: finish.y + 41, w: finish.width, h: 10 },
+    { size: theme.text.cardMonth, align: "center" },
+  );
+  text(
+    slide,
+    "Finish date",
+    { x: finish.x, y: finish.y + finish.height - 15, w: finish.width, h: 13 },
+    { size: theme.text.cardLabel - 1, bold: true, align: "center" },
+  );
+
+  if (theme.fields.areaOfConcern) addConcern(slide, pptx, view, theme, concern);
+
+  // The progress dial, grown to its taller box.
+  const { artTop } = dial;
+  panel(slide, pptx, { x: dial.x, y: dial.y, w: dial.width, h: dial.height }, PALETTE.white, {
+    line: PALETTE.ringTrack,
+  });
+  slide.addImage({
+    path: "/newsletter/icon-progress-clock.svg",
+    x: inches(dial.x + 14),
+    y: inches(dial.y + artTop),
+    w: inches(78 * dial.scale),
+    h: inches(86 * dial.scale),
+  });
+  const figureHeight = 40 * dial.scale;
+  text(
+    slide,
+    `${view.progressPercent}%`,
+    {
+      x: dial.x + 50,
+      y: dial.y + dial.figureBottom - figureHeight,
+      w: dial.width - 62,
+      h: figureHeight,
+    },
+    {
+      size: theme.text.progressValue * dial.scale,
+      bold: true,
+      colour: theme.colours.orange,
+      align: "right",
+      valign: "bottom",
+    },
+  );
+  text(
+    slide,
+    "EW Actual Progress",
+    { x: dial.x, y: dial.y + dial.height - 26, w: dial.width, h: 16 },
+    { size: theme.text.metricLabel, bold: true, align: "center" },
+  );
+}
 
 function addLeftColumn(
   slide: Slide,
@@ -225,6 +387,13 @@ function addLeftColumn(
       value: view.projectSummary ? `${view.projectSummary}.` : "—",
     });
 
+  const monthly = isMonthlyPage(view);
+  if (monthly)
+    infoLines.push({
+      label: "Unit Delivery Date:",
+      value: view.beforeDelivery?.contractualDelivery ? `${deliveryDateLine(view)}.` : "—",
+    });
+
   if (infoLines.length > 0) {
     text(
       slide,
@@ -252,10 +421,15 @@ function addLeftColumn(
   });
   text(
     slide,
-    `Quotation Amount: ${formatMoney(view.quotationAmount)}`,
+    `Quotation Amount: ${formatQuotationAmount(view)}`,
     { x: left.x + 60, y: left.amountBox.y, w: left.width - 68, h: left.amountBox.height },
     { size: theme.text.amount, bold: true },
   );
+
+  if (monthly) {
+    addMonthlyBoxes(slide, pptx, view, theme, left);
+    return;
+  }
 
   // Start and Finish calendar cards.
   const cardAx = colA.x + 8;
@@ -361,38 +535,13 @@ function addLeftColumn(
   );
 
   // Area of Concern.
-  if (fields.areaOfConcern) {
-    panel(
-      slide,
-      pptx,
-      { x: colB.x, y: concern.y, w: colB.width, h: concern.height },
-      PALETTE.white,
-      { line: PALETTE.ringTrack },
-    );
-    text(
-      slide,
-      "Area of Concern",
-      { x: colB.x, y: concern.y + 8, w: colB.width, h: 16 },
-      { size: theme.text.concernHeading, bold: true, align: "center" },
-    );
-    if (view.concerns.length > 0) {
-      text(
-        slide,
-        view.concerns.map((concernText, index) => ({
-          text: concernText,
-          options: {
-            // A hyphen, matching the templates. Must be FOUR hex digits —
-            // "2D" is silently rejected by PowerPoint and logs a warning.
-            bullet: { characterCode: "002D" },
-            fontSize: pt(theme.text.concernBullet),
-            breakLine: index < view.concerns.length - 1,
-          },
-        })),
-        { x: colB.x + 10, y: concern.y + 28, w: colB.width - 20, h: concern.height - 36 },
-        { size: theme.text.concernBullet, valign: "top" },
-      );
-    }
-  }
+  if (fields.areaOfConcern)
+    addConcern(slide, pptx, view, theme, {
+      x: colB.x,
+      y: concern.y,
+      width: colB.width,
+      height: concern.height,
+    });
 
   // Actual Progress dial.
   panel(
@@ -600,6 +749,30 @@ function addGantt(
     });
   });
 
+  // Before Delivery: a dashed line at the unit's delivery date, as in the preview.
+  const marker = scheduleMarker(view);
+  if (chart.markerX !== null && marker.label) {
+    slide.addShape(pptx.ShapeType.line, {
+      x: inches(right.x + chart.markerX),
+      y: inches(panelY),
+      w: 0,
+      h: inches(chart.panelHeight),
+      line: { color: hex(MARKER_COLOUR), width: 1.25, dashType: "dash" },
+    });
+    const before = chart.markerX > right.width - MARKER_LABEL_WIDTH - 8;
+    text(
+      slide,
+      marker.label,
+      {
+        x: right.x + (before ? chart.markerX - MARKER_LABEL_WIDTH - 5 : chart.markerX + 5),
+        y: panelY + 3,
+        w: MARKER_LABEL_WIDTH,
+        h: 12,
+      },
+      { size: theme.text.ganttBarLabel, align: before ? "right" : "left", wrap: false },
+    );
+  }
+
   for (const row of chart.rows) {
     // The vertical band naming the scope of work.
     panel(
@@ -766,7 +939,7 @@ async function addNewsletterSlide(
   view: NewsletterView,
   theme: NewsletterTheme,
 ): Promise<void> {
-  const left = resolveLeftColumn(theme);
+  const left = resolveLeftColumn(themeForView(theme, view));
   const slide = pptx.addSlide();
   slide.background = { color: hex(PALETTE.white) };
 
@@ -798,6 +971,7 @@ async function addNewsletterSlide(
         // Must match the preview's call exactly, or the slide fits its bars to
         // different numbers than the screen did.
         { label: theme.text.ganttBarLabel, name: theme.text.ganttBarName },
+        scheduleMarker(view).date,
       )
     : null;
 

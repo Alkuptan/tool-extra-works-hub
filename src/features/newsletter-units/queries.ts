@@ -52,6 +52,8 @@ export type QuotationRow = {
   bd_expected_finish: string | null;
   contractual_delivery_date: string | null;
   bd_status: string | null;
+  /** The invoice total in US dollars; null when it was invoiced in LE. */
+  amount_usd: number | null;
 };
 
 /** A unit with a newsletter: the hub's unit plus the owner's settings, resolved. */
@@ -155,6 +157,8 @@ function toQuotation(row: QuotationView): QuotationRow {
     bd_expected_finish: row.bd_expected_finish,
     contractual_delivery_date: row.contractual_delivery_date,
     bd_status: row.bd_status,
+    amount_usd:
+      row.amount_usd === null || row.amount_usd === undefined ? null : Number(row.amount_usd),
   };
 }
 
@@ -282,7 +286,7 @@ async function loadIndex(supabase: Supabase, source: NewsletterViews, unitIds?: 
 async function loadQuotations(supabase: Supabase, source: NewsletterViews, unitIds?: string[]) {
   const views = await source;
   const columns =
-    "id, unit_id, case_ref, quote_number, invoice_number, invoice_value, scope_of_work, progress, planned_start_date, max_contractual_date, project_status, notes, include_in_newsletter, stream, zone, client_name, client_email, assigned_pm, bd_window_start, bd_expected_finish, contractual_delivery_date, bd_status";
+    "id, unit_id, case_ref, quote_number, invoice_number, invoice_value, scope_of_work, progress, planned_start_date, max_contractual_date, project_status, notes, include_in_newsletter, stream, zone, client_name, client_email, assigned_pm, bd_window_start, bd_expected_finish, contractual_delivery_date, bd_status, amount_usd";
   if (unitIds) {
     const rows: QuotationView[] = [];
     for (const ids of chunks(unitIds)) {

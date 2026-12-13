@@ -9,6 +9,7 @@
  * transform — never by changing the layout.
  */
 
+import { scheduleMarker, themeForView } from "@/lib/newsletter/before-delivery";
 import { formatFooterDate } from "@/lib/newsletter/dates";
 import { layoutGantt } from "@/lib/newsletter/gantt-geometry";
 import {
@@ -46,6 +47,7 @@ export function NewsletterCanvas({
   theme?: NewsletterTheme;
 }) {
   const withSchedule = hasTimeSchedule(view.ganttRows);
+  const marker = scheduleMarker(view);
   const { right } = LAYOUT;
 
   // Laid out once here so the stage track and photos know where the Gantt panel
@@ -60,6 +62,7 @@ export function NewsletterCanvas({
         // labels are fitted to the owner's Design settings rather than to the
         // defaults they may have changed.
         { label: theme.text.ganttBarLabel, name: theme.text.ganttBarName },
+        marker.date,
       )
     : null;
   const blocks = withScheduleBlocks(
@@ -67,7 +70,7 @@ export function NewsletterCanvas({
     theme.gaps.belowLogo,
   );
   // Positions for the left column, stacked from the theme's box heights.
-  const column = resolveLeftColumn(theme);
+  const column = resolveLeftColumn(themeForView(theme, view));
 
   return (
     // The outer box reserves the scaled footprint so surrounding page layout is
@@ -137,6 +140,7 @@ export function NewsletterCanvas({
               chart={chart}
               theme={theme}
               topOffset={theme.gaps.belowLogo}
+              markerLabel={marker.label}
             />
             <StageTrack
               stage={view.stage}

@@ -56,7 +56,12 @@ interface SerialisedView {
   footerLabel: string;
   footerDate: string;
   /** Before Delivery newsletters only (added with the hub). */
-  beforeDelivery?: { contractualDelivery: string | null } | null;
+  beforeDelivery?: {
+    contractualDelivery: string | null;
+    /** Added with plan 064; absent on older snapshots (the earlier page). */
+    monthly?: boolean;
+    amountUsd?: number | null;
+  } | null;
 }
 
 const isoOrNull = (date: Date | null): string | null => (date ? toIsoDate(date) : null);
@@ -100,7 +105,11 @@ export function serialiseNewsletter(
       footerLabel: view.footerLabel,
       footerDate: toIsoDate(view.footerDate),
       beforeDelivery: view.beforeDelivery
-        ? { contractualDelivery: isoOrNull(view.beforeDelivery.contractualDelivery) }
+        ? {
+            contractualDelivery: isoOrNull(view.beforeDelivery.contractualDelivery),
+            monthly: view.beforeDelivery.monthly ?? false,
+            amountUsd: view.beforeDelivery.amountUsd ?? null,
+          }
         : null,
     },
   };
@@ -172,6 +181,8 @@ export function deserialiseNewsletter(
             contractualDelivery: s.beforeDelivery.contractualDelivery
               ? fromIsoDate(s.beforeDelivery.contractualDelivery)
               : null,
+            monthly: s.beforeDelivery.monthly ?? false,
+            amountUsd: s.beforeDelivery.amountUsd ?? null,
           }
         : null,
     },

@@ -6,6 +6,7 @@
  * exporter uses, so the slide and this preview cannot drift apart.
  */
 
+import { MARKER_COLOUR, MARKER_LABEL_WIDTH } from "@/lib/newsletter/before-delivery";
 import { GANTT_LINE_HEIGHT, layoutGantt } from "@/lib/newsletter/gantt-geometry";
 import { LAYOUT, PALETTE } from "@/lib/newsletter/layout";
 import type { NewsletterTheme } from "@/lib/newsletter/theme";
@@ -16,7 +17,10 @@ export function Gantt({
   chart,
   theme,
   topOffset = 0,
+  markerLabel,
 }: {
+  /** The words beside the marked day's line, when the chart has one. */
+  markerLabel?: string;
   x: number;
   width: number;
   /** Pre-computed so the page can place the blocks below it. */
@@ -106,6 +110,39 @@ export function Gantt({
               }}
             />
           ),
+        )}
+
+        {/* Before Delivery: a dashed line at the unit's delivery date. Its words
+            sit on whichever side of the line has the room. */}
+        {chart.markerX !== null && markerLabel && (
+          <>
+            <div
+              style={{
+                position: "absolute",
+                left: chart.markerX,
+                top: 0,
+                width: 0,
+                height: chart.panelHeight,
+                borderLeft: `1.5px dashed ${MARKER_COLOUR}`,
+              }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                top: 3,
+                ...(chart.markerX > width - MARKER_LABEL_WIDTH - 8
+                  ? { left: chart.markerX - MARKER_LABEL_WIDTH - 5, textAlign: "right" as const }
+                  : { left: chart.markerX + 5, textAlign: "left" as const }),
+                width: MARKER_LABEL_WIDTH,
+                fontSize: theme.text.ganttBarLabel,
+                lineHeight: GANTT_LINE_HEIGHT,
+                color: PALETTE.text,
+                whiteSpace: "nowrap",
+              }}
+            >
+              {markerLabel}
+            </div>
+          </>
         )}
 
         {chart.rows.map((row) => (
