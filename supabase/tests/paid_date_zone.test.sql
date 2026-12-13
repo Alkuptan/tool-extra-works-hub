@@ -46,6 +46,35 @@ insert into public.cases (id, finance_system, invoice_id, category, status, invo
 select pg_temp.ok((select zone in ('PZ Zone', 'PZ Sector') from cases where invoice_id = 990940006),
   'a case with neither zone nor sector takes the zone of the unit''s other cases');
 
+-- a unit new to the register: the zone its neighbours (same letters in front) carry
+insert into public.cases (finance_system, invoice_id, category, status, zone, unit_code,
+                          amount_before_vat_egp, total_incl_vat_egp)
+select 'GS', 990941000 + g, 'works', 'completed',
+       case when g <= 2 then 'qzx  zone' else 'QZX Zone' end, 'QZX-' || g, 1000, 1140
+from generate_series(1, 20) g;
+insert into public.cases (finance_system, invoice_id, category, status, zone, unit_code,
+                          amount_before_vat_egp, total_incl_vat_egp)
+select 'GS', 990942000 + g, 'works', 'completed',
+       case when g <= 5 then 'QZY One' else 'QZY Two' end, 'QZY' || g || '-1', 1000, 1140
+from generate_series(1, 10) g;
+insert into public.cases (finance_system, invoice_id, category, status, unit_code,
+                          amount_before_vat_egp, total_incl_vat_egp) values
+  ('GS', 990943001, 'works', 'not_started', 'qzx-077', 1000, 1140),
+  ('GS', 990943002, 'works', 'not_started', 'QZY77-2', 1000, 1140),
+  ('GS', 990943003, 'works', 'not_started', '77-QZX', 1000, 1140);
+select pg_temp.ok((select zone = 'QZX Zone' from cases where invoice_id = 990943001),
+  'no sector and a unit with no other case: the zone the neighbouring units all carry');
+select pg_temp.ok((select zone is null from cases where invoice_id = 990943002),
+  'neighbours split between two zones give nothing');
+select pg_temp.ok((select zone is null from cases where invoice_id = 990943003),
+  'a unit code that starts with a number has no neighbours to ask');
+update public.cases set zone = 'QZX Other' where invoice_id = 990941003;
+insert into public.cases (finance_system, invoice_id, category, status, unit_code,
+                          amount_before_vat_egp, total_incl_vat_egp) values
+  ('GS', 990943004, 'works', 'not_started', 'QZX-078', 1000, 1140);
+select pg_temp.ok((select zone = 'QZX Zone' from cases where invoice_id = 990943004),
+  'one stray among twenty does not stop it (95% agree)');
+
 -- the import brings the invoice date later
 update public.cases set invoice_date = '2026-12-02' where invoice_id = 990940005;
 select pg_temp.ok((select invoice_paid_on = '2026-12-02' from cases where invoice_id = 990940005),

@@ -1112,7 +1112,10 @@ one read. A new choice list for the cases list goes into it.
 
 **What:** (plan 062 step 1, 0068, owner 2026-12-13) a trigger on `cases`
 (`cases_fill_from_invoice`) gives a case with no paid date its invoice date,
-and a case with no zone its sector, else the zone of the unit's other cases.
+and a case with no zone its sector, else the zone of the unit's other cases,
+else (plan 063, 0073: the Invoice Summary has no Sector column) the zone the
+cases of units with the same leading letters carry, when at least 10 carry a
+zone and 95% agree; split neighbours give nothing.
 It is named to run before `cases_stream_default`, so the stream follows in
 the same save. Historic records are skipped. The existing cases were filled
 once, each value in the change history.
