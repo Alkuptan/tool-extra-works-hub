@@ -243,3 +243,10 @@ Step 5 (0067): the cases list's frame (scope, zones' teams, PM and contractor
 filters, assignable PMs, legacy dates) is one read: `cases_list_frame`,
 `getCasesListFrame` in `src/features/cases/list-frame.ts`. A new choice list
 for the cases list goes into it, not into the page's `Promise.all`.
+
+Plan 062 (owner's batch of 2026-12-13, `docs/plans/062-owner-batch-of-13-december.md`,
+one pull request per step). Step 1 (0068, DECISIONS 0076): a case with no paid
+date takes its invoice date and a case with no zone its sector, by the trigger
+`cases_fill_from_invoice` (runs before `cases_stream_default`: triggers run in
+name order; it fires only on the columns in its `update of` list).
+`pnpm load-sheet-update` fills the client's name / email where a case has none.

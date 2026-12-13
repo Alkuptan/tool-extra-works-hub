@@ -186,6 +186,14 @@ Typed in the tool:
   gives (Completed with that day as its finish when it is at 100%). The
   planning-sheet and iGouna loads keep the status they carry.
 - Invoice paid date, actual start, contractual duration (days), actual finish
+  - **The paid date is the invoice date** (owner, 2026-12-13): a case that is
+    not historic and has no paid date takes its invoice date, when it comes in
+    and when an invoice date arrives later. A paid date already there is kept.
+  - **The zone is the sector** where no zone is set; with no sector either,
+    the zone of the unit's other cases.
+  - **The client's name and email** come from the invoice file; the planning
+    sheet's are taken only where the case has none; a unit's client set on
+    Units wins everywhere.
 - Notes, hold reason, action required, client email
 
 Rules:

@@ -5837,6 +5837,15 @@ export type Database = {
         Args: { p_key: string; p_table: string };
         Returns: unknown;
       };
+      fill_client_from_sheet: {
+        Args: {
+          p_apply: boolean;
+          p_note: string;
+          p_rows: Json;
+          p_system: string;
+        };
+        Returns: Json;
+      };
       generate_contractor_targets: {
         Args: { p_month: string };
         Returns: number;

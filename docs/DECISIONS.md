@@ -1107,3 +1107,23 @@ The cases list's frame follows the same decision (0067, plan 061 step 5):
 `cases_list_frame` / `getCasesListFrame` give the scope, the zones' teams, the
 PM and contractor filters, the PMs to give a case to and the legacy dates in
 one read. A new choice list for the cases list goes into it.
+
+## 0076 — The paid date is the invoice date; the zone is the sector
+
+**What:** (plan 062 step 1, 0068, owner 2026-12-13) a trigger on `cases`
+(`cases_fill_from_invoice`) gives a case with no paid date its invoice date,
+and a case with no zone its sector, else the zone of the unit's other cases.
+It is named to run before `cases_stream_default`, so the stream follows in
+the same save. Historic records are skipped. The existing cases were filled
+once, each value in the change history.
+
+**Why:** iGouna's invoice files have no paid-on column, so imported cases had
+no paid date, and with it no stream, no planned dates and a line on Due
+actions. The owner's rule: an extra-works invoice is entered when it is paid.
+
+**Forecloses / to know:** an empty paid date cannot be kept on a case that has
+an invoice date (it is filled again when the invoice date, zone, sector or
+unit is next written). The trigger runs only when one of the columns it reads
+is written (`update of …`): a new column the rule should read must be added
+to that list. Triggers on `cases` run in name order: a rule that must run
+before the stream is worked out needs a name before `cases_stream_default`.
