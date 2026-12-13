@@ -1102,3 +1102,8 @@ must be made in both. A new id-only read for the case page goes INTO
 `case_page`, not beside it. The function calls `case_figures_settle()` itself
 and says which source it read (`saved`), so the page no longer calls
 `caseSource()`.
+
+The cases list's frame follows the same decision (0067, plan 061 step 5):
+`cases_list_frame` / `getCasesListFrame` give the scope, the zones' teams, the
+PM and contractor filters, the PMs to give a case to and the legacy dates in
+one read. A new choice list for the cases list goes into it.
