@@ -157,7 +157,23 @@ export async function getCaseMonthTarget(
   ]);
   if (monthError) throw monthError;
   if (error) throw error;
-  const data = monthRow ? (rows ?? []).find((r) => r.generation === monthRow.generation) : null;
+  return monthTargetOf(monthRow, rows ?? []);
+}
+
+/**
+ * A case's target of a month from the month's row and the case's target rows
+ * (one per generation): the current generation's. Shared with the case page's
+ * one read (`case_page`, plan 061).
+ */
+export function monthTargetOf(
+  monthRow: { generation: number; status: string } | null,
+  rows: {
+    generation: number;
+    final_pct: number | null;
+    amount_before_vat_egp: number | null;
+  }[],
+): { pct: number | null; egp: number | null; issued: boolean } | null {
+  const data = monthRow ? rows.find((r) => r.generation === monthRow.generation) : null;
   if (!data || !monthRow) return null;
   const pct = data.final_pct === null ? null : Number(data.final_pct);
   return {

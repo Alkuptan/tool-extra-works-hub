@@ -5694,6 +5694,15 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      case_page: {
+        Args: {
+          p_id: string;
+          p_month: string;
+          p_pms?: boolean;
+          p_work?: boolean;
+        };
+        Returns: Json;
+      };
       change_is_revertable: {
         Args: { l: Database["public"]["Tables"]["change_log"]["Row"] };
         Returns: boolean;

@@ -570,7 +570,24 @@ export async function listUnitCases(unitCode: string, source?: Source): Promise<
     .order("invoice_id", { ascending: true })
     .limit(60);
   if (error) throw error;
-  return data.flatMap((row) =>
+  return toUnitCases(data);
+}
+
+/** The rows of a unit's cases as the page lists them. Shared with the case page's one read. */
+export function toUnitCases(
+  rows: Pick<
+    CaseOverview,
+    | "id"
+    | "case_ref"
+    | "quotation_id"
+    | "scope_of_work"
+    | "service"
+    | "status"
+    | "poc_current"
+    | "category"
+  >[],
+): UnitCase[] {
+  return rows.flatMap((row) =>
     row.id
       ? [
           {

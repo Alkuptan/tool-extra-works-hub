@@ -73,7 +73,12 @@ export const myPmScope = cache(async (): Promise<PmScope> => {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("my_pm_scope");
   if (error) throw error;
-  const scope = (data ?? {}) as {
+  return toPmScope(data);
+});
+
+/** What `my_pm_scope` answers, as the tool reads it. Shared with the case page's one read. */
+export function toPmScope(raw: unknown): PmScope {
+  const scope = (raw ?? {}) as {
     own_pm_id?: string | null;
     own_name?: string | null;
     leads?: boolean;
@@ -87,7 +92,7 @@ export const myPmScope = cache(async (): Promise<PmScope> => {
     pmIds: scope.pm_ids ?? [],
     ledTeamIds: scope.led_team_ids ?? [],
   };
-});
+}
 
 /** Team name by zone, for "Unassigned · Team 1" on the lists. A short table everyone reads. */
 export const getZoneTeams = cache(async (): Promise<ZoneTeams> => {

@@ -42,36 +42,27 @@ import {
   canSetSequence,
   isAdmin,
 } from "@/features/cases/permissions";
+import { getCasePage } from "@/features/cases/case-page";
 import {
-  getCase,
-  getCaseLink,
   getCaseMargin,
-  holdsCase,
   listAgreements,
-  listAssignments,
   listChanges,
-  listFollowers,
   listPocHistory,
   listUnitCaseOptions,
-  listUnitCases,
-  caseSource,
 } from "@/features/cases/queries";
 import type { AdminField } from "@/features/cases/schema";
 import { RevertButton } from "@/features/activity/components/revert-button";
 import { fieldLabel, looksRevertable, valueLabel } from "@/features/activity/labels";
-import { listActivePmOptions } from "@/features/project-managers/queries";
 import { StatusCard } from "@/features/cases/components/status-card";
 import { CaseRequestsCard } from "@/features/requests/components/case-requests-card";
-import { getHoldTotals, listCaseHolds, listCaseRequests } from "@/features/requests/queries";
 import { canSeeFinance, getCaseFinance } from "@/features/finance/queries";
 import { LogForm, RemoveLogEntry } from "@/features/case-log/components/log-form";
 import { listUnitLog } from "@/features/case-log/queries";
 import { LOG_KINDS } from "@/features/case-log/schema";
 import { EmailPanel } from "@/features/client-emails/components/email-panel";
-import { getCaseMonthTarget } from "@/features/targets/queries";
 import { currentMonthInCairo } from "@/features/targets/schema";
 import { ccFor } from "@/features/teams/cc";
-import { getCcContext, getZoneTeams, myPmScope } from "@/features/teams/queries";
+import { getCcContext } from "@/features/teams/queries";
 import { unassignedLabel, zoneTeamName } from "@/features/teams/zones";
 import {
   getKeyPoints,
@@ -138,42 +129,22 @@ export default async function CasePage({
   const onWork = wanted === "work";
   const onEmails = wanted === "emails";
   const month = currentMonthInCairo();
-  // asked once for the page: the saved figures, or the calculation (plan 054)
-  const source = caseSource();
   const [
-    c,
-    [holds, assignments, margin, allPms, scope, zoneTeams],
-    [agreements, requests, holdRecords, holdTotals],
-    // Sequence of works: the case this one follows, the ones following it.
-    [caseLink, followers],
+    // The case and everything that needs only its id, in ONE read (`case_page`,
+    // plan 061): fifteen separate reads before, each a millisecond of processing.
+    bundle,
+    margin,
+    agreements,
     [pocHistory, changes],
     // Client emails (0015): what is due or sent on this case, and what to build them from.
     [emailStatus, templates, keyPointsByScope, surveyLink, sentEmails],
     ccContext,
-    // The month's PM target for this case (the increment asked for, and its value).
-    monthTargetRead,
     mayFinance,
   ] = await Promise.all([
-    getCase(id, source),
-    Promise.all([
-      holdsCase(id),
-      listAssignments(id),
-      canSeeMargin(user) ? getCaseMargin(id) : Promise.resolve(null),
-      // the admin assigns to anyone, a team leader inside their team (0054)
-      user.role === "member" ? none : listActivePmOptions(),
-      myPmScope(),
-      getZoneTeams(),
-    ]),
-    Promise.all([
-      wanted === "details" ? listAgreements(id) : none,
-      onWork ? listCaseRequests(id) : none,
-      onWork ? listCaseHolds(id) : none,
-      onWork ? getHoldTotals(id) : Promise.resolve(null),
-    ]),
-    Promise.all([
-      onWork ? getCaseLink(id, source) : Promise.resolve(null),
-      onWork ? listFollowers(id, source) : none,
-    ]),
+    // the PM list: the admin assigns to anyone, a team leader inside their team (0054)
+    getCasePage(id, month, { work: onWork, pms: user.role !== "member" }),
+    canSeeMargin(user) ? getCaseMargin(id) : Promise.resolve(null),
+    wanted === "details" ? listAgreements(id) : none,
     Promise.all([
       wanted === "history" ? listPocHistory(id) : none,
       wanted === "history" && admin ? listChanges(id) : none,
@@ -186,12 +157,31 @@ export default async function CasePage({
       onEmails ? listCaseEmails(id) : Promise.resolve([]),
     ]),
     onEmails ? getCcContext() : Promise.resolve(null),
-    getCaseMonthTarget(id, month),
     // Finance figures: admins, and viewers when switched on; never PMs (RLS too).
     wanted === "details" && user.role !== "project_manager"
       ? canSeeFinance()
       : Promise.resolve(false),
   ]);
+  const {
+    c,
+    // where the figures came from (plan 054): passed on to the reads below
+    source,
+    holds,
+    assignments,
+    pms: allPms,
+    scope,
+    zoneTeams,
+    requests,
+    holdRecords,
+    holdTotals,
+    // Sequence of works: the case this one follows, the ones following it.
+    caseLink,
+    followers,
+    // the unit's other cases, to step to from here
+    unitCases,
+    // The month's PM target for this case (the increment asked for, and its value).
+    monthTarget: monthTargetRead,
+  } = bundle;
   // RLS answers "not found" for a case this person may not see — the same
   // answer as a case that does not exist.
   if (!c || !c.id || !c.status) notFound();
@@ -216,9 +206,7 @@ export default async function CasePage({
 
   // The few reads that need something from the case itself (its unit, its
   // invoice): one more trip, and only when the tab or the role asks for them.
-  const [unitCases, sequenceOptions, finance, unitLog, unitClient] = await Promise.all([
-    // the unit's other cases, to step to from here
-    c.unit_code ? listUnitCases(c.unit_code, source) : none,
+  const [sequenceOptions, finance, unitLog, unitClient] = await Promise.all([
     onWork && isWorks && canSetSequence(user) && c.unit_code
       ? listUnitCaseOptions(c.unit_code, id, source)
       : none,
