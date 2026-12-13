@@ -202,6 +202,10 @@ Typed in the tool:
     sheet's are taken only where the case has none; a unit's client set on
     Units wins everywhere.
 - Notes, hold reason, action required, client email
+  - **A hold reason is also a note** (plan 062): a new or changed hold reason
+    puts a dated line with the person's name on top of the case's notes
+    ("Hold reason: …"), so it shows as the latest note and stays after the
+    case is resumed. The same reason saved again adds nothing.
 
 Rules:
 

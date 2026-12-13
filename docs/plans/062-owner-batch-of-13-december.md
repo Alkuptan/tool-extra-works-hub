@@ -113,3 +113,16 @@ its cases.
 `zones_teams.test.sql` updated (one check said the old rule). Timed as a PM
 holding 601 cases with 103 unassigned in the team's zone: the list's read
 rule 30 ms.
+
+## Step 4 — the hold reason in the notes
+
+**Asked:** "i want the hold reson to update and be added to the notes".
+
+**Changed** (0071): a trigger on `cases.hold_reason`. A new or changed reason,
+from the Hold button (`pm_set_hold` / a decided request → `apply_hold`) or
+from the case's form (`pm_update_case`), puts "[date · name] Hold reason: …"
+on top of the notes, with a line in the history. The same reason saved again
+adds nothing; a load by script adds nothing; notes that are full (5,000
+characters) are left alone and the reason still saves in its box.
+
+**Checked:** `supabase/tests/hold_reason_notes.test.sql` (8 checks).
