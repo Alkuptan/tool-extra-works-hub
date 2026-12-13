@@ -197,7 +197,9 @@ Typed in the tool:
     not historic and has no paid date takes its invoice date, when it comes in
     and when an invoice date arrives later. A paid date already there is kept.
   - **The zone is the sector** where no zone is set; with no sector either,
-    the zone of the unit's other cases.
+    the zone of the unit's other cases; a unit with no other case takes the
+    zone that the units with the same letters in front of their code carry,
+    when at least 10 of their cases have a zone and 95% agree on one.
   - **A case with no client name takes the unit's**: the name the unit's
     other cases carry, when they agree on one (plan 062 step 5).
   - **The client's name and email** come from the invoice file; the planning
