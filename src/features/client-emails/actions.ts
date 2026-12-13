@@ -9,6 +9,7 @@ import {
   markSentSchema,
   saveKeyPointsSchema,
   saveTemplateSchema,
+  setClientEmailSchema,
   surveyLinkSchema,
   undoSentSchema,
 } from "./schema";
@@ -132,6 +133,34 @@ export async function setSurveyLink(input: unknown): Promise<Result<null>> {
     if (error) throw toRuleError(error);
     revalidatePath("/email-templates");
     return toResult(null);
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/**
+ * The client's email, saved from the case's Client emails tab by the admin or
+ * whoever holds the case. The database rule decides who may and where it is
+ * kept (the unit when it is in Units, else the case): set_case_client_email.
+ */
+export async function setClientEmail(input: unknown): Promise<Result<{ cases: number }>> {
+  try {
+    await requireUser();
+    const parsed = setClientEmailSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("set_case_client_email", {
+      p_case_id: parsed.data.caseId,
+      p_emails: parsed.data.emails,
+      p_note: orNull<string>(undefined),
+    });
+    if (error) throw toRuleError(error);
+    refresh();
+    revalidatePath("/newsletters", "layout");
+    revalidatePath("/units");
+    return toResult({ cases: Number(data ?? 0) });
   } catch (err) {
     return fromError(err);
   }

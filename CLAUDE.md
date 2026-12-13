@@ -250,3 +250,7 @@ date takes its invoice date and a case with no zone its sector, by the trigger
 `cases_fill_from_invoice` (runs before `cases_stream_default`: triggers run in
 name order; it fires only on the columns in its `update of` list).
 `pnpm load-sheet-update` fills the client's name / email where a case has none.
+Step 2 (0069, DECISIONS 0077): the Client emails tab shows the email's text
+(`preview` in `email-panel.tsx`, from the same `renderBody` as the draft) and
+the greeting's title / name; `setClientEmail` → `set_case_client_email` (admin
+or `holds_case`; on the unit when it is in Units, never emptied by a PM).

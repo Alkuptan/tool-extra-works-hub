@@ -98,6 +98,7 @@ Employees only. Three roles.
 | Read and act on the cases, newsletters and emails of one's team's PMs       |             —             |     team leaders only      |                —                 |
 | Set teams, team leaders and the list copied on every email                  |            yes            |             no             |                no                |
 | Set a unit's client name and emails (by hand or from the template)          |    yes, note required     |             no             |                no                |
+| Add or change the client's email from a case's Client emails tab            |            yes            |   own cases (not legacy)   |                no                |
 | Remove old newsletter photos (Storage → reset)                              |    yes, typed confirm     |             no             |                no                |
 | See which emails are due, overdue and sent                                  |            all            |         own cases          |               all                |
 | See date change requests and their outcome                                  |            all            |         own cases          |               all                |
@@ -664,6 +665,19 @@ registration — a dev-team item (PROJECT.md → graduation triggers).
   whether the email went from the draft or another way. It records who and
   when. Never edited afterwards; an admin can undo a mistaken "sent" with a
   note.
+- **The email's text is on the tab** (plan 062): under each email that is
+  still to send, To, Cc, subject and the text as it will be written, with
+  "Hide the email text" / "Show the email text".
+- **Who it greets**: a title (Mr., Mrs., Ms., Dr., Eng., Arch., or none) and
+  the name after "Dear", both editable; a title already in front of the
+  client's name is picked by itself. Used for the email being prepared; not
+  stored.
+- **The client's email is saved from here** by the admin or whoever holds the
+  case (the PM, their team leader): "Save for this client". It is kept on the
+  unit when the unit is in Units, so every case of the unit and its newsletter
+  use it (legacy cases take it at the admin's next change); otherwise on the
+  case. It can be added or changed, not emptied; the change is in the Activity
+  log under the person's name.
 - **No welcome email on a Before Delivery case** (the owner, 2026-12-06,
   plan 035): those works belong to the unit's delivery. Handover emails are
   unchanged.

@@ -10,7 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { createClient } from "@/lib/supabase/client";
 import { formatDate } from "@/lib/format";
-import { markEmailSent, undoEmailSent } from "../actions";
+import { CLIENT_TITLES, splitSheetTitle } from "@/lib/newsletter/clients";
+import { markEmailSent, setClientEmail, undoEmailSent } from "../actions";
 import {
   buildEml,
   bytesBase64,
@@ -86,6 +87,12 @@ export function EmailPanel({
   sent: PanelSent[];
 }) {
   const [to, setTo] = useState(c.clientEmail);
+  // what the email writes after "Dear": a title to pick and the name, both
+  // editable; a title already written in front of the name is lifted out
+  const [greeting] = useState(() => splitSheetTitle(c.clientName.trim()));
+  const [title, setTitle] = useState<string>(greeting.sheetTitle ?? "");
+  const [greetName, setGreetName] = useState(greeting.name);
+  const [shown, setShown] = useState<Record<string, boolean>>({ welcome: true, handover: true });
   const [keyPoints, setKeyPoints] = useState(defaultKeyPoints.join("\n"));
   const [completion, setCompletion] = useState(handover.reachedOn ?? today);
   const [withCases, setWithCases] = useState<string[]>([]);
@@ -99,7 +106,7 @@ export function EmailPanel({
   function fields(kind: "welcome" | "handover"): EmailFields {
     const list = kind === "handover" ? included : [c];
     return {
-      client_name: c.clientName,
+      client_name: [title, greetName.trim()].filter(Boolean).join(" "),
       unit: c.unit,
       quotation: list.map((x) => x.quotation).join(", "),
       scope: list.map((x) => x.scope).join(" + "),
@@ -163,6 +170,28 @@ export function EmailPanel({
     toast.success(`${chosen.name} attached.`);
   }
 
+  function saveEmail() {
+    startTransition(async () => {
+      const result = await setClientEmail({ caseId: c.id, emails: to });
+      if (!result.ok) toast.error(result.error);
+      else {
+        // as the database keeps it, so the box and the saved value agree
+        setTo(
+          to
+            .split(/[;,\n]/)
+            .map((e) => e.trim())
+            .filter(Boolean)
+            .join("; "),
+        );
+        toast.success(
+          result.data.cases > 1
+            ? `Client email saved for the unit (${result.data.cases} cases).`
+            : "Client email saved.",
+        );
+      }
+    });
+  }
+
   function mark(kind: "welcome" | "handover") {
     startTransition(async () => {
       const result = await markEmailSent({
@@ -201,8 +230,45 @@ export function EmailPanel({
       <Badge variant="outline">Not due</Badge>
     );
 
+  // the email as it will be written, to read before opening Outlook
+  const preview = (kind: "welcome" | "handover") => {
+    const template = templates[kind];
+    if (!template) return null;
+    const f = fields(kind);
+    return (
+      <div
+        className="flex flex-col gap-2 rounded-md border bg-muted/30 p-3 text-sm"
+        data-email-text={kind}
+      >
+        <p className="text-xs text-muted-foreground">
+          To: {to.trim() || "no client email yet"}
+          {template.cc.trim() ? ` · Cc: ${template.cc}` : ""}
+        </p>
+        <p className="font-medium">{renderSubject(template.subject, f)}</p>
+        <div
+          className="[&_p]:mb-3 [&_ul]:mb-3 [&_ul]:list-disc [&_ul]:pl-5"
+          // built by renderBody, which escapes every value it writes
+          dangerouslySetInnerHTML={{ __html: renderBody(template.body, f).html }}
+        />
+      </div>
+    );
+  };
+
   const actions = (kind: "welcome" | "handover") => (
     <div className="flex flex-col gap-2">
+      <div>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className="px-0 text-muted-foreground hover:bg-transparent"
+          aria-expanded={shown[kind] === true}
+          onClick={() => setShown({ ...shown, [kind]: !shown[kind] })}
+        >
+          {shown[kind] ? "Hide the email text" : "Show the email text"}
+        </Button>
+      </div>
+      {shown[kind] ? preview(kind) : null}
       <div className="flex flex-wrap gap-2">
         <Button size="sm" onClick={() => void prepare(kind, "outlook")} disabled={!to}>
           Open in Outlook
@@ -240,15 +306,56 @@ export function EmailPanel({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <Label htmlFor="email-to">Client email (To)</Label>
-        <Input
-          id="email-to"
-          value={to}
-          onChange={(e) => setTo(e.target.value)}
-          placeholder="client@example.com"
-          className="max-w-md"
-          disabled={!canAct}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            id="email-to"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+            placeholder="client@example.com"
+            className="max-w-md"
+            disabled={!canAct}
+          />
+          {canAct && to.trim() && to.trim() !== c.clientEmail.trim() ? (
+            <Button size="sm" variant="secondary" disabled={isPending} onClick={saveEmail}>
+              Save for this client
+            </Button>
+          ) : null}
+        </div>
+        {canAct ? (
+          <p className="text-xs text-muted-foreground">
+            Several addresses: separate them with a semicolon. Saved once, the client&apos;s email
+            is used on every case of the unit and on its newsletter.
+          </p>
+        ) : null}
       </div>
+
+      {canAct ? (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="greet-name">The email greets (after &quot;Dear&quot;)</Label>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Title before the name"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="h-9 w-24 rounded-md border border-input bg-background px-2 text-sm"
+            >
+              <option value="">No title</option>
+              {CLIENT_TITLES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+            <Input
+              id="greet-name"
+              value={greetName}
+              onChange={(e) => setGreetName(e.target.value)}
+              placeholder="Client name"
+              className="max-w-md"
+            />
+          </div>
+        </div>
+      ) : null}
 
       <section className="flex flex-col gap-3 rounded-lg border p-4">
         <div className="flex items-center gap-2">
