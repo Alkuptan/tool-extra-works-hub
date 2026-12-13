@@ -180,6 +180,9 @@ grant select on saved_admin to authenticated;
 select pg_temp.ok((select (a1 ->> 'saved')::boolean and (a2 ->> 'saved')::boolean from saved_admin),
   'the admin reads the saved copy too');
 reset role;
+-- more cases than are worked out on the spot (60), whatever the database holds
+insert into public.cases (finance_system, invoice_id, category, status, amount_before_vat_egp, total_incl_vat_egp)
+select 'GS', 990929000 + g, 'works', 'not_started', 1000, 1140 from generate_series(1, 70) g;
 update public.case_figures set stale = true where true;
 set local role authenticated;
 select pg_temp.act_as('8c111111-0000-4000-8000-000000000001');
