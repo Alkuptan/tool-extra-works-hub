@@ -134,6 +134,31 @@ function bytesToBase64(bytes: Uint8Array): string {
 }
 
 /**
+ * A page drawn once for an email built elsewhere (the handover page): a JPEG
+ * sized for the message body and the same picture as a one-page PDF.
+ */
+export async function pageForEmail(
+  element: HTMLElement,
+  imageWidthPx = 600,
+): Promise<{ jpegBase64: string; pdfBase64: string }> {
+  const [dataUrl, { jsPDF }] = await Promise.all([toJpegDataUrl(element), import("jspdf")]);
+  const bodyDataUrl = await downscaleJpeg(dataUrl, imageWidthPx);
+  const widthInches = pxToInches(SLIDE_WIDTH_PX);
+  const heightInches = pxToInches(SLIDE_HEIGHT_PX);
+  const pdf = new jsPDF({
+    orientation: "landscape",
+    unit: "in",
+    format: [widthInches, heightInches],
+    compress: true,
+  });
+  pdf.addImage(dataUrl, "JPEG", 0, 0, widthInches, heightInches);
+  return {
+    jpegBase64: bodyDataUrl.slice(bodyDataUrl.indexOf(",") + 1),
+    pdfBase64: bytesToBase64(new Uint8Array(pdf.output("arraybuffer"))),
+  };
+}
+
+/**
  * Download a ready-to-send Outlook message: newsletter in the body, PDF attached.
  *
  * This is the one route that carries the files. A compose link cannot — see

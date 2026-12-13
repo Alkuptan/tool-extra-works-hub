@@ -60,6 +60,7 @@ import { LogForm, RemoveLogEntry } from "@/features/case-log/components/log-form
 import { listUnitLog } from "@/features/case-log/queries";
 import { LOG_KINDS } from "@/features/case-log/schema";
 import { EmailPanel } from "@/features/client-emails/components/email-panel";
+import { getTemplateOverride } from "@/features/newsletter-design/queries";
 import { currentMonthInCairo } from "@/features/targets/schema";
 import { ccFor } from "@/features/teams/cc";
 import { getCcContext } from "@/features/teams/queries";
@@ -71,6 +72,7 @@ import {
   listCaseEmails,
   listEmailStatus,
   listHandoverCompanions,
+  listHandoverFigures,
 } from "@/features/client-emails/queries";
 
 // "work" opens first: what changes day to day. The figures that seldom change
@@ -227,10 +229,16 @@ export default async function CasePage({
   const copies = ccContext ? ccFor(c.pm_names, ccContext, user.email).cc : [];
   const welcomeRow = emailStatus.find((e) => e.kind === "welcome");
   const handoverRow = emailStatus.find((e) => e.kind === "handover");
-  const companions =
-    handoverRow?.email_state === "due" && c.unit_code
-      ? await listHandoverCompanions(id, c.unit_code)
-      : [];
+  // Only while a handover email is due: the cases to combine, and the
+  // newsletter's photo design for the handover page (plan 064).
+  const handoverDue = handoverRow?.email_state === "due";
+  const [companions, pageDesign] = await Promise.all([
+    handoverDue && c.unit_code ? listHandoverCompanions(id, c.unit_code) : [],
+    handoverDue ? getTemplateOverride("photos") : null,
+  ]);
+  const companionFigures = await listHandoverFigures(
+    companions.map((x) => x.case_id ?? "").filter(Boolean),
+  );
   const scopeKey = (c.scope_of_work ?? c.service ?? "").toLowerCase();
   const closed = c.record_class === "historic" || c.status === "cancelled" || c.status === "void";
   const legacy = c.is_legacy === true;
@@ -851,7 +859,10 @@ export default async function CasePage({
                 quotation: String(c.quotation_id ?? ""),
                 scope: c.scope_of_work ?? c.service ?? "",
                 pmName: c.pm_names ?? "",
+                amountEgp: Number(c.total_incl_vat_egp ?? 0),
+                start: c.actual_start ?? c.planned_start ?? null,
               }}
+              pageDesign={pageDesign}
               today={cairoToday}
               canAct={admin || (holds && !legacy)}
               isAdmin={admin}
@@ -880,6 +891,8 @@ export default async function CasePage({
                 quotation: String(x.quotation_id ?? ""),
                 scope: x.scope ?? "",
                 pmName: x.pm_names ?? "",
+                amountEgp: companionFigures[x.case_id ?? ""]?.amountEgp ?? 0,
+                start: companionFigures[x.case_id ?? ""]?.start ?? null,
               }))}
               sent={sentEmails.map((e) => ({
                 id: e.id,

@@ -1189,3 +1189,23 @@ no currency name, and the foreign-currency invoices are in US dollars; one
 ticked case without it and the page shows LE. `newsletter_quotations` and its
 `_saved` twin gained `amount_usd` at the end. The schedule editor still frames
 a Before Delivery case by its planned start and Max Contractual.
+
+## 0080 — The handover page is made in the browser and not stored
+
+**What:** (plan 064 step 3, owner 2026-12-13) the work handover email can
+carry a one-page picture in the After Delivery newsletter's photo design
+(`src/features/client-emails/handover-page.ts`, drawn by `NewsletterCanvas`
+with the "photos" master). The PM picks the photos from their computer; they
+are shrunk in the browser and go into the draft as an inline JPEG and a PDF.
+No table, no storage, no new dependency.
+
+**Why:** the owner wants the handover email to look like the newsletter, with
+photos. A handover is sent once, so keeping the page would add storage and a
+picker for something nobody reopens; the handover file is still uploaded and
+kept as before.
+
+**Forecloses / to know:** a page cannot be reproduced later from the tool:
+the sent email is the record. The page is drawn only after the PM ticks it,
+so the case page costs nothing more to open; its two reads (companions'
+amounts, the photos master) run only while a handover email is due. The
+amount is in LE for every stream.

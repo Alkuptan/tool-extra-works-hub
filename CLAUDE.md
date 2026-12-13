@@ -273,3 +273,6 @@ branch on `isMonthlyPage(view)`: change the two together. A frozen newsletter
 without `beforeDelivery.monthly` keeps the earlier page.
 Step 2: `newsletterDue(lastSent, today, monthly)`; `isMonthlyNewsletter(delivery)`
 is the one place that says which units are monthly (Before Delivery).
+Step 3 (DECISIONS 0080): the handover page (`handover-page.ts`, `handover-page.tsx`
+in client-emails) is drawn in the browser only after the PM ticks it, and is
+not stored; `buildEml` in `render.ts` takes `picture` and `attachments`.

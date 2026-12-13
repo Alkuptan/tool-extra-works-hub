@@ -708,6 +708,13 @@ registration — a dev-team item (PROJECT.md → graduation triggers).
   the survey link. Several cases on the same unit with the same client can be
   combined in one email. The PM uploads the handover file (PDF or ZIP of the
   final photos, up to 25 MB), which is attached to the draft.
+  **Handover page** (plan 064, owner 2026-12-13): the PM can add a one-page
+  picture in the After Delivery newsletter's photo design: unit and client,
+  PM, quotations, amount, start and completion dates, Completed, 100%, the
+  Hand Over stage, optional notes, and up to six photos picked from the PM's
+  computer. It goes into the draft's body and as a PDF attachment. Nothing of
+  it is stored: the photos stay in the browser, and the page is made again
+  for another draft.
 - **Marking the handover sent** completes the case(s): status Completed,
   actual finish = the completion date, DLP end stored.
 - **Reaching 100% completes the case** (the owner, 2026-12-07, plan 041;

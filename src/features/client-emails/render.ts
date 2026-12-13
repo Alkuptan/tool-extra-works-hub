@@ -96,9 +96,21 @@ export function buildEml(email: {
   html: string;
   text: string;
   attachment?: { name: string; type: string; base64: string };
+  /** More files to attach, after `attachment`. */
+  attachments?: { name: string; type: string; base64: string }[];
+  /** A JPEG shown in the body, under the text (the handover page). */
+  picture?: { name: string; base64: string; widthPx: number };
 }): string {
   const mixed = "mixed_" + Math.random().toString(36).slice(2);
   const alt = "alt_" + Math.random().toString(36).slice(2);
+  const related = "rel_" + Math.random().toString(36).slice(2);
+  const cid = "handover-page";
+  // Outlook draws a picture at its own pixel size whatever the style says, so
+  // the width goes on the tag itself.
+  const html = email.picture
+    ? `${email.html}<p><img src="cid:${cid}" alt="${email.picture.name}" width="${email.picture.widthPx}" style="width:${email.picture.widthPx}px;max-width:100%;height:auto"></p>`
+    : email.html;
+  const files = [...(email.attachment ? [email.attachment] : []), ...(email.attachments ?? [])];
   const lines = [
     "X-Unsent: 1",
     `To: ${email.to}`,
@@ -108,6 +120,10 @@ export function buildEml(email: {
     `Content-Type: multipart/mixed; boundary="${mixed}"`,
     "",
     `--${mixed}`,
+    // with a picture: text and picture travel together, so it shows in the body
+    ...(email.picture
+      ? [`Content-Type: multipart/related; boundary="${related}"`, "", `--${related}`]
+      : []),
     `Content-Type: multipart/alternative; boundary="${alt}"`,
     "",
     `--${alt}`,
@@ -119,17 +135,29 @@ export function buildEml(email: {
     "Content-Type: text/html; charset=UTF-8",
     "Content-Transfer-Encoding: base64",
     "",
-    wrap(utf8Base64(`<html><body>${email.html}</body></html>`)),
+    wrap(utf8Base64(`<html><body>${html}</body></html>`)),
     `--${alt}--`,
   ];
-  if (email.attachment) {
+  if (email.picture) {
+    lines.push(
+      `--${related}`,
+      `Content-Type: image/jpeg; name="${header(email.picture.name)}"`,
+      "Content-Transfer-Encoding: base64",
+      `Content-ID: <${cid}>`,
+      `Content-Disposition: inline; filename="${header(email.picture.name)}"`,
+      "",
+      wrap(email.picture.base64),
+      `--${related}--`,
+    );
+  }
+  for (const file of files) {
     lines.push(
       `--${mixed}`,
-      `Content-Type: ${email.attachment.type || "application/octet-stream"}; name="${header(email.attachment.name)}"`,
+      `Content-Type: ${file.type || "application/octet-stream"}; name="${header(file.name)}"`,
       "Content-Transfer-Encoding: base64",
-      `Content-Disposition: attachment; filename="${header(email.attachment.name)}"`,
+      `Content-Disposition: attachment; filename="${header(file.name)}"`,
       "",
-      wrap(email.attachment.base64),
+      wrap(file.base64),
     );
   }
   lines.push(`--${mixed}--`, "");
