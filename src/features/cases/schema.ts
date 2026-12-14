@@ -324,7 +324,9 @@ export const caseFiltersSchema = z.object({
   // legacy cases: shown with the rest (default), left out, or on their own
   legacy: z.enum(["hide", "only"]).optional(),
   sort: z.enum(SORT_KEYS).optional(),
-  dir: z.enum(["asc", "desc"]).optional(),
+  // "blank": the cases with nothing in the sorted column first, then A to Z
+  // (the third click on a heading, plan 065)
+  dir: z.enum(["asc", "desc", "blank"]).optional(),
   page: z.coerce.number().int().min(1).max(100000).optional(),
 });
 export type CaseFilters = z.infer<typeof caseFiltersSchema>;

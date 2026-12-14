@@ -1365,6 +1365,9 @@ Matching rules:
        sorts the rows shown by that column, a second click turns it round;
        blanks stay at the bottom; amounts, percentages and dates sort as such.
        A list cut at a number of rows sorts the rows it shows.
+       On the cases list a **third click** on the same heading puts the cases
+       with nothing in that column on top ("empty first" on the heading), the
+       rest A to Z under them; a fourth click starts again (plan 065).
      - **Enlarge** (plan 049): a button lays the list over the whole screen
        with the same boxes to type in (progress, note, PM); Close large view
        or Esc brings the page back.

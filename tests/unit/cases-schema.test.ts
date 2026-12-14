@@ -316,6 +316,13 @@ describe("sequence of works", () => {
     expect(setCaseLinkSchema.safeParse({ ...ok, note: " " }).success).toBe(false);
   });
 
+  it("a sort takes three directions: up, down, and the empty ones first", () => {
+    for (const dir of ["asc", "desc", "blank"]) {
+      expect(caseFiltersSchema.safeParse({ sort: "contractor", dir }).success).toBe(true);
+    }
+    expect(caseFiltersSchema.safeParse({ sort: "contractor", dir: "empty" }).success).toBe(false);
+  });
+
   it("the next rows of the list: the list's filters, a start and a size within the list's limit", async () => {
     const { moreCasesSchema, LIST_MOST } = await import("@/features/cases/schema");
     const ok = { sched: "late", sort: "delayed_days", dir: "desc", offset: 25, size: 50 };
