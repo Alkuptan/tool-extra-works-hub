@@ -157,6 +157,14 @@ test.describe("admin", () => {
     await page.locator("thead").getByRole("link", { name: /^Unit/ }).first().click();
     await page.waitForURL(/sort=unit_code/);
     await expect(page.locator("thead th[aria-sort]").first()).toContainText("Unit");
+    // a second click turns it round, a third puts the empty ones on top
+    await page.locator("thead").getByRole("link", { name: /^Unit/ }).first().click();
+    await page.waitForURL(/dir=desc/);
+    await page.locator("thead").getByRole("link", { name: /^Unit/ }).first().click();
+    await page.waitForURL(/dir=blank/);
+    await expect(page.locator("thead th[data-empty-first]")).toContainText("empty first");
+    await page.locator("thead").getByRole("link", { name: /^Unit/ }).first().click();
+    await page.waitForURL(/dir=asc/);
   });
 
   test("adds a case by hand and lands on its page", async ({ page }) => {

@@ -278,3 +278,5 @@ in client-emails) is drawn in the browser only after the PM ticks it, and is
 not stored; `buildEml` in `render.ts` takes `picture` and `attachments`.
 Step 4: the page starts with the unit's chosen newsletter photos
 (`listUnitNewsletterPhotos`, read only while a handover email is due).
+Plan 065: a third click on a cases-list heading is `dir=blank` (blanks on top,
+then A to Z): `listCases` orders with nulls first; `SortHead` shows "empty first".

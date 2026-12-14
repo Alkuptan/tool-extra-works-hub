@@ -183,7 +183,10 @@ export async function listCases(
   const source = await (options.source ?? caseSource());
   const page = filters.page ?? 1;
   const sort = filters.sort ?? "invoice_date";
-  const ascending = (filters.dir ?? (filters.sort ? "asc" : "desc")) === "asc";
+  const dir = filters.dir ?? (filters.sort ? "asc" : "desc");
+  // "blank" lists the cases with nothing in the column first (plan 065)
+  const ascending = dir !== "desc";
+  const nullsFirst = dir === "blank";
   const from = options.offset ?? (page - 1) * pageSize;
   const to = from + pageSize - 1;
   const counted = options.count === false ? undefined : ("exact" as const);
@@ -197,7 +200,7 @@ export async function listCases(
       supabase
         .from("cases")
         .select("id", { count: counted })
-        .order(sort, { ascending, nullsFirst: false })
+        .order(sort, { ascending, nullsFirst })
         .order("invoice_id", { ascending: false })
         .range(from, to),
       filters,
@@ -232,7 +235,7 @@ export async function listCases(
     supabase
       .from(source)
       .select(LIST_COLUMNS, { count: counted })
-      .order(sort, { ascending, nullsFirst: false })
+      .order(sort, { ascending, nullsFirst })
       .order("invoice_id", { ascending: false })
       .range(from, to),
     filters,

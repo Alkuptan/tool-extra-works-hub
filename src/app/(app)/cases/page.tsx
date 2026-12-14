@@ -230,13 +230,14 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
     return query ? `/cases?${query}` : "/cases";
   }
 
-  // Clicking a heading sorts by it; clicking the sorted heading flips the direction.
+  // Clicking a heading sorts by it; a second click turns it round; a third
+  // puts the cases with nothing in that column on top (plan 065).
   const activeSort: SortKey = filters.sort ?? "invoice_date";
   const activeDir = filters.dir ?? (filters.sort ? "asc" : "desc");
+  const NEXT = { asc: "desc", desc: "blank", blank: "asc" } as const;
   function sortProps(col: SortKey) {
     const on = activeSort === col;
-    const flipped = activeDir === "asc" ? "desc" : "asc";
-    const dir = on ? flipped : col === "delayed_days" ? "desc" : "asc";
+    const dir = on ? NEXT[activeDir] : col === "delayed_days" ? "desc" : "asc";
     return {
       href: href({ sort: col, dir }),
       sorted: on ? activeDir : null,

@@ -657,3 +657,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-13 — Plan 064 step 2: a Before Delivery unit's newsletter is due a month after the last one sent (After Delivery stays 14 days), on the Newsletters list, Emails (Due) and Due actions.
 - 2026-12-13 — Plan 064 step 3 (DECISIONS 0080): the handover email can carry a handover page (the newsletter's photo design, up to six photos from the PM's computer) as a picture in the body and a PDF; tried in a browser as a PM and a viewer.
 - 2026-12-13 — Plan 064 step 4: the handover page starts with the photos chosen on the unit's newsletter; the PM can put photos from their computer in their place and go back.
+- 2026-12-14 — Plan 065: a third click on a heading of the cases list puts the cases with nothing in that column on top ("empty first").
