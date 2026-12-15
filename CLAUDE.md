@@ -280,3 +280,5 @@ Step 4: the page starts with the unit's chosen newsletter photos
 (`listUnitNewsletterPhotos`, read only while a handover email is due).
 Plan 065: a third click on a cases-list heading is `dir=blank` (blanks on top,
 then A to Z): `listCases` orders with nulls first; `SortHead` shows "empty first".
+Plan 066 (0075): the cases list is filtered by project = the zone (`zone=`,
+capitals not minded, `none` = no zone); the choices come in `cases_list_frame`.

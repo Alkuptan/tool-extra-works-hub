@@ -73,6 +73,27 @@ select pg_temp.ok((select f -> 'pms_active' = '[]'::jsonb and f - 'pms_active' =
                    from (select public.cases_list_frame(false) as f) x),
   'without the PM list: it is left out, the rest is the same');
 
+-- the zones (projects) for the filter (0075, plan 066): one name whatever the
+-- capitals, the spelling most cases carry; a PM gets their own cases' zones
+reset role;
+insert into public.cases (id, finance_system, invoice_id, stream, category, status, scope_of_work,
+                          amount_before_vat_egp, total_incl_vat_egp, zone) values
+  ('8d333333-0000-4000-8000-0000000000b1', 'GS', 990930011, 'after_delivery', 'works', 'in_progress', 'Deck', 1000, 1140, 'LF Hill'),
+  ('8d333333-0000-4000-8000-0000000000b2', 'GS', 990930012, 'after_delivery', 'works', 'in_progress', 'Deck', 1000, 1140, 'LF Hill'),
+  ('8d333333-0000-4000-8000-0000000000b3', 'GS', 990930013, 'after_delivery', 'works', 'in_progress', 'Deck', 1000, 1140, 'LF hill'),
+  ('8d333333-0000-4000-8000-0000000000b4', 'GS', 990930014, 'after_delivery', 'works', 'in_progress', 'Deck', 1000, 1140, 'LF Bay');
+update public.cases set zone = 'LF Hill' where id = '8d333333-0000-4000-8000-0000000000a1';
+set local role authenticated;
+select pg_temp.act_as('8d111111-0000-4000-8000-000000000001');
+select pg_temp.ok((select (select array_agg(z order by z) from jsonb_array_elements_text(f -> 'zones') z where z ilike 'LF %')
+                          = array['LF Bay', 'LF Hill']
+                   from (select public.cases_list_frame() as f) x),
+  'the admin gets each zone once, in the spelling most cases carry');
+select pg_temp.act_as('8d111111-0000-4000-8000-000000000002');
+select pg_temp.ok((select (select array_agg(z) from jsonb_array_elements_text(f -> 'zones') z where z ilike 'LF %') = array['LF Hill']
+                   from (select public.cases_list_frame() as f) x),
+  'a project manager gets the zones of their own cases');
+
 select pg_temp.act_as('8d111111-0000-4000-8000-000000000002');
 select pg_temp.ok(pg_temp.same_as_separate(), 'a project manager: the same parts under their own read rules');
 select pg_temp.ok((select f #>> '{scope,own_name}' = 'LF PM' and not (f #>> '{scope,leads}')::boolean

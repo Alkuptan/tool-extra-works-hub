@@ -49,6 +49,8 @@ export default async function BulkEditPage({
     "to",
     "sched",
     "contractor",
+    // carried over from the cases list (plan 066)
+    "zone",
     "sort",
     "dir",
     "page",

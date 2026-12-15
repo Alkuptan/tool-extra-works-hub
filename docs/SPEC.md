@@ -1388,6 +1388,12 @@ Matching rules:
        scope, status, progress). A click opens it on the same tab.
      - **Contractor filter**: the case's main contractor, from the
        contractors on agreements the person may read.
+     - **Project filter** (plan 066): the case's zone, chosen from the zones
+       of the cases the person may read, one name each whatever the capitals
+       ("Ancient Hill" and "Ancient hill" are one choice); "No project" lists
+       the cases with no zone. Like every filter it also rules the cards, the
+       totals, the bulk sheet and the **Export**: the Excel sheet holds the
+       cases the filters give at the moment Export is pressed.
      - **Latest note**: the first line of the case's notes. Clicking it shows
        all the notes and, for the admin and for a PM on a case they hold
        (not legacy), a box to add one: it goes on top as

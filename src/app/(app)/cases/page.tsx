@@ -118,6 +118,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
     "to",
     "sched",
     "contractor",
+    "zone",
     "legacy",
     "sort",
     "dir",
@@ -171,7 +172,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
     // and contractor filters, the PMs a case can be given to (the PM column is
     // clickable for an admin, and for a team leader among their own team),
     // the legacy dates and the zones' teams
-    { scope, zoneTeams, pms, assignable, legacyRule, contractors },
+    { scope, zoneTeams, pms, assignable, legacyRule, contractors, zones },
     { rows, total, progress, targetByCase },
     cookieStore,
   ] = await Promise.all([
@@ -328,7 +329,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
           </Choice>
         ))}
       </div>
-      <CaseFilters pms={pms} contractors={contractors} />
+      <CaseFilters pms={pms} contractors={contractors} zones={zones} />
       {/* the list is remembered as it is left: coming back from a case, or
           from the menu, opens it the same (plan 050) */}
       <RememberList name="cases" />

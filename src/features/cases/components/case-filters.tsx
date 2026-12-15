@@ -19,10 +19,13 @@ import { SCHEDULE_INDEX_LABELS } from "../labels";
 export function CaseFilters({
   pms,
   contractors,
+  zones = [],
   withSchedule = false,
 }: {
   pms: { id: string; name: string }[];
   contractors: string[];
+  /** The projects (zones) of the cases the person may read. */
+  zones?: string[];
   /** The schedule as a list here, where the page has no schedule buttons. */
   withSchedule?: boolean;
 }) {
@@ -30,6 +33,7 @@ export function CaseFilters({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [text, setText] = useState(searchParams.get("q") ?? "");
+  const zone = searchParams.get("zone") ?? "";
 
   function set(key: string, value: string) {
     const params = new URLSearchParams(searchParams);
@@ -58,7 +62,7 @@ export function CaseFilters({
           Search
         </Button>
       </form>
-      <div className="grid grid-cols-2 items-end gap-2 md:grid-cols-5">
+      <div className="grid grid-cols-2 items-end gap-2 md:grid-cols-6">
         {withSchedule ? (
           <NativeSelect
             aria-label="Every schedule"
@@ -70,6 +74,21 @@ export function CaseFilters({
             {Object.entries(SCHEDULE_INDEX_LABELS).map(([key, label]) => (
               <option key={key} value={key}>
                 {label}
+              </option>
+            ))}
+          </NativeSelect>
+        ) : null}
+        {zones.length > 0 ? (
+          <NativeSelect
+            aria-label="Project"
+            value={zones.find((z) => z.toLowerCase() === zone.toLowerCase()) ?? zone}
+            onChange={(event) => set("zone", event.target.value)}
+          >
+            <option value="">Every project</option>
+            <option value="none">No project</option>
+            {zones.map((name) => (
+              <option key={name} value={name}>
+                {name}
               </option>
             ))}
           </NativeSelect>

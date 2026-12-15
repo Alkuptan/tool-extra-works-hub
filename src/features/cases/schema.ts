@@ -321,6 +321,16 @@ export const caseFiltersSchema = z.object({
   sched: z.enum([...SCHEDULE_INDEXES, "late"]).optional(),
   // the case's main contractor, by name
   contractor: z.string().trim().min(1).max(200).optional(),
+  // the case's zone (the project), capitals not minded; "none" = no zone
+  // (plan 066). Letters, digits, spaces and plain marks only: it goes into a
+  // pattern match
+  zone: z
+    .string()
+    .trim()
+    .min(1)
+    .max(100)
+    .regex(/^[\p{L}\p{N} .&'/+-]+$/u)
+    .optional(),
   // legacy cases: shown with the rest (default), left out, or on their own
   legacy: z.enum(["hide", "only"]).optional(),
   sort: z.enum(SORT_KEYS).optional(),
