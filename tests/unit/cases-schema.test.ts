@@ -316,6 +316,14 @@ describe("sequence of works", () => {
     expect(setCaseLinkSchema.safeParse({ ...ok, note: " " }).success).toBe(false);
   });
 
+  it("a project filter is a zone's name or none, never a pattern", () => {
+    expect(caseFiltersSchema.safeParse({ zone: "Ancient Hill" }).success).toBe(true);
+    expect(caseFiltersSchema.safeParse({ zone: "none" }).success).toBe(true);
+    expect(caseFiltersSchema.safeParse({ zone: "Anc%" }).success).toBe(false);
+    expect(caseFiltersSchema.safeParse({ zone: "A*" }).success).toBe(false);
+    expect(caseFiltersSchema.safeParse({ zone: "A_c" }).success).toBe(false);
+  });
+
   it("a sort takes three directions: up, down, and the empty ones first", () => {
     for (const dir of ["asc", "desc", "blank"]) {
       expect(caseFiltersSchema.safeParse({ sort: "contractor", dir }).success).toBe(true);

@@ -15,13 +15,15 @@ export type CasesListFrame = {
   assignable: { id: string; name: string }[];
   legacyRule: LegacyRule;
   contractors: string[];
+  /** The zones (projects) of the cases the caller may read, one name each. */
+  zones: string[];
 };
 
 /**
  * One read for the cases list's frame (`cases_list_frame`, 0067, plan 061):
  * six separate reads before (`myPmScope`, `getZoneTeams`,
  * `listPmsWithOpenCases`, `listActivePmOptions`, `getLegacyRule`,
- * `listCaseContractors`), which other screens still use: change a part here
+ * `listCaseContractors`; the zones were added in 0075), which other screens still use: change a part here
  * and in the function together. `keepPm`: the PM chosen in the filter stays
  * in its list even with no open case.
  */
@@ -39,6 +41,7 @@ export async function getCasesListFrame(options: {
     pms_active?: { id: string; name: string }[];
     settings?: { key: string; value: unknown }[];
     contractors?: string[];
+    zones?: string[];
   };
   return {
     scope: toPmScope(raw.scope),
@@ -47,5 +50,6 @@ export async function getCasesListFrame(options: {
     assignable: raw.pms_active ?? [],
     legacyRule: toLegacyRule(raw.settings ?? []),
     contractors: raw.contractors ?? [],
+    zones: raw.zones ?? [],
   };
 }

@@ -108,6 +108,8 @@ type Filterable = {
   lte: (column: string, value: string) => Filterable;
   or: (filters: string) => Filterable;
   in: (column: string, values: readonly string[]) => Filterable;
+  ilike: (column: string, pattern: string) => Filterable;
+  is: (column: string, value: null) => Filterable;
 };
 
 /** The filters that live on the case itself, applied to either source. */
@@ -123,6 +125,9 @@ function plainFilters<Q>(query: Q, filters: CaseFilters): Q {
     if (filters.legacy === "hide") q = q.eq("is_legacy", false);
   }
   if (filters.stream) q = q.eq("stream", filters.stream);
+  // a project: the case's zone, whatever its capitals (plan 066)
+  if (filters.zone === "none") q = q.is("zone", null);
+  else if (filters.zone) q = q.ilike("zone", filters.zone);
   if (filters.status === "open") q = q.in("status", OPEN_STATUSES);
   else if (filters.status) q = q.eq("status", filters.status);
   if (filters.from) q = q.gte("invoice_date", filters.from);

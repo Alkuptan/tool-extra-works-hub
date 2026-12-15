@@ -104,6 +104,12 @@ test.describe("admin", () => {
       "true",
     );
     await expect(page.getByLabel("Contractor")).toBeVisible();
+    // the list is narrowed to a project (the zone), the address carries it
+    await page.getByLabel("Project", { exact: true }).selectOption("none");
+    await page.waitForURL(/zone=none/);
+    await page.goto("/cases?zone=demo%20bay");
+    await expect(page.getByLabel("Project", { exact: true })).toHaveValue("Demo Bay");
+    await expect(page.locator("tbody tr").first()).toBeVisible();
     // a note is added without opening the case, and shows as the latest
     await page.goto("/cases?status=in_progress");
     const cell = page.getByRole("button", { name: /^Notes of/ }).first();
