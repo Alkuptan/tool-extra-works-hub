@@ -577,7 +577,16 @@ contractor); the two cards under them follow the filters and show, per stream,
 the target, what was achieved so far and the difference. A case that gained
 progress in the month and has no target in it (added or assigned mid-month)
 is listed with "no target" and what it gained counts in the achieved figures,
-so a PM can make up on one case what another fell short by.
+so a PM can make up on one case what another fell short by. A case with no
+stream counts too (plan 067): it is listed with "Stream not set" and counted
+in the list's totals; a line above the list says how many there are, since
+neither stream card can hold them.
+
+**The stream of a new case (plans 033, 067).** A works case with no stream
+takes it from its unit's dates; when the unit has no delivery and no handover
+date but its status says it is handed over, the case is After Delivery. Only a
+unit with no dates that is not handed over, or a unit not in Units, leaves the
+stream for the admin.
 
 ### 12. Monthly figures (roadmap item 6)
 

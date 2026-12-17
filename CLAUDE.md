@@ -282,3 +282,6 @@ Plan 065: a third click on a cases-list heading is `dir=blank` (blanks on top,
 then A to Z): `listCases` orders with nulls first; `SortHead` shows "empty first".
 Plan 066 (0075): the cases list is filtered by project = the zone (`zone=`,
 capitals not minded, `none` = no zone); the choices come in `cases_list_frame`.
+Plan 067 (0076, DECISIONS 0081): `stream_by_dates` gives After Delivery for a
+handed-over unit with no dates; `month_extra_progress` (+ `_saved`) lists a
+case with no stream too: never filter Targets progress on `stream is not null`.

@@ -255,4 +255,22 @@ select pg_temp.act_as('7a111111-0000-4000-8000-000000000002');
 select pg_temp.twins_agree('PM A');
 select pg_temp.ok((select count(*) = 1 from public.month_extra_progress_saved('2026-04-01')), 'PM A: their own case is');
 
+-- ================= 0076: a case with no stream counts too
+reset role;
+insert into public.cases (id, finance_system, invoice_id, unit_code, stream, category, status,
+                          amount_before_vat_egp, total_incl_vat_egp, planned_start_set, planned_finish_set) values
+  (pg_temp.c('d2'), 'GS', 990700099, null, null, 'works', 'in_progress', 200000, 228000, '2026-04-02', '2026-06-30');
+insert into public.assignments (case_id, pm_id, assignment_type, from_date) values
+  (pg_temp.c('d2'), '7a222222-0000-4000-8000-00000000000a', 'current', '2026-04-02');
+insert into public.poc_updates (case_id, week_start, poc, source, entered_at) values
+  (pg_temp.c('d2'), '2026-04-04', 0.85, 'tool', '2026-04-04 11:00+02');
+set local role authenticated;
+select pg_temp.act_as('7a111111-0000-4000-8000-000000000002');
+select pg_temp.ok((select count(*) = 2 and count(*) filter (where stream is null and poc_now = 0.85) = 1
+                   from public.month_extra_progress('2026-04-01')),
+  'a case with no stream and progress this month is listed too (it was left out)');
+select pg_temp.twins_agree('PM A, a case with no stream');
+select pg_temp.ok((select count(*) filter (where stream is null) = 1 from public.month_extra_progress_saved('2026-04-01')),
+  'and on the saved list');
+
 rollback;

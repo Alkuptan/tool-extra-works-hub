@@ -659,3 +659,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-13 — Plan 064 step 4: the handover page starts with the photos chosen on the unit's newsletter; the PM can put photos from their computer in their place and go back.
 - 2026-12-14 — Plan 065: a third click on a heading of the cases list puts the cases with nothing in that column on top ("empty first").
 - 2026-12-15 — Plan 066 (0075): the cases list is filtered by project (the zone), with "No project"; the export follows it like every filter.
+- 2026-12-17 — Plan 067 (0076, DECISIONS 0081): a case added during the month on a handed-over unit with no dates takes After Delivery, and progress on a case with no stream is counted on Targets (it was left out).
