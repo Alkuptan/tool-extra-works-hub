@@ -136,7 +136,8 @@ export default async function TargetsPage({
     targetRow(t, {
       month,
       caseRef: refOf(t),
-      streamLabel: t.stream ? STREAM_LABELS[t.stream] : "",
+      // a case with no stream is still listed and counted in the list's totals (plan 067)
+      streamLabel: t.stream ? STREAM_LABELS[t.stream] : "Stream not set",
       figures,
       value,
       side: contractorSide.get(t.case_id ?? ""),
@@ -144,6 +145,9 @@ export default async function TargetsPage({
       actual: actuals?.available ? (actuals.byCase.get(t.case_id ?? "") ?? null) : null,
     }),
   );
+  // Progress on cases with no stream: in the list and its totals, in neither box.
+  const noStream = shown.filter(({ t }) => !t.stream);
+  const noStreamEgp = noStream.reduce((sum, { figures }) => sum + figures.achievedEgp, 0);
   const tone = (value: number | null) =>
     value === null || Math.abs(value) < 0.0005
       ? undefined
@@ -306,6 +310,18 @@ export default async function TargetsPage({
           </div>
         ))}
       </div>
+
+      {noStream.length > 0 ? (
+        <p
+          data-no-stream={noStream.length}
+          className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-xs text-amber-900"
+        >
+          {noStream.length} case{noStream.length === 1 ? "" : "s"} with progress this month (EGP{" "}
+          {formatEgp(noStreamEgp)}) {noStream.length === 1 ? "has" : "have"} no stream (Before /
+          After Delivery): counted in the list and its totals below, in neither box above
+          {admin ? ". Set the stream on the case to move it into its box." : "."}
+        </p>
+      ) : null}
 
       {/* Enlarge lays the list over the whole screen, as on the cases list (plan 050). */}
       <Enlarge title="Targets">

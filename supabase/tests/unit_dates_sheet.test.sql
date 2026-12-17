@@ -40,6 +40,8 @@ update public.profiles set role = 'project_manager' where id = '5d111111-0000-40
 
 insert into public.units (unit_code, delivery_date, handover_date) values
   ('UD-A', '2027-12-31', null), ('UD-B', '2026-06-30', '2026-07-15'), ('UD-C', null, null);
+insert into public.units (unit_code, delivery_date, handover_date, status) values
+  ('UD-H', null, null, 'Handover'), ('UD-HD', '2027-12-31', null, 'Handover'), ('UD-U', null, null, 'unsold');
 
 -- ================= After / Before from the dates
 select pg_temp.ok(public.stream_by_dates('2027-03-01', 'UD-A') = 'before_delivery', 'paid more than 6 months before delivery: Before Delivery');
@@ -51,6 +53,11 @@ select pg_temp.ok(public.stream_by_dates('2025-08-01', 'UD-B') = 'before_deliver
 select pg_temp.ok(public.stream_by_dates('2027-03-01', 'UD-C') is null, 'a unit with no dates: left for the admin');
 select pg_temp.ok(public.stream_by_dates('2027-03-01', 'UD-NONE') is null, 'a unit that is not in the list: left for the admin');
 select pg_temp.ok(public.stream_by_dates(null, 'UD-A') is null, 'not paid yet: left for the admin');
+-- 0076: a handed-over unit with no dates
+select pg_temp.ok(public.stream_by_dates('2027-03-01', 'UD-H') = 'after_delivery', 'a handed-over unit with no dates: After Delivery');
+select pg_temp.ok(public.stream_by_dates(null, 'UD-H') = 'after_delivery', 'also when the case has no paid date');
+select pg_temp.ok(public.stream_by_dates('2027-03-01', 'UD-HD') = 'before_delivery', 'a handed-over unit WITH a date keeps the rule by the dates');
+select pg_temp.ok(public.stream_by_dates('2027-03-01', 'UD-U') is null, 'a unit not handed over with no dates: still left for the admin');
 
 insert into public.cases (id, finance_system, invoice_id, unit_code, stream, category, fee_type, status, amount_before_vat_egp, total_incl_vat_egp, invoice_paid_on) values
   ('5d333333-0000-4000-8000-0000000000a1', 'GS', 990700001, 'UD-A', null, 'works', null, 'unassigned', 100000, 114000, '2027-03-01'),

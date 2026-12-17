@@ -1209,3 +1209,20 @@ the sent email is the record. The page is drawn only after the PM ticks it,
 so the case page costs nothing more to open; its two reads (companions'
 amounts, the photos master) run only while a handover email is due. The
 amount is in LE for every stream.
+
+## 0081 — A handed-over unit with no dates makes its cases After Delivery; no stream never hides progress
+
+**What:** (plan 067, migration 0076) `stream_by_dates` answers After Delivery
+for a unit with no delivery and no handover date whose status is one of the
+handed-over words `case_overview` already uses. `month_extra_progress` (and its
+saved twin) lists a case with progress and no target whatever its stream.
+
+**Why:** the owner's progress on a case added mid-month (GS-11438, about EGP
+940,000) counted nowhere on Targets: the unit, sold in 2002 and handed over,
+carries no dates, so the case had no stream and was left out silently.
+
+**Forecloses / to know:** a unit wrongly marked "Handover" in the source files
+and with no dates gives After Delivery to a new case: the admin corrects the
+stream on the case (a set stream is never touched). A unit with any date keeps
+the rules by the dates. A no-stream case is in the Targets list and its totals
+but in neither stream card.
