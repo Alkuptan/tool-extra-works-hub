@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { CASE_COLUMNS, STANDARD_COLUMNS, parseColumns } from "@/features/cases/columns";
+import {
+  CASE_COLUMNS,
+  STANDARD_COLUMNS,
+  columnsToKeep,
+  parseColumns,
+  placeEntry,
+  splitForWork,
+} from "@/features/cases/columns";
 import { statusTone } from "@/features/cases/labels";
 import {
   ADMIN_FIELDS,
@@ -181,6 +188,27 @@ describe("All cases columns", () => {
   });
   it("a saved view keeps its order and drops unknown names and repeats", () => {
     expect(parseColumns("pm.unit.margin.pm.client")).toEqual(["pm", "unit", "client"]);
+  });
+  it("the progress box is a column only for those who record progress", () => {
+    // nobody's saved view changes: the box stays last until it is moved
+    expect(placeEntry(STANDARD_COLUMNS, true)).toEqual([...STANDARD_COLUMNS, "entry"]);
+    expect(placeEntry(["pm", "unit"], true)).toEqual(["pm", "unit", "entry"]);
+    expect(placeEntry(["pm", "entry", "unit"], true)).toEqual(["pm", "entry", "unit"]);
+    // never first: the first column opens the case
+    expect(placeEntry(["entry", "pm", "unit"], true)).toEqual(["pm", "entry", "unit"]);
+    expect(placeEntry(["entry"], true)).toEqual([...STANDARD_COLUMNS, "entry"]);
+    // a viewer has no box, wherever a cookie puts it
+    expect(placeEntry(["pm", "entry", "unit"], false)).toEqual(["pm", "unit"]);
+    expect(placeEntry(["entry"], false)).toEqual(STANDARD_COLUMNS);
+    // the last place is not kept as a choice
+    expect(columnsToKeep([...STANDARD_COLUMNS, "entry"])).toEqual(STANDARD_COLUMNS);
+    expect(columnsToKeep(["pm", "entry", "unit"])).toEqual(["pm", "entry", "unit"]);
+    // a PM's month figures come before a box in the last place, after one moved
+    expect(splitForWork(["pm", "unit", "entry"])).toEqual({
+      before: ["pm", "unit"],
+      after: ["entry"],
+    });
+    expect(splitForWork(["pm", "entry", "unit"]).after).toEqual([]);
   });
   it("the columns that can be saved are exactly the ones the list can show", () => {
     expect([...COLUMN_KEYS]).toEqual(CASE_COLUMNS.map((c) => c.key));

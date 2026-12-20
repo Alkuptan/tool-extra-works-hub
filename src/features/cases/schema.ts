@@ -24,6 +24,7 @@ export const COLUMN_KEYS = [
   "backlog",
   "invoice_date",
   "contractual_days",
+  "entry",
 ] as const;
 
 /** A person's own columns for All cases: at least one, each once. */
