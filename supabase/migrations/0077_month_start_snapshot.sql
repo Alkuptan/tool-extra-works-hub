@@ -128,7 +128,7 @@ begin
       if p_poc < v_floor then
         raise exception 'Progress cannot go below %, the figure this case started the month with. Ask an admin to correct it.',
           rtrim(rtrim(to_char(round(v_floor * 100, 2), 'FM990.00'), '0'), '.') || '%'
-          using errcode = '42501';
+          using errcode = '42501', detail = 'below_month_start';
       end if;
     end if;
     if p_reason is null or char_length(btrim(p_reason)) < 3 then
