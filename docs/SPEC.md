@@ -598,6 +598,10 @@ stream counts too (plan 067): it is listed with "Stream not set" and counted
 in the list's totals; a line above the list says how many there are, since
 neither stream card can hold them.
 
+**The download (plan 069).** "Download Excel" gives the list in view; each
+sheet ends with a sub-total per stream above its total, so the sheet reads
+like the two cards.
+
 **The gap (plan 068).** Each stream card's "Gap to the requirement" is the
 requirement minus what was achieved so far in the month, counting every case
 with progress in it, with a target or not (it was: the requirement minus the

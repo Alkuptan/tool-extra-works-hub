@@ -120,34 +120,52 @@ function totals(rows: TargetExportRow[]) {
   };
 }
 
+/**
+ * The rows of each stream, in the order of the cards on the screen (After,
+ * Before, then anything else). Empty when the rows are all of one stream:
+ * the total already says it.
+ */
+function byStream(rows: TargetExportRow[]): [string, TargetExportRow[]][] {
+  const groups = new Map<string, TargetExportRow[]>();
+  for (const row of rows) groups.set(row.stream, [...(groups.get(row.stream) ?? []), row]);
+  if (groups.size < 2) return [];
+  const order = (stream: string) => (/^after/i.test(stream) ? 0 : /^before/i.test(stream) ? 1 : 2);
+  return [...groups].sort(([a], [b]) => order(a) - order(b) || a.localeCompare(b));
+}
+
 function listSheet(name: string, title: string, rows: TargetExportRow[]): ExportSheet {
-  const t = totals(rows);
+  const totalLine = (label: string, list: TargetExportRow[]): Cell[] => {
+    const t = totals(list);
+    return [
+      label,
+      `${t.cases} case${t.cases === 1 ? "" : "s"}`,
+      "",
+      "",
+      "",
+      "",
+      "",
+      t.invoice,
+      t.start,
+      t.target === null || t.start === null ? null : t.target - t.start,
+      t.target,
+      t.now,
+      t.diff,
+      null,
+      null,
+      t.targetEgp,
+      t.achievedEgp,
+      t.diffEgp,
+    ];
+  };
   return {
     name,
     rows: [
       [title],
       HEAD,
       ...rows.map(line),
-      [
-        "Total",
-        `${t.cases} case${t.cases === 1 ? "" : "s"}`,
-        "",
-        "",
-        "",
-        "",
-        "",
-        t.invoice,
-        t.start,
-        t.target === null || t.start === null ? null : t.target - t.start,
-        t.target,
-        t.now,
-        t.diff,
-        null,
-        null,
-        t.targetEgp,
-        t.achievedEgp,
-        t.diffEgp,
-      ],
+      // a sub-total per stream, as the two cards on the screen (plan 069)
+      ...byStream(rows).map(([stream, list]) => totalLine(`${stream || "No stream"} total`, list)),
+      totalLine("Total", rows),
     ],
     percentColumns: PERCENT,
     moneyColumns: MONEY,
@@ -210,6 +228,9 @@ export function targetSheets(
         [`Targets by PM — ${monthLabel}`],
         SUMMARY_HEAD,
         ...[...groups].map(([pm, list]) => summaryLine(pm, totals(list))),
+        ...byStream(sorted).map(([stream, list]) =>
+          summaryLine(`${stream || "No stream"} total`, totals(list)),
+        ),
         summaryLine("Total", all),
       ],
       percentColumns: [3, 4, 5, 6],

@@ -94,6 +94,32 @@ describe("the targets workbook", () => {
     expect(sheets[2]!.rows).toHaveLength(5);
   });
 
+  it("two streams get a sub-total each above the total, After Delivery first", () => {
+    const rows = [
+      row({ caseRef: "GS-1", stream: "Before Delivery", targetEgp: 100, achievedEgp: 40 }),
+      row({ caseRef: "GS-2", stream: "After Delivery", targetEgp: 300, achievedEgp: 200 }),
+      row({ caseRef: "GS-3", stream: "After Delivery", targetEgp: 50, achievedEgp: 80 }),
+    ];
+    const [mine] = targetSheets(rows, "December 2026", false);
+    const tail = mine!.rows.slice(-3);
+    expect(tail.map((r) => [r[0], r[1], r[15], r[16], r[17]])).toEqual([
+      ["After Delivery total", "2 cases", 350, 280, -70],
+      ["Before Delivery total", "1 case", 100, 40, -60],
+      ["Total", "3 cases", 450, 320, -130],
+    ]);
+    // everyone's: the summary by PM carries the same two lines
+    const [summary, all] = targetSheets(rows, "December 2026", true);
+    expect(summary!.rows.slice(-3).map((r) => [r[0], r[1], r[9]])).toEqual([
+      ["After Delivery total", 2, -70],
+      ["Before Delivery total", 1, -60],
+      ["Total", 3, -130],
+    ]);
+    expect(all!.rows.at(-3)![0]).toBe("After Delivery total");
+    // one stream only: the total says it already
+    const [one] = targetSheets(rows.slice(1), "December 2026", false);
+    expect(one!.rows.at(-2)![0]).not.toMatch(/total$/);
+  });
+
   it("an empty month still gives a readable sheet", () => {
     const s = targetSheets([], "December 2026", false)[0]!;
     expect(s.rows).toHaveLength(3);
