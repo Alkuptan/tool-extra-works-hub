@@ -2,7 +2,7 @@ import Link from "@/components/link";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { formatDate, formatEgp, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { columnByKey, type CaseColumnKey } from "../columns";
+import { columnByKey, splitForWork, type CaseColumnKey } from "../columns";
 import { OPEN_STATUSES, isPmLocked } from "../labels";
 import type { CaseListRow, MonthProgress } from "../queries";
 import { caseCell } from "./case-cell";
@@ -52,73 +52,80 @@ export function CaseRow({
   // a running case nobody holds belongs to its zone's team
   const waiting = !c.pm_names && OPEN_STATUSES.includes(c.status!);
   const nobody = unassignedLabel(waiting ? zoneTeamName(view.zoneTeams, c.zone, c.sector) : null);
+  // the box: an open case for the admin, an open case that is not legacy for a PM
+  const typed =
+    OPEN_STATUSES.includes(c.status!) && (isPm ? !c.is_legacy : c.record_class !== "historic");
+  const { before, after } = isPm
+    ? splitForWork(view.columnKeys)
+    : { before: view.columnKeys, after: [] };
+  const cell = (key: CaseColumnKey, index: number) => {
+    if (key === "entry") {
+      return (
+        <TableCell key={key}>
+          {typed ? <PocInput caseId={c.id!} current={c.poc_current} inList /> : null}
+        </TableCell>
+      );
+    }
+    const column = columnByKey(key);
+    const { text, title } = caseCell(key, c);
+    return (
+      <TableCell
+        key={key}
+        title={title}
+        className={cn(
+          "truncate",
+          column.right && "text-right tabular-nums",
+          index === 0 && "sticky left-0 z-10 bg-background",
+        )}
+      >
+        {index === 0 ? (
+          <>
+            <Link href={`/cases/${c.id}`} className="font-medium hover:underline">
+              {text}
+            </Link>
+            {c.is_legacy ? <LegacyTag className="ml-1.5" /> : null}
+          </>
+        ) : key === "pm" && view.assigns ? (
+          <PmAssign
+            caseId={c.id!}
+            label={label}
+            pmNames={c.pm_names}
+            nobody={nobody}
+            pms={view.assignable}
+            locked={isPmLocked(c.status!, c.poc_current)}
+          />
+        ) : key === "contractual_days" && admin && c.record_class !== "historic" ? (
+          // the admin types the contractual duration in the row; a PM and a viewer read it
+          <DaysInput caseId={c.id!} label={label} days={c.contractual_duration_days} />
+        ) : key === "note" ? (
+          <NoteAdd
+            caseId={c.id!}
+            label={label}
+            notes={c.notes}
+            // the admin, or a PM on the cases they see (their own)
+            canAdd={(admin || isPm) && c.record_class !== "historic" && (admin || !c.is_legacy)}
+          />
+        ) : key === "pm" && waiting ? (
+          <span className="text-muted-foreground">{nobody}</span>
+        ) : key === "progress" ? (
+          // follows a figure saved in this row at once (plan 056)
+          <ProgressFigure caseId={c.id!} current={c.poc_current} />
+        ) : (
+          text
+        )}
+      </TableCell>
+    );
+  };
   return (
     <TableRow>
-      {view.columnKeys.map((key, index) => {
-        const column = columnByKey(key);
-        const { text, title } = caseCell(key, c);
-        return (
-          <TableCell
-            key={key}
-            title={title}
-            className={cn(
-              "truncate",
-              column.right && "text-right tabular-nums",
-              index === 0 && "sticky left-0 z-10 bg-background",
-            )}
-          >
-            {index === 0 ? (
-              <>
-                <Link href={`/cases/${c.id}`} className="font-medium hover:underline">
-                  {text}
-                </Link>
-                {c.is_legacy ? <LegacyTag className="ml-1.5" /> : null}
-              </>
-            ) : key === "pm" && view.assigns ? (
-              <PmAssign
-                caseId={c.id!}
-                label={label}
-                pmNames={c.pm_names}
-                nobody={nobody}
-                pms={view.assignable}
-                locked={isPmLocked(c.status!, c.poc_current)}
-              />
-            ) : key === "contractual_days" && admin && c.record_class !== "historic" ? (
-              // the admin types the contractual duration in the row; a PM and a viewer read it
-              <DaysInput caseId={c.id!} label={label} days={c.contractual_duration_days} />
-            ) : key === "note" ? (
-              <NoteAdd
-                caseId={c.id!}
-                label={label}
-                notes={c.notes}
-                // the admin, or a PM on the cases they see (their own)
-                canAdd={(admin || isPm) && c.record_class !== "historic" && (admin || !c.is_legacy)}
-              />
-            ) : key === "pm" && waiting ? (
-              <span className="text-muted-foreground">{nobody}</span>
-            ) : key === "progress" ? (
-              // follows a figure saved in this row at once (plan 056)
-              <ProgressFigure caseId={c.id!} current={c.poc_current} />
-            ) : (
-              text
-            )}
-          </TableCell>
-        );
-      })}
-      {isPm ? (
-        <WorkCells c={c} weekStart={view.weekStart} target={target} gained={gained} />
-      ) : admin ? (
-        <TableCell>
-          {OPEN_STATUSES.includes(c.status!) && c.record_class !== "historic" ? (
-            <PocInput caseId={c.id!} current={c.poc_current} inList />
-          ) : null}
-        </TableCell>
-      ) : null}
+      {before.map(cell)}
+      {isPm ? <WorkCells c={c} weekStart={view.weekStart} target={target} gained={gained} /> : null}
+      {after.map((key) => cell(key, before.length))}
     </TableRow>
   );
 }
 
-/** The four working cells of a project manager's row. */
+/** A project manager's three figures: last progress, the month's target and what is achieved. */
 function WorkCells({
   c,
   weekStart,
@@ -165,9 +172,6 @@ function WorkCells({
             <div className="text-xs text-muted-foreground">EGP {formatEgp(gained.achievedEgp)}</div>
           </>
         )}
-      </TableCell>
-      <TableCell>
-        {open ? <PocInput caseId={c.id!} current={c.poc_current} inList /> : null}
       </TableCell>
     </>
   );

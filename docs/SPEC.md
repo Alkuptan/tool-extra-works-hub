@@ -1350,6 +1350,10 @@ Matching rules:
    to type the current cumulative POC (open, non-legacy cases only), the
    totals row over all their open cases, the "not updated this week" count
    and the emails-to-send box. The old `/my-cases` address lands on it.
+   The box to type the progress (heading "Current progress") is one of the
+   columns for a PM and for the admin (plan 070): the Columns menu moves it
+   anywhere but the first place, it cannot be hidden, and until someone moves
+   it it stays last as before. A viewer has no such column.
    A figure saved in the box shows in its row at once; the rest of the list
    (schedule, achieved this month, totals) is drawn again once, a few seconds
    after the last figure saved. A save that gets no answer because the tool

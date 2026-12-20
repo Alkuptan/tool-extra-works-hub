@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ForbiddenError, ValidationError, fromError, toResult, type Result } from "@/lib/errors";
 import { toRuleError } from "@/lib/rule-error";
 import type { Enums } from "@/lib/supabase/database.types";
-import { COLUMNS_COOKIE, STANDARD_COLUMNS } from "./columns";
+import { COLUMNS_COOKIE, STANDARD_COLUMNS, columnsToKeep } from "./columns";
 import {
   EXPORT_MOST,
   listCases,
@@ -356,7 +356,10 @@ export async function saveCaseColumns(input: unknown): Promise<Result<null>> {
     if (!parsed.success) {
       throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
     }
-    const value = parsed.data.columns.join(".");
+    // the progress box in the last place is where it stands anyway (plan 070)
+    const keep = columnsToKeep(parsed.data.columns);
+    if (keep.length === 0) throw new ValidationError([], "Keep at least one column.");
+    const value = keep.join(".");
     const store = await cookies();
     if (value === STANDARD_COLUMNS.join(".")) store.delete(COLUMNS_COOKIE);
     else {

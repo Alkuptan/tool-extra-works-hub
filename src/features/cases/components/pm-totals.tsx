@@ -46,9 +46,11 @@ export async function PmTotalsRow({
 }) {
   const t = await totals;
   if (t.openCases === 0) return null;
+  // the progress box in its usual last place stands after the month's figures
+  const boxLast = columns[columns.length - 1]?.key === "entry";
   return (
     <TableRow className="bg-muted/60 text-xs font-medium hover:bg-muted/60">
-      {columns.map((column, index) => (
+      {(boxLast ? columns.slice(0, -1) : columns).map((column, index) => (
         <TableHead
           key={column.key}
           className={cn(
@@ -78,7 +80,7 @@ export async function PmTotalsRow({
       >
         EGP {formatEgp(t.totalAchieved)}
       </TableHead>
-      <TableHead className="h-8" />
+      {boxLast ? <TableHead className="h-8" /> : null}
     </TableRow>
   );
 }

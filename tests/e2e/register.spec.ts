@@ -297,6 +297,26 @@ test.describe("admin", () => {
     await expect(page.locator("thead")).not.toContainText("Contractual days");
   });
 
+  test("the admin moves the progress box among the columns", async ({ page }) => {
+    await page.goto(`/cases?q=${UNIT}`);
+    expect(await headings(page)).toEqual(ADMIN_STANDARD);
+    await page.getByRole("button", { name: /^Columns/ }).click();
+    // it is always shown: its tick is off
+    await expect(page.locator("#col-entry")).toBeDisabled();
+    await page
+      .getByRole("button", { name: "Move Current progress (the box you type in) earlier" })
+      .click();
+    const moved = [...STANDARD.slice(0, -1), "Current progress", "Latest note"];
+    await expect.poll(() => headings(page)).toEqual(moved);
+    await page.keyboard.press("Escape");
+    await page.reload();
+    expect(await headings(page)).toEqual(moved);
+    // back to the standard view for the tests that follow
+    await page.getByRole("button", { name: /^Columns/ }).click();
+    await page.getByRole("button", { name: "Standard view" }).click();
+    await expect.poll(() => headings(page)).toEqual(ADMIN_STANDARD);
+  });
+
   test("the bulk sheet saves typed cells with one note, or nothing", async ({ page }) => {
     await page.goto(`/cases/bulk?q=${UNIT}`);
     await page.getByLabel(`${UNIT}: scope`).fill("Pergola and deck");

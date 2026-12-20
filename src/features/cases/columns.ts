@@ -9,6 +9,8 @@ import type { SortKey } from "./schema";
 export type CaseColumn = {
   key: string;
   label: string;
+  /** What the Columns menu calls it, when the heading alone would not say. */
+  menuLabel?: string;
   /** Pixel width, sized for the longest usual value. */
   width: number;
   right?: boolean;
@@ -51,6 +53,15 @@ export const CASE_COLUMNS = [
     right: true,
     sort: "contractual_duration_days",
   },
+  // the box progress is typed in: only for those who record progress, who
+  // cannot hide it but place it where they want (plan 070)
+  {
+    key: "entry",
+    label: "Current progress",
+    menuLabel: "Current progress (the box you type in)",
+    width: 230,
+    sort: "poc_current",
+  },
 ] as const satisfies readonly CaseColumn[];
 
 export type CaseColumnKey = (typeof CASE_COLUMNS)[number]["key"];
@@ -86,6 +97,42 @@ export function parseColumns(saved: string | null | undefined): CaseColumnKey[] 
     .split(".")
     .filter((k) => KNOWN.has(k) && !seen.has(k) && Boolean(seen.add(k))) as CaseColumnKey[];
   return keys.length > 0 ? keys : STANDARD_COLUMNS;
+}
+
+/** The column with the box progress is typed in. */
+export const ENTRY_COLUMN: CaseColumnKey = "entry";
+
+/**
+ * Puts the progress box where it belongs for this person. Someone who records
+ * progress always has it: last unless they moved it, and never first (the
+ * first column is the one that opens the case). Anyone else never has it.
+ */
+export function placeEntry(keys: CaseColumnKey[], records: boolean): CaseColumnKey[] {
+  const rest = keys.filter((k) => k !== ENTRY_COLUMN);
+  if (!records) return rest.length > 0 ? rest : STANDARD_COLUMNS;
+  const at = keys.indexOf(ENTRY_COLUMN);
+  if (rest.length === 0) return [...STANDARD_COLUMNS, ENTRY_COLUMN];
+  if (at < 0) return [...rest, ENTRY_COLUMN];
+  const place = Math.max(1, at);
+  return [...rest.slice(0, place), ENTRY_COLUMN, ...rest.slice(place)];
+}
+
+/** What is kept of a choice: a box left in the last place is the usual place, not a choice. */
+export function columnsToKeep(keys: CaseColumnKey[]): CaseColumnKey[] {
+  return keys[keys.length - 1] === ENTRY_COLUMN ? keys.slice(0, -1) : keys;
+}
+
+/**
+ * A project manager's three figures of the month stand at the end of the row.
+ * While the box is in its usual last place they come before it, as always.
+ */
+export function splitForWork(keys: CaseColumnKey[]): {
+  before: CaseColumnKey[];
+  after: CaseColumnKey[];
+} {
+  return keys[keys.length - 1] === ENTRY_COLUMN
+    ? { before: keys.slice(0, -1), after: [ENTRY_COLUMN] }
+    : { before: keys, after: [] };
 }
 
 export function columnByKey(key: CaseColumnKey): CaseColumn {

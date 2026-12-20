@@ -294,3 +294,7 @@ with `detail = below_month_start` and the box offers `requestLowerPoc` →
 `request_lower_poc` (`case_requests.kind = lower_progress`, `new_poc`);
 `decide_case_request` records it on approval. A new request kind goes in the
 kind check, `KIND_LABELS`, `describe` (case-requests-card) and the Requests page.
+Plan 070: the progress box of the cases list is the column `entry`
+(`placeEntry`, `splitForWork` in `columns.ts`): only for those who record
+progress, last unless moved, never first or hidden. The headings, the totals
+row and `CaseRow` must split the columns the same way.

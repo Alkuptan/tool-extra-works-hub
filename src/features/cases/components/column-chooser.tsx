@@ -13,11 +13,20 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { saveCaseColumns } from "../actions";
-import { CASE_COLUMNS, STANDARD_COLUMNS, type CaseColumnKey } from "../columns";
+import {
+  CASE_COLUMNS,
+  ENTRY_COLUMN,
+  STANDARD_COLUMNS,
+  columnsToKeep,
+  type CaseColumn,
+  type CaseColumnKey,
+} from "../columns";
 
 /**
  * Each person's own columns for All cases: tick to show, arrows to reorder,
- * "Standard view" to go back. Saved in this browser only.
+ * "Standard view" to go back. Saved in this browser only. The box progress is
+ * typed in is listed only for those who have it: it moves, it is never hidden
+ * and never first (plan 070).
  */
 export function ColumnChooser({ current }: { current: CaseColumnKey[] }) {
   const [isPending, startTransition] = useTransition();
@@ -30,10 +39,13 @@ export function ColumnChooser({ current }: { current: CaseColumnKey[] }) {
   }
 
   function toggle(key: CaseColumnKey) {
+    if (key === ENTRY_COLUMN) return;
     if (current.includes(key)) {
-      if (current.length > 1) save(current.filter((k) => k !== key));
+      if (plain.length > 1) save(current.filter((k) => k !== key));
     } else {
-      save([...current, key]);
+      // a new column goes last, before the progress box when that is the last one
+      const keep = columnsToKeep(current);
+      save([...keep, key, ...current.slice(keep.length)]);
     }
   }
 
@@ -41,14 +53,28 @@ export function ColumnChooser({ current }: { current: CaseColumnKey[] }) {
     const from = current.indexOf(key);
     const to = from + by;
     if (from < 0 || to < 0 || to >= current.length) return;
+    if (next0(from, to) === ENTRY_COLUMN) return;
     const next = [...current];
     [next[from], next[to]] = [next[to], next[from]];
     save(next);
   }
 
-  const label = (key: CaseColumnKey) => CASE_COLUMNS.find((c) => c.key === key)?.label ?? key;
-  const hidden = CASE_COLUMNS.map((c) => c.key).filter((k) => !current.includes(k));
-  const isStandard = current.join(".") === STANDARD_COLUMNS.join(".");
+  const label = (key: CaseColumnKey) => {
+    const column: CaseColumn | undefined = CASE_COLUMNS.find((c) => c.key === key);
+    return column?.menuLabel ?? column?.label ?? key;
+  };
+  // the columns a person may hide: everything but the progress box
+  const plain = current.filter((k) => k !== ENTRY_COLUMN);
+  const hidden = CASE_COLUMNS.map((c) => c.key).filter(
+    (k) => k !== ENTRY_COLUMN && !current.includes(k),
+  );
+  const isStandard = columnsToKeep(current).join(".") === STANDARD_COLUMNS.join(".");
+  // which column a move would leave in the first place
+  function next0(from: number, to: number): CaseColumnKey {
+    if (to === 0) return current[from];
+    if (from === 0) return current[to];
+    return current[0];
+  }
 
   return (
     <DropdownMenu>
@@ -65,7 +91,7 @@ export function ColumnChooser({ current }: { current: CaseColumnKey[] }) {
             <Checkbox
               id={`col-${key}`}
               checked
-              disabled={current.length === 1}
+              disabled={key === ENTRY_COLUMN || plain.length === 1}
               onCheckedChange={() => toggle(key)}
             />
             <label htmlFor={`col-${key}`} className="flex-1">
@@ -75,7 +101,7 @@ export function ColumnChooser({ current }: { current: CaseColumnKey[] }) {
               variant="ghost"
               size="icon"
               className="h-6 w-6"
-              disabled={index === 0}
+              disabled={index === 0 || next0(index, index - 1) === ENTRY_COLUMN}
               aria-label={`Move ${label(key)} earlier`}
               onClick={() => move(key, -1)}
             >
@@ -85,7 +111,7 @@ export function ColumnChooser({ current }: { current: CaseColumnKey[] }) {
               variant="ghost"
               size="icon"
               className="h-6 w-6"
-              disabled={index === current.length - 1}
+              disabled={index === current.length - 1 || next0(index, index + 1) === ENTRY_COLUMN}
               aria-label={`Move ${label(key)} later`}
               onClick={() => move(key, 1)}
             >

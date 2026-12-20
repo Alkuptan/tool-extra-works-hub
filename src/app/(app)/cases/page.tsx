@@ -19,7 +19,13 @@ import { STICKY_HEAD, ScrollTable } from "@/components/scroll-table";
 import { Enlarge } from "@/components/enlarge";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import { COLUMNS_COOKIE, columnByKey, parseColumns } from "@/features/cases/columns";
+import {
+  COLUMNS_COOKIE,
+  columnByKey,
+  parseColumns,
+  placeEntry,
+  splitForWork,
+} from "@/features/cases/columns";
 import { CaseFilters } from "@/features/cases/components/case-filters";
 import { CaseRow, type CaseRowView } from "@/features/cases/components/case-row";
 import {
@@ -80,10 +86,8 @@ function currentWeekStart(): string {
 /** How many "emails to send" lines the page lists before pointing to Due actions. */
 const DUE_EMAILS_SHOWN = 10;
 
-/** The widths of the four working columns a project manager gets. */
-const WORK_WIDTHS = [150, 150, 150, 230];
-/** An admin gets the last of them: the box to type the progress in. */
-const ADMIN_WORK_WIDTHS = [230];
+/** The widths of a project manager's three figures of the month (the box is a column: plan 070). */
+const WORK_WIDTHS = [150, 150, 150];
 
 /** The schedule buttons: the two late ones first, each on its own (plan 049). */
 const SCHEDULE_CHOICES: [string, string][] = [
@@ -196,9 +200,17 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
       ? assignable.filter((pm) => scope.pmIds.includes(pm.id))
       : [];
   // The standard columns, or this person's own choice (kept in their browser).
-  const columnKeys = parseColumns(cookieStore.get(COLUMNS_COOKIE)?.value);
+  // Whoever records progress also has the box it is typed in, where they put it.
+  const columnKeys = placeEntry(
+    parseColumns(cookieStore.get(COLUMNS_COOKIE)?.value),
+    isPm || admin,
+  );
   const columns = columnKeys.map(columnByKey);
-  const workWidths = isPm ? WORK_WIDTHS : admin ? ADMIN_WORK_WIDTHS : [];
+  const workWidths = isPm ? WORK_WIDTHS : [];
+  // a PM's three figures stand at the end, before the box while it is last
+  const split = isPm ? splitForWork(columnKeys) : { before: columnKeys, after: [] };
+  const beforeWork = split.before.map(columnByKey);
+  const afterWork = split.after.map(columnByKey);
   const totalWidth =
     columns.reduce((sum, c) => sum + c.width, 0) + workWidths.reduce((sum, w) => sum + w, 0);
   // what each row is drawn with, here and for the rows added on scroll
@@ -211,6 +223,23 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
     assignable: mayGiveTo,
     zoneTeams,
   };
+  const heading = (column: (typeof columns)[number], first: boolean) =>
+    column.sort ? (
+      <SortHead
+        key={column.key}
+        label={column.label}
+        {...sortProps(column.sort)}
+        right={column.right}
+        sticky={first}
+      />
+    ) : (
+      <TableHead
+        key={column.key}
+        className={cn(column.right && "text-right", first && "sticky left-0 z-30 bg-background")}
+      >
+        {column.label}
+      </TableHead>
+    );
   // the filters as the address carries them, for the export
   const exportFilters: Record<string, string> = {};
   for (const [key, value] of Object.entries(filters)) {
@@ -357,46 +386,27 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
         >
           <ScrollTable minWidth={totalWidth} footer={<GrowMarker />}>
             <colgroup>
-              {columns.map((column) => (
+              {beforeWork.map((column) => (
                 <col key={column.key} style={{ width: `${column.width}px` }} />
               ))}
               {workWidths.map((w, i) => (
                 <col key={i} style={{ width: `${w}px` }} />
               ))}
+              {afterWork.map((column) => (
+                <col key={column.key} style={{ width: `${column.width}px` }} />
+              ))}
             </colgroup>
             <TableHeader className={STICKY_HEAD}>
               <TableRow>
-                {columns.map((column, index) =>
-                  column.sort ? (
-                    <SortHead
-                      key={column.key}
-                      label={column.label}
-                      {...sortProps(column.sort)}
-                      right={column.right}
-                      sticky={index === 0}
-                    />
-                  ) : (
-                    <TableHead
-                      key={column.key}
-                      className={cn(
-                        column.right && "text-right",
-                        index === 0 && "sticky left-0 z-30 bg-background",
-                      )}
-                    >
-                      {column.label}
-                    </TableHead>
-                  ),
-                )}
+                {beforeWork.map((column, index) => heading(column, index === 0))}
                 {isPm ? (
                   <>
                     <TableHead className="text-right">Last progress</TableHead>
                     <TableHead className="text-right">Target this month</TableHead>
                     <TableHead className="text-right">Achieved this month</TableHead>
-                    <TableHead>Current progress</TableHead>
                   </>
-                ) : admin ? (
-                  <TableHead>Current progress</TableHead>
                 ) : null}
+                {afterWork.map((column) => heading(column, false))}
               </TableRow>
               {/* A project manager's totals: every open case, whatever is filtered. */}
               {totals ? (

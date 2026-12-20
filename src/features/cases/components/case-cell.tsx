@@ -70,5 +70,8 @@ export function caseCell(
       return { text: formatEgp(c.backlog_egp) };
     case "invoice_date":
       return { text: formatDate(c.invoice_date) };
+    case "entry":
+      // the row draws the box itself
+      return { text: null };
   }
 }
