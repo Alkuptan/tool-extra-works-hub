@@ -283,8 +283,10 @@ test.describe("admin", () => {
     await page.goto(`/cases?q=${UNIT}`);
     await page.getByRole("button", { name: /^Columns/ }).click();
     await page.locator("#col-contractual_days").click();
-    await expect(page.locator("thead")).toContainText("Contractual days");
+    // the list changes when the menu closes, not at each tick (plan 071)
+    await expect(page.locator("thead")).not.toContainText("Contractual days");
     await page.keyboard.press("Escape");
+    await expect(page.locator("thead")).toContainText("Contractual days");
     const box = page.getByLabel(`Contractual days of ${UNIT}`);
     await box.fill("64");
     await page.getByRole("button", { name: "Save days" }).click();
@@ -307,8 +309,10 @@ test.describe("admin", () => {
       .getByRole("button", { name: "Move Current progress (the box you type in) earlier" })
       .click();
     const moved = [...STANDARD.slice(0, -1), "Current progress", "Latest note"];
-    await expect.poll(() => headings(page)).toEqual(moved);
+    // not at each arrow: once, when the menu closes (plan 071)
+    expect(await headings(page)).toEqual(ADMIN_STANDARD);
     await page.keyboard.press("Escape");
+    await expect.poll(() => headings(page)).toEqual(moved);
     await page.reload();
     expect(await headings(page)).toEqual(moved);
     // back to the standard view for the tests that follow

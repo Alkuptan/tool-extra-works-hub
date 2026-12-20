@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ArrowDown, ArrowUp, Columns3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,16 +26,31 @@ import {
  * Each person's own columns for All cases: tick to show, arrows to reorder,
  * "Standard view" to go back. Saved in this browser only. The box progress is
  * typed in is listed only for those who have it: it moves, it is never hidden
- * and never first (plan 070).
+ * and never first (plan 070). Ticks and arrows only change the menu: the list
+ * is drawn again once, when the menu closes (plan 071).
  */
-export function ColumnChooser({ current }: { current: CaseColumnKey[] }) {
+export function ColumnChooser({ current: saved }: { current: CaseColumnKey[] }) {
   const [isPending, startTransition] = useTransition();
+  // what the person has arranged in the open menu and not yet applied
+  const [draft, setDraft] = useState<CaseColumnKey[] | null>(null);
+  const current = draft ?? saved;
+  const changed = draft !== null && draft.join(".") !== saved.join(".");
 
-  function save(next: CaseColumnKey[]) {
+  function apply(next: CaseColumnKey[]) {
     startTransition(async () => {
       const result = await saveCaseColumns({ columns: next });
       if (!result.ok) toast.error(result.error);
+      setDraft(null);
     });
+  }
+
+  // a tick or an arrow: kept in the menu until it closes
+  const save = setDraft;
+
+  function closed(open: boolean) {
+    if (open) return;
+    if (changed && draft) apply(draft);
+    else setDraft(null);
   }
 
   function toggle(key: CaseColumnKey) {
@@ -69,6 +84,7 @@ export function ColumnChooser({ current }: { current: CaseColumnKey[] }) {
     (k) => k !== ENTRY_COLUMN && !current.includes(k),
   );
   const isStandard = columnsToKeep(current).join(".") === STANDARD_COLUMNS.join(".");
+  const savedStandard = columnsToKeep(saved).join(".") === STANDARD_COLUMNS.join(".");
   // which column a move would leave in the first place
   function next0(from: number, to: number): CaseColumnKey {
     if (to === 0) return current[from];
@@ -77,11 +93,11 @@ export function ColumnChooser({ current }: { current: CaseColumnKey[] }) {
   }
 
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={closed}>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" disabled={isPending}>
           <Columns3 className="mr-1 h-4 w-4" />
-          Columns{isStandard ? "" : " (my view)"}
+          Columns{savedStandard ? "" : " (my view)"}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-h-[70vh] w-72 overflow-y-auto p-2">
@@ -134,12 +150,20 @@ export function ColumnChooser({ current }: { current: CaseColumnKey[] }) {
           </>
         ) : null}
         <DropdownMenuSeparator />
+        <p className="px-2 py-1 text-xs text-muted-foreground" data-columns-note>
+          {changed
+            ? "The list changes when you close this menu."
+            : "Arrange the columns, then close this menu."}
+        </p>
         <Button
           variant="ghost"
           size="sm"
           className="w-full justify-start"
           disabled={isStandard}
-          onClick={() => save(STANDARD_COLUMNS)}
+          onClick={() => {
+            setDraft(null);
+            apply(STANDARD_COLUMNS);
+          }}
         >
           Standard view
         </Button>
