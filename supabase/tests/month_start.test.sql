@@ -130,4 +130,51 @@ select pg_temp.ok((select poc_current = 0.1 from public.case_latest_poc where ca
 select pg_temp.ok((select achieved_pct = 0 from public.case_month_progress where case_id = pg_temp.c('a1')),
   'a figure under the start counts as nothing gained, never as a loss');
 
+-- ================= 0078: below the start of the month is asked of the admin
+-- (a1 is at 10% after the admin's correction; its month started at 20%)
+select public.record_poc(pg_temp.c('a1'), 0.6, 'back up');
+select pg_temp.act_as('6e111111-0000-4000-8000-000000000003');
+select pg_temp.refused($$select public.request_lower_poc(pg_temp.c('a1'), 0.1, 'not my case')$$, 'another PM cannot ask');
+select pg_temp.act_as('6e111111-0000-4000-8000-000000000002');
+select pg_temp.refused($$select public.request_lower_poc(pg_temp.c('a1'), 0.1, '')$$, 'a request needs a reason');
+select pg_temp.refused($$select public.request_lower_poc(pg_temp.c('a1'), 0.7, 'higher')$$, 'a figure that is not lower is not a request');
+select pg_temp.refused($$select public.request_lower_poc(pg_temp.c('a1'), 0.3, 'within the month')$$,
+  'a figure the PM may save themselves is not a request');
+select public.request_lower_poc(pg_temp.c('a1'), 0.1, 'the works were measured again');
+select pg_temp.ok((select count(*) = 1 and min(new_poc) = 0.1 from public.case_requests
+                   where case_id = pg_temp.c('a1') and status = 'waiting' and kind = 'lower_progress'),
+  'the PM asks for a figure below the start: it waits for the admin');
+select pg_temp.ok((select poc_current = 0.6 from public.case_latest_poc where case_id = pg_temp.c('a1')), 'nothing changes while it waits');
+select pg_temp.refused($$select public.request_lower_poc(pg_temp.c('a1'), 0.05, 'again')$$, 'one request waits at a time');
+select pg_temp.refused($$select public.decide_case_request((select id from public.case_requests where case_id = pg_temp.c('a1') and status = 'waiting'), true, null, 'ok by me')$$,
+  'a PM cannot approve it');
+-- rejected: nothing changes
+select pg_temp.act_as('6e111111-0000-4000-8000-000000000001');
+select public.decide_case_request((select id from public.case_requests where case_id = pg_temp.c('a1') and status = 'waiting'), false, null, 'not agreed');
+select pg_temp.ok((select poc_current = 0.6 from public.case_latest_poc where case_id = pg_temp.c('a1'))
+                  and (select count(*) = 1 from public.case_requests where case_id = pg_temp.c('a1') and status = 'rejected'),
+  'rejected: the progress stays');
+-- approved: the figure is recorded
+select pg_temp.act_as('6e111111-0000-4000-8000-000000000002');
+select public.request_lower_poc(pg_temp.c('a1'), 0.1, 'the works were measured again');
+select pg_temp.act_as('6e111111-0000-4000-8000-000000000001');
+select public.decide_case_request((select id from public.case_requests where case_id = pg_temp.c('a1') and status = 'waiting'), true, null, 'agreed on site');
+select pg_temp.ok((select poc_current = 0.1 from public.case_latest_poc where case_id = pg_temp.c('a1'))
+                  and (select reason like 'Approved request: %' from public.poc_updates where case_id = pg_temp.c('a1') order by entered_at desc limit 1)
+                  and (select count(*) = 1 from public.case_requests where case_id = pg_temp.c('a1') and status = 'approved'),
+  'approved: the lower figure is recorded with the PM''s reason');
+-- the case moved under the figure meanwhile: approving would raise it
+select public.record_poc(pg_temp.c('a1'), 0.5, 'up again');
+select pg_temp.act_as('6e111111-0000-4000-8000-000000000002');
+select public.request_lower_poc(pg_temp.c('a1'), 0.15, 'third time');
+select pg_temp.act_as('6e111111-0000-4000-8000-000000000001');
+select public.record_poc(pg_temp.c('a1'), 0.12, 'admin correction meanwhile');
+select pg_temp.refused($$select public.decide_case_request((select id from public.case_requests where case_id = pg_temp.c('a1') and status = 'waiting'), true, null, 'agreed')$$,
+  'a request the case has already passed cannot be approved (it would raise the progress)');
+-- the earlier kinds still work
+select pg_temp.act_as('6e111111-0000-4000-8000-000000000002');
+select public.request_case_change(pg_temp.c('b1'), 'finish_date', 'planned', (pg_temp.m() + 90), 'late materials');
+select pg_temp.ok((select count(*) = 1 from public.case_requests where case_id = pg_temp.c('b1') and kind = 'finish_date' and status = 'waiting'),
+  'a new finish date is asked as before');
+
 rollback;

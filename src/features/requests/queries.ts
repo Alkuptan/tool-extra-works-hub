@@ -58,6 +58,7 @@ export type WaitingRequest = CaseRequest & {
     pm_names: string | null;
     max_planned: string | null;
     max_contractual: string | null;
+    poc_current: number | null;
   } | null;
 };
 
@@ -77,7 +78,7 @@ export async function listWaitingRequests(): Promise<WaitingRequest[]> {
   const { data: cases, error: casesError } = await supabase
     .from(source)
     .select(
-      "id, case_ref, unit_code, scope_of_work, status, pm_names, max_planned, max_contractual",
+      "id, case_ref, unit_code, scope_of_work, status, pm_names, max_planned, max_contractual, poc_current",
     )
     .in(
       "id",

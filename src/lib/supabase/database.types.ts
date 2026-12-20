@@ -1179,6 +1179,7 @@ export type Database = {
           id: string;
           kind: string;
           new_date: string | null;
+          new_poc: number | null;
           planned_after: string | null;
           planned_before: string | null;
           reason: string;
@@ -1199,6 +1200,7 @@ export type Database = {
           id?: string;
           kind: string;
           new_date?: string | null;
+          new_poc?: number | null;
           planned_after?: string | null;
           planned_before?: string | null;
           reason: string;
@@ -1219,6 +1221,7 @@ export type Database = {
           id?: string;
           kind?: string;
           new_date?: string | null;
+          new_poc?: number | null;
           planned_after?: string | null;
           planned_before?: string | null;
           reason?: string;
@@ -6160,6 +6163,10 @@ export type Database = {
           p_new_date: string;
           p_reason: string;
         };
+        Returns: string;
+      };
+      request_lower_poc: {
+        Args: { p_case_id: string; p_poc: number; p_reason: string };
         Returns: string;
       };
       revert_change: {

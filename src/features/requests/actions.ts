@@ -8,6 +8,7 @@ import { toRuleError } from "@/lib/rule-error";
 import {
   adminChangeSchema,
   decideRequestSchema,
+  lowerPocSchema,
   requestChangeSchema,
   setHoldSchema,
   withdrawRequestSchema,
@@ -51,6 +52,36 @@ export async function requestChange(input: unknown): Promise<Result<null>> {
       p_kind: parsed.data.kind,
       p_finish: orNull(parsed.data.finish),
       p_new_date: orNull(parsed.data.newDate),
+      p_reason: parsed.data.reason,
+    });
+    if (error) throw toRuleError(error);
+    revalidateRequests(parsed.data.caseId);
+    return toResult(null);
+  } catch (err) {
+    return fromError(err);
+  }
+}
+
+/** A PM sends a figure below the month's start to the admin (plan 068 step 2). */
+export async function requestLowerPoc(input: unknown): Promise<Result<null>> {
+  try {
+    await requireUser();
+    const parsed = lowerPocSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
+    }
+    const supabase = await createClient();
+    const { data: allowed, error: rateError } = await supabase.rpc("check_rate_limit", {
+      p_scope: "case_request",
+      p_max: 30,
+      p_window_seconds: 3600,
+    });
+    if (rateError) throw rateError;
+    if (!allowed) throw new RateLimitedError();
+
+    const { error } = await supabase.rpc("request_lower_poc", {
+      p_case_id: parsed.data.caseId,
+      p_poc: Math.round(parsed.data.percent * 100) / 10000,
       p_reason: parsed.data.reason,
     });
     if (error) throw toRuleError(error);

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { recordPoc } from "../actions";
+import { requestLowerPoc } from "@/features/requests/actions";
 import { noteSavedFigure, refreshListSoon, useProgressFigure } from "./list-refresh";
 
 /** Waits before a save is tried again when its answer did not arrive. */
@@ -15,7 +16,8 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * One box: the current cumulative progress, as a percent. The tool works out
  * the increment. A lower figure asks for the reason; the database decides how
  * far down it may go (a project manager: to what the case started the month
- * with, an admin: anywhere).
+ * with, an admin: anywhere). A figure below that start is not saved: the box
+ * offers to send it to the admin, who approves it on Requests (plan 068).
  *
  * A save whose answer does not arrive (the tool is busy) is tried again by
  * itself, three times, with the figure kept in the box.
@@ -46,6 +48,8 @@ export function PocInput({
   }
   const [reason, setReason] = useState("");
   const [again, setAgain] = useState(false);
+  // the figure the database refused as below the month's start: it can be sent to the admin
+  const [toAsk, setToAsk] = useState<number | null>(null);
   // a try of this figure got no answer: it may have been saved all the same,
   // so the next try (by itself or by a press on Save) says it is a second one
   const unanswered = useRef<number | null>(null);
@@ -96,6 +100,11 @@ export function PocInput({
         toast.error(result.error);
         return;
       }
+      if (result.data.needsApproval) {
+        setToAsk(typed);
+        return;
+      }
+      setToAsk(null);
       setReason("");
       noteSavedFigure(caseId, Math.round(typed * 100) / 10000, current);
       const points = Math.round(result.data.increment * 10000) / 100;
@@ -105,6 +114,21 @@ export function PocInput({
           : `Saved ${typed}% (${points >= 0 ? "+" : ""}${points} points).`,
       );
       if (inList) refreshListSoon();
+    });
+  }
+
+  function ask() {
+    if (toAsk === null) return;
+    startTransition(async () => {
+      const result = await requestLowerPoc({ caseId, percent: toAsk, reason });
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success(`${toAsk}% sent to the admin for approval.`);
+      setToAsk(null);
+      setReason("");
+      setValue(currentPercent === null ? "" : String(currentPercent));
     });
   }
 
@@ -137,6 +161,19 @@ export function PocInput({
           className="h-9"
           disabled={isPending}
         />
+      ) : null}
+      {toAsk !== null && typed === toAsk ? (
+        <div className="flex flex-col gap-1.5 rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">
+          <span>
+            {toAsk}% is below what this case started the month with: it needs the admin&apos;s
+            approval.
+          </span>
+          <div>
+            <Button size="sm" variant="outline" onClick={ask} disabled={isPending}>
+              {isPending ? "Sending…" : "Send for approval"}
+            </Button>
+          </div>
+        </div>
       ) : null}
     </div>
   );

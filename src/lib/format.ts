@@ -25,6 +25,12 @@ export function formatPercent(value: number | null | undefined, digits = 0): str
   return `${(value * 100).toFixed(digits)}%`;
 }
 
+/** A stored 0–1 progress as typed: "35%", "12.5%" (no trailing zeros). */
+export function formatProgress(value: number | string | null | undefined): string {
+  if (value === null || value === undefined) return "—";
+  return `${Math.round(Number(value) * 10000) / 100}%`;
+}
+
 export function formatDate(value: string | null | undefined): string {
   if (!value) return "—";
   const date = new Date(value.length === 10 ? `${value}T00:00:00Z` : value);

@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SortBody } from "@/components/sort-body";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, formatProgress } from "@/lib/format";
 import { FINISH_LABELS, KIND_LABELS, REQUEST_STATUS_LABELS } from "../labels";
 import type { CaseHold, CaseRequest, HoldTotals } from "../queries";
 import { AdminChangeForm } from "./admin-change-form";
@@ -15,6 +15,9 @@ function describe(r: CaseRequest): string {
   if (r.kind === "finish_date") {
     const finish = FINISH_LABELS[r.approved_finish ?? r.finish ?? ""] ?? "";
     return `${finish} → ${formatDate(r.new_date)}`;
+  }
+  if (r.kind === "lower_progress") {
+    return r.new_poc === null ? "" : `to ${formatProgress(r.new_poc)}`;
   }
   if (r.kind === "hold") {
     return r.approved_finish ? `Moves: ${FINISH_LABELS[r.approved_finish]}` : "";

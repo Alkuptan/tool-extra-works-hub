@@ -2,6 +2,7 @@ export const KIND_LABELS: Record<string, string> = {
   finish_date: "New finish date",
   hold: "Hold",
   resume: "Resume from hold",
+  lower_progress: "Lower progress",
 };
 
 export const FINISH_LABELS: Record<string, string> = {
