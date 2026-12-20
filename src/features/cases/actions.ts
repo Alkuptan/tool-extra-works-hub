@@ -55,7 +55,7 @@ const SAME_SAVE_MS = 5 * 60 * 1000;
 
 export async function recordPoc(
   input: unknown,
-): Promise<Result<{ increment: number; alreadySaved?: boolean }>> {
+): Promise<Result<{ increment: number; alreadySaved?: boolean; needsApproval?: boolean }>> {
   try {
     const user = await requireUser();
     const parsed = recordPocSchema.safeParse(input);
@@ -97,6 +97,11 @@ export async function recordPoc(
       p_poc: poc,
       p_reason: parsed.data.reason || undefined,
     });
+    // Below what the case started the month with: nothing is saved, and the
+    // box offers to send the figure to the admin (plan 068 step 2).
+    if (error?.details === "below_month_start") {
+      return toResult({ increment: 0, needsApproval: true });
+    }
     if (error) throw toRuleError(error);
     seen();
     return toResult({ increment: Number(data ?? 0) });

@@ -23,6 +23,8 @@ export function DecideForm({
   askedFinish: string | null;
 }) {
   const [finish, setFinish] = useState(kind === "finish_date" ? (askedFinish ?? "planned") : "");
+  // resuming and lowering the progress move no finish date
+  const noFinish = kind === "resume" || kind === "lower_progress";
   const [note, setNote] = useState("");
   const [isPending, startTransition] = useTransition();
 
@@ -31,7 +33,7 @@ export function DecideForm({
       const result = await decideRequest({
         requestId,
         approve,
-        finish: kind === "resume" || !finish ? undefined : finish,
+        finish: noFinish || !finish ? undefined : finish,
         note,
       });
       if (!result.ok) {
@@ -50,7 +52,7 @@ export function DecideForm({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {kind === "resume" ? null : (
+      {noFinish ? null : (
         <NativeSelect
           aria-label={kind === "hold" ? "Dates this hold moves" : "Which finish"}
           value={finish}

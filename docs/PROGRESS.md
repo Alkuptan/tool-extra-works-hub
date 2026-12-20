@@ -661,3 +661,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-15 — Plan 066 (0075): the cases list is filtered by project (the zone), with "No project"; the export follows it like every filter.
 - 2026-12-17 — Plan 067 (0076, DECISIONS 0081): a case added during the month on a handed-over unit with no dates takes After Delivery, and progress on a case with no stream is counted on Targets (it was left out).
 - 2026-12-20 — Plan 068 step 1 (0077, DECISIONS 0082): every case's progress on the 1st is kept as the month's start; a PM lowers a figure with a reason down to it; the Targets gap is the requirement minus achieved so far.
+- 2026-12-20 — Plan 068 step 2 (0078, DECISIONS 0083): a figure below the month's start is sent from the progress box for the admin's approval on Requests; approving records it.

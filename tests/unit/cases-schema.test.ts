@@ -13,11 +13,27 @@ import {
   unassignCaseSchema,
 } from "@/features/cases/schema";
 import { importChunkSchema, previewImportSchema } from "@/features/imports/schema";
+import { lowerPocSchema } from "@/features/requests/schema";
 import { toRuleError } from "@/lib/rule-error";
 import { ForbiddenError, ValidationError } from "@/lib/errors";
 import { formatDate, formatEgp, formatPercent } from "@/lib/format";
 
 const id = "33333333-0000-4000-8000-000000000001";
+
+describe("lowerPocSchema", () => {
+  it("a request to lower the progress needs a percent and a reason", () => {
+    expect(
+      lowerPocSchema.safeParse({ caseId: id, percent: "20", reason: "measured again" }).success,
+    ).toBe(true);
+    expect(lowerPocSchema.safeParse({ caseId: id, percent: "20", reason: "" }).success).toBe(false);
+    expect(
+      lowerPocSchema.safeParse({ caseId: id, percent: "120", reason: "measured again" }).success,
+    ).toBe(false);
+    expect(
+      lowerPocSchema.safeParse({ caseId: id, percent: "-1", reason: "measured again" }).success,
+    ).toBe(false);
+  });
+});
 
 describe("recordPocSchema", () => {
   it("takes a percent between 0 and 100", () => {

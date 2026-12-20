@@ -30,7 +30,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "My cases is your one list: it opens on your open cases. Each row is one case. Type the current total progress in the box at the end of the row and press Save. Type the total (for example 60), not what was added this week.",
           "The row shows the saved figure at once; the rest of the list (schedule, achieved this month, the totals) follows a few seconds after your last figure, so you can go down the list without waiting. If the tool is busy the button says Trying again… and the save is repeated by itself; your figure stays in the box. Only if you are told it is not saved yet, press Save again a moment later.",
           "The red count at the top says how many open cases you have not updated this week.",
-          "A figure typed too high can be lowered: type the right one and give the reason. It cannot go below what the case started the month with; for that, ask the admin to correct it.",
+          "A figure typed too high can be lowered: type the right one and give the reason. Below what the case started the month with, the box offers Send for approval: the figure waits for the admin on Requests and takes effect when approved.",
           "When many people use the tool in the same minute, a screen may say it is waiting for its turn: leave it, it opens by itself within a minute. Reloading the page or clicking again only makes the wait longer for everyone.",
           'A screen you had open in the last three minutes comes back at once, as you left it. What you save yourself always shows straight away; a change made by someone else can take up to three minutes to appear. When a screen is more than a minute old, the top of the page says so ("As of 2 minutes ago"): press Refresh beside it to bring it up to date.',
           "Achieved this month is the progress each case gained since the 1st, in % and EGP (green when it has reached its target, red when not). The grey row under the headings totals all your open cases, whatever you have filtered.",
@@ -81,6 +81,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "The status follows the progress: 0% is Not started, above 0% In progress, 100% Completed. Nobody chooses these. Click the Status card to put the case on hold or take it off hold; when a hold ends the case goes back to the status its progress gives.",
           "Record progress is the line above the tabs. When you save 100% the case becomes Completed and today is its actual finish; the handover email stays due until you mark it sent.",
           "To ask for a new finish date, use the Status, notes and hold box on the Status and schedule tab. The admin approves it.",
+          "A progress figure sent for approval (below what the case started the month with) waits in the same box; you can withdraw it there until the admin decides.",
         ],
       },
       {

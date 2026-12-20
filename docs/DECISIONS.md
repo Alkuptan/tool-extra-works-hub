@@ -1248,3 +1248,20 @@ the case). The snapshot is taken by the first job run of the month, so within
 to the worked-out figure and nothing breaks. The planning figure "requirement
 minus targets" is no longer on the cards. A PM can reopen a case completed
 this month by lowering it under 100%.
+
+## 0083 — A figure below the month's start is a request the admin approves
+
+**What:** (plan 068 step 2, migration 0078) `case_requests.kind` takes
+`lower_progress` with `new_poc`; `request_lower_poc` writes it and
+`decide_case_request` records the figure on approval. The progress box turns
+the database's refusal (`detail = below_month_start`) into "Send for approval".
+
+**Why:** the owner: "the admin approval to be if the poc is less than what was
+start of the month", and chose a request on the Requests screen over the admin
+typing the figure.
+
+**Forecloses / to know:** a case has one waiting request of any kind, so a PM
+with a finish-date request waiting cannot ask to lower the progress until it
+is decided or withdrawn. The approved figure is entered under the admin's
+name with the PM's reason. Lowering an approved figure moves earlier months'
+progress in no report: it counts as nothing gained this month, not as a loss.

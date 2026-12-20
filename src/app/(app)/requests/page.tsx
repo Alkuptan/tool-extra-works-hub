@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SortBody } from "@/components/sort-body";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, formatProgress } from "@/lib/format";
 import { DecideForm } from "@/features/requests/components/decide-form";
 import { FINISH_LABELS, KIND_LABELS } from "@/features/requests/labels";
 import { listWaitingRequests } from "@/features/requests/queries";
@@ -64,6 +64,13 @@ export default async function RequestsPage() {
                   {r.kind === "finish_date" ? (
                     <div className="text-sm">
                       {FINISH_LABELS[r.finish ?? ""]} → {formatDate(r.new_date)}
+                    </div>
+                  ) : r.kind === "lower_progress" && r.new_poc !== null ? (
+                    <div className="text-sm">
+                      {r.case?.poc_current === null || r.case?.poc_current === undefined
+                        ? ""
+                        : `${formatProgress(r.case.poc_current)} → `}
+                      {formatProgress(r.new_poc)}
                     </div>
                   ) : null}
                   <div className="truncate text-xs text-muted-foreground">

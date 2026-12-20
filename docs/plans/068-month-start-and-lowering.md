@@ -26,10 +26,17 @@ month is a request on the Requests screen.
 Already so, unchanged: no case gets a target by itself after the run; any
 case with progress in the month counts as achieved (plan 067).
 
-## Step 2 (next pull request)
+## Step 2 (its own pull request, migration 0078, DECISIONS 0083)
 
-A PM who needs a figure below the start of the month sends it with a reason;
-it waits on Requests and takes effect when the admin approves.
+- `case_requests` takes a fourth kind, `lower_progress`, with `new_poc`.
+- `request_lower_poc`: the PM of the case, a reason, a figure below both the
+  progress now and the month's start; one waiting request per case.
+- `decide_case_request`: approving records the figure through `record_poc`
+  ("Approved request: " + the PM's reason); refused when the case is already
+  at or below the figure.
+- The progress box: a save refused as below the month's start (`detail =
+below_month_start`) offers "Send for approval" (`requestLowerPoc`).
+- Requests and the case's history show "Lower progress", now → asked.
 
 ## Not done
 

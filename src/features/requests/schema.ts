@@ -23,6 +23,17 @@ export const requestChangeSchema = z
     message: "Choose which finish and the new date.",
   });
 
+/** A PM asks for a figure below what the case started the month with (plan 068). */
+export const lowerPocSchema = z.object({
+  caseId: z.guid(),
+  // typed as a percent (0–100), stored as a fraction
+  percent: z.coerce
+    .number({ message: "Enter a number." })
+    .min(0, "Progress cannot be below 0%.")
+    .max(100, "Progress cannot be above 100%."),
+  reason,
+});
+
 /** A PM puts their own case on hold, or takes it off: no approval (plan 038). */
 export const setHoldSchema = z.object({ caseId: z.guid(), on: z.boolean(), reason });
 
