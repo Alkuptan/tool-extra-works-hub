@@ -163,7 +163,6 @@ export default async function TargetsPage({
     const rows = targets.filter((t) => t.stream === stream);
     const egp = (pick: (t: (typeof rows)[number]) => number) =>
       rows.reduce((sum, t) => sum + pick(t) * Number(t.amount_before_vat_egp ?? 0), 0);
-    const final = egp((t) => Number(t.final_pct ?? 0));
     const requirement = requirements[stream];
     return {
       stream,
@@ -173,7 +172,9 @@ export default async function TargetsPage({
       deadline: egp((t) => Number(t.deadline_pct ?? 0)),
       raised: egp((t) => Number(t.raised_pct ?? 0)),
       requirement,
-      gap: requirement !== undefined ? Math.max(0, requirement - final) : undefined,
+      // what is still to achieve for the requirement, counting every case with
+      // progress this month, with a target or not (plan 068)
+      gap: requirement !== undefined ? Math.max(0, requirement - review.achievedEgp) : undefined,
       actual: actuals?.available ? (actuals.byStream[stream] ?? 0) : undefined,
     };
   });
@@ -293,7 +294,7 @@ export default async function TargetsPage({
                 ) : null}
                 {!filtered && t.gap !== undefined ? (
                   <div>
-                    <dt className="text-xs text-muted-foreground">Gap (cannot be met)</dt>
+                    <dt className="text-xs text-muted-foreground">Gap to the requirement</dt>
                     <dd className={t.gap > 0 ? "tabular-nums text-destructive" : "tabular-nums"}>
                       EGP {formatEgp(t.gap)}
                     </dd>

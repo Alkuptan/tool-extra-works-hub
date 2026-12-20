@@ -51,9 +51,10 @@ describe("progress", () => {
     expect(canEditCase(admin, false, true)).toBe(true);
     expect(canRecordPoc(viewer, true)).toBe(false);
   });
-  it("only an admin may lower a figure", () => {
+  it("an admin and a project manager may lower a figure, a viewer never", () => {
     expect(canLowerPoc(admin)).toBe(true);
-    expect(canLowerPoc(pm)).toBe(false);
+    expect(canLowerPoc(pm)).toBe(true);
+    expect(canLowerPoc(viewer)).toBe(false);
   });
 });
 

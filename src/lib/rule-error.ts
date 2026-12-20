@@ -3,7 +3,7 @@ import { ForbiddenError, NotFoundError, ValidationError } from "@/lib/errors";
 /**
  * The register's database functions (0007_register_rules.sql) refuse a change
  * with a plain-language message written for the person at the screen, e.g.
- * "Progress cannot go down. Ask an admin to correct it."
+ * "Progress cannot go below 35%, the figure this case started the month with. …"
  *
  * fromError() deliberately hides raw database messages behind generic ones, so
  * those sentences would be lost. This turns such an error into the matching

@@ -285,3 +285,7 @@ capitals not minded, `none` = no zone); the choices come in `cases_list_frame`.
 Plan 067 (0076, DECISIONS 0081): `stream_by_dates` gives After Delivery for a
 handed-over unit with no dates; `month_extra_progress` (+ `_saved`) lists a
 case with no stream too: never filter Targets progress on `stream is not null`.
+Plan 068 step 1 (0077, DECISIONS 0082): `month_poc_start` keeps each case's
+progress on the 1st (taken by `case_figures_run`); read a month's start with
+`month_start_poc`, never `poc_before` alone; `record_poc` lets a PM lower a
+figure with a reason down to it; the Targets gap = requirement − achieved.

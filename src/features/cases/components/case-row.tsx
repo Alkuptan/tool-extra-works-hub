@@ -110,7 +110,7 @@ export function CaseRow({
       ) : admin ? (
         <TableCell>
           {OPEN_STATUSES.includes(c.status!) && c.record_class !== "historic" ? (
-            <PocInput caseId={c.id!} current={c.poc_current} canLower inList />
+            <PocInput caseId={c.id!} current={c.poc_current} inList />
           ) : null}
         </TableCell>
       ) : null}
@@ -167,7 +167,7 @@ function WorkCells({
         )}
       </TableCell>
       <TableCell>
-        {open ? <PocInput caseId={c.id!} current={c.poc_current} canLower={false} inList /> : null}
+        {open ? <PocInput caseId={c.id!} current={c.poc_current} inList /> : null}
       </TableCell>
     </>
   );

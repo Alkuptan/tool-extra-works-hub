@@ -1226,3 +1226,25 @@ and with no dates gives After Delivery to a new case: the admin corrects the
 stream on the case (a set stream is never touched). A unit with any date keeps
 the rules by the dates. A no-stream case is in the Targets list and its totals
 but in neither stream card.
+
+## 0082 — A month's starting progress is kept; a PM lowers a figure down to it; the gap is against what was achieved
+
+**What:** (plan 068 step 1, migration 0077) `month_poc_start` holds each works
+case's progress on the 1st, taken once per month by the existing `pg_cron` job
+(`case_figures_run`). Targets, the month's gain and progress with no target
+start from it (`month_start_poc`: the snapshot, else the last figure dated
+before the 1st). `record_poc` lets a PM lower a figure, with a reason, down to
+that start. The Targets cards' gap is the requirement minus achieved so far.
+
+**Why:** the owner, 2026-12-20: a snapshot on the first of the month, PMs
+correct their own figures of the month, and the gap follows the actual
+progress whether or not a case had a target.
+
+**Forecloses / to know:** a planning sheet loaded after the 1st with a date in
+the month before no longer moves a case's start: its progress counts in the
+month it is loaded (load such a sheet before the 1st, or the admin corrects
+the case). The snapshot is taken by the first job run of the month, so within
+10 minutes of midnight in El Gouna; if the job is down, the start falls back
+to the worked-out figure and nothing breaks. The planning figure "requirement
+minus targets" is no longer on the cards. A PM can reopen a case completed
+this month by lowering it under 100%.

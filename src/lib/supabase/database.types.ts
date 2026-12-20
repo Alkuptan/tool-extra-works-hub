@@ -2722,6 +2722,98 @@ export type Database = {
           },
         ];
       };
+      month_poc_start: {
+        Row: {
+          case_id: string;
+          month: string;
+          poc: number;
+          taken_at: string;
+        };
+        Insert: {
+          case_id: string;
+          month: string;
+          poc: number;
+          taken_at?: string;
+        };
+        Update: {
+          case_id?: string;
+          month?: string;
+          poc?: number;
+          taken_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "month_poc_start_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_actuals";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "month_poc_start_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_email_status";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "month_poc_start_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_margins";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "month_poc_start_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_month_progress";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "month_poc_start_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "case_saved";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "month_poc_start_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "month_poc_start_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "dashboard_case_rows_saved";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "month_poc_start_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_comparison";
+            referencedColumns: ["case_id"];
+          },
+          {
+            foreignKeyName: "month_poc_start_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "month_poc_start_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "newsletter_quotations_saved";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       monthly_finance: {
         Row: {
           deferred: number | null;
@@ -5978,6 +6070,11 @@ export type Database = {
           unit_code: string;
         }[];
       };
+      month_start_poc: {
+        Args: { p_case_id: string; p_month: string };
+        Returns: number;
+      };
+      month_start_take: { Args: { p_month: string }; Returns: number };
       my_case_ids: { Args: never; Returns: string[] };
       my_led_team_ids: { Args: never; Returns: string[] };
       my_nl_unit_ids: { Args: never; Returns: string[] };

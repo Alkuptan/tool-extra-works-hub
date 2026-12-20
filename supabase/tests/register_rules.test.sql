@@ -106,7 +106,7 @@ select public.record_poc('a3333333-0000-4000-8000-000000000001', 0.40);
 select pg_temp.ok((select status = 'in_progress' and actual_start = current_date from public.cases where id = 'a3333333-0000-4000-8000-000000000001'),
   'first progress moves the case to In Progress and sets the actual start');
 select pg_temp.refused($$select public.record_poc('a3333333-0000-4000-8000-000000000001', 0.30)$$,
-  'PM cannot lower the progress');
+  'PM cannot lower the progress without a reason');
 select pg_temp.refused($$select public.record_poc('a3333333-0000-4000-8000-000000000001', 1.2)$$,
   'progress above 100% is refused');
 select pg_temp.refused($$update public.poc_updates set poc = 0.9 where case_id = 'a3333333-0000-4000-8000-000000000001'$$,

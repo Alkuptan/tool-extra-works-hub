@@ -13,8 +13,9 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * One box: the current cumulative progress, as a percent. The tool works out
- * the increment. Lowering the figure is offered only to admins (canLower),
- * and then asks for the reason; the database enforces both.
+ * the increment. A lower figure asks for the reason; the database decides how
+ * far down it may go (a project manager: to what the case started the month
+ * with, an admin: anywhere).
  *
  * A save whose answer does not arrive (the tool is busy) is tried again by
  * itself, three times, with the figure kept in the box.
@@ -22,13 +23,11 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export function PocInput({
   caseId,
   current,
-  canLower,
   inList,
 }: {
   caseId: string;
   /** stored 0–1 fraction, or null when nothing was recorded yet */
   current: number | null;
-  canLower: boolean;
   /** A row of the cases list: the list is drawn again after a pause, not per save. */
   inList?: boolean;
 }) {
@@ -61,8 +60,8 @@ export function PocInput({
       toast.error("Enter the current progress as a percent.");
       return;
     }
-    if (isLower && !canLower) {
-      toast.error("Progress cannot go down. Ask an admin to correct it.");
+    if (isLower && reason.trim().length < 3) {
+      toast.error("Give the reason for lowering the progress.");
       return;
     }
     startTransition(async () => {
@@ -129,7 +128,7 @@ export function PocInput({
           {again ? "Trying again…" : isPending ? "Saving…" : "Save"}
         </Button>
       </div>
-      {isLower && canLower ? (
+      {isLower ? (
         <Input
           value={reason}
           onChange={(event) => setReason(event.target.value)}
