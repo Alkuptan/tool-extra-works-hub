@@ -1353,7 +1353,11 @@ Matching rules:
    The box to type the progress (heading "Current progress") is one of the
    columns for a PM and for the admin (plan 070): the Columns menu moves it
    anywhere but the first place, it cannot be hidden, and until someone moves
-   it it stays last as before. A viewer has no such column. Ticks and arrows
+   it it stays last as before. A figure typed in the box (here and on the
+   case page) is saved by the Save button, by Enter, or by leaving the box
+   with a changed figure; leaving says nothing when the figure cannot be
+   saved as it is (no number, out of 0–100, lower with no reason, already
+   refused as below the month's start) (plan 072). A viewer has no such column. Ticks and arrows
    in the Columns menu change the menu only; the list is drawn again once,
    when the menu closes (plan 071). Standard view applies at once.
    A figure saved in the box shows in its row at once; the rest of the list
