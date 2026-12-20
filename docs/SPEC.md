@@ -49,81 +49,81 @@ matches from both systems.
 
 Employees only. Three roles.
 
-| Capability                                                                  |           Admin           |      Project manager       |              Viewer              |
-| --------------------------------------------------------------------------- | :-----------------------: | :------------------------: | :------------------------------: |
-| Upload iGouna reports                                                       |            yes            |             no             |                no                |
-| Upload the unit source workbooks (All Sales, handovers, Ready Units)        |            yes            |             no             |                no                |
-| See cases                                                                   |            all            |      own cases only¹       |               all                |
-| See invoice value and agreement value                                       |            yes            |         own cases          |               yes                |
-| See margin and dry cost                                                     |            yes            |           **no**           |                no                |
-| Assign, share, reassign or unassign a case's PM                             |            yes            |  team leaders, own team²   |                no                |
-| Set the team of each zone                                                   |            yes            |             no             |                no                |
-| Enter current cumulative POC                                                |            all            |         own cases          |                no                |
-| Enter a POC lower than the last one                                         |    yes, with a reason     |             no             |                no                |
-| Edit notes, hold reason, action required                                    |            all            |         own cases          |                no                |
-| Choose Not started / In progress / Completed by hand                        |            no             |             no             |                no                |
-| Put a case on hold / take it off hold                                       |            all            |   own (and team's) cases   |                no                |
-| Set Cancelled / VOID, or reopen such a case                                 |            yes            |             no             |                no                |
-| Change an imported figure (invoice value and similar)                       |    yes, note required     |             no             |                no                |
-| Add a case by hand (not from an iGouna report)                              |    yes, note required     |             no             |                no                |
-| Edit cases in bulk (fields, assign, add) in one save                        |    yes, note required     |             no             |                no                |
-| Set contractual durations for ticked rows or a pasted list of quotations    |    yes, note required     |             no             |                no                |
-| Choose own columns on All cases / My cases                                  |            yes            |            yes             |               yes                |
-| Add a note to a case from the cases list                                    |            all            |   own (and team's) cases   |                no                |
-| Type a case's progress on the cases list                                    |            all            |         own cases          |                no                |
-| Export the filtered cases to Excel, choosing the columns                    |            yes            |   yes (their own cases)    |               yes                |
-| Change a case's durations (contractual and planned)                         |    yes, note required     |             no             |                no                |
-| Change a unit's dates by hand                                               |    yes, note required     |             no             |                no                |
-| Manage users, the PM list and lookup lists                                  |            yes            |             no             |                no                |
-| See schedule fields (planned dates, targets, delays)                        |            all            |         own cases          |               all                |
-| Manage the holiday list                                                     |            yes            |             no             |                no                |
-| Ask for a new finish date (date change request)                             |             —             |         own cases          |                no                |
-| Withdraw a request still waiting                                            |             —             |        own requests        |                no                |
-| Approve / reject a request; change a finish directly                        |    yes, note required     |             no             |                no                |
-| Put on hold / resume directly                                               |    yes, note required     | own cases, reason required |                no                |
-| Mark a unit's newsletter as on hold (the newsletter only), or take it off   |            yes            | own units, reason required |                no                |
-| Upload the monthly finance deferred files                                   |            yes            |             no             |                no                |
-| See finance deferred and the comparison                                     |            yes            |           **no**           | only if the admin switches it on |
-| Switch finance figures on / off for viewers                                 |            yes            |             no             |                no                |
-| Enter the monthly revenue requirement; generate, override and issue targets |            yes            |             no             |                no                |
-| Reset / recalculate targets (all or chosen PMs); hold a case's target       |            yes            |             no             |                no                |
-| See monthly targets                                                         |            all            |   own cases, once issued   |               all                |
-| See the requirement, the gap and actual revenue                             |            yes            |             no             |  only if finance is switched on  |
-| See the management dashboard (counts, values, sales)                        |            yes            |             no             |               yes                |
-| See dashboard finance tiles (revenue, deferred, COGS, gross profit)         |            yes            |             no             |  only if finance is switched on  |
-| Enter the monthly figures (on the Finance page)                             |            yes            |             no             |                no                |
-| Record an update sent, appreciation or escalation                           |            all            |         own cases          |                no                |
-| Prepare a welcome / handover email; mark it sent                            |            all            |         own cases          |                no                |
-| Edit the email templates, survey link                                       |            yes            |             no             |                no                |
-| Read and act on the cases, newsletters and emails of one's team's PMs       |             —             |     team leaders only      |                —                 |
-| Set teams, team leaders and the list copied on every email                  |            yes            |             no             |                no                |
-| Set a unit's client name and emails (by hand or from the template)          |    yes, note required     |             no             |                no                |
-| Add or change the client's email from a case's Client emails tab            |            yes            |   own cases (not legacy)   |                no                |
-| Remove old newsletter photos (Storage → reset)                              |    yes, typed confirm     |             no             |                no                |
-| See which emails are due, overdue and sent                                  |            all            |         own cases          |               all                |
-| See date change requests and their outcome                                  |            all            |         own cases          |               all                |
-| Edit a unit's newsletter (ticks, timeline, photos, texts, overrides)        |            all            |         own units          |                no                |
-| Export newsletters (JPG, PDF, PowerPoint) and prepare the covering email    |            all            |         own units          |     export only (all units)      |
-| See newsletters                                                             |            all            |         own units          |               all                |
-| Edit newsletter designs, email wording and Cc rules                         |            yes            |             no             |                no                |
-| See the timeline templates (use them on a unit one may edit)                |            all            |            all             |               all                |
-| Add, change or remove a timeline template                                   |            yes            |             no             |                no                |
-| Put a unit in Patch 1 or Patch 2; mark its newsletter sent                  |            all            |         own units          |                no                |
-| See the storage used                                                        |            yes            |             no             |                no                |
-| See Due actions (what open cases still need, by whose move)                 |            all            |         own cases          |               all                |
-| Download a full copy of the data (every table and the history)              |            yes            |             no             |                no                |
-| Read the Help guide                                                         | own, and the other roles' |            own             |               own                |
-| Read the Activity log (who did what, when and why, across the tool)         |            yes            |             no             |                no                |
-| Revert one recorded field change (with a note)                              |            yes            |             no             |                no                |
-| See the state of the saved case figures; ask for all to be worked out again |            yes            |             no             |                no                |
-| See a legacy case                                                           |            all            |         own cases          |               all                |
-| Change a legacy case (progress, fields, requests, updates, client emails)   |            yes            |             no             |                no                |
-| Tag a case as legacy, or remove the tag (with a note)                       |            yes            |             no             |                no                |
-| Link two cases of a unit as a sequence of works, or remove the link         |            yes            |             no             |                no                |
-| Download and upload the unit dates sheet; mark a unit as legacy             |            yes            |             no             |                no                |
-| Upload contractor progress; generate, edit and issue contractor targets     |            yes            |             no             |                no                |
-| See contractor targets and progress                                         |            all            |         own cases          |               all                |
-| Create and revoke data feed links for other teams                           |            yes            |             no             |                no                |
+| Capability                                                                  |           Admin           |               Project manager               |              Viewer              |
+| --------------------------------------------------------------------------- | :-----------------------: | :-----------------------------------------: | :------------------------------: |
+| Upload iGouna reports                                                       |            yes            |                     no                      |                no                |
+| Upload the unit source workbooks (All Sales, handovers, Ready Units)        |            yes            |                     no                      |                no                |
+| See cases                                                                   |            all            |               own cases only¹               |               all                |
+| See invoice value and agreement value                                       |            yes            |                  own cases                  |               yes                |
+| See margin and dry cost                                                     |            yes            |                   **no**                    |                no                |
+| Assign, share, reassign or unassign a case's PM                             |            yes            |           team leaders, own team²           |                no                |
+| Set the team of each zone                                                   |            yes            |                     no                      |                no                |
+| Enter current cumulative POC                                                |            all            |                  own cases                  |                no                |
+| Enter a POC lower than the last one, with a reason                          |            yes            | own cases, down to the month's start figure |                no                |
+| Edit notes, hold reason, action required                                    |            all            |                  own cases                  |                no                |
+| Choose Not started / In progress / Completed by hand                        |            no             |                     no                      |                no                |
+| Put a case on hold / take it off hold                                       |            all            |           own (and team's) cases            |                no                |
+| Set Cancelled / VOID, or reopen such a case                                 |            yes            |                     no                      |                no                |
+| Change an imported figure (invoice value and similar)                       |    yes, note required     |                     no                      |                no                |
+| Add a case by hand (not from an iGouna report)                              |    yes, note required     |                     no                      |                no                |
+| Edit cases in bulk (fields, assign, add) in one save                        |    yes, note required     |                     no                      |                no                |
+| Set contractual durations for ticked rows or a pasted list of quotations    |    yes, note required     |                     no                      |                no                |
+| Choose own columns on All cases / My cases                                  |            yes            |                     yes                     |               yes                |
+| Add a note to a case from the cases list                                    |            all            |           own (and team's) cases            |                no                |
+| Type a case's progress on the cases list                                    |            all            |                  own cases                  |                no                |
+| Export the filtered cases to Excel, choosing the columns                    |            yes            |            yes (their own cases)            |               yes                |
+| Change a case's durations (contractual and planned)                         |    yes, note required     |                     no                      |                no                |
+| Change a unit's dates by hand                                               |    yes, note required     |                     no                      |                no                |
+| Manage users, the PM list and lookup lists                                  |            yes            |                     no                      |                no                |
+| See schedule fields (planned dates, targets, delays)                        |            all            |                  own cases                  |               all                |
+| Manage the holiday list                                                     |            yes            |                     no                      |                no                |
+| Ask for a new finish date (date change request)                             |             —             |                  own cases                  |                no                |
+| Withdraw a request still waiting                                            |             —             |                own requests                 |                no                |
+| Approve / reject a request; change a finish directly                        |    yes, note required     |                     no                      |                no                |
+| Put on hold / resume directly                                               |    yes, note required     |         own cases, reason required          |                no                |
+| Mark a unit's newsletter as on hold (the newsletter only), or take it off   |            yes            |         own units, reason required          |                no                |
+| Upload the monthly finance deferred files                                   |            yes            |                     no                      |                no                |
+| See finance deferred and the comparison                                     |            yes            |                   **no**                    | only if the admin switches it on |
+| Switch finance figures on / off for viewers                                 |            yes            |                     no                      |                no                |
+| Enter the monthly revenue requirement; generate, override and issue targets |            yes            |                     no                      |                no                |
+| Reset / recalculate targets (all or chosen PMs); hold a case's target       |            yes            |                     no                      |                no                |
+| See monthly targets                                                         |            all            |           own cases, once issued            |               all                |
+| See the requirement, the gap and actual revenue                             |            yes            |                     no                      |  only if finance is switched on  |
+| See the management dashboard (counts, values, sales)                        |            yes            |                     no                      |               yes                |
+| See dashboard finance tiles (revenue, deferred, COGS, gross profit)         |            yes            |                     no                      |  only if finance is switched on  |
+| Enter the monthly figures (on the Finance page)                             |            yes            |                     no                      |                no                |
+| Record an update sent, appreciation or escalation                           |            all            |                  own cases                  |                no                |
+| Prepare a welcome / handover email; mark it sent                            |            all            |                  own cases                  |                no                |
+| Edit the email templates, survey link                                       |            yes            |                     no                      |                no                |
+| Read and act on the cases, newsletters and emails of one's team's PMs       |             —             |              team leaders only              |                —                 |
+| Set teams, team leaders and the list copied on every email                  |            yes            |                     no                      |                no                |
+| Set a unit's client name and emails (by hand or from the template)          |    yes, note required     |                     no                      |                no                |
+| Add or change the client's email from a case's Client emails tab            |            yes            |           own cases (not legacy)            |                no                |
+| Remove old newsletter photos (Storage → reset)                              |    yes, typed confirm     |                     no                      |                no                |
+| See which emails are due, overdue and sent                                  |            all            |                  own cases                  |               all                |
+| See date change requests and their outcome                                  |            all            |                  own cases                  |               all                |
+| Edit a unit's newsletter (ticks, timeline, photos, texts, overrides)        |            all            |                  own units                  |                no                |
+| Export newsletters (JPG, PDF, PowerPoint) and prepare the covering email    |            all            |                  own units                  |     export only (all units)      |
+| See newsletters                                                             |            all            |                  own units                  |               all                |
+| Edit newsletter designs, email wording and Cc rules                         |            yes            |                     no                      |                no                |
+| See the timeline templates (use them on a unit one may edit)                |            all            |                     all                     |               all                |
+| Add, change or remove a timeline template                                   |            yes            |                     no                      |                no                |
+| Put a unit in Patch 1 or Patch 2; mark its newsletter sent                  |            all            |                  own units                  |                no                |
+| See the storage used                                                        |            yes            |                     no                      |                no                |
+| See Due actions (what open cases still need, by whose move)                 |            all            |                  own cases                  |               all                |
+| Download a full copy of the data (every table and the history)              |            yes            |                     no                      |                no                |
+| Read the Help guide                                                         | own, and the other roles' |                     own                     |               own                |
+| Read the Activity log (who did what, when and why, across the tool)         |            yes            |                     no                      |                no                |
+| Revert one recorded field change (with a note)                              |            yes            |                     no                      |                no                |
+| See the state of the saved case figures; ask for all to be worked out again |            yes            |                     no                      |                no                |
+| See a legacy case                                                           |            all            |                  own cases                  |               all                |
+| Change a legacy case (progress, fields, requests, updates, client emails)   |            yes            |                     no                      |                no                |
+| Tag a case as legacy, or remove the tag (with a note)                       |            yes            |                     no                      |                no                |
+| Link two cases of a unit as a sequence of works, or remove the link         |            yes            |                     no                      |                no                |
+| Download and upload the unit dates sheet; mark a unit as legacy             |            yes            |                     no                      |                no                |
+| Upload contractor progress; generate, edit and issue contractor targets     |            yes            |                     no                      |                no                |
+| See contractor targets and progress                                         |            all            |                  own cases                  |               all                |
+| Create and revoke data feed links for other teams                           |            yes            |                     no                      |                no                |
 
 ¹ "Own cases" = cases where the signed-in person has a **current** assignment.
 For a team leader also their team's PMs' cases. And, for every project manager
@@ -402,7 +402,15 @@ Rules:
 
 - The PM types **one number: the current cumulative POC**. The tool works out
   the week's increment, its value before VAT, and the previous figure.
-- A PM cannot enter a figure lower than the last one. An admin can, with a reason.
+- **Lowering a figure (plan 068).** A PM may enter a figure lower than the
+  last one, with a reason, down to the figure the case started the month with
+  and no further. An admin lowers to any figure, with a reason.
+- **The start of the month.** On the first of each month the tool keeps every
+  works case's progress as it then stands (the last figure dated before the
+  1st). Targets, "achieved this month" and the PM's floor all start from that
+  kept figure; a sheet loaded later with an earlier date does not move it. A
+  case that comes into the register during the month starts from its last
+  figure dated before the 1st, normally 0%.
 - No entry this week = last figure carries forward; the case is listed as "not
   updated" for the admin.
 - Corrections are new entries, never edits.
@@ -581,6 +589,13 @@ so a PM can make up on one case what another fell short by. A case with no
 stream counts too (plan 067): it is listed with "Stream not set" and counted
 in the list's totals; a line above the list says how many there are, since
 neither stream card can hold them.
+
+**The gap (plan 068).** Each stream card's "Gap to the requirement" is the
+requirement minus what was achieved so far in the month, counting every case
+with progress in it, with a target or not (it was: the requirement minus the
+total of the targets). No target is given to a case by itself after the
+month's run: a case added later counts as achieved progress only, unless the
+admin presses "Reset and recalculate".
 
 **The stream of a new case (plans 033, 067).** A works case with no stream
 takes it from its unit's dates; when the unit has no delivery and no handover

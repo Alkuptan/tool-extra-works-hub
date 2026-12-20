@@ -436,7 +436,7 @@ export default async function CasePage({
             </p>
           </div>
           <div className="ml-auto">
-            <PocInput caseId={c.id} current={c.poc_current} canLower={canLowerPoc(user)} />
+            <PocInput caseId={c.id} current={c.poc_current} />
           </div>
         </div>
       ) : null}

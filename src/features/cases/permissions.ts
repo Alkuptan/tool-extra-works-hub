@@ -31,9 +31,13 @@ export function canRecordPoc(user: Actor, holdsCase: boolean, legacy = false): b
   return isAdmin(user) || (isProjectManager(user) && holdsCase && !legacy);
 }
 
-/** Only an admin may enter a figure lower than the last one. */
+/**
+ * Who may enter a figure lower than the last one: an admin, to anything; a
+ * project manager, down to what the case started the month with (the database
+ * holds that floor: `record_poc`, 0077).
+ */
 export function canLowerPoc(user: Actor): boolean {
-  return isAdmin(user);
+  return isAdmin(user) || isProjectManager(user);
 }
 
 export function canEditCase(user: Actor, holdsCase: boolean, legacy = false): boolean {
