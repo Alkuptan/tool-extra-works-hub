@@ -27,7 +27,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         title: "Update the progress, every week",
         where: { label: "My cases", href: "/cases" },
         steps: [
-          "My cases is your one list: it opens on your open cases. Each row is one case. Type the current total progress in the box at the end of the row and press Save. Type the total (for example 60), not what was added this week.",
+          "My cases is your one list: it opens on your open cases. Each row is one case. Type the current total progress in the box at the end of the row and press Save, or press Enter, or just click somewhere else: a changed figure is saved when you leave the box (a lower figure waits for its reason). Type the total (for example 60), not what was added this week.",
           "The row shows the saved figure at once; the rest of the list (schedule, achieved this month, the totals) follows a few seconds after your last figure, so you can go down the list without waiting. If the tool is busy the button says Trying again… and the save is repeated by itself; your figure stays in the box. Only if you are told it is not saved yet, press Save again a moment later.",
           "The red count at the top says how many open cases you have not updated this week.",
           "A figure typed too high can be lowered: type the right one and give the reason. Below what the case started the month with, the box offers Send for approval: the figure waits for the admin on Requests and takes effect when approved.",

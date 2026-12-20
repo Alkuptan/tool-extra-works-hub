@@ -19,6 +19,10 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * with, an admin: anywhere). A figure below that start is not saved: the box
  * offers to send it to the admin, who approves it on Requests (plan 068).
  *
+ * Besides the Save button, the Enter key saves, and so does leaving the box
+ * (a click or Tab elsewhere) with a changed figure; leaving it stays quiet
+ * when the figure cannot be saved as it is (plan 072).
+ *
  * A save whose answer does not arrive (the tool is busy) is tried again by
  * itself, three times, with the figure kept in the box.
  */
@@ -117,6 +121,25 @@ export function PocInput({
     });
   }
 
+  // Enter in the figure or the reason: the same as a press on Save
+  function onEnter(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    if (!isPending && !unchanged) save();
+  }
+
+  // Leaving the box for somewhere else saves a changed figure. It says nothing
+  // when the figure is not ready (no number, a lower one with no reason yet,
+  // one already refused as below the month's start): the box keeps it.
+  function onLeave(event: React.FocusEvent<HTMLDivElement>) {
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+    if (isPending || unchanged || typed === null || Number.isNaN(typed)) return;
+    if (typed < 0 || typed > 100) return;
+    if (isLower && reason.trim().length < 3) return;
+    if (toAsk === typed) return;
+    save();
+  }
+
   function ask() {
     if (toAsk === null) return;
     startTransition(async () => {
@@ -133,7 +156,7 @@ export function PocInput({
   }
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-1.5" onBlur={onLeave}>
       <div className="flex items-center gap-1.5">
         <Input
           type="number"
@@ -143,6 +166,7 @@ export function PocInput({
           step="any"
           value={value}
           onChange={(event) => setValue(event.target.value)}
+          onKeyDown={onEnter}
           aria-label="Current cumulative progress, percent"
           className="h-9 w-20 text-right"
           disabled={isPending}
@@ -156,6 +180,7 @@ export function PocInput({
         <Input
           value={reason}
           onChange={(event) => setReason(event.target.value)}
+          onKeyDown={onEnter}
           placeholder="Reason for lowering (required)"
           aria-label="Reason for lowering the progress"
           className="h-9"

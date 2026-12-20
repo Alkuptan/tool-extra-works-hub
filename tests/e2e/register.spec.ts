@@ -761,6 +761,34 @@ test.describe("project manager", () => {
     await expect(row.getByRole("button", { name: "Save" })).toBeDisabled();
   });
 
+  test("a figure typed in the list is saved by Enter and by clicking out of the box", async ({
+    page,
+  }) => {
+    await login(page, "pm@dev.local");
+    await page.goto("/cases?q=DEMO-02");
+    const row = page
+      .locator("tbody tr")
+      .filter({ has: page.getByLabel("Current cumulative progress, percent") })
+      .first();
+    const box = row.getByLabel("Current cumulative progress, percent");
+    const start = Number(await box.inputValue());
+    const first = Math.round((start + 0.01) * 100) / 100;
+    const second = Math.round((start + 0.02) * 100) / 100;
+    await box.fill(String(first));
+    await box.press("Enter");
+    await expect(page.getByText(`Saved ${first}%`).first()).toBeVisible({ timeout: 15_000 });
+    await box.fill(String(second));
+    await page.getByRole("heading", { name: "My cases" }).click();
+    await expect(page.getByText(`Saved ${second}%`).first()).toBeVisible({ timeout: 15_000 });
+    // a lower figure with no reason yet is not saved by leaving the box
+    await box.fill(String(first));
+    await page.getByRole("heading", { name: "My cases" }).click();
+    await expect(row.getByLabel("Reason for lowering the progress")).toBeVisible();
+    await expect(row.getByRole("button", { name: "Save" })).toBeEnabled();
+    await page.reload();
+    await expect(box).toHaveValue(String(second));
+  });
+
   test("works from one cases list: the admin's filters plus the progress columns", async ({
     page,
   }) => {
