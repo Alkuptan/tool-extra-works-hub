@@ -1353,7 +1353,9 @@ Matching rules:
    The box to type the progress (heading "Current progress") is one of the
    columns for a PM and for the admin (plan 070): the Columns menu moves it
    anywhere but the first place, it cannot be hidden, and until someone moves
-   it it stays last as before. A viewer has no such column.
+   it it stays last as before. A viewer has no such column. Ticks and arrows
+   in the Columns menu change the menu only; the list is drawn again once,
+   when the menu closes (plan 071). Standard view applies at once.
    A figure saved in the box shows in its row at once; the rest of the list
    (schedule, achieved this month, totals) is drawn again once, a few seconds
    after the last figure saved. A save that gets no answer because the tool
