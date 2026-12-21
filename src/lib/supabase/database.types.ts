@@ -5809,6 +5809,10 @@ export type Database = {
         Args: { p_max: number; p_scope: string; p_window_seconds: number };
         Returns: boolean;
       };
+      contractor_invoice_lines: {
+        Args: { p_keys: Json; p_month: string };
+        Returns: Json;
+      };
       contractor_progress_apply: {
         Args: { p_file_name: string; p_rows: Json };
         Returns: Json;

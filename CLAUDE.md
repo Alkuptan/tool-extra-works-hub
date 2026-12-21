@@ -307,3 +307,9 @@ is named in `LARGEST_FIRST` (cases page): Delayed days, Invoice paid on.
 Plan 074 (0079): Contractor targets → "Contractor review sheet": `contractor_review_sheet()`
 hands every agreement line as one JSON value (`review-sheet.ts` names the
 columns in the same order: change the two together).
+Plan 075 (0080, DECISIONS 0084): Contractor targets → "Review contractor invoices"
+(admin only, `/contractor-targets/invoices`, slice `contractor-invoices`): the
+Red Sea files are read in the browser (`parse.ts`, layouts by headings), one
+read `contractor_invoice_lines(month, keys)` hands the agreements as arrays
+(`ToolLine` in `match.ts` names them in the same order: change the two
+together); revenue = invoice x agreement / dry cost x PM progress. No table.
