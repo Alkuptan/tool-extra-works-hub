@@ -3,6 +3,7 @@ import { requireRolePage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
 import { currentMonthInCairo } from "@/features/targets/schema";
+import { listSavedInvoices } from "@/features/contractor-invoices/queries";
 import { InvoiceReview } from "@/features/contractor-invoices/components/invoice-review";
 
 export const metadata = { title: "Contractor invoices" };
@@ -16,6 +17,7 @@ function lastMonth(): string {
 export default async function ContractorInvoicesPage() {
   // the revenue is worked out on the dry cost: admin-only money
   await requireRolePage("admin");
+  const saved = await listSavedInvoices();
   return (
     <div className="space-y-6 pb-10">
       <PageHeader
@@ -26,7 +28,7 @@ export default async function ContractorInvoicesPage() {
           <Link href="/contractor-targets">Back to Contractor targets</Link>
         </Button>
       </PageHeader>
-      <InvoiceReview defaultMonth={lastMonth()} />
+      <InvoiceReview defaultMonth={lastMonth()} saved={saved} />
     </div>
   );
 }

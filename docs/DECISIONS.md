@@ -1290,3 +1290,25 @@ match is system + contractor (the subcontractor's name holds "Red Sea" and
 file layout needs a reader added in `parse.ts`. Admin only (dry cost); the
 contractor's progress in the tool (`agreement_progress`) is not fed from
 these files yet (a later step).
+
+## 0085 — A month's approved contractor invoices are kept: the contractor's lines and the admin's totals only
+
+**What:** (plan 079, migration 0081) a new admin-only table
+`contractor_invoices`, one row per month + finance system + contractor: the
+lines of the contractor's file that moved or are not at 100% (as a JSON list,
+each with the total approved, null when it is the contractor's own), the
+count of lines read, and the totals as they stood when saved. The tool's side
+(agreement, dry cost, PM progress) is not stored: Open asks
+`contractor_invoice_lines` again. A file is saved in its own request.
+
+**Why:** the owner asked to "save the approved invoice per month in the
+system". Keeping only the contractor's side and the decision keeps the row
+small (about 40 KB for the largest file), keeps the dry cost out of a second
+place, and lets a saved month be continued. One request per file stays well
+inside the host's request size and the 10 ms limit.
+
+**Forecloses:** a saved month does not freeze the revenue: reopened later it
+is worked out on the tool's figures of that day (the totals of the saving day
+stay in the list). The contractors' Excel files are not kept. The table is
+not in "Download a full copy" (0029 lists its tables by hand) until that is
+asked for. Nothing feeds `agreement_progress` from it.

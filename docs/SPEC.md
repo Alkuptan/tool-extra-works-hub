@@ -1317,7 +1317,22 @@ totals above the list for the lines in view against the invoice as claimed.
 "Approve at the PM progress" brings every line where the contractor is ahead
 down to the PM's figure; "Back to the invoice" clears it. The typed figures
 live on the screen only and go into the Excel download, where the same column
-can be changed and the figures recalculate. Nothing is saved in the tool.
+can be changed and the figures recalculate. They are kept when the admin
+saves the month (plan 079).
+
+Plan 079 (owner 2026-12-21, "save the approved invoice per month in the
+system"): after a review, **Save for <month>** keeps the approved invoice:
+per file, the lines that moved or are not at 100% as the contractor wrote
+them, the total the admin approved on each, and the totals of that day
+(invoice claimed / approved, revenue on the approved and on the PM progress),
+with who saved and when. A month keeps one invoice per contractor (Golf,
+Marina) and system (GS, OD); saving again replaces it after a confirmation.
+**Saved months** on the same screen lists them; **Open** brings the lines and
+approved totals back without the files and sets them against the tool as it is
+now; the bin removes a month after a confirmation. Admin only (screen, action
+and RLS), like the review. The contractor's Excel files themselves are not
+kept. Saved invoices do not change any case, progress or target, and are not
+in "Download a full copy" yet.
 
 ### 19. Data feeds for other teams (owner's request, 2026-11-12)
 
