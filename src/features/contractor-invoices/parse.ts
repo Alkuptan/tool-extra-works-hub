@@ -45,6 +45,10 @@ export type ReadFile = {
   /** Tabs left out, with the reason. */
   skipped: { name: string; why: string }[];
   lines: FileLine[];
+  /** Set on a month opened from what was saved: every line the file held. */
+  linesRead?: number;
+  /** Opened from a saved month, not read from a file. */
+  saved?: boolean;
 };
 
 /** Arabic headings compared without their spelling variants. */

@@ -321,3 +321,7 @@ columns by position: a new column there moves them.
 Plan 078: what-if on the review: `Approved` (line → total) lives in the screen's
 state only; `approvedFigures` / `whatIfTotals` in `match.ts`; the download writes
 formulas (`fileGrid`: column letters are fixed to the headings' order).
+Plan 079 (0081, DECISIONS 0085): Save for the month keeps the approved invoices in
+`contractor_invoices` (admin only; one row per month + system + contractor, the
+lines worth listing with `approved`); saved a file per request (`filesToKeep`);
+Open reads the tool again (`approvedOfKept` re-keys the lines). Not in the full copy.
