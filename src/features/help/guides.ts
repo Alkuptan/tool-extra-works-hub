@@ -191,6 +191,13 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         ],
       },
       {
+        title: "A case that is a fee, not works",
+        steps: [
+          "Set its scope to the fee: Land Utilization, Storage fees, Violation, Admin fees or Design fees. If no progress is recorded on it, the case becomes a fees case by itself: it leaves All cases and Due actions and no longer shows Unassigned.",
+          "For any other case, open Details and money and change the Category box to Fees. The same box puts a case back to Works.",
+        ],
+      },
+      {
         title: "Add the contractual durations",
         where: { label: "All cases", href: "/cases" },
         steps: [

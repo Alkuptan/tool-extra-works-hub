@@ -331,3 +331,6 @@ cases added in 14 days, handed from the layout as a promise like the menu's numb
 Plan 081 step 1 (phone frame): `MobileNav` = first 4 menu entries + More (sheet); a row
 of choices / page actions carries `slide-row` (globals.css: one sliding line under md);
 `src/app/manifest.ts` + `viewport` (home-screen app; the manifest is in `PUBLIC_PATHS`).
+Plan 083 (0082, DECISIONS 0086): trigger `cases_fee_from_scope` (before update of
+`scope_of_work`, signed-in only, no progress recorded): a scope that is a fee by name
+(`fee_type_of_scope`: a new fee scope goes there) sets category / fee type / status to fees.

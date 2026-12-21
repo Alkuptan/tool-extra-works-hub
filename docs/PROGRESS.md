@@ -675,3 +675,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-21 — Plan 079 (0081): the admin saves a month's approved contractor invoices (lines + approved totals, one per contractor and system) and opens or removes a saved month on Contractor targets → Review contractor invoices.
 - 2026-12-21 — Plan 080: a bell at the top right lists the cases added in the last two weeks (last 7 days / the 7 days before) in a small window, with a number for those added since the person last opened it.
 - 2026-12-21 — Plan 081 step 1: the phone frame: bottom bar of four tabs + More (the whole menu as a sheet), safe areas, sliding rows of choices, no zoom on typing, and add-to-home-screen as an app.
+- 2026-12-21 — Plan 083 (0082): a works case whose scope is set to a fee (Land Utilization, ...) becomes a fees case by itself when no progress is recorded; the three waiting on live are converted by the migration.

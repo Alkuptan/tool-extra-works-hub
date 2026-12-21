@@ -1312,3 +1312,24 @@ is worked out on the tool's figures of that day (the totals of the saving day
 stay in the list). The contractors' Excel files are not kept. The table is
 not in "Download a full copy" (0029 lists its tables by hand) until that is
 asked for. Nothing feeds `agreement_progress` from it.
+
+## 0086 — A scope that is a fee makes the case a fees case
+
+**What:** (plan 083, migration 0082) a trigger on `cases`, before an update
+of `scope_of_work` by a signed-in person: when the new scope is a fee by
+name (`fee_type_of_scope`: Land Utilization, Storage fees, Violation, Admin
+fees, Design fees, the whole scope and nothing else) and the case is a works
+case, not historic, with no progress above zero, it sets category Fees, the
+fee type and the status Fees, and writes the change to the case history. The
+migration converts the cases already like that with nobody on them and no
+progress (three on live, all Land Utilization).
+
+**Why:** the owner set a case's missing scope to Land Utilization and it
+stayed a works case shown as "Unassigned · team"; the Category box had to be
+changed as well, which nobody knew.
+
+**Forecloses:** the list of fee scopes lives in the function, not on a
+screen; a looser match (`guess_fee_type`, used by the import on the service
+text) is not used here because "Storage Room" is works. The way back is not
+automatic: changing the scope to a works one leaves the case Fees until the
+admin sets Category to Works. Script loads are not touched.
