@@ -178,6 +178,13 @@ Typed in the tool:
 - **Category**: Works / Fees. **Fee type** when Fees: Admin, Design, Land
   utilization, Storage, Violation, Other. Proposed automatically from the
   service text; admin can correct.
+  **A scope that is a fee makes the case a fees case** (plan 083, owner
+  2026-12-21): when a signed-in person sets the scope of a works case to
+  Land Utilization, Storage fees, Violation, Admin fees or Design fees
+  (written whole; "Storage Room" stays works) and no progress is recorded on
+  it, the case becomes Fees with that fee type and the status Fees: it leaves
+  the works lists and waits for no PM. The change is in the case history. The
+  admin puts it back with the Category box.
 - **Record class**: Active, Historic, Backlog. Historic = closed, read-only,
   no PM, excluded from PM statistics.
 - Scope of work (choice from an admin-editable list), zone (from the unit's

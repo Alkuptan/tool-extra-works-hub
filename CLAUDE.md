@@ -336,3 +336,6 @@ a new cell of `CaseRow` needs a `data-label` (its heading on the card; `data-wid
 Plan 082: one handover email for several quotations of a unit was already there
 (`listHandoverCompanions`: handover due on the same unit); the panel now names it and
 lists the unit's running quotations (`notYet`, from `unitCases`) that can follow at 100%.
+Plan 083 (0082, DECISIONS 0086): trigger `cases_fee_from_scope` (before update of
+`scope_of_work`, signed-in only, no progress recorded): a scope that is a fee by name
+(`fee_type_of_scope`: a new fee scope goes there) sets category / fee type / status to fees.

@@ -5985,6 +5985,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      fee_type_of_scope: {
+        Args: { p_scope: string };
+        Returns: Database["public"]["Enums"]["fee_type"];
+      };
       feed_cases_part: {
         Args: { p_key: string; p_part: number };
         Returns: string;
