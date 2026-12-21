@@ -1341,8 +1341,9 @@ Marina) and system (GS, OD); saving again replaces it after a confirmation.
 approved totals back without the files and sets them against the tool as it is
 now; the bin removes a month after a confirmation. Admin only (screen, action
 and RLS), like the review. The contractor's Excel files themselves are not
-kept. Saved invoices do not change any case, progress or target, and are not
-in "Download a full copy" yet.
+kept. Saved invoices do not change any case, progress or target. They are
+in "Download a full copy" (0083): the sheets Saved invoices and Saved invoice
+lines.
 
 ### 18b. New cases bell (plan 080, owner 2026-12-21)
 

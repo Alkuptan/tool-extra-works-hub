@@ -72,8 +72,9 @@ export function DownloadWorkbook({
         </Button>
         <span className="text-muted-foreground text-xs">
           The same, plus the history: every progress entry, assignment, change made by hand, hold,
-          request, update, agreement, client and team. The tool has no automatic backup, so download
-          this regularly and keep it in a safe folder.
+          request, update, agreement, client and team, and the contractor invoices saved for each
+          month. The tool has no automatic backup, so download this regularly and keep it in a safe
+          folder.
         </span>
       </div>
       <p

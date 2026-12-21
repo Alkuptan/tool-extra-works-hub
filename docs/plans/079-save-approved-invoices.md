@@ -20,7 +20,8 @@
 ## Not now
 
 Freezing the revenue of a saved month; keeping the Excel files; feeding the
-contractor's progress from a saved invoice; the table in "Download a full copy".
+contractor's progress from a saved invoice. (The table joined "Download a
+full copy" later: 0083.)
 
 ## Checks
 
