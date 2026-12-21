@@ -65,7 +65,13 @@ export type ReviewRow = {
   total: number;
   claim: number | null;
   valueFile: number | null;
+  /** The month's invoice worked out: the value in the file × (total − before). */
+  invoiceValue: number | null;
+  /** What the file claims ÷ the value worked out (1.14 = with 14% tax). */
+  claimRatio: number | null;
   found: boolean;
+  /** A second or later agreement of the same serial: the file's own figures are on the first. */
+  extra: boolean;
   agreementId: number | null;
   quotation: number | null;
   caseRef: string | null;
@@ -85,6 +91,10 @@ export type ReviewRow = {
   pmMonth: number | null;
   /** Contractor's total minus the PM's figure at the end of the month. */
   difference: number | null;
+  /** The same against the PM's figure now. */
+  differenceNow: number | null;
+  /** The difference at the month's end in money: the agreement × the difference. */
+  differenceEgp: number | null;
   check: Check;
   /** Revenue on the PM's progress: of the month, and to the month's end. */
   revenueMonth: number | null;
@@ -129,14 +139,22 @@ const OPEN = new Set(["not_started", "in_progress", "hold"]);
 const TOLERANCE = 0.005;
 const cents = (value: number) => Math.round(value * 100) / 100;
 
-/** Of several agreements with the serial, the one whose value is nearest the file's. */
-function nearest(hits: ToolLine[], value: number | null): ToolLine {
-  if (hits.length === 1 || !value) return hits[0];
+/** Agreements with the serial, the one whose value is nearest the file's first. */
+function nearestFirst(hits: ToolLine[], value: number | null): ToolLine[] {
+  if (hits.length === 1 || !value) return hits;
   const distance = (hit: ToolLine) =>
     Math.min(Math.abs(hit[11] - value), Math.abs(hit[11] - value * 1.14)) / value;
-  return [...hits].sort((a, b) => distance(a) - distance(b))[0];
+  return [...hits].sort((a, b) => distance(a) - distance(b));
 }
 
+/** The value in the file against the agreement in the tool: the same, or the same with 14% tax. */
+const sameValue = (file: number, agreement: number) =>
+  [1, 1.14].some((tax) => Math.abs(agreement - file * tax) <= Math.max(1, file * tax * 0.01));
+
+/**
+ * A row per agreement: a line of an invoice whose serial is held by two
+ * agreements of the contractor gives two rows, each with its own money.
+ */
 export function reviewRows(files: InvoiceFile[], tool: ToolLine[]): ReviewRow[] {
   const bySerial = new Map<string, ToolLine[]>();
   for (const line of tool) {
@@ -149,10 +167,19 @@ export function reviewRows(files: InvoiceFile[], tool: ToolLine[]): ReviewRow[] 
     file.lines.forEach((line, lineIndex) => {
       if (!worthListing(line)) return;
       const all = bySerial.get(`${file.system}|${line.serial}`) ?? [];
-      const hits = all.filter((hit) => isFrom(hit[2], file.contractor));
-      const hit = hits.length > 0 ? nearest(hits, line.value) : null;
+      const hits = nearestFirst(
+        all.filter((hit) => isFrom(hit[2], file.contractor)),
+        line.value,
+      );
       const moved = line.month !== 0;
-      const row: ReviewRow = {
+      // the contractor's own arithmetic: the month's invoice from before and total
+      const gained = line.total - line.before;
+      const invoiceValue = line.value === null ? null : cents(line.value * gained);
+      const fileNotes: string[] = [];
+      if (Math.abs(gained - line.month) > 0.0005) {
+        fileNotes.push("this month is not the total minus before in the file");
+      }
+      const blank = (): ReviewRow => ({
         id: `${fileIndex}-${lineIndex}`,
         file: file.name,
         tab: line.tab,
@@ -166,7 +193,13 @@ export function reviewRows(files: InvoiceFile[], tool: ToolLine[]): ReviewRow[] 
         total: line.total,
         claim: line.claim,
         valueFile: line.value,
-        found: hit !== null,
+        invoiceValue,
+        claimRatio:
+          line.claim !== null && invoiceValue
+            ? Math.round((line.claim / invoiceValue) * 1000) / 1000
+            : null,
+        found: false,
+        extra: false,
         agreementId: null,
         quotation: null,
         caseRef: null,
@@ -184,79 +217,105 @@ export function reviewRows(files: InvoiceFile[], tool: ToolLine[]): ReviewRow[] 
         pmNow: null,
         pmMonth: null,
         difference: null,
+        differenceNow: null,
+        differenceEgp: null,
         check: "",
         revenueMonth: null,
         revenueToDate: null,
         claimedMonth: null,
         claimedToDate: null,
         note: "",
-      };
-      if (!hit) {
-        row.note =
-          all.length > 0
-            ? "the tool holds this serial for another contractor only"
-            : "serial not found in the tool";
-        rows.push(row);
+      });
+      if (hits.length === 0) {
+        rows.push({
+          ...blank(),
+          note: [
+            all.length > 0
+              ? "the tool holds this serial for another contractor only"
+              : "serial not found in the tool",
+            ...fileNotes,
+          ].join("; "),
+        });
         return;
       }
       // not started in the file and closed in the tool: nothing to review
-      if (!moved && line.total === 0 && !(hit[9] && OPEN.has(hit[9]))) return;
+      if (!moved && line.total === 0 && !hits.some((hit) => hit[9] && OPEN.has(hit[9]))) return;
 
-      const notes: string[] = [];
-      const [, , , agreementId, quotation, caseRef, caseId, unit, stream, status, kind] = hit;
-      const [agreementEgp, invoiceEgp, dryEgp, dryFrom, pocStart, pocEnd, pocNow, pm] = hit.slice(
-        11,
-      ) as [
-        number,
-        number | null,
-        number | null,
-        string | null,
-        number | null,
-        number | null,
-        number | null,
-        string | null,
-      ];
-      Object.assign(row, { agreementId, quotation, caseRef, caseId, unit, stream, status, pm });
-      row.agreementEgp = agreementEgp;
-      row.invoiceEgp = invoiceEgp;
-      row.dryEgp = dryEgp;
-      row.pmStart = pocStart;
-      row.pmEnd = pocEnd;
-      row.pmNow = pocNow;
-      if (hits.length > 1) notes.push("serial found more than once in the tool");
-      if (kind === "no_case") notes.push("the agreement is not on a case");
-      if (kind === "historic") notes.push("historic case");
-      if (kind === "not_works") notes.push("not a works case: no PM progress");
-      if (dryFrom === "agreements")
-        notes.push("no dry cost on record: the case's agreements added up");
-
-      if (pocStart !== null && pocEnd !== null) {
-        row.pmMonth = pocEnd - pocStart;
-        row.difference = line.total - pocEnd;
-        row.check =
-          row.difference > TOLERANCE
-            ? "contractor_ahead"
-            : row.difference < -TOLERANCE
-              ? "pm_ahead"
-              : "same";
-      }
-      if (dryEgp && dryEgp > 0) {
-        row.share = agreementEgp / dryEgp;
-        if (row.share > 1.05) notes.push("the agreement is above the dry cost on record");
-        if (invoiceEgp !== null) {
-          const base = invoiceEgp * row.share;
-          row.claimedMonth = cents(base * line.month);
-          row.claimedToDate = cents(base * line.total);
-          if (row.pmMonth !== null && pocEnd !== null) {
-            row.revenueMonth = cents(base * row.pmMonth);
-            row.revenueToDate = cents(base * pocEnd);
-          }
+      hits.forEach((hit, hitIndex) => {
+        const row = blank();
+        row.found = true;
+        const notes = hitIndex === 0 ? [...fileNotes] : [];
+        const [, , , agreementId, quotation, caseRef, caseId, unit, stream, status, kind] = hit;
+        const [agreementEgp, invoiceEgp, dryEgp, dryFrom, pocStart, pocEnd, pocNow, pm] = hit.slice(
+          11,
+        ) as [
+          number,
+          number | null,
+          number | null,
+          string | null,
+          number | null,
+          number | null,
+          number | null,
+          string | null,
+        ];
+        Object.assign(row, { agreementId, quotation, caseRef, caseId, unit, stream, status, pm });
+        row.agreementEgp = agreementEgp;
+        row.invoiceEgp = invoiceEgp;
+        row.dryEgp = dryEgp;
+        row.pmStart = pocStart;
+        row.pmEnd = pocEnd;
+        row.pmNow = pocNow;
+        if (hits.length > 1) {
+          notes.push(`agreement ${hitIndex + 1} of ${hits.length} with this serial in the tool`);
         }
-      } else if (kind !== "no_case") {
-        notes.push("no dry cost: revenue not worked out");
-      }
-      row.note = notes.join("; ");
-      rows.push(row);
+        if (hitIndex > 0) {
+          // the file has one line: its value, claim and invoice value stay on the first row
+          row.id = `${row.id}-${hitIndex}`;
+          row.extra = true;
+          row.claim = null;
+          row.valueFile = null;
+          row.invoiceValue = null;
+          row.claimRatio = null;
+        } else if (hits.length === 1 && line.value && !sameValue(line.value, agreementEgp)) {
+          notes.push("the value in the file is not the agreement in the tool");
+        }
+        if (kind === "no_case") notes.push("the agreement is not on a case");
+        if (kind === "historic") notes.push("historic case");
+        if (kind === "not_works") notes.push("not a works case: no PM progress");
+        if (dryFrom === "agreements") {
+          notes.push("no dry cost on record: the case's agreements added up");
+        }
+
+        if (pocStart !== null && pocEnd !== null) {
+          row.pmMonth = pocEnd - pocStart;
+          row.difference = line.total - pocEnd;
+          row.differenceNow = pocNow === null ? null : line.total - pocNow;
+          row.differenceEgp = cents(agreementEgp * row.difference);
+          row.check =
+            row.difference > TOLERANCE
+              ? "contractor_ahead"
+              : row.difference < -TOLERANCE
+                ? "pm_ahead"
+                : "same";
+        }
+        if (dryEgp && dryEgp > 0) {
+          row.share = agreementEgp / dryEgp;
+          if (row.share > 1.05) notes.push("the agreement is above the dry cost on record");
+          if (invoiceEgp !== null) {
+            const base = invoiceEgp * row.share;
+            row.claimedMonth = cents(base * line.month);
+            row.claimedToDate = cents(base * line.total);
+            if (row.pmMonth !== null && pocEnd !== null) {
+              row.revenueMonth = cents(base * row.pmMonth);
+              row.revenueToDate = cents(base * pocEnd);
+            }
+          }
+        } else if (kind !== "no_case") {
+          notes.push("no dry cost: revenue not worked out");
+        }
+        row.note = notes.join("; ");
+        rows.push(row);
+      });
     });
   });
   return rows;
@@ -271,6 +330,10 @@ export type FileSummary = {
   moved: number;
   /** What the contractor claims for the month in the file. */
   claimed: number;
+  /** The month's invoice worked out from before and total, on the values in the file. */
+  invoiceValue: number;
+  /** Where the contractor is ahead of the PM at the month's end, in agreement money. */
+  aheadEgp: number;
   revenueMonth: number;
   claimedMonth: number;
   same: number;
@@ -283,16 +346,23 @@ export function summarize(files: InvoiceFile[], rows: ReviewRow[]): FileSummary[
   const out = files.map((file): FileSummary => {
     const mine = rows.filter((row) => row.file === file.name);
     const found = mine.filter((row) => row.found);
-    const moved = found.filter((row) => row.moved);
+    // a line of the file is counted once, whatever number of agreements it has
+    const lines = found.filter((row) => !row.extra);
+    const moved = lines.filter((row) => row.moved);
     const sum = (list: ReviewRow[], value: (row: ReviewRow) => number | null) =>
       cents(list.reduce((total, row) => total + (value(row) ?? 0), 0));
     return {
       file: file.name,
       read: file.lines.length,
-      listed: found.length,
+      listed: lines.length,
       notFound: mine.length - found.length,
       moved: moved.length,
       claimed: sum(moved, (row) => row.claim),
+      invoiceValue: sum(moved, (row) => row.invoiceValue),
+      aheadEgp: sum(
+        found.filter((row) => row.check === "contractor_ahead"),
+        (row) => row.differenceEgp,
+      ),
       revenueMonth: sum(found, (row) => row.revenueMonth),
       claimedMonth: sum(found, (row) => row.claimedMonth),
       same: moved.filter((row) => row.check === "same").length,
@@ -311,6 +381,8 @@ export function summarize(files: InvoiceFile[], rows: ReviewRow[]): FileSummary[
       notFound: add("notFound"),
       moved: add("moved"),
       claimed: add("claimed"),
+      invoiceValue: add("invoiceValue"),
+      aheadEgp: add("aheadEgp"),
       revenueMonth: add("revenueMonth"),
       claimedMonth: add("claimedMonth"),
       same: add("same"),

@@ -349,9 +349,11 @@ export function InvoiceReview({ defaultMonth }: { defaultMonth: string }) {
               <div className="space-y-1">
                 <CardTitle>2. Summary, {reviewed}</CardTitle>
                 <CardDescription>
-                  Revenue = the case invoice before VAT × agreement ÷ dry cost of the case ×
-                  progress. The progress is the PM&apos;s, from the start of {reviewed} to its end;
-                  the contractor&apos;s own figure is beside it to compare.
+                  Invoice value worked out = the value in the file × (contractor total − before), to
+                  set against what the file claims. Contractor ahead = agreement × (contractor total
+                  − PM at the month end). Revenue = the case invoice before VAT × agreement ÷ dry
+                  cost of the case × progress. The progress is the PM&apos;s, from the start of{" "}
+                  {reviewed} to its end; the contractor&apos;s own figure is beside it to compare.
                 </CardDescription>
               </div>
               <Button size="sm" variant="outline" onClick={download}>
@@ -371,6 +373,9 @@ export function InvoiceReview({ defaultMonth }: { defaultMonth: string }) {
                     <TableHead className="text-right">Same</TableHead>
                     <TableHead className="text-right">Contractor ahead</TableHead>
                     <TableHead className="text-right">PM ahead</TableHead>
+                    <TableHead className="text-right">Invoice value worked out</TableHead>
+                    <TableHead className="text-right">Claimed in the file</TableHead>
+                    <TableHead className="text-right">Contractor ahead, EGP</TableHead>
                     <TableHead className="text-right">Revenue of the month, PM progress</TableHead>
                     <TableHead className="text-right">On the contractor&apos;s progress</TableHead>
                   </TableRow>
@@ -398,6 +403,15 @@ export function InvoiceReview({ defaultMonth }: { defaultMonth: string }) {
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
                         {count(line.pmAhead)}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatEgp(line.invoiceValue)}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatEgp(line.claimed)}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatEgp(line.aheadEgp)}
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
                         {formatEgp(line.revenueMonth)}
@@ -511,9 +525,12 @@ function ReviewTable({ rows, missing }: { rows: ReviewRow[]; missing: boolean })
     );
   }
   return (
-    <ScrollTable minWidth={1560} footer={footer}>
+    <ScrollTable minWidth={2230} footer={footer}>
       <colgroup>
-        {[90, 110, 110, 150, 120, 80, 85, 85, 85, 85, 85, 170, 130, 130, 240].map((width, i) => (
+        {[
+          90, 110, 110, 100, 150, 120, 120, 80, 85, 85, 85, 125, 125, 85, 85, 85, 90, 125, 170, 130,
+          130, 240,
+        ].map((width, i) => (
           <col key={i} style={{ width: `${width}px` }} />
         ))}
       </colgroup>
@@ -522,7 +539,11 @@ function ReviewTable({ rows, missing }: { rows: ReviewRow[]; missing: boolean })
           <TableHead {...head("Serial", (r) => text(r.serial))}>Serial</TableHead>
           <TableHead {...head("Unit", (r) => text(r.unit ?? r.unitFile))}>Unit</TableHead>
           <TableHead {...head("Case", (r) => text(r.caseRef))}>Case</TableHead>
+          <TableHead {...head("Quotation", (r) => r.quotation)}>Quotation</TableHead>
           <TableHead {...head("PM", (r) => text(r.pm))}>PM</TableHead>
+          <TableHead className="text-right" {...head("Value", (r) => r.valueFile)}>
+            Value in file
+          </TableHead>
           <TableHead className="text-right" {...head("Agreement", (r) => r.agreementEgp)}>
             Agreement
           </TableHead>
@@ -538,11 +559,26 @@ function ReviewTable({ rows, missing }: { rows: ReviewRow[]; missing: boolean })
           <TableHead className="text-right" {...head("Total", (r) => r.total)}>
             Contr. total
           </TableHead>
+          <TableHead className="text-right" {...head("Invoice value", (r) => r.invoiceValue)}>
+            Invoice value
+          </TableHead>
+          <TableHead className="text-right" {...head("Claimed in file", (r) => r.claim)}>
+            Claimed in file
+          </TableHead>
           <TableHead className="text-right" {...head("PM start", (r) => r.pmStart)}>
             PM start
           </TableHead>
           <TableHead className="text-right" {...head("PM end", (r) => r.pmEnd)}>
             PM end
+          </TableHead>
+          <TableHead className="text-right" {...head("PM now", (r) => r.pmNow)}>
+            PM now
+          </TableHead>
+          <TableHead className="text-right" {...head("Difference", (r) => r.difference)}>
+            Difference
+          </TableHead>
+          <TableHead className="text-right" {...head("Difference EGP", (r) => r.differenceEgp)}>
+            Difference EGP
           </TableHead>
           <TableHead {...head("Check", (r) => r.difference)}>Check</TableHead>
           <TableHead className="text-right" {...head("Revenue", (r) => r.revenueMonth)}>
@@ -572,16 +608,34 @@ function ReviewTable({ rows, missing }: { rows: ReviewRow[]; missing: boolean })
                 "—"
               )}
             </TableCell>
+            <TableCell className="tabular-nums">{r.quotation ?? "—"}</TableCell>
             <TableCell className="truncate" title={r.pm ?? ""}>
               {r.pm ?? "—"}
             </TableCell>
+            <TableCell className="text-right tabular-nums">{formatEgp(r.valueFile)}</TableCell>
             <TableCell className="text-right tabular-nums">{formatEgp(r.agreementEgp)}</TableCell>
             <TableCell className="text-right tabular-nums">{formatProgress(r.share)}</TableCell>
             <TableCell className="text-right tabular-nums">{formatProgress(r.before)}</TableCell>
             <TableCell className="text-right tabular-nums">{formatProgress(r.month)}</TableCell>
             <TableCell className="text-right tabular-nums">{formatProgress(r.total)}</TableCell>
+            <TableCell className="text-right tabular-nums">{formatEgp(r.invoiceValue)}</TableCell>
+            <TableCell
+              className="text-right tabular-nums"
+              title={r.claimRatio === null ? undefined : `${r.claimRatio} × the value worked out`}
+            >
+              {formatEgp(r.claim)}
+            </TableCell>
             <TableCell className="text-right tabular-nums">{formatProgress(r.pmStart)}</TableCell>
             <TableCell className="text-right tabular-nums">{formatProgress(r.pmEnd)}</TableCell>
+            <TableCell className="text-right tabular-nums">{formatProgress(r.pmNow)}</TableCell>
+            <TableCell className={cn("text-right tabular-nums", CHECK_TONE[r.check])}>
+              {r.difference === null
+                ? "—"
+                : `${r.difference > 0 ? "+" : ""}${formatProgress(r.difference)}`}
+            </TableCell>
+            <TableCell className={cn("text-right tabular-nums", CHECK_TONE[r.check])}>
+              {formatEgp(r.differenceEgp)}
+            </TableCell>
             <TableCell className={cn("truncate", CHECK_TONE[r.check])}>
               {CHECK_LABELS[r.check] || "—"}
             </TableCell>

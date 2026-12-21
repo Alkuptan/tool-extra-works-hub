@@ -327,21 +327,48 @@ describe("the review of an invoice against the tool", () => {
     const book = reviewWorkbook("November 2026", summary, rows);
     expect(book.map((sheet) => sheet.name)).toEqual(["Summary", "golf", "Not found in the tool"]);
     expect(book[1].grid[0]).toHaveLength(book[1].widths.length);
-    expect(book[1].grid[1][22]).toBe(25);
+    expect(book[1].grid[1][29]).toBe(25);
+    // the invoice worked out: the value in the file 50 x the 50% of the month
+    expect(first).toMatchObject({ invoiceValue: 25, difference: 0.25, differenceEgp: 12.5 });
+    expect(summary[0]).toMatchObject({ invoiceValue: 45, aheadEgp: 12.5 });
   });
 
-  it("of two agreements with the serial, keeps the one nearest the value in the file", () => {
-    const rows = reviewRows(
-      [{ ...files[0], lines: [line("1", 0, 0.5, 100)] }],
-      [
-        tool("1", "Red Sea Company- El Golf Project", 21, { agreement: 9000 }),
-        tool("1", "Red Sea Company- El Golf Project", 22, { agreement: 114, dry: 228 }),
-      ],
-    );
+  it("a serial held by two agreements gives a row per agreement, the nearest value first", () => {
+    const one = [{ ...files[0], lines: [{ ...line("1", 0, 0.5, 100), claim: 57 }] }];
+    const rows = reviewRows(one, [
+      tool("1", "Red Sea Company- El Golf Project", 21, { agreement: 9000, dry: 18000 }),
+      tool("1", "Red Sea Company- El Golf Project", 22, { agreement: 114, dry: 228 }),
+    ]);
+    expect(rows.map((row) => row.agreementId)).toEqual([22, 21]);
     expect(rows[0]).toMatchObject({
-      agreementId: 22,
-      note: "serial found more than once in the tool",
+      extra: false,
+      invoiceValue: 50,
+      claim: 57,
+      claimRatio: 1.14,
+      note: "agreement 1 of 2 with this serial in the tool",
     });
+    // the file has one line: its own figures are not repeated
+    expect(rows[1]).toMatchObject({
+      extra: true,
+      invoiceValue: null,
+      claim: null,
+      revenueMonth: 25,
+    });
+    expect(summarize(one, rows)[0]).toMatchObject({
+      listed: 1,
+      moved: 1,
+      invoiceValue: 50,
+      claimed: 57,
+    });
+  });
+
+  it("notes a value that is not the agreement and a month that is not total minus before", () => {
+    const odd = { ...line("1", 0.2, 0.1, 80), total: 0.5 };
+    const rows = reviewRows([{ ...files[0], lines: [odd] }], [tool("1", "Red Sea Golf", 41)]);
+    expect(rows[0].note).toBe(
+      "this month is not the total minus before in the file; the value in the file is not the agreement in the tool",
+    );
+    expect(rows[0].invoiceValue).toBe(24);
   });
 
   it("marks PM ahead and same", () => {
