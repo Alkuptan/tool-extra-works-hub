@@ -302,3 +302,5 @@ Plan 071: the Columns menu keeps ticks and arrows as a draft and saves once
 when it closes (`closed` in `column-chooser.tsx`); Standard view saves at once.
 Plan 072: `PocInput` saves on Enter and on leaving the box (`onLeave`: quiet
 when the figure is not ready). A new reason not to save goes there too.
+Plan 073: a cases-list heading whose first click sorts largest / latest first
+is named in `LARGEST_FIRST` (cases page): Delayed days, Invoice paid on.

@@ -1414,6 +1414,9 @@ Matching rules:
        On the cases list a **third click** on the same heading puts the cases
        with nothing in that column on top ("empty first" on the heading), the
        rest A to Z under them; a fourth click starts again (plan 065).
+       The first click on **Invoice paid on** lists the latest paid date
+       first (today, then yesterday and back), as Delayed days starts with
+       the most; the next clicks are empty first, then oldest first (plan 073).
      - **Enlarge** (plan 049): a button lays the list over the whole screen
        with the same boxes to type in (progress, note, PM); Close large view
        or Esc brings the page back.
