@@ -1265,3 +1265,28 @@ with a finish-date request waiting cannot ask to lower the progress until it
 is decided or withdrawn. The approved figure is entered under the admin's
 name with the PM's reason. Lowering an approved figure moves earlier months'
 progress in no report: it counts as nothing gained this month, not as a loss.
+
+## 0084 — Contractor invoices are reviewed from the files in the browser; revenue is on the PM's progress
+
+**What:** (plan 075, migration 0080) the admin's Contractor invoices screen
+reads the Red Sea contractors' workbooks in the browser (`parse.ts`, three
+layouts found by their headings), asks one admin-only function
+(`contractor_invoice_lines`) for the agreements of the serials it found, and
+works out per line: revenue = case invoice before VAT x agreement / dry cost
+of the case x progress, on the PM's progress from the month's start to its
+end (`match.ts`). Nothing is stored.
+
+**Why:** the owner reviews these four invoices every month by hand with
+lookups, gave the revenue rule and chose "use the pm progress". Reading in
+the browser keeps the files out of the tool and off the Worker (10 ms limit);
+no new table means nothing to hand over or back up.
+
+**Forecloses / to know:** a case has one PM figure, so two agreements of a
+case move together. The dry cost is the one on record, else the sum of the
+case's agreements (a note says so); an agreement above the dry cost gives a
+share above 100% and a note. A serial is reused by other contractors: the
+match is system + contractor (the subcontractor's name holds "Red Sea" and
+"Golf" / "Marina", `CONTRACTOR_WORDS`) + serial. Another contractor or a new
+file layout needs a reader added in `parse.ts`. Admin only (dry cost); the
+contractor's progress in the tool (`agreement_progress`) is not fed from
+these files yet (a later step).

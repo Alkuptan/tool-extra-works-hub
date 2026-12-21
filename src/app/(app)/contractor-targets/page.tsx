@@ -13,6 +13,7 @@ import { ContractorMonthActions } from "@/features/contractor-targets/components
 import { ContractorOverrideCell } from "@/features/contractor-targets/components/contractor-override-cell";
 import { EngineerExport } from "@/features/contractor-targets/components/engineer-export";
 import { ProgressUpload } from "@/features/contractor-targets/components/progress-upload";
+import { Button } from "@/components/ui/button";
 import { ReviewExport } from "@/features/contractor-targets/components/review-export";
 import {
   getContractorMonth,
@@ -128,6 +129,11 @@ export default async function ContractorTargetsPage({
         title="Contractor targets"
         description="Each contractor agreement's progress target for the month end. Amounts are agreement value in EGP."
       >
+        {admin ? (
+          <Button asChild size="sm" variant="outline">
+            <Link href="/contractor-targets/invoices">Review contractor invoices</Link>
+          </Button>
+        ) : null}
         <ReviewExport />
         <MonthPicker month={month} />
         <Badge variant={issued ? "default" : "secondary"}>
