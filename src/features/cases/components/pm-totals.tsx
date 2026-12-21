@@ -53,6 +53,10 @@ export async function PmTotalsRow({
       {(boxLast ? columns.slice(0, -1) : columns).map((column, index) => (
         <TableHead
           key={column.key}
+          // on a phone the totals are a line of small boxes, each with its name
+          data-label={
+            index === 0 ? "All open" : column.key === "amount" ? "Invoice amount" : undefined
+          }
           className={cn(
             "h-8 text-foreground",
             column.right && "text-right tabular-nums",
@@ -66,13 +70,14 @@ export async function PmTotalsRow({
               : ""}
         </TableHead>
       ))}
-      <TableHead className="h-8 text-right text-foreground tabular-nums">
+      <TableHead className="h-8 text-right text-foreground tabular-nums" data-label="Progress">
         {t.totalAmount > 0 ? formatPercent(t.earned / t.totalAmount, 1) : "—"}
       </TableHead>
-      <TableHead className="h-8 text-right text-foreground tabular-nums">
+      <TableHead className="h-8 text-right text-foreground tabular-nums" data-label="Target">
         {t.hasTargets ? `EGP ${formatEgp(t.monthTotal)}` : "—"}
       </TableHead>
       <TableHead
+        data-label="Achieved"
         className={cn(
           "h-8 text-right tabular-nums",
           t.hasTargets && t.totalAchieved >= t.monthTotal ? "text-emerald-700" : "text-foreground",

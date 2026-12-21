@@ -23,8 +23,18 @@ One pull request per step.
 
 ## Next (not built)
 
-2. The cases list as cards on a phone (unit, status, progress box).
 3. The case page, Due actions and Targets lists.
+
+## Step 2 — the cases list as cards (done)
+
+CSS only (`.phone-cards` in globals.css, switched on by `cards` on
+`ScrollTable`): under 768 px the same table is drawn as cards, so there is one
+set of rows and every box in them works unchanged (no second list to draw:
+the 10 ms limit). A cell names itself with `data-label` (`CaseRow`,
+`WorkCells`, `PmTotalsRow`); `data-wide` spans the card. Headings with a sort
+link become the "Sort by" line; the frame stops scrolling and the page does.
+Checked on the test copy at iPhone width as PM and admin: cards, a progress
+figure typed in a card saved (29% to 31%), a sort chip sorted.
 
 ## Checks
 

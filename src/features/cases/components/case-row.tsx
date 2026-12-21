@@ -61,7 +61,7 @@ export function CaseRow({
   const cell = (key: CaseColumnKey, index: number) => {
     if (key === "entry") {
       return (
-        <TableCell key={key}>
+        <TableCell key={key} data-label="New progress" data-wide>
           {typed ? <PocInput caseId={c.id!} current={c.poc_current} inList /> : null}
         </TableCell>
       );
@@ -72,6 +72,9 @@ export function CaseRow({
       <TableCell
         key={key}
         title={title}
+        // on a phone the row is a card and each figure carries its heading (plan 081 step 2)
+        data-label={column.label}
+        data-wide={key === "note" ? "" : undefined}
         className={cn(
           "truncate",
           column.right && "text-right tabular-nums",
@@ -143,7 +146,7 @@ function WorkCells({
   const open = OPEN_STATUSES.includes(c.status!) && !c.is_legacy;
   return (
     <>
-      <TableCell className="text-right tabular-nums">
+      <TableCell className="text-right tabular-nums" data-label="Last progress">
         <ProgressFigure caseId={c.id!} current={c.poc_current} />
         <div
           className={stale && open ? "text-xs text-destructive" : "text-xs text-muted-foreground"}
@@ -151,7 +154,7 @@ function WorkCells({
           {c.poc_week_start ? `week of ${formatDate(c.poc_week_start)}` : "never"}
         </div>
       </TableCell>
-      <TableCell className="text-right tabular-nums">
+      <TableCell className="text-right tabular-nums" data-label="Target this month">
         {target ? (
           <>
             +{formatPercent(target.final_pct, 1)}
@@ -161,7 +164,7 @@ function WorkCells({
           "—"
         )}
       </TableCell>
-      <TableCell className="text-right tabular-nums">
+      <TableCell className="text-right tabular-nums" data-label="Achieved this month">
         {!gained || (gained.achievedPct === 0 && !target) ? (
           "—"
         ) : (

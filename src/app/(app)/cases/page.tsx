@@ -391,7 +391,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
           total={total}
           filters={exportFilters}
         >
-          <ScrollTable minWidth={totalWidth} footer={<GrowMarker />}>
+          <ScrollTable minWidth={totalWidth} footer={<GrowMarker />} cards>
             <colgroup>
               {beforeWork.map((column) => (
                 <col key={column.key} style={{ width: `${column.width}px` }} />

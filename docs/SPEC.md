@@ -1372,8 +1372,16 @@ buttons are one line each that slides sideways. Typing in a box does not zoom
 the page. The tool can be added to the phone's home screen and then opens
 full screen like an app (name "Extra Works", its own icon); it is the same
 site and sign-in and nothing works offline. No screen's content, rule or
-permission changes; the computer view is unchanged. Next steps (not built):
-the cases list as cards on a phone, then the case page and the other lists.
+permission changes; the computer view is unchanged.
+
+Step 2, the cases list as cards. On a phone each case of All cases / My cases
+is a card: the unit on top (it opens the case), then every chosen column as
+"heading, value" two to a line, the note and the progress box across the
+card. The same boxes work as on a computer (progress saves on Enter or on
+leaving the box, notes, assigning a PM). The headings that sort are a sliding
+"Sort by" line above the cards; a PM's totals are small boxes under it. The
+page itself scrolls and more cards arrive as before. Next (not built): the
+case page and the other lists.
 
 ### 19. Data feeds for other teams (owner's request, 2026-11-12)
 
