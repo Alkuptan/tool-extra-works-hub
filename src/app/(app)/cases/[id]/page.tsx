@@ -60,6 +60,7 @@ import { LogForm, RemoveLogEntry } from "@/features/case-log/components/log-form
 import { listUnitLog } from "@/features/case-log/queries";
 import { LOG_KINDS } from "@/features/case-log/schema";
 import { EmailPanel } from "@/features/client-emails/components/email-panel";
+import { getMailSettings } from "@/features/newsletter-mail/queries";
 import { getTemplateOverride } from "@/features/newsletter-design/queries";
 import { currentMonthInCairo } from "@/features/targets/schema";
 import { ccFor } from "@/features/teams/cc";
@@ -233,10 +234,12 @@ export default async function CasePage({
   // Only while a handover email is due: the cases to combine, and the
   // newsletter's photo design for the handover page (plan 064).
   const handoverDue = handoverRow?.email_state === "due";
-  const [companions, pageDesign, newsletterPhotos] = await Promise.all([
+  const [companions, pageDesign, newsletterPhotos, pageWidthPx] = await Promise.all([
     handoverDue && c.unit_code ? listHandoverCompanions(id, c.unit_code) : [],
     handoverDue ? getTemplateOverride("photos") : null,
     handoverDue && c.unit_code ? listUnitNewsletterPhotos(c.unit_code) : [],
+    // the handover page is drawn in the email as wide as the newsletter is
+    handoverDue ? getMailSettings().then((m) => m.imageWidthPx) : undefined,
   ]);
   const companionFigures = await listHandoverFigures(
     companions.map((x) => x.case_id ?? "").filter(Boolean),
@@ -865,6 +868,7 @@ export default async function CasePage({
                 start: c.actual_start ?? c.planned_start ?? null,
               }}
               pageDesign={pageDesign}
+              pageWidthPx={pageWidthPx}
               newsletterPhotos={newsletterPhotos}
               today={cairoToday}
               canAct={admin || (holds && !legacy)}

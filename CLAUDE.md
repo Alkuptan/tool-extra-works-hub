@@ -307,3 +307,5 @@ is named in `LARGEST_FIRST` (cases page): Delayed days, Invoice paid on.
 Plan 074 (0079): Contractor targets → "Contractor review sheet": `contractor_review_sheet()`
 hands every agreement line as one JSON value (`review-sheet.ts` names the
 columns in the same order: change the two together).
+Plan 076: the handover page's width in the email is the newsletter's own setting
+(`mail_settings.image_width_px`, read on the case page only while a handover is due).

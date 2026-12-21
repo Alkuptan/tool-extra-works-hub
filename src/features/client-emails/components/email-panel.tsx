@@ -24,6 +24,9 @@ import {
 } from "../render";
 import { HANDOVER_PAGE_ATTR, HandoverPage, type PagePhoto } from "./handover-page";
 
+/** The handover page's width in the email when the newsletter's setting is not at hand. */
+const HANDOVER_PICTURE_PX = 1000;
+
 export type PanelCase = {
   id: string;
   caseRef: string;
@@ -79,6 +82,7 @@ export function EmailPanel({
   companions,
   sent,
   pageDesign,
+  pageWidthPx = HANDOVER_PICTURE_PX,
   newsletterPhotos = [],
 }: {
   c: PanelCase;
@@ -94,6 +98,8 @@ export function EmailPanel({
   sent: PanelSent[];
   /** The newsletter's photo design, sent only while a handover email is due. */
   pageDesign?: ThemeOverrides | null;
+  /** How wide the page is drawn in the email: the newsletter's own setting. */
+  pageWidthPx?: number;
   /** The photos chosen on the unit's newsletter: what the handover page starts with. */
   newsletterPhotos?: PagePhoto[];
 }) {
@@ -172,9 +178,9 @@ export function EmailPanel({
       }
       try {
         const { pageForEmail } = await import("@/lib/newsletter/raster");
-        const drawn = await pageForEmail(page, 600);
+        const drawn = await pageForEmail(page, pageWidthPx);
         const base = `${safeName(c.unit) || "Unit"} Work Handover`;
-        picture = { name: `${base}.jpg`, base64: drawn.jpegBase64, widthPx: 600 };
+        picture = { name: `${base}.jpg`, base64: drawn.jpegBase64, widthPx: pageWidthPx };
         attachments.push({ name: `${base}.pdf`, type: "application/pdf", base64: drawn.pdfBase64 });
       } catch {
         toast.error("The handover page could not be drawn. Try again, or untick it.");
