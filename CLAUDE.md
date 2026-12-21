@@ -318,3 +318,6 @@ Plan 076: the handover page's width in the email is the newsletter's own setting
 Plan 077: the review lists a row per agreement (`extra` = a later agreement of the
 same serial: counted once in `summarize`); `sheet.ts` names its percent / money
 columns by position: a new column there moves them.
+Plan 078: what-if on the review: `Approved` (line → total) lives in the screen's
+state only; `approvedFigures` / `whatIfTotals` in `match.ts`; the download writes
+formulas (`fileGrid`: column letters are fixed to the headings' order).

@@ -26,9 +26,14 @@ import { contractorInvoiceLines } from "../actions";
 import {
   CHECK_LABELS,
   CONTRACTOR_LABELS,
+  approveAtPm,
+  approvedFigures,
+  approvedTotal,
   keysToAsk,
   reviewRows,
   summarize,
+  whatIfTotals,
+  type Approved,
   type FileSummary,
   type InvoiceFile,
   type ReviewRow,
@@ -93,6 +98,8 @@ export function InvoiceReview({ defaultMonth }: { defaultMonth: string }) {
   const [reviewed, setReviewed] = useState("");
   const [view, setView] = useState<View>("moved");
   const [only, setOnly] = useState("");
+  // what-if: the total the admin would approve for a line; kept on this screen only
+  const [approved, setApproved] = useState<Approved>({});
 
   const ready = files.filter(
     (file): file is ReadFile & { contractor: Contractor; system: System } =>
@@ -155,6 +162,7 @@ export function InvoiceReview({ defaultMonth }: { defaultMonth: string }) {
       }
       const made = reviewRows(asked, result.data);
       setRows(made);
+      setApproved({});
       setSummary(summarize(asked, made));
       setReviewed(label);
       setOnly("");
@@ -170,7 +178,7 @@ export function InvoiceReview({ defaultMonth }: { defaultMonth: string }) {
     try {
       const XLSX = await import("xlsx");
       const book = XLSX.utils.book_new();
-      for (const made of reviewWorkbook(reviewed, summary, rows)) {
+      for (const made of reviewWorkbook(reviewed, summary, rows, approved)) {
         const sheet = XLSX.utils.aoa_to_sheet(made.grid);
         for (let r = made.from; r < made.grid.length; r++) {
           for (const [columns, format] of [
@@ -179,7 +187,7 @@ export function InvoiceReview({ defaultMonth }: { defaultMonth: string }) {
           ] as const) {
             for (const c of columns) {
               const cell = sheet[XLSX.utils.encode_cell({ r, c })];
-              if (cell && typeof cell.v === "number") cell.z = format;
+              if (cell && cell.t === "n") cell.z = format;
             }
           }
         }
@@ -463,7 +471,28 @@ export function InvoiceReview({ defaultMonth }: { defaultMonth: string }) {
                   {count(inView.length)} {inView.length === 1 ? "line" : "lines"}
                 </span>
               </div>
-              <ReviewTable key={`${view}|${only}`} rows={inView} missing={view === "missing"} />
+              {view === "missing" ? null : (
+                <WhatIf
+                  rows={inView}
+                  approved={approved}
+                  onAtPm={() => setApproved((now) => ({ ...now, ...approveAtPm(inView) }))}
+                  onReset={() => setApproved({})}
+                />
+              )}
+              <ReviewTable
+                key={`${view}|${only}`}
+                rows={inView}
+                missing={view === "missing"}
+                approved={approved}
+                onApprove={(line, value) =>
+                  setApproved((now) => {
+                    const next = { ...now };
+                    if (value === null) delete next[line];
+                    else next[line] = value;
+                    return next;
+                  })
+                }
+              />
             </CardContent>
           </Card>
         </>
@@ -477,7 +506,114 @@ const CHECK_TONE: Record<string, string> = {
   pm_ahead: "text-emerald-700",
 };
 
-function ReviewTable({ rows, missing }: { rows: ReviewRow[]; missing: boolean }) {
+/** The invoice and the revenue of the lines in view, as claimed and on the approved totals. */
+function WhatIf({
+  rows,
+  approved,
+  onAtPm,
+  onReset,
+}: {
+  rows: ReviewRow[];
+  approved: Approved;
+  onAtPm: () => void;
+  onReset: () => void;
+}) {
+  const totals = whatIfTotals(rows, approved);
+  const figure = (label: string, value: number, was?: number) => (
+    <div className="min-w-44">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="text-lg font-semibold tabular-nums">{formatEgp(value)}</div>
+      {was !== undefined && Math.abs(value - was) >= 1 ? (
+        <div
+          className={cn(
+            "text-xs tabular-nums",
+            value < was ? "text-emerald-700" : "text-destructive",
+          )}
+        >
+          {value < was ? "−" : "+"}
+          {formatEgp(Math.abs(value - was))} against the invoice
+        </div>
+      ) : null}
+    </div>
+  );
+  return (
+    <div className="flex flex-wrap items-end gap-6 rounded-md border bg-muted/30 p-3" data-what-if>
+      {figure("Invoice value as claimed", totals.invoiceClaimed)}
+      {figure("Invoice value as approved", totals.invoiceApproved, totals.invoiceClaimed)}
+      {figure("Revenue on the approved progress", totals.revenueApproved, totals.revenueClaimed)}
+      {figure("Revenue on the PM progress", totals.revenuePm)}
+      <div className="flex flex-col gap-1">
+        <div className="flex gap-2">
+          <Button size="sm" variant="outline" onClick={onAtPm}>
+            Approve at the PM progress
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={onReset}
+            disabled={Object.keys(approved).length === 0}
+          >
+            Back to the invoice
+          </Button>
+        </div>
+        <p className="text-xs text-muted-foreground" data-what-if-count>
+          Type in Approved total to try a figure. {totals.changed} changed here. Nothing is saved.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** The total approved for a line, typed in points; empty or the contractor's own figure clears it. */
+function ApprovedInput({
+  row,
+  approved,
+  onApprove,
+}: {
+  row: ReviewRow;
+  approved: Approved;
+  onApprove: (line: string, value: number | null) => void;
+}) {
+  const now = approvedTotal(row, approved);
+  const shown = String(Math.round(now * 10000) / 100);
+  const commit = (typed: string) => {
+    const value = Number(typed);
+    if (typed.trim() === "" || !Number.isFinite(value) || value < 0 || value > 100) {
+      onApprove(row.line, null);
+      return;
+    }
+    const fraction = Math.round(value * 100) / 10000;
+    onApprove(row.line, Math.abs(fraction - row.total) < 0.00005 ? null : fraction);
+  };
+  return (
+    <Input
+      key={shown}
+      aria-label={`Approved total for ${row.system} ${row.serial}, percent`}
+      inputMode="decimal"
+      defaultValue={shown}
+      onBlur={(event) => commit(event.target.value)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") event.currentTarget.blur();
+      }}
+      className={cn(
+        "h-8 w-20 text-right tabular-nums",
+        row.line in approved && "border-amber-500 bg-amber-50",
+      )}
+    />
+  );
+}
+
+function ReviewTable({
+  rows,
+  missing,
+  approved,
+  onApprove,
+}: {
+  rows: ReviewRow[];
+  missing: boolean;
+  approved: Approved;
+  onApprove: (line: string, value: number | null) => void;
+}) {
   const { shown, head, footer } = useGrowingRows(rows);
   if (rows.length === 0) {
     return <p className="py-6 text-center text-sm text-muted-foreground">No line here.</p>;
@@ -525,7 +661,7 @@ function ReviewTable({ rows, missing }: { rows: ReviewRow[]; missing: boolean })
     );
   }
   return (
-    <ScrollTable minWidth={2230} footer={footer}>
+    <ScrollTable minWidth={2590} footer={footer}>
       <colgroup>
         {[
           90, 110, 110, 100, 150, 120, 120, 80, 85, 85, 85, 125, 125, 85, 85, 85, 90, 125, 170, 130,
@@ -564,6 +700,24 @@ function ReviewTable({ rows, missing }: { rows: ReviewRow[]; missing: boolean })
           </TableHead>
           <TableHead className="text-right" {...head("Claimed in file", (r) => r.claim)}>
             Claimed in file
+          </TableHead>
+          <TableHead
+            className="text-right"
+            {...head("Approved", (r) => approvedTotal(r, approved))}
+          >
+            Approved total
+          </TableHead>
+          <TableHead
+            className="text-right"
+            {...head("Approved value", (r) => approvedFigures(r, approved).invoiceValue)}
+          >
+            Approved value
+          </TableHead>
+          <TableHead
+            className="text-right"
+            {...head("Approved revenue", (r) => approvedFigures(r, approved).revenue)}
+          >
+            Revenue (approved)
           </TableHead>
           <TableHead className="text-right" {...head("PM start", (r) => r.pmStart)}>
             PM start
@@ -624,6 +778,19 @@ function ReviewTable({ rows, missing }: { rows: ReviewRow[]; missing: boolean })
               title={r.claimRatio === null ? undefined : `${r.claimRatio} × the value worked out`}
             >
               {formatEgp(r.claim)}
+            </TableCell>
+            <TableCell className="text-right">
+              {r.extra ? (
+                <span className="tabular-nums">{formatProgress(approvedTotal(r, approved))}</span>
+              ) : (
+                <ApprovedInput row={r} approved={approved} onApprove={onApprove} />
+              )}
+            </TableCell>
+            <TableCell className="text-right tabular-nums">
+              {formatEgp(approvedFigures(r, approved).invoiceValue)}
+            </TableCell>
+            <TableCell className="text-right tabular-nums">
+              {formatEgp(approvedFigures(r, approved).revenue)}
             </TableCell>
             <TableCell className="text-right tabular-nums">{formatProgress(r.pmStart)}</TableCell>
             <TableCell className="text-right tabular-nums">{formatProgress(r.pmEnd)}</TableCell>

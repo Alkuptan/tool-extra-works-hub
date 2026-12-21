@@ -3,7 +3,10 @@ import { readInvoiceFile, type Tab } from "@/features/contractor-invoices/parse"
 import {
   keysToAsk,
   reviewRows,
+  approveAtPm,
+  approvedFigures,
   summarize,
+  whatIfTotals,
   type InvoiceFile,
   type ToolLine,
 } from "@/features/contractor-invoices/match";
@@ -369,6 +372,42 @@ describe("the review of an invoice against the tool", () => {
       "this month is not the total minus before in the file; the value in the file is not the agreement in the tool",
     );
     expect(rows[0].invoiceValue).toBe(24);
+  });
+
+  it("what-if: an approved total changes the invoice value and the revenue of the line", () => {
+    const one = [{ ...files[0], lines: [line("1", 0.25, 0.5)] }];
+    const rows = reviewRows(one, [tool("1", "Red Sea Golf", 51)]);
+    // as claimed: 50 x 50% = 25 invoiced, 100 x 50% = 50 revenue
+    expect(whatIfTotals(rows, {})).toMatchObject({
+      changed: 0,
+      invoiceClaimed: 25,
+      invoiceApproved: 25,
+      revenueApproved: 50,
+    });
+    // approved at 60% in place of 75%: 35% this month
+    expect(approvedFigures(rows[0], { [rows[0].line]: 0.6 })).toMatchObject({
+      invoiceValue: 17.5,
+      revenue: 35,
+    });
+    // brought down to the PM's 50%: 25% this month = the revenue on the PM progress
+    const atPm = approveAtPm(rows);
+    expect(atPm).toEqual({ [rows[0].line]: 0.5 });
+    expect(whatIfTotals(rows, atPm)).toMatchObject({
+      changed: 1,
+      invoiceApproved: 12.5,
+      revenueApproved: 25,
+      revenuePm: 25,
+    });
+    // the download carries the approved figure and formulas that follow it
+    const sheet = reviewWorkbook("November 2026", summarize(one, rows), rows, atPm)[1].grid;
+    expect(sheet[0][33]).toBe("APPROVED TOTAL (change this)");
+    expect(sheet[1].slice(33, 37)).toEqual([
+      0.5,
+      { t: "n", f: "AH2-P2" },
+      { t: "n", f: "K2*AI2" },
+      { t: "n", f: "M2*O2*AI2" },
+    ]);
+    expect(sheet[2][36]).toEqual({ t: "n", f: "SUBTOTAL(9,AK2:AK2)" });
   });
 
   it("marks PM ahead and same", () => {

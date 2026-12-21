@@ -53,6 +53,8 @@ export const CHECK_LABELS: Record<Check, string> = {
 /** One line of an invoice with its agreement in the tool. */
 export type ReviewRow = {
   id: string;
+  /** The line of the file: shared by the rows of a serial held by two agreements. */
+  line: string;
   file: string;
   tab: string;
   system: System;
@@ -102,6 +104,8 @@ export type ReviewRow = {
   /** The same on the contractor's own figures, to compare. */
   claimedMonth: number | null;
   claimedToDate: number | null;
+  /** The case invoice × the share: what 100% of the agreement earns. */
+  base: number | null;
   note: string;
 };
 
@@ -181,6 +185,7 @@ export function reviewRows(files: InvoiceFile[], tool: ToolLine[]): ReviewRow[] 
       }
       const blank = (): ReviewRow => ({
         id: `${fileIndex}-${lineIndex}`,
+        line: `${fileIndex}-${lineIndex}`,
         file: file.name,
         tab: line.tab,
         system: file.system,
@@ -224,6 +229,7 @@ export function reviewRows(files: InvoiceFile[], tool: ToolLine[]): ReviewRow[] 
         revenueToDate: null,
         claimedMonth: null,
         claimedToDate: null,
+        base: null,
         note: "",
       });
       if (hits.length === 0) {
@@ -303,6 +309,7 @@ export function reviewRows(files: InvoiceFile[], tool: ToolLine[]): ReviewRow[] 
           if (row.share > 1.05) notes.push("the agreement is above the dry cost on record");
           if (invoiceEgp !== null) {
             const base = invoiceEgp * row.share;
+            row.base = base;
             row.claimedMonth = cents(base * line.month);
             row.claimedToDate = cents(base * line.total);
             if (row.pmMonth !== null && pocEnd !== null) {
@@ -390,4 +397,61 @@ export function summarize(files: InvoiceFile[], rows: ReviewRow[]): FileSummary[
       pmAhead: add("pmAhead"),
     },
   ];
+}
+
+/**
+ * What-if (plan 078): the total the admin would approve for a line in place
+ * of the contractor's, as fractions keyed by the line. Nothing is stored.
+ */
+export type Approved = Record<string, number>;
+
+/** The total approved for a row: the admin's figure, else the contractor's own. */
+export const approvedTotal = (row: ReviewRow, approved: Approved) =>
+  approved[row.line] ?? row.total;
+
+/** A row on the approved total: what is added this month, its invoice value and its revenue. */
+export function approvedFigures(row: ReviewRow, approved: Approved) {
+  const month = approvedTotal(row, approved) - row.before;
+  return {
+    month,
+    invoiceValue: row.valueFile === null ? null : cents(row.valueFile * month),
+    revenue: row.base === null ? null : cents(row.base * month),
+  };
+}
+
+/** The invoice and the revenue as claimed and as approved, over the rows given. */
+export function whatIfTotals(rows: ReviewRow[], approved: Approved) {
+  const found = rows.filter((row) => row.found);
+  let invoiceClaimed = 0;
+  let invoiceApproved = 0;
+  let revenueClaimed = 0;
+  let revenueApproved = 0;
+  for (const row of found) {
+    const now = approvedFigures(row, approved);
+    invoiceClaimed += row.invoiceValue ?? 0;
+    invoiceApproved += now.invoiceValue ?? 0;
+    revenueClaimed += row.claimedMonth ?? 0;
+    revenueApproved += now.revenue ?? 0;
+  }
+  return {
+    changed: found.filter(
+      (row) => !row.extra && row.line in approved && approved[row.line] !== row.total,
+    ).length,
+    invoiceClaimed: cents(invoiceClaimed),
+    invoiceApproved: cents(invoiceApproved),
+    revenueClaimed: cents(revenueClaimed),
+    revenueApproved: cents(revenueApproved),
+    revenuePm: cents(found.reduce((total, row) => total + (row.revenueMonth ?? 0), 0)),
+  };
+}
+
+/** Every line where the contractor is ahead brought down to the PM's figure (never under "before"). */
+export function approveAtPm(rows: ReviewRow[]): Approved {
+  const out: Approved = {};
+  for (const row of rows) {
+    if (row.found && !row.extra && row.check === "contractor_ahead" && row.pmEnd !== null) {
+      out[row.line] = Math.max(row.before, row.pmEnd);
+    }
+  }
+  return out;
 }

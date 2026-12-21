@@ -3,9 +3,16 @@
  * per invoice file, and the lines the tool does not hold. Pure: the browser
  * writes the file from these grids.
  */
-import { CHECK_LABELS, type FileSummary, type ReviewRow } from "./match";
+import {
+  CHECK_LABELS,
+  approvedTotal,
+  type Approved,
+  type FileSummary,
+  type ReviewRow,
+} from "./match";
 
-type Cell = string | number | null;
+/** A value, or a formula Excel works out again when a figure it reads is changed. */
+type Cell = string | number | null | { t: "n"; f: string };
 
 export type SheetGrid = {
   name: string;
@@ -61,20 +68,44 @@ export const REVIEW_HEADINGS = [
   "Revenue to the month end (PM progress)",
   "Revenue of the month (contractor progress)",
   "Difference of the month",
+  "APPROVED TOTAL (change this)",
+  "Approved this month",
+  "Approved invoice value",
+  "Revenue of the month (approved progress)",
   "Note",
 ];
 
+/** The column the admin changes in the workbook, from 0. */
+export const APPROVED_COLUMN = 33;
+
 /** The lines of a file: the ones that moved first, then by serial. */
-export function fileGrid(rows: ReviewRow[]): Cell[][] {
+export function fileGrid(rows: ReviewRow[], approved: Approved = {}): Cell[][] {
   const ordered = [...rows].sort(
     (a, b) =>
       Number(b.moved) - Number(a.moved) ||
       (Number(a.serial) || 0) - (Number(b.serial) || 0) ||
       (a.serial < b.serial ? -1 : a.serial > b.serial ? 1 : 0),
   );
+  // P = contractor before, K = value in the file, M = case invoice, O = share, AH = approved
+  const sum = (column: string): Cell =>
+    ordered.length > 0
+      ? { t: "n", f: `SUBTOTAL(9,${column}2:${column}${ordered.length + 1})` }
+      : null;
+  const total: Cell[] = REVIEW_HEADINGS.map(() => null);
+  total[0] = "Total";
+  for (const [index, column] of [
+    [18, "S"],
+    [19, "T"],
+    [29, "AD"],
+    [31, "AF"],
+    [35, "AJ"],
+    [36, "AK"],
+  ] as const) {
+    total[index] = sum(column);
+  }
   return [
     REVIEW_HEADINGS,
-    ...ordered.map((r): Cell[] => [
+    ...ordered.map((r, index): Cell[] => [
       serial(r.serial),
       r.system,
       r.unitFile,
@@ -110,14 +141,21 @@ export function fileGrid(rows: ReviewRow[]): Cell[][] {
       r.revenueMonth === null || r.claimedMonth === null
         ? null
         : Math.round((r.claimedMonth - r.revenueMonth) * 100) / 100,
+      round4(approvedTotal(r, approved)),
+      { t: "n", f: `AH${index + 2}-P${index + 2}` },
+      r.valueFile === null ? null : { t: "n", f: `K${index + 2}*AI${index + 2}` },
+      r.invoiceEgp === null || r.share === null
+        ? null
+        : { t: "n", f: `M${index + 2}*O${index + 2}*AI${index + 2}` },
       r.note,
     ]),
+    total,
   ];
 }
 
 const FILE_WIDTHS = [
   9, 8, 14, 14, 12, 11, 15, 13, 22, 12, 15, 15, 17, 15, 12, 11, 11, 11, 17, 15, 11, 11, 11, 11, 11,
-  12, 12, 17, 22, 17, 17, 17, 15, 50,
+  12, 12, 17, 22, 17, 17, 17, 15, 18, 12, 17, 17, 50,
 ];
 
 /** A tab name Excel accepts: 31 characters, none of its reserved ones, each once. */
@@ -138,6 +176,7 @@ export function reviewWorkbook(
   monthLabel: string,
   summary: FileSummary[],
   rows: ReviewRow[],
+  approved: Approved = {},
 ): SheetGrid[] {
   const taken = new Set(["summary", "not found in the tool"]);
   const found = rows.filter((row) => row.found);
@@ -193,6 +232,9 @@ export function reviewWorkbook(
           "Invoice value worked out = the value in the file x (contractor total - before). Claimed / worked out shows what the file adds on top (1.14 = 14% tax).",
         ],
         [
+          "To try a figure: on a file's tab change APPROVED TOTAL (it starts as the contractor's total). Approved this month, the approved invoice value, the revenue on it and the totals at the bottom follow.",
+        ],
+        [
           "A serial held by two agreements gives a row per agreement; the file's own figures are on the first.",
         ],
         [
@@ -209,10 +251,13 @@ export function reviewWorkbook(
   for (const file of files) {
     sheets.push({
       name: tabName(file, taken),
-      grid: fileGrid(found.filter((row) => row.file === file)),
+      grid: fileGrid(
+        found.filter((row) => row.file === file),
+        approved,
+      ),
       widths: FILE_WIDTHS,
-      percent: [14, 15, 16, 17, 21, 22, 23, 24, 25, 26],
-      money: [10, 11, 12, 13, 18, 19, 27, 29, 30, 31, 32],
+      percent: [14, 15, 16, 17, 21, 22, 23, 24, 25, 26, 33, 34],
+      money: [10, 11, 12, 13, 18, 19, 27, 29, 30, 31, 32, 35, 36],
       from: 1,
     });
   }

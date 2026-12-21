@@ -1310,6 +1310,14 @@ month's invoice worked out from the contractor's own figures (the value in
 the file x (total - before)) beside what the file claims, and the difference
 between the contractor's total and the PM's progress as a percentage and in
 agreement money, with the PM's progress now beside it.
+Plan 078 (owner 2026-12-21): what-if. Each line has an Approved total the
+admin can type over (it starts as the contractor's total); the approved
+invoice value and the revenue on the approved progress follow at once, with
+totals above the list for the lines in view against the invoice as claimed.
+"Approve at the PM progress" brings every line where the contractor is ahead
+down to the PM's figure; "Back to the invoice" clears it. The typed figures
+live on the screen only and go into the Excel download, where the same column
+can be changed and the figures recalculate. Nothing is saved in the tool.
 
 ### 19. Data feeds for other teams (owner's request, 2026-11-12)
 
