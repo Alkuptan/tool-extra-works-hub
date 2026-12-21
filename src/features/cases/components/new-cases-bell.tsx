@@ -17,6 +17,41 @@ import { NEW_CASE_MOST, NEW_CASE_SHOWN, byWeek, unseenCount, type NewCase } from
 
 const SEEN_KEY = "new-cases-seen";
 
+type BadgeNavigator = Navigator & {
+  setAppBadge?: (count?: number) => Promise<void>;
+  clearAppBadge?: () => Promise<void>;
+};
+
+/**
+ * The same number on the tool's icon, where it is installed as an app (the
+ * taskbar or dock on a computer, the home screen on a phone). A browser that
+ * cannot do it is left alone. It moves only while the tool is open: nothing
+ * runs in the background.
+ */
+function showOnIcon(count: number) {
+  try {
+    const nav = navigator as BadgeNavigator;
+    if (count > 0) void nav.setAppBadge?.(count)?.catch(() => {});
+    else void nav.clearAppBadge?.()?.catch(() => {});
+  } catch {
+    // no badge on this browser
+  }
+}
+
+/** An iPhone shows the number on the icon only once notifications are allowed for the installed app. */
+function askForIconNumber() {
+  try {
+    const installed =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    if (installed && "Notification" in window && Notification.permission === "default") {
+      void Notification.requestPermission().catch(() => {});
+    }
+  } catch {
+    // nothing to ask
+  }
+}
+
 function readSeen(): number | null {
   try {
     const kept = Number(window.localStorage.getItem(SEEN_KEY));
@@ -56,12 +91,17 @@ export function NewCasesBell({ cases, mine }: { cases: Promise<NewCase[]>; mine:
   }, [cases]);
 
   const unseen = now === null ? 0 : unseenCount(list, seen, now);
+  useEffect(() => {
+    if (now !== null) showOnIcon(unseen);
+  }, [unseen, now]);
   const weeks = byWeek(list, now ?? 0);
   const isNew = (one: NewCase) =>
     now !== null && Date.parse(one.addedAt) > (seen ?? now - 7 * 86_400_000);
 
   function change(next: boolean) {
     setOpen(next);
+    // asked on the person's own press, and only in the installed app
+    if (next) askForIconNumber();
     // the marks stay while the window is open; closing it is "I have seen these"
     if (!next) {
       const at = Date.now();

@@ -331,3 +331,5 @@ cases added in 14 days, handed from the layout as a promise like the menu's numb
 Plan 081 step 1 (phone frame): `MobileNav` = first 4 menu entries + More (sheet); a row
 of choices / page actions carries `slide-row` (globals.css: one sliding line under md);
 `src/app/manifest.ts` + `viewport` (home-screen app; the manifest is in `PUBLIC_PATHS`).
+Plan 084: the bell's number is also put on the installed app's icon (`showOnIcon` in
+`new-cases-bell.tsx`: `navigator.setAppBadge`); no service worker, no push: it moves while the tool is open.
