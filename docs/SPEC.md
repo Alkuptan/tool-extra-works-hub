@@ -742,7 +742,10 @@ registration — a dev-team item (PROJECT.md → graduation triggers).
 - **Work handover confirmation** — due when a case reaches 100%. Completion
   date (default: the day it reached 100%), DLP end = completion + 12 months,
   the survey link. Several cases on the same unit with the same client can be
-  combined in one email. The PM uploads the handover file (PDF or ZIP of the
+  combined in one email: a box "Hand over several quotations of this unit in
+  one email" lists the unit's other quotations at 100% to tick (Tick all when
+  there are several); a quotation of the unit still running is named under it
+  with its progress, to be brought to 100% first (plan 082). The PM uploads the handover file (PDF or ZIP of the
   final photos, up to 25 MB), which is attached to the draft.
   **Handover page** (plan 064, owner 2026-12-13): the PM can add a one-page
   picture in the After Delivery newsletter's photo design: unit and client,

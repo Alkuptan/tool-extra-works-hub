@@ -109,6 +109,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "The email's text is shown under each email; Hide the email text folds it away. Change the title and the name after Dear in The email greets.",
           "Press Open in Outlook, check the message, add your signature and send it from your own mailbox. Your team leader is copied by itself.",
           "For a handover email you can tick Add a handover page: the page opens with the photos chosen on the unit's newsletter; to use others, choose up to six from your computer (Use the newsletter's photos goes back). Add notes if you wish, and check the page shown. Open in Outlook then puts it in the email as a picture and attaches it as a PDF. The picture is as wide as the newsletter is in its email. The photos are not kept by the tool.",
+          "To hand over several quotations of the same unit in one email: open any one of them that is at 100%. The box Hand over several quotations of this unit in one email lists the unit's other quotations at 100%: tick them (or Tick all). The email, the handover page and Mark as sent then cover them all. A quotation of the unit that is still running is named under the box with its progress: bring it to 100% first and it shows to tick.",
           "Then press Mark as sent. Marking the handover email sent is what completes the case.",
         ],
       },
