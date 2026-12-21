@@ -1,16 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { readInvoiceFile, type Tab } from "@/features/contractor-invoices/parse";
+import { readInvoiceFile, type FileLine, type Tab } from "@/features/contractor-invoices/parse";
 import {
   keysToAsk,
   reviewRows,
   approveAtPm,
+  approvedOfKept,
+  filesToKeep,
+  sameInvoiceTwice,
   approvedFigures,
   summarize,
   whatIfTotals,
   type InvoiceFile,
   type ToolLine,
 } from "@/features/contractor-invoices/match";
-import { invoiceLinesSchema } from "@/features/contractor-invoices/schema";
+import { invoiceLinesSchema, saveReviewSchema } from "@/features/contractor-invoices/schema";
 import { reviewWorkbook } from "@/features/contractor-invoices/sheet";
 
 const golfTab = (name: string, hidden = false): Tab => ({
@@ -431,5 +434,58 @@ describe("what the review may ask", () => {
       false,
     );
     expect(invoiceLinesSchema.safeParse({ month: "2026-11-01", keys: [] }).success).toBe(false);
+  });
+});
+
+describe("keeping a month's approved invoice (plan 079)", () => {
+  const line = (serial: string, before: number, total: number): FileLine => ({
+    tab: "T",
+    serial,
+    unit: "U-1",
+    works: "works",
+    value: 1000,
+    before,
+    month: total - before,
+    total,
+    claim: null,
+  });
+  const files: InvoiceFile[] = [
+    {
+      name: "golf.xlsx",
+      contractor: "golf",
+      system: "GS",
+      // the middle line is finished and did not move: it is not kept
+      lines: [line("1", 0.2, 0.5), line("2", 1, 1), line("3", 0, 0.4)],
+    },
+  ];
+
+  it("keeps the lines worth listing with the total approved, and opens them the same", () => {
+    const rows = reviewRows(files, []);
+    const kept = filesToKeep(files, rows, { "0-0": 0.3, "0-2": 0.4 });
+    expect(kept[0].linesRead).toBe(3);
+    expect(kept[0].lines.map((l) => [l.serial, l.approved])).toEqual([
+      ["1", 0.3],
+      // the same as the contractor's own total: nothing was changed
+      ["3", null],
+    ]);
+    expect(saveReviewSchema.safeParse({ month: "2026-11-01", files: kept }).success).toBe(true);
+
+    // opened again the kept lines are the whole file, so the keys follow their new places
+    const opened: InvoiceFile[] = [{ ...files[0], lines: kept[0].lines, linesRead: 3 }];
+    expect(approvedOfKept(kept)).toEqual({ "0-0": 0.3 });
+    expect(reviewRows(opened, []).map((row) => row.line)).toEqual(["0-0", "0-1"]);
+    expect(summarize(opened, reviewRows(opened, []))[0].read).toBe(3);
+    // kept again unchanged, it is the same
+    expect(filesToKeep(opened, reviewRows(opened, []), approvedOfKept(kept))[0].lines).toEqual(
+      kept[0].lines,
+    );
+  });
+
+  it("refuses two invoices of the same contractor and system in a month", () => {
+    const two = [files[0], { ...files[0], name: "golf again.xlsx" }];
+    expect(sameInvoiceTwice(two)).toBe("golf.xlsx and golf again.xlsx");
+    expect(sameInvoiceTwice([files[0], { ...files[0], system: "OD" }])).toBeNull();
+    const kept = filesToKeep(two, reviewRows(two, []), {});
+    expect(saveReviewSchema.safeParse({ month: "2026-11-01", files: kept }).success).toBe(false);
   });
 });

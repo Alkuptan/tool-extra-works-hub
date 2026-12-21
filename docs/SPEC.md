@@ -1317,7 +1317,36 @@ totals above the list for the lines in view against the invoice as claimed.
 "Approve at the PM progress" brings every line where the contractor is ahead
 down to the PM's figure; "Back to the invoice" clears it. The typed figures
 live on the screen only and go into the Excel download, where the same column
-can be changed and the figures recalculate. Nothing is saved in the tool.
+can be changed and the figures recalculate. They are kept when the admin
+saves the month (plan 079).
+
+Plan 079 (owner 2026-12-21, "save the approved invoice per month in the
+system"): after a review, **Save for <month>** keeps the approved invoice:
+per file, the lines that moved or are not at 100% as the contractor wrote
+them, the total the admin approved on each, and the totals of that day
+(invoice claimed / approved, revenue on the approved and on the PM progress),
+with who saved and when. A month keeps one invoice per contractor (Golf,
+Marina) and system (GS, OD); saving again replaces it after a confirmation.
+**Saved months** on the same screen lists them; **Open** brings the lines and
+approved totals back without the files and sets them against the tool as it is
+now; the bin removes a month after a confirmation. Admin only (screen, action
+and RLS), like the review. The contractor's Excel files themselves are not
+kept. Saved invoices do not change any case, progress or target, and are not
+in "Download a full copy" yet.
+
+### 18b. New cases bell (plan 080, owner 2026-12-21)
+
+A bell at the top right of every screen, for every role. It opens a small
+window under the button (the screen behind stays usable) that lists the works
+cases added to the register in the last two weeks, newest first, in two
+groups: the last 7 days and the 7 days before (unit, reference, client, zone,
+stream, the day added; a click opens the case). Whose cases: the same read
+rule as everywhere (a PM their own, a team leader their team's, admin and
+viewer all); historic invoices are left out. The red number counts the cases
+added since the person last opened the bell (for someone who never did: the
+last 7 days); closing the bell marks them seen, kept in that browser only.
+"Added" is the day the case entered the register (import or by hand), not the
+day it was assigned. A read only; nothing is stored in the database.
 
 ### 18b. New cases bell (plan 080, owner 2026-12-21)
 

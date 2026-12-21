@@ -39,6 +39,8 @@ export type InvoiceFile = {
   contractor: Contractor;
   system: System;
   lines: FileLine[];
+  /** Every line the file held, when only the ones worth listing are at hand (a saved month). */
+  linesRead?: number;
 };
 
 export type Check = "same" | "contractor_ahead" | "pm_ahead" | "";
@@ -360,7 +362,7 @@ export function summarize(files: InvoiceFile[], rows: ReviewRow[]): FileSummary[
       cents(list.reduce((total, row) => total + (value(row) ?? 0), 0));
     return {
       file: file.name,
-      read: file.lines.length,
+      read: file.linesRead ?? file.lines.length,
       listed: lines.length,
       notFound: mine.length - found.length,
       moved: moved.length,
@@ -401,7 +403,7 @@ export function summarize(files: InvoiceFile[], rows: ReviewRow[]): FileSummary[
 
 /**
  * What-if (plan 078): the total the admin would approve for a line in place
- * of the contractor's, as fractions keyed by the line. Nothing is stored.
+ * of the contractor's, as fractions keyed by the line. Kept only when the admin saves the month (plan 079).
  */
 export type Approved = Record<string, number>;
 
@@ -454,4 +456,81 @@ export function approveAtPm(rows: ReviewRow[]): Approved {
     }
   }
   return out;
+}
+
+/** A line as a month keeps it: the file's own figures and the total approved (null: the contractor's own). */
+export type KeptLine = FileLine & { approved: number | null };
+
+/** A file as a month keeps it, with the totals of the day it is saved. */
+export type KeptFile = {
+  name: string;
+  system: System;
+  contractor: Contractor;
+  linesRead: number;
+  lines: KeptLine[];
+  invoiceClaimed: number;
+  invoiceApproved: number;
+  revenueApproved: number;
+  revenuePm: number;
+};
+
+/**
+ * What to keep of a review (plan 079): per file, the lines worth listing with
+ * the total approved for each, and the totals as they stand now.
+ */
+export function filesToKeep(
+  files: InvoiceFile[],
+  rows: ReviewRow[],
+  approved: Approved,
+): KeptFile[] {
+  return files.map((file, fileIndex) => {
+    const lines: KeptLine[] = [];
+    file.lines.forEach((line, lineIndex) => {
+      if (!worthListing(line)) return;
+      const given = approved[`${fileIndex}-${lineIndex}`];
+      lines.push({
+        ...line,
+        works: line.works.slice(0, 400),
+        approved: given === undefined || given === line.total ? null : given,
+      });
+    });
+    const totals = whatIfTotals(
+      rows.filter((row) => row.line.startsWith(`${fileIndex}-`)),
+      approved,
+    );
+    return {
+      name: file.name,
+      system: file.system,
+      contractor: file.contractor,
+      linesRead: file.linesRead ?? file.lines.length,
+      lines,
+      invoiceClaimed: totals.invoiceClaimed,
+      invoiceApproved: totals.invoiceApproved,
+      revenueApproved: totals.revenueApproved,
+      revenuePm: totals.revenuePm,
+    };
+  });
+}
+
+/** The approved totals of files opened from what was kept, keyed as `reviewRows` keys the lines. */
+export function approvedOfKept(files: { lines: { approved: number | null }[] }[]): Approved {
+  const out: Approved = {};
+  files.forEach((file, fileIndex) => {
+    file.lines.forEach((line, lineIndex) => {
+      if (line.approved !== null) out[`${fileIndex}-${lineIndex}`] = line.approved;
+    });
+  });
+  return out;
+}
+
+/** Two files for the same contractor and system: a month keeps one of each. */
+export function sameInvoiceTwice(files: InvoiceFile[]): string | null {
+  const seen = new Map<string, string>();
+  for (const file of files) {
+    const key = `${file.system}|${file.contractor}`;
+    const first = seen.get(key);
+    if (first) return `${first} and ${file.name}`;
+    seen.set(key, file.name);
+  }
+  return null;
 }

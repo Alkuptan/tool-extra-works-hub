@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Download, FileSpreadsheet } from "lucide-react";
+import { Download, FileSpreadsheet, Save } from "lucide-react";
 import { toast } from "sonner";
 import Link from "@/components/link";
 import { useGrowingRows } from "@/components/grow-rows";
@@ -22,11 +22,19 @@ import {
 import { formatEgp, formatProgress } from "@/lib/format";
 import { cellSortValue } from "@/lib/sort";
 import { cn } from "@/lib/utils";
-import { contractorInvoiceLines } from "../actions";
+import {
+  contractorInvoiceLines,
+  removeInvoiceReview,
+  saveInvoiceReview,
+  savedInvoiceReview,
+} from "../actions";
 import {
   CHECK_LABELS,
   CONTRACTOR_LABELS,
   approveAtPm,
+  approvedOfKept,
+  filesToKeep,
+  sameInvoiceTwice,
   approvedFigures,
   approvedTotal,
   keysToAsk,
@@ -39,7 +47,9 @@ import {
   type ReviewRow,
 } from "../match";
 import { readInvoiceFile, type Contractor, type ReadFile, type System, type Tab } from "../parse";
+import type { SavedInvoice } from "../queries";
 import { reviewWorkbook } from "../sheet";
+import { SavedMonths } from "./saved-months";
 
 type View = "listed" | "moved" | "contractor_ahead" | "pm_ahead" | "missing";
 
@@ -87,12 +97,25 @@ async function readWorkbook(file: File): Promise<ReadFile> {
  * The admin's review of the contractors' invoices (plan 075): the files are
  * read here in the browser, the tool is asked for the agreements of their
  * serials, and each line is set against the PM's progress with the revenue
- * worked out on it. Nothing is saved.
+ * worked out on it. The files are not kept; the admin may save the month's
+ * lines with the totals approved (plan 079) and open them again.
  */
-export function InvoiceReview({ defaultMonth }: { defaultMonth: string }) {
+type Ready = ReadFile & { contractor: Contractor; system: System };
+const isReady = (file: ReadFile): file is Ready =>
+  file.lines.length > 0 && file.contractor !== null && file.system !== null;
+
+export function InvoiceReview({
+  defaultMonth,
+  saved,
+}: {
+  defaultMonth: string;
+  saved: SavedInvoice[];
+}) {
   const [month, setMonth] = useState(defaultMonth);
   const [files, setFiles] = useState<ReadFile[]>([]);
-  const [busy, setBusy] = useState<"" | "reading" | "asking">("");
+  const [busy, setBusy] = useState<"" | "reading" | "asking" | "saving" | "opening">("");
+  // the files as they were reviewed: what a save keeps
+  const [asked, setAsked] = useState<InvoiceFile[]>([]);
   const [rows, setRows] = useState<ReviewRow[] | null>(null);
   const [summary, setSummary] = useState<FileSummary[]>([]);
   const [reviewed, setReviewed] = useState("");
@@ -101,10 +124,7 @@ export function InvoiceReview({ defaultMonth }: { defaultMonth: string }) {
   // what-if: the total the admin would approve for a line; kept on this screen only
   const [approved, setApproved] = useState<Approved>({});
 
-  const ready = files.filter(
-    (file): file is ReadFile & { contractor: Contractor; system: System } =>
-      file.lines.length > 0 && file.contractor !== null && file.system !== null,
-  );
+  const ready = files.filter(isReady);
   const waiting = files.some((file) => file.lines.length > 0 && file.system === null);
   const label = monthName.format(new Date(`${month}T00:00:00Z`));
   const otherMonth = files
@@ -141,12 +161,15 @@ export function InvoiceReview({ defaultMonth }: { defaultMonth: string }) {
     setRows(null);
   }
 
-  async function review() {
-    const asked: InvoiceFile[] = ready.map((file) => ({
+  /** Reviews the files on screen, or a saved month just opened (with its approved totals). */
+  async function review(opened?: { files: ReadFile[]; month: string; restore: Approved }) {
+    const forMonth = opened?.month ?? month;
+    const asked: InvoiceFile[] = (opened ? opened.files.filter(isReady) : ready).map((file) => ({
       name: file.name,
       contractor: file.contractor,
       system: file.system,
       lines: file.lines,
+      linesRead: file.linesRead,
     }));
     const keys = keysToAsk(asked);
     if (keys.length === 0) {
@@ -155,19 +178,109 @@ export function InvoiceReview({ defaultMonth }: { defaultMonth: string }) {
     }
     setBusy("asking");
     try {
-      const result = await contractorInvoiceLines({ month, keys });
+      const result = await contractorInvoiceLines({ month: forMonth, keys });
       if (!result.ok) {
         toast.error(result.error);
         return;
       }
       const made = reviewRows(asked, result.data);
       setRows(made);
-      setApproved({});
+      setAsked(asked);
+      setApproved(opened?.restore ?? {});
       setSummary(summarize(asked, made));
-      setReviewed(label);
+      setReviewed(monthName.format(new Date(`${forMonth}T00:00:00Z`)));
       setOnly("");
     } catch {
       toast.error("The review could not be made. Try again.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  /** Keeps the month: a file at a time, so a long invoice stays a small request. */
+  async function save() {
+    if (!rows || asked.length === 0) return;
+    const twice = sameInvoiceTwice(asked);
+    if (twice) {
+      toast.error(
+        `${twice} are for the same contractor and system: a month keeps one of each. Remove one and review again.`,
+      );
+      return;
+    }
+    const has = new Set(
+      saved.filter((row) => row.month === month).map((row) => `${row.system}|${row.contractor}`),
+    );
+    const replaced = asked.filter((file) => has.has(`${file.system}|${file.contractor}`)).length;
+    if (
+      replaced > 0 &&
+      !window.confirm(
+        `${reviewed} already has ${replaced === 1 ? "an invoice" : `${replaced} invoices`} saved for the same contractor and system. Replace ${replaced === 1 ? "it" : "them"} with what is on screen?`,
+      )
+    ) {
+      return;
+    }
+    setBusy("saving");
+    try {
+      for (const file of filesToKeep(asked, rows, approved)) {
+        const result = await saveInvoiceReview({ month, files: [file] });
+        if (!result.ok) {
+          toast.error(`${file.name}: ${result.error}`);
+          return;
+        }
+      }
+      toast.success(
+        `Saved for ${reviewed}: ${asked.length === 1 ? "1 invoice" : `${asked.length} invoices`}, with the totals you approved.`,
+      );
+    } catch {
+      toast.error("The month could not be saved. Try again.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  /** Opens a saved month: its lines come back without the files, and are set against the tool as it is now. */
+  async function open(savedMonth: string) {
+    setBusy("opening");
+    try {
+      const result = await savedInvoiceReview({ month: savedMonth });
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      if (result.data.length === 0) {
+        toast.error("Nothing is saved for that month any more.");
+        return;
+      }
+      const opened: ReadFile[] = result.data.map((file) => ({
+        name: file.name,
+        contractor: file.contractor,
+        system: file.system,
+        tabs: [],
+        skipped: [],
+        lines: file.lines,
+        linesRead: file.linesRead,
+        saved: true,
+      }));
+      setFiles(opened);
+      setMonth(savedMonth);
+      setRows(null);
+      setView("moved");
+      await review({ files: opened, month: savedMonth, restore: approvedOfKept(result.data) });
+    } catch {
+      toast.error("The saved month could not be opened. Try again.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function remove(savedMonth: string) {
+    setBusy("saving");
+    try {
+      const result = await removeInvoiceReview({ month: savedMonth });
+      if (!result.ok) toast.error(result.error);
+      else toast.success("Removed from the saved months.");
+    } catch {
+      toast.error("It could not be removed. Try again.");
     } finally {
       setBusy("");
     }
@@ -252,7 +365,10 @@ export function InvoiceReview({ defaultMonth }: { defaultMonth: string }) {
                 className="w-44"
               />
             </div>
-            <Button onClick={review} disabled={busy !== "" || ready.length === 0 || waiting}>
+            <Button
+              onClick={() => void review()}
+              disabled={busy !== "" || ready.length === 0 || waiting}
+            >
               <FileSpreadsheet aria-hidden className="size-4" />
               {busy === "reading" ? "Reading…" : busy === "asking" ? "Reviewing…" : "Review"}
             </Button>
@@ -324,14 +440,16 @@ export function InvoiceReview({ defaultMonth }: { defaultMonth: string }) {
                       )}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
-                      {count(file.lines.length)}
+                      {count(file.linesRead ?? file.lines.length)}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {count(file.lines.filter((line) => line.month !== 0).length)}
                     </TableCell>
                     <TableCell className="text-xs whitespace-normal text-muted-foreground">
-                      {file.tabs.map((tab) => `${tab.name} (${count(tab.lines)})`).join(", ") ||
-                        "No tab could be read."}
+                      {file.saved
+                        ? "Opened from what was saved (the lines that moved or are not at 100%)."
+                        : file.tabs.map((tab) => `${tab.name} (${count(tab.lines)})`).join(", ") ||
+                          "No tab could be read."}
                       {file.skipped.length > 0
                         ? ` · Left out: ${file.skipped.map((tab) => `${tab.name} (${tab.why})`).join(", ")}`
                         : ""}
@@ -364,10 +482,16 @@ export function InvoiceReview({ defaultMonth }: { defaultMonth: string }) {
                   {reviewed} to its end; the contractor&apos;s own figure is beside it to compare.
                 </CardDescription>
               </div>
-              <Button size="sm" variant="outline" onClick={download}>
-                <Download aria-hidden className="size-4" />
-                Download Excel
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" onClick={() => void save()} disabled={busy !== ""}>
+                  <Save aria-hidden className="size-4" />
+                  {busy === "saving" ? "Saving…" : `Save for ${reviewed}`}
+                </Button>
+                <Button size="sm" variant="outline" onClick={download}>
+                  <Download aria-hidden className="size-4" />
+                  Download Excel
+                </Button>
+              </div>
             </CardHeader>
             <CardContent>
               <Table data-invoice-summary>
@@ -497,6 +621,13 @@ export function InvoiceReview({ defaultMonth }: { defaultMonth: string }) {
           </Card>
         </>
       ) : null}
+
+      <SavedMonths
+        saved={saved}
+        busy={busy !== ""}
+        onOpen={(savedMonth) => void open(savedMonth)}
+        onRemove={(savedMonth) => void remove(savedMonth)}
+      />
     </div>
   );
 }
@@ -557,7 +688,8 @@ function WhatIf({
           </Button>
         </div>
         <p className="text-xs text-muted-foreground" data-what-if-count>
-          Type in Approved total to try a figure. {totals.changed} changed here. Nothing is saved.
+          Type in Approved total to try a figure. {totals.changed} changed here. Kept when you press
+          Save for the month.
         </p>
       </div>
     </div>
