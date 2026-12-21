@@ -29,6 +29,8 @@ const FULL_COPY: Record<string, string> = {
   agreements: "agreements",
   people: "people",
   "unit-clients": "unit_clients",
+  "saved-invoices": "saved_invoices",
+  "saved-invoice-lines": "saved_invoice_lines",
 };
 
 export async function GET(_request: Request, { params }: { params: Promise<{ table: string }> }) {

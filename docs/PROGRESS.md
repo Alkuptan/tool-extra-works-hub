@@ -681,3 +681,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-21 — Plan 084: the installed app's icon (computer taskbar, phone home screen) carries the bell's number of new cases.
 - 2026-12-21 — Plan 081 step 3: on a phone every other list (Targets, Due actions, Emails, Requests, Newsletters, Units, Project managers, Activity log, Dashboard, Finance) and the lists inside a case page are drawn as cards; nothing changes on a computer.
 - 2026-12-21 — Plan 081: on a phone the case page's tabs are one sliding line; the open tab is brought into view.
+- 2026-12-21 — 0083: "Download a full copy" carries the contractor invoices saved for a month (sheets Saved invoices and Saved invoice lines).

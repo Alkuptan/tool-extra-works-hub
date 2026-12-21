@@ -1309,9 +1309,9 @@ inside the host's request size and the 10 ms limit.
 
 **Forecloses:** a saved month does not freeze the revenue: reopened later it
 is worked out on the tool's figures of that day (the totals of the saving day
-stay in the list). The contractors' Excel files are not kept. The table is
-not in "Download a full copy" (0029 lists its tables by hand) until that is
-asked for. Nothing feeds `agreement_progress` from it.
+stay in the list). The contractors' Excel files are not kept. The table was
+not in "Download a full copy" at first; the owner asked for it on 2026-12-21
+(0083: two sheets). Nothing feeds `agreement_progress` from it.
 
 ## 0086 — A scope that is a fee makes the case a fees case
 

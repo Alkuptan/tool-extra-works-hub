@@ -78,4 +78,20 @@ select pg_temp.ok((
     from unnest(array['unit_log', 'requests', 'holds', 'agreements']) t),
   'every other table answers, at least with its heading');
 
+insert into public.contractor_invoices (month, finance_system, contractor, file_name, lines_read, lines,
+                                        invoice_claimed, invoice_approved, revenue_approved, revenue_pm) values
+  ('2026-11-01', 'GS', 'golf', 'FC invoice.xlsx', 3,
+   '[{"tab":"AD","serial":"S-1","unit":"ZZF-81","works":"Pool, tiles","value":1000,"before":0.2,"month":0.3,"total":0.5,"claim":300,"approved":0.4},
+     {"tab":"AD","serial":"S-2","unit":"ZZF-81","works":"Pergola","value":500,"before":0,"month":1,"total":1,"claim":500,"approved":null}]',
+   800, 700, 350, 400);
+select pg_temp.ok((select public.admin_backup_csv_raw('saved_invoices')::text
+                     like '%' || E'\n2026-11-01,GS,golf,FC invoice.xlsx,3,2,800,700,350,400,' || '%'),
+  'a saved invoice is in the copy with its totals and how many lines are kept');
+select pg_temp.ok((select public.admin_backup_csv_raw('saved_invoice_lines')::text
+                     like '%' || E'\n2026-11-01,GS,golf,AD,S-1,ZZF-81,"Pool, tiles",1000,0.2,0.3,0.5,300,0.4'
+                              || E'\n2026-11-01,GS,golf,AD,S-2,ZZF-81,Pergola,500,0,1,1,500,' || '%'),
+  'its lines follow in the order of the file; a line not changed has an empty approved total');
+select pg_temp.act_as('ad111111-0000-4000-8000-000000000002');
+select pg_temp.refused($$select public.admin_backup_csv_raw('saved_invoices')$$, 'a PM cannot read the saved invoices through the copy');
+
 rollback;

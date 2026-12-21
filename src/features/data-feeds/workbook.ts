@@ -33,6 +33,8 @@ export const FULL_COPY_TABLES = [
   ["agreements", "Agreements"],
   ["people", "PMs and teams"],
   ["unit-clients", "Unit clients"],
+  ["saved-invoices", "Saved invoices"],
+  ["saved-invoice-lines", "Saved invoice lines"],
 ] as const;
 
 type Kind = "date" | "number" | "text";
@@ -47,7 +49,7 @@ export function kindOf(name: string): Kind {
     return "date";
   }
   if (
-    /(_egp|_poc|poc_current|_today|_points|_pct|progress|^value|days|area|period|^studied$|^paid$|_target$|^revenue|^deferred$|cogs|^invoice_id$|^quotation_id$)/.test(
+    /(_egp|^lines_|_poc|poc_current|_today|_points|_pct|progress|^value|days|area|period|^studied$|^paid$|_target$|^revenue|^deferred$|cogs|^invoice_id$|^quotation_id$)/.test(
       name,
     )
   ) {
