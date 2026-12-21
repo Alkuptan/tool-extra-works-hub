@@ -18,8 +18,11 @@ export function ScrollTable({
   reserve = 96,
   className,
   footer,
+  cards,
   children,
 }: {
+  /** On a phone each row is drawn as a card, and the page scrolls, not the frame (globals.css). */
+  cards?: boolean;
   /** Pixel width the columns need; the frame scrolls sideways below it. */
   minWidth?: number;
   /** Pixels kept free under the frame (pagination, a save bar). */
@@ -53,7 +56,11 @@ export function ScrollTable({
   return (
     <div
       ref={frame}
-      className={cn("max-h-[60dvh] overflow-auto rounded-lg border pb-10", className)}
+      className={cn(
+        "max-h-[60dvh] overflow-auto rounded-lg border pb-10",
+        cards && "phone-cards",
+        className,
+      )}
     >
       <table
         className="w-full table-fixed caption-bottom text-sm"

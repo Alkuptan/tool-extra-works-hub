@@ -76,6 +76,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         steps: [
           "The bar at the bottom holds your four main screens; More opens the whole menu.",
           "Rows of choices (stream, status, schedule) and the buttons at the top of a screen are one line each: slide them sideways with your finger.",
+          "The cases list shows each case as a card: press the unit at the top of a card to open the case, type the progress in the box at the bottom of the card. Sort by, above the cards, slides sideways: press a heading to sort by it.",
           "To open the tool like an app, without the browser's bars: on an iPhone open it in Safari, press Share, then Add to Home Screen. On Android open it in Chrome, press the three dots, then Add to Home screen (or Install app).",
           "It is the same tool and the same sign-in; it needs the internet, nothing works offline.",
         ],
