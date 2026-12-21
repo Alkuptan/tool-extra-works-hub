@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { cn } from "@/lib/utils";
 import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SortBody } from "@/components/sort-body";
-import { formatDate, formatDateTime, formatEgp, formatPercent } from "@/lib/format";
+import { formatDate, formatDateTime, formatEgp, formatPercent, formatProgress } from "@/lib/format";
 import { PmAssign } from "@/features/cases/components/pm-assign";
 import { UnitCases } from "@/features/cases/components/unit-cases";
 import { RememberedLink } from "@/components/list-memory";
@@ -889,6 +889,26 @@ export default async function CasePage({
               }}
               defaultKeyPoints={keyPointsByScope[scopeKey] ?? keyPointsByScope["*"] ?? []}
               surveyLink={surveyLink}
+              // the unit's other running quotations: they can follow in the same email at 100%
+              notYet={
+                handoverDue
+                  ? unitCases
+                      .filter(
+                        (x) =>
+                          x.id !== id &&
+                          x.poc !== null &&
+                          Number(x.poc) < 1 &&
+                          ["not_started", "in_progress", "hold"].includes(x.status ?? ""),
+                      )
+                      .map((x) => ({
+                        id: x.id,
+                        label: [x.caseRef, x.quotationId ? `Q ${x.quotationId}` : null, x.scope]
+                          .filter(Boolean)
+                          .join(" · "),
+                        progress: formatProgress(x.poc),
+                      }))
+                  : []
+              }
               companions={companions.map((x) => ({
                 id: x.case_id ?? "",
                 caseRef: x.case_ref ?? "",
