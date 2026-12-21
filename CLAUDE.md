@@ -315,3 +315,6 @@ read `contractor_invoice_lines(month, keys)` hands the agreements as arrays
 together); revenue = invoice x agreement / dry cost x PM progress. No table.
 Plan 076: the handover page's width in the email is the newsletter's own setting
 (`mail_settings.image_width_px`, read on the case page only while a handover is due).
+Plan 077: the review lists a row per agreement (`extra` = a later agreement of the
+same serial: counted once in `summarize`); `sheet.ts` names its percent / money
+columns by position: a new column there moves them.

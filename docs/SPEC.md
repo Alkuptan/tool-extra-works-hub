@@ -1304,6 +1304,12 @@ on the PM's progress (the owner's rule; invoice 200, dry cost 100, agreement
 A summary per file, a list of lines the tool does not hold, and an Excel
 download. Admin only because it shows the dry cost; a PM and a viewer cannot
 open it. A read only: nothing is saved.
+Plan 077 (owner 2026-12-21): a row is an agreement (a contractor serial); a
+serial held by two agreements gives two rows. Each line also shows the
+month's invoice worked out from the contractor's own figures (the value in
+the file x (total - before)) beside what the file claims, and the difference
+between the contractor's total and the PM's progress as a percentage and in
+agreement money, with the PM's progress now beside it.
 
 ### 19. Data feeds for other teams (owner's request, 2026-11-12)
 
