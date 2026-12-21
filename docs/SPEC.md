@@ -749,7 +749,10 @@ registration — a dev-team item (PROJECT.md → graduation triggers).
 - **Work handover confirmation** — due when a case reaches 100%. Completion
   date (default: the day it reached 100%), DLP end = completion + 12 months,
   the survey link. Several cases on the same unit with the same client can be
-  combined in one email. The PM uploads the handover file (PDF or ZIP of the
+  combined in one email: a box "Hand over several quotations of this unit in
+  one email" lists the unit's other quotations at 100% to tick (Tick all when
+  there are several); a quotation of the unit still running is named under it
+  with its progress, to be brought to 100% first (plan 082). The PM uploads the handover file (PDF or ZIP of the
   final photos, up to 25 MB), which is attached to the draft.
   **Handover page** (plan 064, owner 2026-12-13): the PM can add a one-page
   picture in the After Delivery newsletter's photo design: unit and client,
@@ -1379,8 +1382,16 @@ buttons are one line each that slides sideways. Typing in a box does not zoom
 the page. The tool can be added to the phone's home screen and then opens
 full screen like an app (name "Extra Works", its own icon); it is the same
 site and sign-in and nothing works offline. No screen's content, rule or
-permission changes; the computer view is unchanged. Next steps (not built):
-the cases list as cards on a phone, then the case page and the other lists.
+permission changes; the computer view is unchanged.
+
+Step 2, the cases list as cards. On a phone each case of All cases / My cases
+is a card: the unit on top (it opens the case), then every chosen column as
+"heading, value" two to a line, the note and the progress box across the
+card. The same boxes work as on a computer (progress saves on Enter or on
+leaving the box, notes, assigning a PM). The headings that sort are a sliding
+"Sort by" line above the cards; a PM's totals are small boxes under it. The
+page itself scrolls and more cards arrive as before. Next (not built): the
+case page and the other lists.
 
 ### 19. Data feeds for other teams (owner's request, 2026-11-12)
 

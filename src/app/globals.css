@@ -181,3 +181,112 @@ html {
     flex-shrink: 0;
   }
 }
+
+/* A list as cards on a phone (plan 081 step 2): the same table, drawn another
+   way, so every box and button in a row works as on a computer. A cell shows
+   its heading from data-label; the headings that sort become a sliding row. */
+@media (max-width: 767px) {
+  .phone-cards {
+    max-height: none !important;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    padding-bottom: 0;
+  }
+  .phone-cards table,
+  .phone-cards thead,
+  .phone-cards tbody {
+    display: block;
+    min-width: 0 !important;
+    position: static;
+    box-shadow: none;
+  }
+  .phone-cards colgroup {
+    display: none;
+  }
+  .phone-cards thead tr {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -1rem;
+    padding: 0 1rem 0.75rem;
+    background: transparent;
+  }
+  .phone-cards thead tr::-webkit-scrollbar {
+    display: none;
+  }
+  .phone-cards thead tr:first-child::before {
+    content: "Sort by";
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+  .phone-cards thead th {
+    display: block;
+    flex-shrink: 0;
+    position: static;
+    height: auto;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    background: var(--background);
+    text-align: left;
+    white-space: nowrap;
+  }
+  /* a heading that does not sort has nothing to do here; nor has an empty total */
+  .phone-cards thead th:not(:has(a)):not([data-label]),
+  .phone-cards thead th:empty {
+    display: none;
+  }
+  .phone-cards thead th[data-label]::before,
+  .phone-cards tbody td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--muted-foreground);
+  }
+  .phone-cards thead th[data-label] {
+    border-radius: 0.75rem;
+  }
+  .phone-cards tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.625rem 1rem;
+    margin-bottom: 0.75rem;
+    padding: 0.875rem;
+    border: 1px solid var(--border) !important;
+    border-radius: 0.875rem;
+    background: var(--card);
+  }
+  .phone-cards tbody td {
+    display: block;
+    position: static;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    text-align: left !important;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    background: transparent;
+  }
+  .phone-cards tbody td:first-child {
+    grid-column: 1 / -1;
+    font-size: 1rem;
+  }
+  .phone-cards tbody td:first-child::before {
+    display: none;
+  }
+  .phone-cards tbody td[data-wide],
+  .phone-cards tbody td[colspan] {
+    grid-column: 1 / -1;
+  }
+  .phone-cards tbody td:empty {
+    display: none;
+  }
+}
