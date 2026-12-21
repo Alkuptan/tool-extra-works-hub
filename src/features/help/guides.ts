@@ -72,6 +72,15 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         ],
       },
       {
+        title: "Use the tool on your phone",
+        steps: [
+          "The bar at the bottom holds your four main screens; More opens the whole menu.",
+          "Rows of choices (stream, status, schedule) and the buttons at the top of a screen are one line each: slide them sideways with your finger.",
+          "To open the tool like an app, without the browser's bars: on an iPhone open it in Safari, press Share, then Add to Home Screen. On Android open it in Chrome, press the three dots, then Add to Home screen (or Install app).",
+          "It is the same tool and the same sign-in; it needs the internet, nothing works offline.",
+        ],
+      },
+      {
         title: "See the newly added cases",
         steps: [
           "The bell at the top right of every screen lists the cases added to the register in the last two weeks: the last 7 days, then the 7 days before. A project manager sees their own cases, everyone else all of them.",

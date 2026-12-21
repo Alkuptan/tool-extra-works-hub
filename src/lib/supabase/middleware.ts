@@ -3,7 +3,16 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // /api/feeds: data feed links carry their own key, checked by the database
 // (docs/SPEC.md thing 19); other teams' Excel and Power BI have no sign-in.
-const PUBLIC_PATHS = ["/login", "/auth", "/forgot-password", "/reset-password", "/api/feeds/"];
+// "/manifest.webmanifest" only names the tool and its icon for a phone's home
+// screen (plan 081); a browser asks for it without the sign-in cookie.
+const PUBLIC_PATHS = [
+  "/login",
+  "/auth",
+  "/forgot-password",
+  "/reset-password",
+  "/api/feeds/",
+  "/manifest.webmanifest",
+];
 
 /**
  * Session refresh, called from src/middleware.ts on every request. Auth

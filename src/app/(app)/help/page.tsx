@@ -26,7 +26,7 @@ export default async function HelpPage({ searchParams }: { searchParams: Promise
     <div className="space-y-5 pb-10">
       <PageHeader title="Help" description={guide.intro} />
       {user.role === "admin" ? (
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Guide for">
+        <div className="slide-row flex flex-wrap gap-2" role="group" aria-label="Guide for">
           {(Object.keys(GUIDES) as Guide["role"][]).map((key) => (
             <Link
               key={key}

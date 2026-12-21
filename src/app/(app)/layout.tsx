@@ -68,7 +68,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="flex h-dvh flex-col">
       <ListRefreshOnMove />
       <WaitTurn />
-      <header className="flex h-16 shrink-0 items-center justify-between border-b px-4 md:px-6">
+      <header className="flex h-16 shrink-0 items-center justify-between border-b px-4 pt-[env(safe-area-inset-top)] max-md:h-[calc(3.5rem+env(safe-area-inset-top))] md:px-6">
         <Link href="/" className="font-heading text-base font-semibold">
           {SHELL_CONFIG.toolName}
         </Link>
@@ -83,9 +83,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           {/* Role computed here, server-side; nav components only receive it. */}
           <MenuWithCounts role={user.role} first={first} counts={counts} />
         </aside>
-        <main className="flex-1 overflow-y-auto">
-          {/* pb-20 keeps content clear of the fixed mobile bottom bar. */}
-          <div className="mx-auto w-full max-w-6xl px-4 py-6 pb-20 md:px-6 md:pb-6">
+        <main className="flex-1 overflow-y-auto overscroll-y-contain">
+          {/* the bottom padding keeps content clear of the fixed mobile bottom bar and the home indicator */}
+          <div className="mx-auto w-full max-w-6xl px-4 py-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:px-6 md:py-6 md:pb-6">
             <PageFrame skeleton={<PageSkeleton />}>{children}</PageFrame>
           </div>
         </main>
