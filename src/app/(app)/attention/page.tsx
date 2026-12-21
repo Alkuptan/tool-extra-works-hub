@@ -135,7 +135,7 @@ export default async function AttentionPage({
         ) : null}
 
         {pmNames.length > 1 ? (
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Project manager">
+          <div className="slide-row flex flex-wrap gap-2" role="group" aria-label="Project manager">
             <Link
               href={href({ pm: "" })}
               className={cn(

@@ -1,0 +1,33 @@
+# 081 — The tool on a phone
+
+**Asked (owner, 2026-12-21):** "modify and improve the mobile view version to
+be native when used on iphone or an android, right now the view is not that
+good and no easy".
+
+Found at phone width (390 px): the bottom bar held every menu entry (19 for
+an admin, unreadable); the choices of the cases list filled the first screen
+and more; action buttons ran off the screen; the header ignored the notch.
+
+One pull request per step.
+
+## Step 1 — the frame (this one; no database change, no rule changed)
+
+- `MobileNav`: first four entries + "More" (a bottom sheet with the whole
+  menu, 48 px rows, the same counts); safe-area padding.
+- `slide-row` (globals.css, under 768 px): a row of choices or page actions is
+  one line that slides sideways. On the cases list, bulk sheet, Due actions,
+  Help, and every `PageHeader`'s actions.
+- 16 px text in boxes on a phone (iPhone zooms otherwise).
+- `viewport` (cover) + `manifest.ts` + icons: add to home screen, opens full
+  screen. `/manifest.webmanifest` is public (it names the tool and its icon).
+
+## Next (not built)
+
+2. The cases list as cards on a phone (unit, status, progress box).
+3. The case page, Due actions and Targets lists.
+
+## Checks
+
+Screenshots at iPhone width before / after as PM and admin on nine screens
+(no screen wider than the phone); More opens, a choice goes to its screen and
+closes the sheet; the manifest and icons answer signed out; `pnpm verify`.

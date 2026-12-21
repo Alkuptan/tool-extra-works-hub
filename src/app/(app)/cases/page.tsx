@@ -323,7 +323,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
           <PmDueEmails emails={dueEmails} shown={DUE_EMAILS_SHOWN} />
         </Suspense>
       ) : null}
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Stream">
+      <div className="slide-row flex flex-wrap gap-2" role="group" aria-label="Stream">
         <Choice href={href({ stream: undefined })} on={!filters.stream}>
           Both streams
         </Choice>
@@ -333,7 +333,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
           </Choice>
         ))}
       </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Status">
+      <div className="slide-row flex flex-wrap gap-2" role="group" aria-label="Status">
         {isPm ? (
           <Choice href={href({ status: undefined })} on={filters.status === "open"}>
             Open
@@ -348,7 +348,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
           </Choice>
         ))}
       </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Schedule">
+      <div className="slide-row flex flex-wrap gap-2" role="group" aria-label="Schedule">
         <Choice
           href={href({ sched: undefined, sort: undefined, dir: undefined })}
           on={!filters.sched}

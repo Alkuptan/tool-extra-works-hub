@@ -1333,6 +1333,19 @@ last 7 days); closing the bell marks them seen, kept in that browser only.
 "Added" is the day the case entered the register (import or by hand), not the
 day it was assigned. A read only; nothing is stored in the database.
 
+### 18c. On a phone (plan 081, owner 2026-12-21)
+
+Step 1, the frame. Below tablet width the bottom bar holds the first four
+entries of the person's menu and "More", which slides the whole menu up as
+large buttons (with the same numbers). The bar and the header keep clear of
+the iPhone's notch and home indicator. Rows of choices and a screen's action
+buttons are one line each that slides sideways. Typing in a box does not zoom
+the page. The tool can be added to the phone's home screen and then opens
+full screen like an app (name "Extra Works", its own icon); it is the same
+site and sign-in and nothing works offline. No screen's content, rule or
+permission changes; the computer view is unchanged. Next steps (not built):
+the cases list as cards on a phone, then the case page and the other lists.
+
 ### 19. Data feeds for other teams (owner's request, 2026-11-12)
 
 Teams that read the old planning sheet into Excel (Power Query) or Power BI

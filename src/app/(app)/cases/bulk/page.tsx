@@ -115,7 +115,7 @@ export default async function BulkEditPage({
           <Link href={href({}, "/cases")}>Back to All cases</Link>
         </Button>
       </PageHeader>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Stream">
+      <div className="slide-row flex flex-wrap gap-2" role="group" aria-label="Stream">
         <Choice href={href({ stream: undefined })} on={!filters.stream}>
           Both streams
         </Choice>
