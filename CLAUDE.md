@@ -304,3 +304,6 @@ Plan 072: `PocInput` saves on Enter and on leaving the box (`onLeave`: quiet
 when the figure is not ready). A new reason not to save goes there too.
 Plan 073: a cases-list heading whose first click sorts largest / latest first
 is named in `LARGEST_FIRST` (cases page): Delayed days, Invoice paid on.
+Plan 074 (0079): Contractor targets → "Contractor review sheet": `contractor_review_sheet()`
+hands every agreement line as one JSON value (`review-sheet.ts` names the
+columns in the same order: change the two together).

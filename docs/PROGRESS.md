@@ -667,3 +667,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-20 — Plan 071: the Columns menu on the cases list applies once when it closes, not at each tick or arrow.
 - 2026-12-20 — Plan 072: a progress figure is saved by Enter and by leaving the box, not only by the Save button.
 - 2026-12-21 — Plan 073: the first click on the Invoice paid on heading of the cases list sorts latest first.
+- 2026-12-21 — Plan 074 (0079): Contractor targets has a "Contractor review sheet" download: a line per contractor agreement (quotation, contractor, serial, GS / OD) with the PM progress now, both streams.

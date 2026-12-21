@@ -1280,6 +1280,15 @@ Monthly targets for the contractors (RSC Golf, RSC Marina and others), per
 - **Who**: admins do everything; viewers read; a PM reads the contractor
   targets on their own cases. Contractors do not log in (dev-team item).
 
+**Contractor review sheet** (plan 074, owner 2026-12-21): a button on
+Contractor targets downloads an Excel list to check the contractors'
+invoices against: a line per contractor agreement of a works case (historic
+left out), After and Before Delivery together, whatever month or filter the
+screen shows. Columns: key (system-serial), quotation, contractor, contractor
+serial, system (GS / OD), agreement ID, unit, stream, PM, the progress the PM
+has recorded now, case status. An admin and a viewer get every case, a PM
+their own. A read only; no amounts.
+
 ### 19. Data feeds for other teams (owner's request, 2026-11-12)
 
 Teams that read the old planning sheet into Excel (Power Query) or Power BI

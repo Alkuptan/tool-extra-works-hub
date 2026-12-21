@@ -5814,6 +5814,7 @@ export type Database = {
         Returns: Json;
       };
       contractor_progress_preview: { Args: { p_rows: Json }; Returns: Json };
+      contractor_review_sheet: { Args: never; Returns: Json };
       create_feed_key: {
         Args: { p_include_finance: boolean; p_label: string };
         Returns: Json;

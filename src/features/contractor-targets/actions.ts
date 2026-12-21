@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireRole } from "@/lib/supabase/dal";
+import { requireRole, requireUser } from "@/lib/supabase/dal";
 import { createClient } from "@/lib/supabase/server";
 import { RateLimitedError, ValidationError, fromError, toResult, type Result } from "@/lib/errors";
 import { log } from "@/lib/log";
@@ -13,6 +13,7 @@ import {
   progressUploadSchema,
   type ProgressPreview,
 } from "./schema";
+import type { ReviewLine } from "./review-sheet";
 
 // Every write is a 0018 database function that re-checks the admin (and, for
 // targets, that the month is not issued yet).
@@ -34,6 +35,24 @@ function parse<T>(
 
 function refresh() {
   revalidatePath("/contractor-targets");
+}
+
+/**
+ * The lines of the "contractor invoices review" download (plan 074): one per
+ * contractor agreement of a works case, both streams, with the progress the
+ * PM has recorded now. A read: the caller's own rules decide which cases
+ * (0079 contractor_review_sheet), nothing is changed.
+ */
+export async function contractorReviewRows(): Promise<Result<ReviewLine[]>> {
+  try {
+    await requireUser();
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("contractor_review_sheet");
+    if (error) throw toRuleError(error);
+    return toResult((data ?? []) as ReviewLine[]);
+  } catch (err) {
+    return fromError(err);
+  }
 }
 
 /** The open agreements, for the browser to write the progress template. */
