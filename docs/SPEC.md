@@ -1289,6 +1289,22 @@ serial, system (GS / OD), agreement ID, unit, stream, PM, the progress the PM
 has recorded now, case status. An admin and a viewer get every case, a PM
 their own. A read only; no amounts.
 
+**Contractor invoices review** (plan 075, owner 2026-12-21, admin only): from
+Contractor targets the admin opens "Review contractor invoices", chooses the
+Excel files the Red Sea contractors sent for a month (Golf and Marina, for
+Gouna Services and for OD Real Estate) and the month. The files are read in
+the browser and are not stored. Each line of an invoice (lines at 100% that
+did not move are left out) is found in the tool by system + contractor +
+serial and shown with: the contractor's progress before / this month / total,
+the PM's progress at the start and the end of the month, a check (same,
+contractor ahead of PM, PM ahead of contractor), and the revenue. Revenue =
+the case invoice before VAT x (agreement / dry cost of the case) x progress,
+on the PM's progress (the owner's rule; invoice 200, dry cost 100, agreement
+50, 25% done = 25); the same on the contractor's own progress is beside it.
+A summary per file, a list of lines the tool does not hold, and an Excel
+download. Admin only because it shows the dry cost; a PM and a viewer cannot
+open it. A read only: nothing is saved.
+
 ### 19. Data feeds for other teams (owner's request, 2026-11-12)
 
 Teams that read the old planning sheet into Excel (Power Query) or Power BI
