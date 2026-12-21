@@ -1,3 +1,4 @@
+import { PhoneCards } from "@/components/phone-cards";
 import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { requireRolePage } from "@/lib/supabase/dal";
@@ -171,81 +172,83 @@ export default async function FinancePage({
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Table className="table-fixed" style={{ minWidth: "980px" }}>
-              <colgroup>
-                <col style={{ width: "140px" }} />
-                <col style={{ width: "120px" }} />
-                <col style={{ width: "120px" }} />
-                <col style={{ width: "90px" }} />
-                <col style={{ width: "90px" }} />
-                <col style={{ width: "140px" }} />
-                <col style={{ width: "140px" }} />
-                <col style={{ width: "140px" }} />
-              </colgroup>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Case / finance line</TableHead>
-                  <TableHead>Unit</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Finance POC</TableHead>
-                  <TableHead className="text-right">PM POC</TableHead>
-                  <TableHead className="text-right">Finance deferred</TableHead>
-                  <TableHead className="text-right">PM deferred</TableHead>
-                  <TableHead className="text-right">Difference</TableHead>
-                </TableRow>
-              </TableHeader>
-              <SortBody>
-                {list.rows.length === 0 ? (
+            <PhoneCards>
+              <Table className="table-fixed" style={{ minWidth: "980px" }}>
+                <colgroup>
+                  <col style={{ width: "140px" }} />
+                  <col style={{ width: "120px" }} />
+                  <col style={{ width: "120px" }} />
+                  <col style={{ width: "90px" }} />
+                  <col style={{ width: "90px" }} />
+                  <col style={{ width: "140px" }} />
+                  <col style={{ width: "140px" }} />
+                  <col style={{ width: "140px" }} />
+                </colgroup>
+                <TableHeader>
                   <TableRow>
-                    <TableCell colSpan={8} className="h-16 text-center text-muted-foreground">
-                      None.
-                    </TableCell>
+                    <TableHead>Case / finance line</TableHead>
+                    <TableHead>Unit</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Finance POC</TableHead>
+                    <TableHead className="text-right">PM POC</TableHead>
+                    <TableHead className="text-right">Finance deferred</TableHead>
+                    <TableHead className="text-right">PM deferred</TableHead>
+                    <TableHead className="text-right">Difference</TableHead>
                   </TableRow>
-                ) : (
-                  list.rows.slice(0, SHOWN_PER_LIST).map((r) => (
-                    <TableRow key={`${r.finance_system}-${r.key_id}`}>
-                      <TableCell className="truncate">
-                        {r.case_id ? (
-                          <Link
-                            href={`/cases/${r.case_id}`}
-                            className="font-medium hover:underline"
-                          >
-                            {r.case_ref}
-                          </Link>
-                        ) : (
-                          <span className="font-medium">—</span>
-                        )}
-                        <div className="text-xs text-muted-foreground">
-                          {r.finance_system === "GS" ? "Invoice" : "Quotation"} {r.key_id}
-                          {r.case_count && r.case_count > 1 ? ` · ${r.case_count} invoices` : ""}
-                        </div>
-                      </TableCell>
-                      <TableCell className="truncate" title={r.unit_code ?? ""}>
-                        {r.unit_code ?? "—"}
-                      </TableCell>
-                      <TableCell className="truncate">
-                        {r.status ? STATUS_LABELS[r.status] : "Not in register"}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {formatPercent(r.finance_poc)}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {r.in_register ? formatPercent(r.pm_poc) : "—"}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {formatEgp(r.finance_deferred)}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {r.in_register ? formatEgp(r.pm_deferred) : "—"}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {r.in_register ? formatEgp(r.difference) : "—"}
+                </TableHeader>
+                <SortBody>
+                  {list.rows.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={8} className="h-16 text-center text-muted-foreground">
+                        None.
                       </TableCell>
                     </TableRow>
-                  ))
-                )}
-              </SortBody>
-            </Table>
+                  ) : (
+                    list.rows.slice(0, SHOWN_PER_LIST).map((r) => (
+                      <TableRow key={`${r.finance_system}-${r.key_id}`}>
+                        <TableCell className="truncate">
+                          {r.case_id ? (
+                            <Link
+                              href={`/cases/${r.case_id}`}
+                              className="font-medium hover:underline"
+                            >
+                              {r.case_ref}
+                            </Link>
+                          ) : (
+                            <span className="font-medium">—</span>
+                          )}
+                          <div className="text-xs text-muted-foreground">
+                            {r.finance_system === "GS" ? "Invoice" : "Quotation"} {r.key_id}
+                            {r.case_count && r.case_count > 1 ? ` · ${r.case_count} invoices` : ""}
+                          </div>
+                        </TableCell>
+                        <TableCell className="truncate" title={r.unit_code ?? ""}>
+                          {r.unit_code ?? "—"}
+                        </TableCell>
+                        <TableCell className="truncate">
+                          {r.status ? STATUS_LABELS[r.status] : "Not in register"}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {formatPercent(r.finance_poc)}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {r.in_register ? formatPercent(r.pm_poc) : "—"}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {formatEgp(r.finance_deferred)}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {r.in_register ? formatEgp(r.pm_deferred) : "—"}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {r.in_register ? formatEgp(r.difference) : "—"}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </SortBody>
+              </Table>
+            </PhoneCards>
           </CardContent>
         </Card>
       ))}
@@ -262,44 +265,46 @@ export default async function FinancePage({
           <CardContent className="flex flex-col gap-6">
             <FinanceUploadForm />
             <FinanceViewerSwitch on={viewersOn} />
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>File</TableHead>
-                  <TableHead>System</TableHead>
-                  <TableHead>As of</TableHead>
-                  <TableHead className="text-right">Rows</TableHead>
-                  <TableHead className="text-right">Still deferred</TableHead>
-                  <TableHead>Uploaded</TableHead>
-                </TableRow>
-              </TableHeader>
-              <SortBody>
-                {uploads.length === 0 ? (
+            <PhoneCards>
+              <Table>
+                <TableHeader>
                   <TableRow>
-                    <TableCell colSpan={6} className="h-16 text-center text-muted-foreground">
-                      Nothing uploaded yet.
-                    </TableCell>
+                    <TableHead>File</TableHead>
+                    <TableHead>System</TableHead>
+                    <TableHead>As of</TableHead>
+                    <TableHead className="text-right">Rows</TableHead>
+                    <TableHead className="text-right">Still deferred</TableHead>
+                    <TableHead>Uploaded</TableHead>
                   </TableRow>
-                ) : (
-                  uploads.map((u) => (
-                    <TableRow key={u.id}>
-                      <TableCell className="max-w-72 truncate" title={u.file_name}>
-                        {u.file_name}
-                      </TableCell>
-                      <TableCell>{u.finance_system}</TableCell>
-                      <TableCell className="whitespace-nowrap">{formatDate(u.as_of)}</TableCell>
-                      <TableCell className="text-right tabular-nums">{u.row_count}</TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {formatEgp(u.total_remaining)}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        {u.uploader?.full_name ?? "—"}, {formatDateTime(u.uploaded_at)}
+                </TableHeader>
+                <SortBody>
+                  {uploads.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="h-16 text-center text-muted-foreground">
+                        Nothing uploaded yet.
                       </TableCell>
                     </TableRow>
-                  ))
-                )}
-              </SortBody>
-            </Table>
+                  ) : (
+                    uploads.map((u) => (
+                      <TableRow key={u.id}>
+                        <TableCell className="max-w-72 truncate" title={u.file_name}>
+                          {u.file_name}
+                        </TableCell>
+                        <TableCell>{u.finance_system}</TableCell>
+                        <TableCell className="whitespace-nowrap">{formatDate(u.as_of)}</TableCell>
+                        <TableCell className="text-right tabular-nums">{u.row_count}</TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {formatEgp(u.total_remaining)}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {u.uploader?.full_name ?? "—"}, {formatDateTime(u.uploaded_at)}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </SortBody>
+              </Table>
+            </PhoneCards>
           </CardContent>
         </Card>
       ) : null}

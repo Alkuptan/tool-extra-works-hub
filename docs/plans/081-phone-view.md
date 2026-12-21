@@ -36,6 +36,21 @@ link become the "Sort by" line; the frame stops scrolling and the page does.
 Checked on the test copy at iPhone width as PM and admin: cards, a progress
 figure typed in a card saved (29% to 31%), a sort chip sorted.
 
+## Step 3 — the other lists and the case page's lists as cards (done)
+
+The same `.phone-cards` drawing on every other list: Targets, Due actions'
+lists, Emails, Requests, Newsletters' units, Units, Project managers, the
+Activity log, the Dashboard's cases, Finance's lists, and on the case page the
+agreements, requests, unit updates, progress history and assignments. A plain
+table is wrapped in `PhoneCards` (`src/components/phone-cards.tsx`); a
+`ScrollTable` takes `cards`. A cell with no `data-label` takes its column's
+heading in the browser (`useCardLabels`: nothing extra drawn on the server),
+so a list needs no labels by hand; a label written by hand stays. A list whose
+headings do not sort shows no heading row; an empty list shows no "Sort by".
+The computer view is unchanged (every rule sits under 768 px).
+Checked at iPhone width as PM and admin on 17 screens: no list slides
+sideways any more except the "Sort by" line; the boxes inside cards work.
+
 ## Checks
 
 Screenshots at iPhone width before / after as PM and admin on nine screens

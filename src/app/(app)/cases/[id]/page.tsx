@@ -1,3 +1,4 @@
+import { PhoneCards } from "@/components/phone-cards";
 import Link from "@/components/link";
 import { notFound, redirect } from "next/navigation";
 import { requireSessionPage } from "@/lib/supabase/dal";
@@ -779,66 +780,68 @@ export default async function CasePage({
               <CardDescription>Imported from the iGouna Agreement Report.</CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Agreement</TableHead>
-                    <TableHead>Subcontractor</TableHead>
-                    <TableHead>Serial</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead className="text-right">Total</TableHead>
-                    <TableHead className="text-right">Invoiced</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <SortBody>
-                  {agreements.length === 0 ? (
+              <PhoneCards>
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={6} className="text-muted-foreground">
-                        No agreement yet.
-                      </TableCell>
+                      <TableHead>Agreement</TableHead>
+                      <TableHead>Subcontractor</TableHead>
+                      <TableHead>Serial</TableHead>
+                      <TableHead>Date</TableHead>
+                      <TableHead className="text-right">Total</TableHead>
+                      <TableHead className="text-right">Invoiced</TableHead>
                     </TableRow>
-                  ) : (
-                    agreements.map((a) => (
-                      <TableRow key={a.id}>
-                        <TableCell>{a.agreement_id}</TableCell>
-                        <TableCell className="max-w-56 truncate" title={a.subcontractor ?? ""}>
-                          {a.subcontractor ?? "—"}
-                          {a.site_engineer ? (
-                            <span className="text-muted-foreground block text-xs">
-                              {a.site_engineer}
-                            </span>
-                          ) : null}
-                        </TableCell>
-                        <TableCell>{a.subcontract_serial ?? "—"}</TableCell>
-                        <TableCell className="whitespace-nowrap">
-                          {formatDate(a.agreement_date)}
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {formatEgp(a.total === null ? null : a.total * (a.rate ?? 1))}
-                        </TableCell>
-                        <TableCell
-                          className="text-right tabular-nums"
-                          title={a.agreement_progress
-                            .map(
-                              (p) =>
-                                `${formatDate(p.entered_at)}: ${formatPercent(Number(p.poc))}${p.invoice_no ? ` (invoice ${p.invoice_no})` : ""}`,
-                            )
-                            .join("\n")}
-                        >
-                          {a.agreement_progress[0]
-                            ? formatPercent(Number(a.agreement_progress[0].poc))
-                            : "—"}
-                          {a.agreement_progress.length > 1 ? (
-                            <span className="text-muted-foreground block text-xs">
-                              {a.agreement_progress.length} entries
-                            </span>
-                          ) : null}
+                  </TableHeader>
+                  <SortBody>
+                    {agreements.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={6} className="text-muted-foreground">
+                          No agreement yet.
                         </TableCell>
                       </TableRow>
-                    ))
-                  )}
-                </SortBody>
-              </Table>
+                    ) : (
+                      agreements.map((a) => (
+                        <TableRow key={a.id}>
+                          <TableCell>{a.agreement_id}</TableCell>
+                          <TableCell className="max-w-56 truncate" title={a.subcontractor ?? ""}>
+                            {a.subcontractor ?? "—"}
+                            {a.site_engineer ? (
+                              <span className="text-muted-foreground block text-xs">
+                                {a.site_engineer}
+                              </span>
+                            ) : null}
+                          </TableCell>
+                          <TableCell>{a.subcontract_serial ?? "—"}</TableCell>
+                          <TableCell className="whitespace-nowrap">
+                            {formatDate(a.agreement_date)}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">
+                            {formatEgp(a.total === null ? null : a.total * (a.rate ?? 1))}
+                          </TableCell>
+                          <TableCell
+                            className="text-right tabular-nums"
+                            title={a.agreement_progress
+                              .map(
+                                (p) =>
+                                  `${formatDate(p.entered_at)}: ${formatPercent(Number(p.poc))}${p.invoice_no ? ` (invoice ${p.invoice_no})` : ""}`,
+                              )
+                              .join("\n")}
+                          >
+                            {a.agreement_progress[0]
+                              ? formatPercent(Number(a.agreement_progress[0].poc))
+                              : "—"}
+                            {a.agreement_progress.length > 1 ? (
+                              <span className="text-muted-foreground block text-xs">
+                                {a.agreement_progress.length} entries
+                              </span>
+                            ) : null}
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </SortBody>
+                </Table>
+              </PhoneCards>
             </CardContent>
           </Card>
         </>
@@ -951,34 +954,40 @@ export default async function CasePage({
             {unitLog.length === 0 ? (
               <p className="text-sm text-muted-foreground">Nothing recorded yet.</p>
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>What</TableHead>
-                    <TableHead>PM</TableHead>
-                    <TableHead>Note</TableHead>
-                    {admin ? <TableHead className="w-24" /> : null}
-                  </TableRow>
-                </TableHeader>
-                <SortBody>
-                  {unitLog.slice(0, 50).map((e) => (
-                    <TableRow key={e.id}>
-                      <TableCell className="whitespace-nowrap">{formatDate(e.logged_on)}</TableCell>
-                      <TableCell>{LOG_KINDS[e.kind as keyof typeof LOG_KINDS] ?? e.kind}</TableCell>
-                      <TableCell>{e.pm?.name ?? "—"}</TableCell>
-                      <TableCell className="max-w-72 whitespace-normal">
-                        {e.note ?? (e.source === "history" ? "From the planning dashboard" : "—")}
-                      </TableCell>
-                      {admin ? (
-                        <TableCell>
-                          <RemoveLogEntry id={e.id} />
-                        </TableCell>
-                      ) : null}
+              <PhoneCards>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Date</TableHead>
+                      <TableHead>What</TableHead>
+                      <TableHead>PM</TableHead>
+                      <TableHead>Note</TableHead>
+                      {admin ? <TableHead className="w-24" /> : null}
                     </TableRow>
-                  ))}
-                </SortBody>
-              </Table>
+                  </TableHeader>
+                  <SortBody>
+                    {unitLog.slice(0, 50).map((e) => (
+                      <TableRow key={e.id}>
+                        <TableCell className="whitespace-nowrap">
+                          {formatDate(e.logged_on)}
+                        </TableCell>
+                        <TableCell>
+                          {LOG_KINDS[e.kind as keyof typeof LOG_KINDS] ?? e.kind}
+                        </TableCell>
+                        <TableCell>{e.pm?.name ?? "—"}</TableCell>
+                        <TableCell className="max-w-72 whitespace-normal">
+                          {e.note ?? (e.source === "history" ? "From the planning dashboard" : "—")}
+                        </TableCell>
+                        {admin ? (
+                          <TableCell>
+                            <RemoveLogEntry id={e.id} />
+                          </TableCell>
+                        ) : null}
+                      </TableRow>
+                    ))}
+                  </SortBody>
+                </Table>
+              </PhoneCards>
             )}
           </CardContent>
         </Card>
@@ -993,42 +1002,44 @@ export default async function CasePage({
                 <CardDescription>Newest first. Entries are never edited.</CardDescription>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Week of</TableHead>
-                      <TableHead className="text-right">Progress</TableHead>
-                      <TableHead>Entered</TableHead>
-                      <TableHead>Reason</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <SortBody>
-                    {pocHistory.length === 0 ? (
+                <PhoneCards>
+                  <Table>
+                    <TableHeader>
                       <TableRow>
-                        <TableCell colSpan={4} className="text-muted-foreground">
-                          Nothing recorded yet.
-                        </TableCell>
+                        <TableHead>Week of</TableHead>
+                        <TableHead className="text-right">Progress</TableHead>
+                        <TableHead>Entered</TableHead>
+                        <TableHead>Reason</TableHead>
                       </TableRow>
-                    ) : (
-                      pocHistory.map((p) => (
-                        <TableRow key={p.id}>
-                          <TableCell className="whitespace-nowrap">
-                            {formatDate(p.week_start)}
+                    </TableHeader>
+                    <SortBody>
+                      {pocHistory.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={4} className="text-muted-foreground">
+                            Nothing recorded yet.
                           </TableCell>
-                          <TableCell className="text-right tabular-nums">
-                            {formatPercent(p.poc, 1)}
-                          </TableCell>
-                          <TableCell className="text-xs text-muted-foreground">
-                            {p.source === "migration"
-                              ? "from the weekly sheet"
-                              : `${p.entered_by_profile?.full_name ?? "—"} · ${formatDateTime(p.entered_at)}`}
-                          </TableCell>
-                          <TableCell className="text-xs">{p.reason ?? ""}</TableCell>
                         </TableRow>
-                      ))
-                    )}
-                  </SortBody>
-                </Table>
+                      ) : (
+                        pocHistory.map((p) => (
+                          <TableRow key={p.id}>
+                            <TableCell className="whitespace-nowrap">
+                              {formatDate(p.week_start)}
+                            </TableCell>
+                            <TableCell className="text-right tabular-nums">
+                              {formatPercent(p.poc, 1)}
+                            </TableCell>
+                            <TableCell className="text-xs text-muted-foreground">
+                              {p.source === "migration"
+                                ? "from the weekly sheet"
+                                : `${p.entered_by_profile?.full_name ?? "—"} · ${formatDateTime(p.entered_at)}`}
+                            </TableCell>
+                            <TableCell className="text-xs">{p.reason ?? ""}</TableCell>
+                          </TableRow>
+                        ))
+                      )}
+                    </SortBody>
+                  </Table>
+                </PhoneCards>
               </CardContent>
             </Card>
           ) : null}
@@ -1038,43 +1049,45 @@ export default async function CasePage({
               <CardTitle>Assignments</CardTitle>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Project manager</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>From</TableHead>
-                    <TableHead>To</TableHead>
-                    <TableHead>Note</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <SortBody>
-                  {assignments.length === 0 ? (
+              <PhoneCards>
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={5} className="text-muted-foreground">
-                        Nobody has held this case.
-                      </TableCell>
+                      <TableHead>Project manager</TableHead>
+                      <TableHead>Type</TableHead>
+                      <TableHead>From</TableHead>
+                      <TableHead>To</TableHead>
+                      <TableHead>Note</TableHead>
                     </TableRow>
-                  ) : (
-                    assignments.map((a) => (
-                      <TableRow key={a.id}>
-                        <TableCell>{a.project_manager?.name ?? "—"}</TableCell>
-                        <TableCell>
-                          {ASSIGNMENT_TYPE_LABELS[a.assignment_type]}
-                          {a.inferred ? (
-                            <span className="text-xs text-muted-foreground"> · inferred</span>
-                          ) : null}
-                        </TableCell>
-                        <TableCell>{formatDate(a.from_date)}</TableCell>
-                        <TableCell>{formatDate(a.to_date)}</TableCell>
-                        <TableCell className="max-w-96 text-xs text-muted-foreground">
-                          {a.note ?? ""}
+                  </TableHeader>
+                  <SortBody>
+                    {assignments.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={5} className="text-muted-foreground">
+                          Nobody has held this case.
                         </TableCell>
                       </TableRow>
-                    ))
-                  )}
-                </SortBody>
-              </Table>
+                    ) : (
+                      assignments.map((a) => (
+                        <TableRow key={a.id}>
+                          <TableCell>{a.project_manager?.name ?? "—"}</TableCell>
+                          <TableCell>
+                            {ASSIGNMENT_TYPE_LABELS[a.assignment_type]}
+                            {a.inferred ? (
+                              <span className="text-xs text-muted-foreground"> · inferred</span>
+                            ) : null}
+                          </TableCell>
+                          <TableCell>{formatDate(a.from_date)}</TableCell>
+                          <TableCell>{formatDate(a.to_date)}</TableCell>
+                          <TableCell className="max-w-96 text-xs text-muted-foreground">
+                            {a.note ?? ""}
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </SortBody>
+                </Table>
+              </PhoneCards>
             </CardContent>
           </Card>
 

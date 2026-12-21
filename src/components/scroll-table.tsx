@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { useCardLabels } from "@/components/phone-cards";
 
 /**
  * A table that scrolls inside its own frame, so a long list moves under a
@@ -33,6 +34,7 @@ export function ScrollTable({
   children: React.ReactNode;
 }) {
   const frame = useRef<HTMLDivElement>(null);
+  useCardLabels(frame, Boolean(cards));
 
   useEffect(() => {
     const el = frame.current;

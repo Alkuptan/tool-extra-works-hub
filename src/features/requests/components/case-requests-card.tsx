@@ -1,3 +1,4 @@
+import { PhoneCards } from "@/components/phone-cards";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -142,70 +143,72 @@ export function CaseRequestsCard({
           </div>
         </div>
 
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Asked</TableHead>
-              <TableHead>What</TableHead>
-              <TableHead>Reason</TableHead>
-              <TableHead>Outcome</TableHead>
-              <TableHead>Decided</TableHead>
-            </TableRow>
-          </TableHeader>
-          <SortBody>
-            {requests.length === 0 ? (
+        <PhoneCards>
+          <Table>
+            <TableHeader>
               <TableRow>
-                <TableCell colSpan={5} className="h-16 text-center text-muted-foreground">
-                  No date changes or holds yet.
-                </TableCell>
+                <TableHead>Asked</TableHead>
+                <TableHead>What</TableHead>
+                <TableHead>Reason</TableHead>
+                <TableHead>Outcome</TableHead>
+                <TableHead>Decided</TableHead>
               </TableRow>
-            ) : (
-              requests.map((r) => (
-                <TableRow key={r.id}>
-                  <TableCell className="whitespace-nowrap">
-                    {formatDateTime(r.requested_at)}
-                    <div className="text-xs text-muted-foreground">
-                      {r.requester?.full_name ?? "—"}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    {KIND_LABELS[r.kind]}
-                    <div className="text-xs text-muted-foreground">{describe(r)}</div>
-                  </TableCell>
-                  <TableCell className="max-w-72 whitespace-normal">{r.reason}</TableCell>
-                  <TableCell>
-                    <Badge variant={r.status === "rejected" ? "destructive" : "outline"}>
-                      {REQUEST_STATUS_LABELS[r.status]}
-                    </Badge>
-                    {r.planned_after || r.contractual_after ? (
-                      <div className="text-xs text-muted-foreground">
-                        {r.planned_after
-                          ? `Planned ${formatDate(r.planned_before)} → ${formatDate(r.planned_after)}`
-                          : ""}
-                        {r.planned_after && r.contractual_after ? "; " : ""}
-                        {r.contractual_after
-                          ? `Contractual ${formatDate(r.contractual_before)} → ${formatDate(r.contractual_after)}`
-                          : ""}
-                      </div>
-                    ) : null}
-                  </TableCell>
-                  <TableCell className="max-w-64 whitespace-normal">
-                    {r.decided_at && r.status !== "withdrawn" && r.status !== "direct" ? (
-                      <>
-                        <div className="text-xs text-muted-foreground">
-                          {r.decider?.full_name ?? "—"}, {formatDateTime(r.decided_at)}
-                        </div>
-                        {r.decision_note}
-                      </>
-                    ) : (
-                      "—"
-                    )}
+            </TableHeader>
+            <SortBody>
+              {requests.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="h-16 text-center text-muted-foreground">
+                    No date changes or holds yet.
                   </TableCell>
                 </TableRow>
-              ))
-            )}
-          </SortBody>
-        </Table>
+              ) : (
+                requests.map((r) => (
+                  <TableRow key={r.id}>
+                    <TableCell className="whitespace-nowrap">
+                      {formatDateTime(r.requested_at)}
+                      <div className="text-xs text-muted-foreground">
+                        {r.requester?.full_name ?? "—"}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {KIND_LABELS[r.kind]}
+                      <div className="text-xs text-muted-foreground">{describe(r)}</div>
+                    </TableCell>
+                    <TableCell className="max-w-72 whitespace-normal">{r.reason}</TableCell>
+                    <TableCell>
+                      <Badge variant={r.status === "rejected" ? "destructive" : "outline"}>
+                        {REQUEST_STATUS_LABELS[r.status]}
+                      </Badge>
+                      {r.planned_after || r.contractual_after ? (
+                        <div className="text-xs text-muted-foreground">
+                          {r.planned_after
+                            ? `Planned ${formatDate(r.planned_before)} → ${formatDate(r.planned_after)}`
+                            : ""}
+                          {r.planned_after && r.contractual_after ? "; " : ""}
+                          {r.contractual_after
+                            ? `Contractual ${formatDate(r.contractual_before)} → ${formatDate(r.contractual_after)}`
+                            : ""}
+                        </div>
+                      ) : null}
+                    </TableCell>
+                    <TableCell className="max-w-64 whitespace-normal">
+                      {r.decided_at && r.status !== "withdrawn" && r.status !== "direct" ? (
+                        <>
+                          <div className="text-xs text-muted-foreground">
+                            {r.decider?.full_name ?? "—"}, {formatDateTime(r.decided_at)}
+                          </div>
+                          {r.decision_note}
+                        </>
+                      ) : (
+                        "—"
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </SortBody>
+          </Table>
+        </PhoneCards>
       </CardContent>
     </Card>
   );

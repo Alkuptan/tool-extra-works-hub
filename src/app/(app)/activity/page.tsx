@@ -140,7 +140,7 @@ export default async function ActivityPage({
           {filtered ? "Nothing recorded matches these filters." : "Nothing has been recorded yet."}
         </p>
       ) : (
-        <ScrollTable>
+        <ScrollTable cards>
           <TableHeader className={STICKY_HEAD}>
             <TableRow>
               <TableHead className="w-40">When</TableHead>

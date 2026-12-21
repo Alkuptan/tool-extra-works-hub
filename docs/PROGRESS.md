@@ -679,3 +679,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-21 — Plan 082: the handover part of Client emails says how to hand over several quotations of a unit in one email (a named box, Tick all) and names the unit's quotations still running.
 - 2026-12-21 — Plan 083 (0082): a works case whose scope is set to a fee (Land Utilization, ...) becomes a fees case by itself when no progress is recorded; the three waiting on live are converted by the migration.
 - 2026-12-21 — Plan 084: the installed app's icon (computer taskbar, phone home screen) carries the bell's number of new cases.
+- 2026-12-21 — Plan 081 step 3: on a phone every other list (Targets, Due actions, Emails, Requests, Newsletters, Units, Project managers, Activity log, Dashboard, Finance) and the lists inside a case page are drawn as cards; nothing changes on a computer.

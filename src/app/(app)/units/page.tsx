@@ -1,3 +1,4 @@
+import { PhoneCards } from "@/components/phone-cards";
 import Link from "@/components/link";
 import { requireRolePage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
@@ -57,71 +58,73 @@ export default async function UnitsPage({ searchParams }: { searchParams: Promis
           Search
         </Button>
       </form>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Unit</TableHead>
-            <TableHead>Project</TableHead>
-            <TableHead>Client</TableHead>
-            <TableHead>Client emails</TableHead>
-            <TableHead>Delivery</TableHead>
-            <TableHead>Readiness</TableHead>
-            <TableHead>Handover notice</TableHead>
-            <TableHead>Handover</TableHead>
-            <TableHead>Status</TableHead>
-          </TableRow>
-        </TableHeader>
-        <SortBody>
-          {rows.length === 0 ? (
+      <PhoneCards>
+        <Table>
+          <TableHeader>
             <TableRow>
-              <TableCell colSpan={9} className="h-24 text-center text-muted-foreground">
-                No units found.
-              </TableCell>
+              <TableHead>Unit</TableHead>
+              <TableHead>Project</TableHead>
+              <TableHead>Client</TableHead>
+              <TableHead>Client emails</TableHead>
+              <TableHead>Delivery</TableHead>
+              <TableHead>Readiness</TableHead>
+              <TableHead>Handover notice</TableHead>
+              <TableHead>Handover</TableHead>
+              <TableHead>Status</TableHead>
             </TableRow>
-          ) : (
-            rows.map((unit) => (
-              <TableRow key={unit.id}>
-                <TableCell>
-                  <Link href={`/units/${unit.id}`} className="font-medium hover:underline">
-                    {unit.unit_code}
-                  </Link>
-                  {unit.manually_edited_fields.length > 0 ? (
-                    <div className="text-xs text-muted-foreground">edited by hand</div>
-                  ) : null}
-                </TableCell>
-                <TableCell>{unit.project ?? "—"}</TableCell>
-                <TableCell className="max-w-56 truncate" title={unit.client_name ?? ""}>
-                  {unit.client_name ?? "—"}
-                </TableCell>
-                <TableCell className="max-w-64 truncate" title={unit.client_emails ?? ""}>
-                  {unit.client_emails ?? "—"}
-                </TableCell>
-                <TableCell className="whitespace-nowrap">
-                  {formatDate(unit.delivery_date)}
-                </TableCell>
-                <TableCell className="whitespace-nowrap">
-                  {formatDate(unit.readiness_date)}
-                </TableCell>
-                <TableCell className="whitespace-nowrap">
-                  {formatDate(unit.handover_notice_date)}
-                </TableCell>
-                <TableCell className="whitespace-nowrap">
-                  {formatDate(unit.handover_date)}
-                </TableCell>
-                <TableCell>
-                  {unit.is_legacy_unit ? (
-                    <Badge variant="outline" title="An old unit, already delivered">
-                      Legacy unit
-                    </Badge>
-                  ) : (
-                    (unit.status ?? "—")
-                  )}
+          </TableHeader>
+          <SortBody>
+            {rows.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={9} className="h-24 text-center text-muted-foreground">
+                  No units found.
                 </TableCell>
               </TableRow>
-            ))
-          )}
-        </SortBody>
-      </Table>
+            ) : (
+              rows.map((unit) => (
+                <TableRow key={unit.id}>
+                  <TableCell>
+                    <Link href={`/units/${unit.id}`} className="font-medium hover:underline">
+                      {unit.unit_code}
+                    </Link>
+                    {unit.manually_edited_fields.length > 0 ? (
+                      <div className="text-xs text-muted-foreground">edited by hand</div>
+                    ) : null}
+                  </TableCell>
+                  <TableCell>{unit.project ?? "—"}</TableCell>
+                  <TableCell className="max-w-56 truncate" title={unit.client_name ?? ""}>
+                    {unit.client_name ?? "—"}
+                  </TableCell>
+                  <TableCell className="max-w-64 truncate" title={unit.client_emails ?? ""}>
+                    {unit.client_emails ?? "—"}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {formatDate(unit.delivery_date)}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {formatDate(unit.readiness_date)}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {formatDate(unit.handover_notice_date)}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {formatDate(unit.handover_date)}
+                  </TableCell>
+                  <TableCell>
+                    {unit.is_legacy_unit ? (
+                      <Badge variant="outline" title="An old unit, already delivered">
+                        Legacy unit
+                      </Badge>
+                    ) : (
+                      (unit.status ?? "—")
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </SortBody>
+        </Table>
+      </PhoneCards>
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
           Page {page} of {pages}

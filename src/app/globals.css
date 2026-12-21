@@ -237,9 +237,20 @@ html {
     white-space: nowrap;
   }
   /* a heading that does not sort has nothing to do here; nor has an empty total */
-  .phone-cards thead th:not(:has(a)):not([data-label]),
+  .phone-cards thead th:not(:has(a, button)):not([data-sortable]):not([data-label]),
   .phone-cards thead th:empty {
     display: none;
+  }
+  /* a list with no heading that sorts shows no heading row at all */
+  .phone-cards thead:not(:has(a, button, [data-sortable], th[data-label])) {
+    display: none;
+  }
+  /* nothing listed: no "Sort by" over the one line that says so */
+  .phone-cards table:has(tbody td[colspan]:only-child) thead {
+    display: none;
+  }
+  .phone-cards [data-slot="table-container"] {
+    overflow: visible;
   }
   .phone-cards thead th[data-label]::before,
   .phone-cards tbody td[data-label]::before {

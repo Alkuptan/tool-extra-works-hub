@@ -1,5 +1,6 @@
 "use client";
 
+import { PhoneCards } from "@/components/phone-cards";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -79,70 +80,72 @@ export function PmTable({
       <div>
         <Button onClick={() => setForm(EMPTY)}>Add project manager</Button>
       </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Team</TableHead>
-            <TableHead>Login</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="text-right">Open cases</TableHead>
-            <TableHead className="text-right">All held</TableHead>
-            <TableHead className="text-right">Handed over</TableHead>
-            <TableHead />
-          </TableRow>
-        </TableHeader>
-        <SortBody>
-          {pms.map((pm) => (
-            <TableRow key={pm.id}>
-              <TableCell>
-                <span className="font-medium">{pm.name}</span>
-                {pm.name_variants && pm.name_variants.length > 0 ? (
-                  <div className="text-xs text-muted-foreground">
-                    also: {pm.name_variants.join(", ")}
-                  </div>
-                ) : null}
-              </TableCell>
-              <TableCell>{pm.team ?? "—"}</TableCell>
-              <TableCell>
-                {pm.login_email ?? <span className="text-muted-foreground">no login</span>}
-              </TableCell>
-              <TableCell>
-                {pm.is_legacy ? (
-                  <Badge variant="outline">Legacy</Badge>
-                ) : pm.is_active ? (
-                  <Badge variant="secondary">Active</Badge>
-                ) : (
-                  <Badge variant="outline">Former</Badge>
-                )}
-              </TableCell>
-              <TableCell className="text-right tabular-nums">{pm.open_cases ?? 0}</TableCell>
-              <TableCell className="text-right tabular-nums">{pm.held_cases ?? 0}</TableCell>
-              <TableCell className="text-right tabular-nums">{pm.previous_cases ?? 0}</TableCell>
-              <TableCell className="text-right">
-                {pm.is_legacy ? null : (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() =>
-                      setForm({
-                        id: pm.id,
-                        name: pm.name ?? "",
-                        team: pm.team ?? "",
-                        workEmail: pm.work_email ?? "",
-                        isActive: pm.is_active ?? true,
-                        profileId: pm.profile_id ?? "",
-                      })
-                    }
-                  >
-                    Edit
-                  </Button>
-                )}
-              </TableCell>
+      <PhoneCards>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Team</TableHead>
+              <TableHead>Login</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Open cases</TableHead>
+              <TableHead className="text-right">All held</TableHead>
+              <TableHead className="text-right">Handed over</TableHead>
+              <TableHead />
             </TableRow>
-          ))}
-        </SortBody>
-      </Table>
+          </TableHeader>
+          <SortBody>
+            {pms.map((pm) => (
+              <TableRow key={pm.id}>
+                <TableCell>
+                  <span className="font-medium">{pm.name}</span>
+                  {pm.name_variants && pm.name_variants.length > 0 ? (
+                    <div className="text-xs text-muted-foreground">
+                      also: {pm.name_variants.join(", ")}
+                    </div>
+                  ) : null}
+                </TableCell>
+                <TableCell>{pm.team ?? "—"}</TableCell>
+                <TableCell>
+                  {pm.login_email ?? <span className="text-muted-foreground">no login</span>}
+                </TableCell>
+                <TableCell>
+                  {pm.is_legacy ? (
+                    <Badge variant="outline">Legacy</Badge>
+                  ) : pm.is_active ? (
+                    <Badge variant="secondary">Active</Badge>
+                  ) : (
+                    <Badge variant="outline">Former</Badge>
+                  )}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">{pm.open_cases ?? 0}</TableCell>
+                <TableCell className="text-right tabular-nums">{pm.held_cases ?? 0}</TableCell>
+                <TableCell className="text-right tabular-nums">{pm.previous_cases ?? 0}</TableCell>
+                <TableCell className="text-right">
+                  {pm.is_legacy ? null : (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() =>
+                        setForm({
+                          id: pm.id,
+                          name: pm.name ?? "",
+                          team: pm.team ?? "",
+                          workEmail: pm.work_email ?? "",
+                          isActive: pm.is_active ?? true,
+                          profileId: pm.profile_id ?? "",
+                        })
+                      }
+                    >
+                      Edit
+                    </Button>
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </SortBody>
+        </Table>
+      </PhoneCards>
 
       <Dialog open={form !== null} onOpenChange={(open) => (open ? null : setForm(null))}>
         <DialogContent>
