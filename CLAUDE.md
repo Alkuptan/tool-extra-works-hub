@@ -336,6 +336,7 @@ a new cell of `CaseRow` needs a `data-label` (its heading on the card; `data-wid
 Step 3: every other list is cards too: a plain table goes inside `PhoneCards` (`@/components/phone-cards`), a
 `ScrollTable` takes `cards`; a cell with no `data-label` takes its column's heading in the browser (`useCardLabels`).
 A new list gets one of the two; its first column is the card's title.
+The case page's tabs are `SlideNav` (`@/components/slide-nav`): one sliding line under md, the open tab slid into view.
 Plan 082: one handover email for several quotations of a unit was already there
 (`listHandoverCompanions`: handover due on the same unit); the panel now names it and
 lists the unit's running quotations (`notYet`, from `unitCases`) that can follow at 100%.

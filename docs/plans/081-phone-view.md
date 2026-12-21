@@ -51,6 +51,11 @@ The computer view is unchanged (every rule sits under 768 px).
 Checked at iPhone width as PM and admin on 17 screens: no list slides
 sideways any more except the "Sort by" line; the boxes inside cards work.
 
+## Step 4 — the case page's tabs (done)
+
+One sliding line under 768 px (`SlideNav`): the open tab is slid into view
+sideways, the page does not jump. A computer is unchanged.
+
 ## Checks
 
 Screenshots at iPhone width before / after as PM and admin on nine screens

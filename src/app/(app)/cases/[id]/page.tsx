@@ -1,3 +1,4 @@
+import { SlideNav } from "@/components/slide-nav";
 import { PhoneCards } from "@/components/phone-cards";
 import Link from "@/components/link";
 import { notFound, redirect } from "next/navigation";
@@ -445,7 +446,11 @@ export default async function CasePage({
         </div>
       ) : null}
 
-      <nav className="flex flex-wrap gap-2 border-b pb-2" aria-label="Case sections">
+      <SlideNav
+        current={tab}
+        className="relative flex flex-wrap gap-2 border-b pb-2"
+        aria-label="Case sections"
+      >
         {tabs.map((t) => (
           <Link
             key={t.key}
@@ -460,7 +465,7 @@ export default async function CasePage({
             {t.label}
           </Link>
         ))}
-      </nav>
+      </SlideNav>
 
       {tab === "work" ? (
         <>
