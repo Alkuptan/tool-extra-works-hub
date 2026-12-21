@@ -1396,8 +1396,14 @@ is a card: the unit on top (it opens the case), then every chosen column as
 card. The same boxes work as on a computer (progress saves on Enter or on
 leaving the box, notes, assigning a PM). The headings that sort are a sliding
 "Sort by" line above the cards; a PM's totals are small boxes under it. The
-page itself scrolls and more cards arrive as before. Next (not built): the
-case page and the other lists.
+page itself scrolls and more cards arrive as before.
+
+Step 3, every other list as cards. On a phone the lists of Targets, Due
+actions, Emails, Requests, Newsletters, Units, Project managers, the Activity
+log, the Dashboard and Finance, and the lists inside a case page (agreements,
+requests, updates, progress history, assignments) are cards drawn the same
+way: the first column on top, the others as "heading, value". Nothing changes
+on a computer.
 
 ### 19. Data feeds for other teams (owner's request, 2026-11-12)
 

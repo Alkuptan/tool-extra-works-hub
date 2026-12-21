@@ -32,7 +32,7 @@ const text = (value: string) => cellSortValue(value);
 export function DueCasesTable({ rows }: { rows: DueCaseRow[] }) {
   const { shown, head, footer } = useGrowingRows(rows);
   return (
-    <ScrollTable minWidth={1040} footer={footer}>
+    <ScrollTable minWidth={1040} footer={footer} cards>
       <colgroup>
         {[130, 140, 100, 190, 190, 170, 100, 130].map((width, index) => (
           <col key={index} style={{ width: `${width}px` }} />
@@ -109,7 +109,7 @@ export type DueNewsletterRow = {
 export function DueNewslettersTable({ rows }: { rows: DueNewsletterRow[] }) {
   const { shown, head, footer } = useGrowingRows(rows);
   return (
-    <ScrollTable minWidth={900} footer={footer}>
+    <ScrollTable minWidth={900} footer={footer} cards>
       <colgroup>
         {[150, 220, 190, 130, 130, 110].map((width, index) => (
           <col key={index} style={{ width: `${width}px` }} />

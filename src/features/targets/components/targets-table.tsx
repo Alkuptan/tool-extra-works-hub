@@ -139,7 +139,7 @@ export function TargetsTable({
   const extraCols = columns.length - COLUMNS.length;
 
   return (
-    <ScrollTable minWidth={1950 + extraCols * 160} footer={footer}>
+    <ScrollTable minWidth={1950 + extraCols * 160} footer={footer} cards>
       <colgroup>
         {columns.map((column) => (
           <col key={column.name} style={{ width: `${column.width}px` }} />

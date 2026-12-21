@@ -1,5 +1,6 @@
 "use client";
 
+import { PhoneCards } from "@/components/phone-cards";
 import { useMemo, useState } from "react";
 import Link from "@/components/link";
 import { Input } from "@/components/ui/input";
@@ -114,7 +115,7 @@ export function EmailsTable({ rows, state }: { rows: EmailRow[]; state: "due" | 
             : `${shown.length.toLocaleString("en-GB")} of ${rows.length.toLocaleString("en-GB")}`}
         </p>
       </div>
-      <div className="overflow-x-auto rounded-md border">
+      <PhoneCards className="overflow-x-auto rounded-md border">
         <table className="w-full min-w-[980px] table-fixed text-sm">
           <colgroup>
             <col style={{ width: "190px" }} />
@@ -193,7 +194,7 @@ export function EmailsTable({ rows, state }: { rows: EmailRow[]; state: "due" | 
             )}
           </tbody>
         </table>
-      </div>
+      </PhoneCards>
       {shown.length > LIMIT ? (
         <p className="text-xs text-muted-foreground">
           Showing the first {LIMIT}. Search to narrow the list.

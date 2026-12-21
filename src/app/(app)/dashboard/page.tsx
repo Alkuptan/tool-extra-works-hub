@@ -1,3 +1,4 @@
+import { PhoneCards } from "@/components/phone-cards";
 import Link from "@/components/link";
 import { requireRolePage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
@@ -378,52 +379,54 @@ export default async function DashboardPage({
             <p className="text-sm text-muted-foreground">No cases match these filters.</p>
           ) : (
             <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Quote #</TableHead>
-                    <TableHead>Unit</TableHead>
-                    <TableHead>Product</TableHead>
-                    <TableHead>Assigned PM</TableHead>
-                    <TableHead className="text-right">Value of invoice</TableHead>
-                    <TableHead>Contractor</TableHead>
-                    <TableHead>Invoice paid on</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">POC</TableHead>
-                    <TableHead className="text-right">Planned</TableHead>
-                    <TableHead>{bd ? "Delivery date" : "Contract finish"}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <SortBody>
-                  {table.rows.map((r) => (
-                    <TableRow key={r.id}>
-                      <TableCell>
-                        <Link href={`/cases/${r.id}`} className="underline underline-offset-2">
-                          {r.quotation_id ?? r.case_ref ?? "—"}
-                        </Link>
-                      </TableCell>
-                      <TableCell>{r.unit_code ?? "—"}</TableCell>
-                      <TableCell>{r.product}</TableCell>
-                      <TableCell>{r.pm}</TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {formatEgp(r.value)}
-                      </TableCell>
-                      <TableCell>{r.contractor}</TableCell>
-                      <TableCell>{formatDate(r.paid_on)}</TableCell>
-                      <TableCell>
-                        {STATUS_LABELS[r.status as keyof typeof STATUS_LABELS] ?? r.status}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {formatPercent(r.poc)}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {formatPercent(r.planned)}
-                      </TableCell>
-                      <TableCell>{formatDate(r.finish)}</TableCell>
+              <PhoneCards>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Quote #</TableHead>
+                      <TableHead>Unit</TableHead>
+                      <TableHead>Product</TableHead>
+                      <TableHead>Assigned PM</TableHead>
+                      <TableHead className="text-right">Value of invoice</TableHead>
+                      <TableHead>Contractor</TableHead>
+                      <TableHead>Invoice paid on</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">POC</TableHead>
+                      <TableHead className="text-right">Planned</TableHead>
+                      <TableHead>{bd ? "Delivery date" : "Contract finish"}</TableHead>
                     </TableRow>
-                  ))}
-                </SortBody>
-              </Table>
+                  </TableHeader>
+                  <SortBody>
+                    {table.rows.map((r) => (
+                      <TableRow key={r.id}>
+                        <TableCell>
+                          <Link href={`/cases/${r.id}`} className="underline underline-offset-2">
+                            {r.quotation_id ?? r.case_ref ?? "—"}
+                          </Link>
+                        </TableCell>
+                        <TableCell>{r.unit_code ?? "—"}</TableCell>
+                        <TableCell>{r.product}</TableCell>
+                        <TableCell>{r.pm}</TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {formatEgp(r.value)}
+                        </TableCell>
+                        <TableCell>{r.contractor}</TableCell>
+                        <TableCell>{formatDate(r.paid_on)}</TableCell>
+                        <TableCell>
+                          {STATUS_LABELS[r.status as keyof typeof STATUS_LABELS] ?? r.status}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {formatPercent(r.poc)}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {formatPercent(r.planned)}
+                        </TableCell>
+                        <TableCell>{formatDate(r.finish)}</TableCell>
+                      </TableRow>
+                    ))}
+                  </SortBody>
+                </Table>
+              </PhoneCards>
             </div>
           )}
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">

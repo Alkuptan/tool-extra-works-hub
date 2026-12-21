@@ -11,6 +11,7 @@
  * matches the address bar and matches what Next / Previous will walk.
  */
 
+import { PhoneCards } from "@/components/phone-cards";
 import { HoldRelease } from "./hold-release";
 import Link from "@/components/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -179,7 +180,7 @@ export function UnitTable({
   }
 
   return (
-    <div className="overflow-x-auto rounded-md border">
+    <PhoneCards className="overflow-x-auto rounded-md border">
       <table className="w-full text-sm">
         <thead className="bg-muted/50 text-muted-foreground text-xs">
           <tr>
@@ -299,6 +300,6 @@ export function UnitTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </PhoneCards>
   );
 }
