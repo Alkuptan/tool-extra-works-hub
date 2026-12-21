@@ -1887,6 +1887,65 @@ export type Database = {
           },
         ];
       };
+      contractor_invoices: {
+        Row: {
+          contractor: string;
+          file_name: string;
+          finance_system: string;
+          id: string;
+          invoice_approved: number | null;
+          invoice_claimed: number | null;
+          lines: Json;
+          lines_kept: number | null;
+          lines_read: number;
+          month: string;
+          revenue_approved: number | null;
+          revenue_pm: number | null;
+          saved_at: string;
+          saved_by: string | null;
+        };
+        Insert: {
+          contractor: string;
+          file_name: string;
+          finance_system: string;
+          id?: string;
+          invoice_approved?: number | null;
+          invoice_claimed?: number | null;
+          lines?: Json;
+          lines_kept?: number | null;
+          lines_read?: number;
+          month: string;
+          revenue_approved?: number | null;
+          revenue_pm?: number | null;
+          saved_at?: string;
+          saved_by?: string | null;
+        };
+        Update: {
+          contractor?: string;
+          file_name?: string;
+          finance_system?: string;
+          id?: string;
+          invoice_approved?: number | null;
+          invoice_claimed?: number | null;
+          lines?: Json;
+          lines_kept?: number | null;
+          lines_read?: number;
+          month?: string;
+          revenue_approved?: number | null;
+          revenue_pm?: number | null;
+          saved_at?: string;
+          saved_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "contractor_invoices_saved_by_fkey";
+            columns: ["saved_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       contractor_progress_uploads: {
         Row: {
           agreements_changed: number;
