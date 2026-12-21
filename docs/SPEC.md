@@ -1334,6 +1334,20 @@ and RLS), like the review. The contractor's Excel files themselves are not
 kept. Saved invoices do not change any case, progress or target, and are not
 in "Download a full copy" yet.
 
+### 18b. New cases bell (plan 080, owner 2026-12-21)
+
+A bell at the top right of every screen, for every role. It opens a small
+window under the button (the screen behind stays usable) that lists the works
+cases added to the register in the last two weeks, newest first, in two
+groups: the last 7 days and the 7 days before (unit, reference, client, zone,
+stream, the day added; a click opens the case). Whose cases: the same read
+rule as everywhere (a PM their own, a team leader their team's, admin and
+viewer all); historic invoices are left out. The red number counts the cases
+added since the person last opened the bell (for someone who never did: the
+last 7 days); closing the bell marks them seen, kept in that browser only.
+"Added" is the day the case entered the register (import or by hand), not the
+day it was assigned. A read only; nothing is stored in the database.
+
 ### 19. Data feeds for other teams (owner's request, 2026-11-12)
 
 Teams that read the old planning sheet into Excel (Power Query) or Power BI

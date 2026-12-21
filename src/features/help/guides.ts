@@ -72,6 +72,14 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         ],
       },
       {
+        title: "See the newly added cases",
+        steps: [
+          "The bell at the top right of every screen lists the cases added to the register in the last two weeks: the last 7 days, then the 7 days before. A project manager sees their own cases, everyone else all of them.",
+          "The red number is how many were added since you last opened the bell; they carry a red dot in the list. Closing the bell marks them as seen, on this browser.",
+          "The list opens as a small window under the bell and the screen behind stays usable. Click a case to open it.",
+        ],
+      },
+      {
         title: "Open a case",
         steps: [
           "The cards on top are the case at a glance: status with its schedule colour, progress with the target for today (green when you are at or above it, red when below), and the target for this month.",

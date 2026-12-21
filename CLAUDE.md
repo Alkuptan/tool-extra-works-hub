@@ -325,3 +325,6 @@ Plan 079 (0081, DECISIONS 0085): Save for the month keeps the approved invoices 
 `contractor_invoices` (admin only; one row per month + system + contractor, the
 lines worth listing with `approved`); saved a file per request (`filesToKeep`);
 Open reads the tool again (`approvedOfKept` re-keys the lines). Not in the full copy.
+Plan 080: the header's bell (`NewCasesBell`, `listNewCases`, `new-cases.ts`): the works
+cases added in 14 days, handed from the layout as a promise like the menu's numbers
+(no Suspense, no server action: an action would reset "As of"); seen = localStorage.

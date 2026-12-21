@@ -11,6 +11,7 @@ import {
   type CaseFilters,
   type CaseLinkRelation,
 } from "./schema";
+import { NEW_CASE_DAYS, NEW_CASE_MOST, type NewCase } from "./new-cases";
 
 export type CaseOverview = Tables<"case_overview">;
 export type Agreement = Tables<"agreements"> & {
@@ -645,4 +646,39 @@ export async function listUnitCaseOptions(
         ]
       : [],
   );
+}
+
+/**
+ * The works cases added to the register in the last two weeks, the newest
+ * first, for the bell in the header (plan 080). RLS decides whose: a PM gets
+ * their own. A failed read gives none: the bell never takes a page down.
+ */
+export async function listNewCases(): Promise<NewCase[]> {
+  try {
+    const supabase = await createClient();
+    const since = new Date(Date.now() - NEW_CASE_DAYS * 86_400_000).toISOString();
+    const { data, error } = await supabase
+      .from("cases")
+      .select("id, case_ref, unit_code, client_name, zone, stream, created_at")
+      .eq("category", "works")
+      .neq("record_class", "historic")
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(NEW_CASE_MOST);
+    if (error) throw error;
+    return (data ?? []).map((row) => ({
+      id: row.id,
+      ref: row.case_ref ?? "",
+      unit: row.unit_code,
+      client: row.client_name,
+      zone: row.zone,
+      stream: row.stream,
+      addedAt: row.created_at,
+    }));
+  } catch (error) {
+    log.error("cases.new_cases_failed", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return [];
+  }
 }
