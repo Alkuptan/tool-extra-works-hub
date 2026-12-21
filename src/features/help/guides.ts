@@ -91,7 +91,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "No client email yet? Type it in the Client email box and press Save for this client: it is kept for every case of the unit and its newsletter.",
           "The email's text is shown under each email; Hide the email text folds it away. Change the title and the name after Dear in The email greets.",
           "Press Open in Outlook, check the message, add your signature and send it from your own mailbox. Your team leader is copied by itself.",
-          "For a handover email you can tick Add a handover page: the page opens with the photos chosen on the unit's newsletter; to use others, choose up to six from your computer (Use the newsletter's photos goes back). Add notes if you wish, and check the page shown. Open in Outlook then puts it in the email as a picture and attaches it as a PDF. The photos are not kept by the tool.",
+          "For a handover email you can tick Add a handover page: the page opens with the photos chosen on the unit's newsletter; to use others, choose up to six from your computer (Use the newsletter's photos goes back). Add notes if you wish, and check the page shown. Open in Outlook then puts it in the email as a picture and attaches it as a PDF. The picture is as wide as the newsletter is in its email. The photos are not kept by the tool.",
           "Then press Mark as sent. Marking the handover email sent is what completes the case.",
         ],
       },
