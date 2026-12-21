@@ -321,3 +321,6 @@ columns by position: a new column there moves them.
 Plan 078: what-if on the review: `Approved` (line → total) lives in the screen's
 state only; `approvedFigures` / `whatIfTotals` in `match.ts`; the download writes
 formulas (`fileGrid`: column letters are fixed to the headings' order).
+Plan 080: the header's bell (`NewCasesBell`, `listNewCases`, `new-cases.ts`): the works
+cases added in 14 days, handed from the layout as a promise like the menu's numbers
+(no Suspense, no server action: an action would reset "As of"); seen = localStorage.

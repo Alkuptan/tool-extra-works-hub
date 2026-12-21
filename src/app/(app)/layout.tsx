@@ -14,6 +14,8 @@ import { WaitTurn } from "@/components/wait-turn";
 import { MenuWithCounts } from "@/components/shell/menu-with-counts";
 import { PageFrame } from "@/components/shell/page-frame";
 import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { listNewCases } from "@/features/cases/queries";
+import { NewCasesBell } from "@/features/cases/components/new-cases-bell";
 import { ScreenAge } from "@/components/shell/screen-age";
 
 /**
@@ -59,6 +61,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const first = firstCounts(user.role);
   // not waited for: the menu takes the numbers when they arrive
   const counts = navCounts(user.role);
+  // the bell's cases too: after the page, and none when the read fails
+  const newCases = listNewCases();
 
   return (
     <div className="flex h-dvh flex-col">
@@ -70,6 +74,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </Link>
         <div className="flex items-center gap-4">
           <ScreenAge />
+          <NewCasesBell cases={newCases} mine={user.role === "project_manager"} />
           <UserMenu name={user.full_name} email={user.email} role={user.role} />
         </div>
       </header>
