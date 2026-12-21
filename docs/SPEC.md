@@ -1357,6 +1357,12 @@ added since the person last opened the bell (for someone who never did: the
 last 7 days); closing the bell marks them seen, kept in that browser only.
 "Added" is the day the case entered the register (import or by hand), not the
 day it was assigned. A read only; nothing is stored in the database.
+Where the tool is installed as an app (Chrome or Edge on a computer, the home
+screen on a phone), the same number shows on the app's icon and goes when the
+bell is closed (plan 084). It moves only while the tool is open: nothing runs
+in the background and no notification is sent. An iPhone asks once, on a
+press of the bell in the installed app, to allow notifications: its icon
+shows no number without that.
 
 ### 18b. New cases bell (plan 080, owner 2026-12-21)
 

@@ -339,3 +339,5 @@ lists the unit's running quotations (`notYet`, from `unitCases`) that can follow
 Plan 083 (0082, DECISIONS 0086): trigger `cases_fee_from_scope` (before update of
 `scope_of_work`, signed-in only, no progress recorded): a scope that is a fee by name
 (`fee_type_of_scope`: a new fee scope goes there) sets category / fee type / status to fees.
+Plan 084: the bell's number is also put on the installed app's icon (`showOnIcon` in
+`new-cases-bell.tsx`: `navigator.setAppBadge`); no service worker, no push: it moves while the tool is open.

@@ -87,6 +87,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "The bell at the top right of every screen lists the cases added to the register in the last two weeks: the last 7 days, then the 7 days before. A project manager sees their own cases, everyone else all of them.",
           "The red number is how many were added since you last opened the bell; they carry a red dot in the list. Closing the bell marks them as seen, on this browser.",
           "The list opens as a small window under the bell and the screen behind stays usable. Click a case to open it.",
+          "With the tool installed as an app, its icon carries the same number. On a computer: open the tool in Chrome or Edge and choose Install (the small screen-and-arrow sign in the address bar, or the three dots, then Save and share / Apps). On an iPhone: Add to Home Screen, then press the bell once and allow notifications when asked. The number is brought up to date when you open or use the tool, not while it is closed.",
         ],
       },
       {
