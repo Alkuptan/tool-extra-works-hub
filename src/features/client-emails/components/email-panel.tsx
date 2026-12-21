@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "@/components/link";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -80,6 +81,7 @@ export function EmailPanel({
   defaultKeyPoints,
   surveyLink,
   companions,
+  notYet = [],
   sent,
   pageDesign,
   pageWidthPx = HANDOVER_PICTURE_PX,
@@ -95,6 +97,8 @@ export function EmailPanel({
   defaultKeyPoints: string[];
   surveyLink: string;
   companions: PanelCase[];
+  /** The unit's other running quotations, not at 100% yet: shown so the PM knows they can follow. */
+  notYet?: { id: string; label: string; progress: string }[];
   sent: PanelSent[];
   /** The newsletter's photo design, sent only while a handover email is due. */
   pageDesign?: ThemeOverrides | null;
@@ -459,8 +463,32 @@ export function EmailPanel({
               </p>
             </div>
             {companions.length > 0 ? (
-              <div className="flex flex-col gap-2">
-                <p className="text-sm">Also hand over in the same email (same unit, at 100%):</p>
+              <div className="flex flex-col gap-2 rounded-lg border p-3" data-handover-together>
+                <p className="text-sm font-medium">
+                  Hand over several quotations of this unit in one email
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  Tick the other quotations of {c.unit || "this unit"} that are at 100%: the email,
+                  the handover page and Mark as sent then cover them all.
+                  {companions.length > 1 ? (
+                    <>
+                      {" "}
+                      <button
+                        type="button"
+                        className="underline underline-offset-4"
+                        onClick={() =>
+                          setWithCases(
+                            withCases.length === companions.length
+                              ? []
+                              : companions.map((x) => x.id),
+                          )
+                        }
+                      >
+                        {withCases.length === companions.length ? "Untick all" : "Tick all"}
+                      </button>
+                    </>
+                  ) : null}
+                </p>
                 {companions.map((x) => (
                   <label key={x.id} className="flex items-center gap-2 text-sm">
                     <Checkbox
@@ -477,6 +505,24 @@ export function EmailPanel({
                   </label>
                 ))}
               </div>
+            ) : null}
+            {notYet.length > 0 ? (
+              <p className="text-sm text-muted-foreground" data-handover-not-yet>
+                {notYet.length === 1 ? "Another quotation" : "Other quotations"} of this unit{" "}
+                {notYet.length === 1 ? "is" : "are"} still running:{" "}
+                {notYet.map((x, index) => (
+                  <span key={x.id}>
+                    {index > 0 ? ", " : ""}
+                    <Link href={`/cases/${x.id}`} className="underline underline-offset-4">
+                      {x.label}
+                    </Link>{" "}
+                    ({x.progress})
+                  </span>
+                ))}
+                . To hand {notYet.length === 1 ? "it" : "them"} over in this same email, bring{" "}
+                {notYet.length === 1 ? "it" : "them"} to 100% first;{" "}
+                {notYet.length === 1 ? "it" : "they"} will then show here to tick.
+              </p>
             ) : null}
             <div className="flex flex-col gap-2">
               <Label htmlFor="handover-file">Handover file (PDF or ZIP of the final photos)</Label>

@@ -333,3 +333,6 @@ of choices / page actions carries `slide-row` (globals.css: one sliding line und
 `src/app/manifest.ts` + `viewport` (home-screen app; the manifest is in `PUBLIC_PATHS`).
 Step 2: `<ScrollTable cards>` draws its rows as cards under md (`.phone-cards`, CSS only):
 a new cell of `CaseRow` needs a `data-label` (its heading on the card; `data-wide` = full width).
+Plan 082: one handover email for several quotations of a unit was already there
+(`listHandoverCompanions`: handover due on the same unit); the panel now names it and
+lists the unit's running quotations (`notYet`, from `unitCases`) that can follow at 100%.

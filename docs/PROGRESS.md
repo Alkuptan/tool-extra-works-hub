@@ -676,3 +676,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-21 — Plan 080: a bell at the top right lists the cases added in the last two weeks (last 7 days / the 7 days before) in a small window, with a number for those added since the person last opened it.
 - 2026-12-21 — Plan 081 step 1: the phone frame: bottom bar of four tabs + More (the whole menu as a sheet), safe areas, sliding rows of choices, no zoom on typing, and add-to-home-screen as an app.
 - 2026-12-21 — Plan 081 step 2: on a phone the cases list is cards (the same rows drawn another way), with a sliding Sort by line.
+- 2026-12-21 — Plan 082: the handover part of Client emails says how to hand over several quotations of a unit in one email (a named box, Tick all) and names the unit's quotations still running.
