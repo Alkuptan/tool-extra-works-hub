@@ -171,6 +171,13 @@ test.describe("admin", () => {
     await expect(page.locator("thead th[data-empty-first]")).toContainText("empty first");
     await page.locator("thead").getByRole("link", { name: /^Unit/ }).first().click();
     await page.waitForURL(/dir=asc/);
+    // the paid date starts with the latest: today, then yesterday and back (plan 073)
+    await page
+      .locator("thead")
+      .getByRole("link", { name: /^Invoice paid on/ })
+      .click();
+    await page.waitForURL(/sort=invoice_paid_on&dir=desc/);
+    await expect(page.locator("thead th[aria-sort=descending]")).toContainText("Invoice paid on");
   });
 
   test("adds a case by hand and lands on its page", async ({ page }) => {

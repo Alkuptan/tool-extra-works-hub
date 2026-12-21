@@ -83,6 +83,13 @@ function currentWeekStart(): string {
   return `${cairo.getFullYear()}-${pad(cairo.getMonth() + 1)}-${pad(cairo.getDate())}`;
 }
 
+/**
+ * Headings whose first click starts at the top end: the most delayed days,
+ * the latest paid date (today, then yesterday: plan 073). The next clicks go
+ * on as for any column: empty first, then the other way round.
+ */
+const LARGEST_FIRST = new Set<SortKey>(["delayed_days", "invoice_paid_on"]);
+
 /** How many "emails to send" lines the page lists before pointing to Due actions. */
 const DUE_EMAILS_SHOWN = 10;
 
@@ -267,7 +274,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
   const NEXT = { asc: "desc", desc: "blank", blank: "asc" } as const;
   function sortProps(col: SortKey) {
     const on = activeSort === col;
-    const dir = on ? NEXT[activeDir] : col === "delayed_days" ? "desc" : "asc";
+    const dir = on ? NEXT[activeDir] : LARGEST_FIRST.has(col) ? "desc" : "asc";
     return {
       href: href({ sort: col, dir }),
       sorted: on ? activeDir : null,
