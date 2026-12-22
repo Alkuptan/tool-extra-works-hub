@@ -355,3 +355,6 @@ fourth unit source (`parseInventory`): it adds units and fills empty values only
 0086 (DECISIONS 0089): `cases.contract_finish_set` (admin, the case page's Contract finish box) replaces the worked-out
 contract finish in `case_overview`; a Before Delivery window is measured to it. A new hand-typed case field goes in
 `admin_update_case_field`, `change_is_revertable`, `ADMIN_FIELDS` and the activity labels.
+
+Plan 086 step 1 (DECISIONS 0090): on a first load `PageFrame` draws only the skeleton on the server and the page in the
+browser; "/" is redirected in the middleware. A screen under `(app)` answers 200 even when its page redirects or is not found.

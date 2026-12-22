@@ -20,6 +20,8 @@ function set(next: string | null) {
   listeners.forEach((tell) => tell());
 }
 
+const never = () => () => {};
+
 function subscribe(tell: () => void) {
   listeners.add(tell);
   return () => {
@@ -67,7 +69,17 @@ export function PageFrame({
   useEffect(() => {
     set(null);
   }, [pathname]);
+  // On the first load of the address (typed, reloaded, opened from the home
+  // screen) the page is drawn by the browser, not also as HTML on the server:
+  // the server's answer then costs about what a move inside the tool does
+  // (plan 086; the free hosting plan counts that processing, DECISIONS 0068).
+  const inBrowser = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
   const waiting = target !== null && target !== pathname;
+  if (!inBrowser) return <>{skeleton}</>;
   return (
     <>
       <div className={waiting ? "hidden" : "contents"}>{children}</div>

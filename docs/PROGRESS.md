@@ -686,3 +686,5 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-22 — 0084: the admin's Due actions lists the weekly uploads with the day each was last done (week from Sunday); the Inventory sheet is a fourth unit file (adds units, fills gaps only).
 - 2026-12-22 — 0085: a Before Delivery case not finished after its window ended reads Behind, not On track.
 - 2026-12-22 — 0086: the admin clicks Contract finish on the case page and sets it by hand (with a note; cleared = worked out again).
+
+- 2026-12-22 — plan 086 step 1: a first load of an address is lighter ("/" answered at once; the page drawn by the browser).

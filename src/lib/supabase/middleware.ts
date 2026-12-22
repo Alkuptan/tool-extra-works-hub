@@ -53,5 +53,17 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // "/" only sends a signed-in person on to the cases list. Answered here, it
+  // costs no screen: the free hosting plan counts every request's processing
+  // (DECISIONS 0068), and the first one after typing the address is the heaviest.
+  if (user && request.nextUrl.pathname === "/") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/cases";
+    const onward = NextResponse.redirect(url);
+    // keep a session cookie refreshed on this request
+    supabaseResponse.cookies.getAll().forEach((cookie) => onward.cookies.set(cookie));
+    return onward;
+  }
+
   return supabaseResponse;
 }

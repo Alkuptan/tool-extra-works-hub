@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Extra Works Hub",
     short_name: "Extra Works",
     description: "Register of El Gouna extra-works cases",
-    start_url: "/",
+    start_url: "/cases",
     display: "standalone",
     background_color: "#ffffff",
     theme_color: "#ffffff",
