@@ -21,6 +21,7 @@ import {
   deliveryDateLine,
   formatQuotationAmount,
   isMonthlyPage,
+  monthlyFinishDate,
   monthlyLeftBoxes,
   scheduleMarker,
   themeForView,
@@ -205,6 +206,7 @@ function addMonthlyBoxes(
   left: LeftColumnLayout,
 ) {
   const { status, finish, dial, concern } = monthlyLeftBoxes(left);
+  const finishDay = monthlyFinishDate(view);
   const half = (status.height - 8) / 2;
 
   panel(
@@ -256,13 +258,13 @@ function addMonthlyBoxes(
   });
   text(
     slide,
-    view.finishDate ? formatCardDay(view.finishDate) : "—",
+    finishDay ? formatCardDay(finishDay) : "—",
     { x: finish.x, y: finish.y + 26, w: finish.width, h: 14 },
     { size: theme.text.cardDay - 1, bold: true, align: "center" },
   );
   text(
     slide,
-    view.finishDate ? formatCardMonthYear(view.finishDate) : "",
+    finishDay ? formatCardMonthYear(finishDay) : "",
     { x: finish.x, y: finish.y + 41, w: finish.width, h: 10 },
     { size: theme.text.cardMonth, align: "center" },
   );
@@ -282,27 +284,21 @@ function addMonthlyBoxes(
   });
   slide.addImage({
     path: "/newsletter/icon-progress-clock.svg",
-    x: inches(dial.x + 14),
+    x: inches(dial.x + dial.artLeft),
     y: inches(dial.y + artTop),
     w: inches(78 * dial.scale),
     h: inches(86 * dial.scale),
   });
-  const figureHeight = 40 * dial.scale;
   text(
     slide,
     `${view.progressPercent}%`,
-    {
-      x: dial.x + 50,
-      y: dial.y + dial.figureBottom - figureHeight,
-      w: dial.width - 62,
-      h: figureHeight,
-    },
+    { x: dial.x, y: dial.y + dial.figureTop, w: dial.width, h: dial.figureHeight },
     {
       size: theme.text.progressValue * dial.scale,
       bold: true,
       colour: theme.colours.orange,
-      align: "right",
-      valign: "bottom",
+      align: "center",
+      valign: "middle",
     },
   );
   text(
