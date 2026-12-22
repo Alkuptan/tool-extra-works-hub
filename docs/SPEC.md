@@ -312,7 +312,9 @@ For Before Delivery works cases only. Worked out on read, like the schedule.
   readiness date is earlier than the case's expected finish — the later of its
   revised finish and the window end); **Ahead** (progress more than 15 points
   above target); **Behind** (progress below target by more than 14 days of the
-  window); otherwise **On track**.
+  window); otherwise **On track**. Once the window has ended (30 days before
+  delivery has passed), a case that is not finished is **Behind** whatever its
+  progress (0085); At risk for handover still comes first.
 - Unit without a contractual delivery date: no window, status blank.
 
 ### 2. Agreement
@@ -793,6 +795,21 @@ way the planning workbook's query does:
 | **All Sales** (`00 All Sales - Update Rev 00.xlsx`)             | tabs "2020 and Below", "2021 and above", "Reserved"                                                   | project, built-up area, grace period, contract date, contractual delivery date, sales status ("Sub Status") |
 | **Client Relations handovers** (`2025 HOs.xlsx`)                | every year tab (2024, 2025, 2026, and new years as they are added), matched on "Unit Code (adjusted)" | handover notice date, handover date, CR status                                                              |
 | **Ready Units** (`Ready Units Actual Notification Rev 01.xlsx`) | table `Readiness6`                                                                                    | readiness date, QC snag list start date, PM status                                                          |
+
+A fourth file, the **Inventory** sheet (`Inventory Compiled Sheet Rev 01.xlsx`,
+tab "Inventory Compiled Sheet"; 0084), lists every unit being built, sold or
+not. It adds the units the list does not have yet (with project and built-up
+area) and fills a project or area that is still empty. It never replaces a
+value: All Sales stays the source for a sold unit.
+
+**The weekly update** (0084): at the top of the admin's Due actions, a box
+lists the files to upload each week with the day each was last uploaded: All
+Sales, Inventory, Ready Units, and from iGouna the quotations (Invoice
+Summary or Invoice Detail) and the agreements of each system, Gouna Services
+(After Delivery) and OD Real Estate (Before Delivery). A file not uploaded
+since the week began (Sunday, El Gouna's calendar) is marked, with a link to
+where it is uploaded; the box is amber until all seven are in. It is read
+from the upload histories; nothing is sent and nothing is stored.
 
 - **Preview, then confirm**: units added, units changed (with each change
   shown), unchanged, values kept because an admin typed them, and units the

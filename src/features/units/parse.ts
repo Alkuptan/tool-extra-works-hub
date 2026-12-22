@@ -7,13 +7,15 @@
 //   sales     — "00 All Sales": tabs "2020 and Below", "2021 and above", "Reserved"
 //   handovers — "2025 HOs": every year tab ("2024", "2025", …)
 //   readiness — "Ready Units Actual Notification": the Readiness6 table
+//   inventory — "Inventory Compiled Sheet": every unit being built, sold or not
 
-export type UnitSource = "sales" | "handovers" | "readiness";
+export type UnitSource = "sales" | "handovers" | "readiness" | "inventory";
 
 export const UNIT_SOURCES: Record<UnitSource, string> = {
   sales: "All Sales",
   handovers: "Client Relations handovers",
   readiness: "Ready Units",
+  inventory: "Inventory",
 };
 
 /** One unit as read from a file: unit code + the fields that file fills. Blanks are left out. */
@@ -34,6 +36,7 @@ type GetRows = (sheetName: string) => Cell[][];
 
 const SALES_TABS = ["2020 and below", "2021 and above", "reserved"];
 const YEAR_TAB = /^\s*(\d{4})\s*$/;
+const INVENTORY_TAB = /^inventory compiled/;
 
 function text(cell: Cell): string {
   if (cell === null || cell === undefined) return "";
@@ -103,6 +106,7 @@ export function detectUnitSource(sheetNames: string[]): UnitSource | null {
   const lower = sheetNames.map((n) => n.trim().toLowerCase());
   if (SALES_TABS.slice(0, 2).some((t) => lower.includes(t))) return "sales";
   if (lower.includes("readiness")) return "readiness";
+  if (lower.some((n) => INVENTORY_TAB.test(n))) return "inventory";
   if (sheetNames.some((n) => YEAR_TAB.test(n))) return "handovers";
   return null;
 }
@@ -111,11 +115,12 @@ export function parseUnitWorkbook(sheetNames: string[], getRows: GetRows): Parse
   const source = detectUnitSource(sheetNames);
   if (!source) {
     throw new UnitFileError(
-      'This is not one of the unit files: no "2021 and above" tab (All Sales), no year tabs (handovers) and no "Readiness" tab (Ready Units).',
+      'This is not one of the unit files: no "2021 and above" tab (All Sales), no year tabs (handovers), no "Readiness" tab (Ready Units) and no "Inventory Compiled Sheet" tab (Inventory).',
     );
   }
   if (source === "sales") return parseSales(sheetNames, getRows);
   if (source === "handovers") return parseHandovers(sheetNames, getRows);
+  if (source === "inventory") return parseInventory(sheetNames, getRows);
   return parseReadiness(sheetNames, getRows);
 }
 
@@ -205,6 +210,40 @@ function parseHandovers(sheetNames: string[], getRows: GetRows): ParsedUnits {
     source: "handovers",
     tabs,
     rows: [...byUnit.values()].map((v) => v.row),
+    repeated: seen - byUnit.size,
+  };
+}
+
+/** The Inventory Compiled Sheet: one line per unit, with its project and built-up area. */
+function parseInventory(sheetNames: string[], getRows: GetRows): ParsedUnits {
+  const tab = sheetNames.find((n) => INVENTORY_TAB.test(n.trim().toLowerCase()))!;
+  const rows = getRows(tab);
+  const found = findHeader(
+    rows,
+    (h) => h.some((c) => /^unit$/i.test(c)) && h.some((c) => /^projects?$/i.test(c)),
+  );
+  if (!found) throw new UnitFileError(`The tab "${tab}" has no "Unit" and "Projects" headings.`);
+  const { header, index } = found;
+  const c = {
+    unit: col(header, /^unit$/i),
+    project: col(header, /^projects?$/i),
+    area: need(col(header, /^bua$/i), "BUA", tab),
+  };
+  const byUnit = new Map<string, UnitRow>();
+  let seen = 0;
+  for (const r of rows.slice(index + 1)) {
+    const unit = text(r[c.unit]);
+    if (!isUnitCode(unit)) continue;
+    seen++;
+    const row: UnitRow = { unit };
+    put(row, "project", text(r[c.project]));
+    put(row, "built_up_area", number(r[c.area]));
+    byUnit.set(unit.toLowerCase(), row);
+  }
+  return {
+    source: "inventory",
+    tabs: [tab],
+    rows: [...byUnit.values()],
     repeated: seen - byUnit.size,
   };
 }

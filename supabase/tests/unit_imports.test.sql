@@ -40,7 +40,9 @@ insert into public.units (unit_code, project, built_up_area, grace_period, contr
   -- delivery date typed by an admin
   ('UT-02', 'Proj', 150, 6, '2024-02-01', '2026-06-30', 'Contracted', null, null, 'Handover', '{delivery_date}'),
   -- status typed by an admin
-  ('UT-03', 'Proj', 90, 6, '2024-03-01', '2026-03-01', 'Contracted', null, null, 'Legal case', '{status}');
+  ('UT-03', 'Proj', 90, 6, '2024-03-01', '2026-03-01', 'Contracted', null, null, 'Legal case', '{status}'),
+  -- no area yet: the Inventory sheet fills it
+  ('UT-04', 'Proj', null, 6, '2024-04-01', '2026-04-01', 'Contracted', null, null, 'Handover', '{}');
 
 set local role authenticated;
 
@@ -110,6 +112,36 @@ select public.unit_import_apply((select id from ids where source = 'ready'));
 select pg_temp.ok((pg_temp.u('UT-02')).status = 'Ready on time', 'no CR status: the status is the PM status');
 select pg_temp.ok((select count(*) = 1 from change_log where table_name = 'units' and field = 'status'
                    and record_id = (pg_temp.u('UT-02')).id), 'the status change is in the change history');
+
+-- ================= the Inventory sheet (0084): adds units, fills only what is empty
+insert into ids select 'inv', public.unit_import_begin('inventory', 'Inventory.xlsx');
+select public.unit_import_stage((select id from ids where source = 'inv'), $$[
+  {"unit":"UT-01","project":"Another Name","built_up_area":"999"},
+  {"unit":"UT-04","project":"Another Name","built_up_area":"95"},
+  {"unit":"UT-INV","project":"Unsold Project","built_up_area":"120","sales_status":"ignored"}
+]$$::jsonb);
+select pg_temp.ok((select (p->>'units_added')::int = 1 and (p->>'values_changed')::int = 1
+                          and (p->>'units_unknown')::int = 0
+                   from (select public.unit_import_preview((select id from ids where source = 'inv')) p) x),
+  'the inventory preview: one unit to add, one empty value to fill, nothing replaced');
+select public.unit_import_apply((select id from ids where source = 'inv'));
+select pg_temp.ok((pg_temp.u('UT-01')).project = 'New Project' and (pg_temp.u('UT-01')).built_up_area = 100,
+  'a unit that has its project and area keeps them');
+select pg_temp.ok((pg_temp.u('UT-04')).built_up_area = 95 and (pg_temp.u('UT-04')).project = 'Proj',
+  'an empty area is filled; the project it has stays');
+select pg_temp.ok((pg_temp.u('UT-INV')).project = 'Unsold Project' and (pg_temp.u('UT-INV')).built_up_area = 120
+                  and (pg_temp.u('UT-INV')).sales_status is null and (pg_temp.u('UT-INV')).status = 'No Status',
+  'a unit being built that is not in the list is added, with no sales status');
+
+-- ================= the weekly reminder reads the upload history
+select pg_temp.ok((select (w->>'sales') is not null and (w->>'inventory') is not null
+                          and (w->>'readiness') is not null and w ? 'gs_quotations' and w ? 're_agreements'
+                   from (select public.weekly_update_status() w) x),
+  'the admin reads when each weekly file was last uploaded');
+select pg_temp.act_as('b9111111-0000-4000-8000-000000000002');
+select pg_temp.refused($$select public.weekly_update_status()$$, 'a PM does not read the upload history');
+select pg_temp.act_as('b9111111-0000-4000-8000-000000000003');
+select pg_temp.refused($$select public.weekly_update_status()$$, 'nor does a viewer');
 
 -- ================= who reads the uploads
 select pg_temp.act_as('b9111111-0000-4000-8000-000000000003');

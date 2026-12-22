@@ -74,6 +74,15 @@ select pg_temp.ok((select bd_status = 'at_risk' from pg_temp.bd('c1')),
 select pg_temp.ok((select bd_window_start = '2026-03-14' from pg_temp.bd('d1')),
   'progress already entered: the window starts at the first progress week');
 
+select pg_temp.ok(public.bd_status('in_progress', 0.10, '2026-12-20', '2026-09-27', 1, '2026-12-22', null, null) = 'behind',
+  'first progress after the window ended (0085): Behind, not On track');
+select pg_temp.ok(public.bd_status('in_progress', 0.97, '2026-01-01', '2026-03-01', 1, '2026-03-02', null, null) = 'behind'
+                  and public.bd_status('in_progress', 0.97, '2026-01-01', '2026-03-01', 1, '2026-03-01', null, null) = 'on_track',
+  'the day after the window ends, anything short of 100% is Behind; on its last day the 14 days still count');
+select pg_temp.ok(public.bd_status('in_progress', 0.5, '2026-01-01', '2026-03-01', 1, '2026-04-01', '2026-02-01', null) = 'at_risk'
+                  and public.bd_status('hold', 0.5, '2026-01-01', '2026-03-01', 1, '2026-04-01', null, null) = 'hold',
+  'At risk for handover and Hold still come first');
+
 select pg_temp.ok((select bd_status = 'completed' from pg_temp.bd('e1')), 'at 100%: Completed');
 
 select pg_temp.ok((select schedule_status = 'behind' from pg_temp.bd('b1')),

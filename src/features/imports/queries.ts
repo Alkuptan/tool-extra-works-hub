@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/database.types";
+import type { WeeklyStatus } from "./weekly";
 
 export type ImportBatch = Tables<"import_batches"> & {
   uploaded_by_profile: Pick<Tables<"profiles">, "full_name"> | null;
@@ -16,4 +17,12 @@ export async function listImportBatches(): Promise<ImportBatch[]> {
     .limit(100);
   if (error) throw error;
   return data;
+}
+
+/** When each of the week's files was last uploaded (0084). Admin only. */
+export async function getWeeklyUpdate(): Promise<WeeklyStatus> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("weekly_update_status");
+  if (error) throw error;
+  return (data ?? {}) as WeeklyStatus;
 }

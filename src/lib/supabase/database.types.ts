@@ -6400,6 +6400,7 @@ export type Database = {
         }[];
       };
       week_start_of: { Args: { p_day: string }; Returns: string };
+      weekly_update_status: { Args: never; Returns: Json };
       withdraw_case_request: {
         Args: { p_request_id: string };
         Returns: undefined;

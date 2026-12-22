@@ -29,7 +29,7 @@ export default async function UnitImportPage() {
     <div className="space-y-6">
       <PageHeader
         title="Update units from source files"
-        description="Upload All Sales, the Client Relations handovers file or Ready Units whenever one has changed."
+        description="Upload All Sales, the Inventory sheet, the Client Relations handovers file or Ready Units whenever one has changed."
       >
         <Button asChild variant="outline">
           <Link href="/units">Back to units</Link>
@@ -41,8 +41,9 @@ export default async function UnitImportPage() {
           <CardDescription>
             All Sales fills project, area, grace period, contract and delivery dates and sales
             status. Handovers fills the handover notice date, handover date and CR status. Ready
-            Units fills the readiness date, QC snag start and PM status. Values typed by hand on a
-            unit are never replaced.
+            Units fills the readiness date, QC snag start and PM status. The Inventory sheet adds
+            the units being built that are not in the list yet, with their project and area; it
+            never replaces a value. Values typed by hand on a unit are never replaced.
           </CardDescription>
         </CardHeader>
         <CardContent>

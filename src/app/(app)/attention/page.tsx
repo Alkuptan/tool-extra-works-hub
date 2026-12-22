@@ -15,6 +15,9 @@ import {
 } from "@/features/attention/checks";
 import { getDueActions } from "@/features/attention/queries";
 import { getLastFullCopy } from "@/features/data-feeds/queries";
+import { getWeeklyUpdate } from "@/features/imports/queries";
+import { weeklyLines } from "@/features/imports/weekly";
+import { WeeklyUpdate } from "@/features/imports/components/weekly-update";
 import { fullCopyAge, fullCopyAgeText } from "@/features/data-feeds/full-copy";
 import { STREAM_LABELS } from "@/features/cases/labels";
 import { DueCasesTable } from "@/features/attention/components/due-tables";
@@ -55,11 +58,13 @@ export default async function AttentionPage({
   // A team leader reads the team's cases (0044): the list says whose, and can be narrowed to one PM.
   // The newsletters due (units, not cases) are asked for by the screen once it
   // is shown: working them out here was half of this screen's processing.
-  const [due, scope, lastCopy] = await Promise.all([
+  const [due, scope, lastCopy, weekly] = await Promise.all([
     getDueActions(order, wanted, pm),
     isPm ? myPmScope() : null,
     // the admin's own reminder: the full copy is the only backup (plan 061)
     user.role === "admin" ? getLastFullCopy() : null,
+    // and the files of the weekly update (0084)
+    user.role === "admin" ? getWeeklyUpdate() : null,
   ]);
   const copyAge = user.role === "admin" ? fullCopyAge(lastCopy, new Date()) : null;
   const leads = scope?.leads ?? false;
@@ -133,6 +138,8 @@ export default async function AttentionPage({
             and keep it in the safe shared folder.
           </p>
         ) : null}
+
+        {weekly ? <WeeklyUpdate lines={weeklyLines(weekly, new Date())} /> : null}
 
         {pmNames.length > 1 ? (
           <div className="slide-row flex flex-wrap gap-2" role="group" aria-label="Project manager">
