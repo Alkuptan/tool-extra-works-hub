@@ -7,6 +7,8 @@ import {
   deliveryDateLine,
   formatQuotationAmount,
   isMonthlyPage,
+  monthlyFinishDate,
+  monthlyLeftBoxes,
   scheduleMarker,
 } from "@/lib/newsletter/before-delivery";
 import { layoutGantt } from "@/lib/newsletter/gantt-geometry";
@@ -216,5 +218,40 @@ describe("the monthly Before Delivery page (plan 064)", () => {
     const back = deserialiseNewsletter(serialiseNewsletter(view, DEFAULT_THEME));
     expect(back?.view.beforeDelivery).toMatchObject({ monthly: true, amountUsd: 5000 });
     expect(back?.view.ganttRows).toHaveLength(1);
+  });
+
+  it("the Planned Finish card carries the unit's delivery date, not the cases' own finish", () => {
+    const view = build({ monthly: true });
+    expect(monthlyFinishDate(view)).toEqual(new Date(2027, 0, 20));
+    expect(view.finishDate).not.toEqual(monthlyFinishDate(view));
+    expect(
+      monthlyFinishDate(
+        buildNewsletterView({
+          unit: { displayName: "AH 34", clientName: null },
+          quotations: [figuresForCase(q({}), "A PM", "before_delivery")],
+          ganttRows: rows,
+          footerLabel: BD_FOOTER_LABEL,
+          footerDate: new Date(2026, 6, 1),
+          beforeDelivery: { contractualDelivery: null, verdict: null, monthly: true },
+        }),
+      ),
+    ).toBeNull();
+  });
+
+  it("the progress figure sits under the clock, apart from it, inside its box", () => {
+    for (const bottom of [410, 470, 560]) {
+      const { dial } = monthlyLeftBoxes({
+        colA: { x: 20, width: 110 },
+        colB: { x: 140, width: 110 },
+        cardRow: { y: 180, height: 60 },
+        statusRow: { y: 248, height: 30 },
+        metricsRow: { y: 300, height: 120 },
+        bottom,
+      } as Parameters<typeof monthlyLeftBoxes>[0]);
+      const artBottom = dial.artTop + 86 * dial.scale;
+      expect(dial.figureTop).toBeGreaterThan(artBottom);
+      expect(dial.figureTop + dial.figureHeight).toBeLessThanOrEqual(dial.height - 26);
+      expect(dial.artLeft).toBeGreaterThanOrEqual(0);
+    }
   });
 });

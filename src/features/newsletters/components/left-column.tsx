@@ -15,6 +15,7 @@ import {
   deliveryDateLine,
   formatQuotationAmount,
   isMonthlyPage,
+  monthlyFinishDate,
   monthlyLeftBoxes,
 } from "@/lib/newsletter/before-delivery";
 import { finishCardLabel, thirdPanel } from "@/lib/newsletter/card-labels";
@@ -174,14 +175,16 @@ function ProgressDial({
         alt=""
         width={78 * scale}
         height={86 * scale}
-        style={{ position: "absolute", left: 14, top: artTop }}
+        style={{ position: "absolute", left: box?.artLeft ?? 14, top: artTop }}
       />
-      {/* Overlaps the clock's lower right, as in the templates. */}
+      {/* Overlaps the clock's lower right, as in the templates; on the monthly
+          page it sits under the clock, in the middle. */}
       <div
         style={{
           position: "absolute",
-          right: 12,
-          bottom: box ? height - box.figureBottom : 32,
+          ...(box
+            ? { left: 0, right: 0, top: box.figureTop, textAlign: "center" as const }
+            : { right: 12, bottom: 32 }),
           fontSize: theme.text.progressValue * scale,
           fontWeight: 700,
           color: theme.colours.orange,
@@ -623,6 +626,7 @@ function MonthlyBoxes({
   boxes: ReturnType<typeof monthlyLeftBoxes>;
 }) {
   const { status, finish } = boxes;
+  const finishDay = monthlyFinishDate(view);
   const half = (status.height - 8) / 2;
   const centred = {
     display: "flex",
@@ -705,7 +709,7 @@ function MonthlyBoxes({
             lineHeight: 1,
           }}
         >
-          {view.finishDate ? formatCardDay(view.finishDate) : "—"}
+          {finishDay ? formatCardDay(finishDay) : "—"}
         </div>
         <div
           style={{
@@ -718,7 +722,7 @@ function MonthlyBoxes({
             color: PALETTE.text,
           }}
         >
-          {view.finishDate ? formatCardMonthYear(view.finishDate) : ""}
+          {finishDay ? formatCardMonthYear(finishDay) : ""}
         </div>
         <div
           style={{

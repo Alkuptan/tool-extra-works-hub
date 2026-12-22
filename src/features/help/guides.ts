@@ -155,7 +155,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         where: { label: "Newsletters", href: "/newsletters/units" },
         steps: [
           "An After Delivery newsletter is bi-weekly: the next one is due 14 days after the last one you ticked as sent. A Before Delivery newsletter is monthly: due on the same day of the next month. A unit that never had one is due now.",
-          "A Before Delivery unit has its own page: the time schedule with a dashed line at the unit's delivery date, the delivery date, the amount in dollars, EW Status, one Planned Finish card and EW Actual Progress. Its footer reads Monthly Newsletter. Build its time schedule under Schedules as for any unit; without one the page shows photos only.",
+          "A Before Delivery unit has its own page: the time schedule with a dashed line at the unit's delivery date, the delivery date, the amount in dollars, EW Status, one Planned Finish card (the unit's delivery date) and EW Actual Progress. Its footer reads Monthly Newsletter. Build its time schedule under Schedules as for any unit; without one the page shows photos only.",
           "On the Units list, under Last sent, a unit says due now or the date of the next one. The line at the top right counts the newsletters due.",
         ],
       },

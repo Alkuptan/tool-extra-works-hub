@@ -1215,7 +1215,7 @@ dashed "Unit Handing Over" line at the unit's contractual delivery date; a
 invoice total in its own currency; LE when a ticked case was not invoiced in
 a foreign currency); "EW Status" with the hub's Before Delivery status (On
 track / Ahead / Behind / At risk for handover / Completed / Not due); one
-"Planned Finish date" card (the expected finish); "EW Actual Progress" and no
+"Planned Finish date" card (the unit's delivery date, the same day as the info box); "EW Actual Progress" and no
 Elapsed Time; the footer reads "Monthly Newsletter". Its newsletter is **monthly**: due on the same day of the month after
 the last one sent (After Delivery stays 14 days), on the Newsletters list,
 Emails (Due) and Due actions. A unit with no time

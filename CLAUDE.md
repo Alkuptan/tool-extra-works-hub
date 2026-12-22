@@ -270,7 +270,8 @@ request per step). Step 1 (0074, DECISIONS 0079): a Before Delivery newsletter
 is the After Delivery page with its own items, all in
 `src/lib/newsletter/before-delivery.ts`; `left-column.tsx` and `pptx.ts` both
 branch on `isMonthlyPage(view)`: change the two together. A frozen newsletter
-without `beforeDelivery.monthly` keeps the earlier page.
+without `beforeDelivery.monthly` keeps the earlier page. Its Planned Finish card is the unit's delivery date
+(`monthlyFinishDate`), and the progress figure sits under the clock (`monthlyLeftBoxes`: `figureTop`).
 Step 2: `newsletterDue(lastSent, today, monthly)`; `isMonthlyNewsletter(delivery)`
 is the one place that says which units are monthly (Before Delivery).
 Step 3 (DECISIONS 0080): the handover page (`handover-page.ts`, `handover-page.tsx`

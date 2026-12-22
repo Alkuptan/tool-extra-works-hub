@@ -50,6 +50,15 @@ export function deliveryDateLine(view: BdView): string {
   return `${month} ${Number(day)}, ${year}`;
 }
 
+/**
+ * The day on the monthly page's "Planned Finish date" card: the unit's
+ * delivery date, the same day as the info box and the schedule's line, never
+ * the quotations' own planned finish.
+ */
+export function monthlyFinishDate(view: BdView): Date | null {
+  return view.beforeDelivery?.contractualDelivery ?? null;
+}
+
 /** The line on the time schedule at the unit's delivery date. */
 export const HANDING_OVER_LABEL = "Unit Handing Over";
 /** The line's colour: the green of the owner's example. */
@@ -65,7 +74,7 @@ export function scheduleMarker(view: BdView): { date: Date | null; label?: strin
 /**
  * Where the monthly page puts the boxes under the amount: the status and the
  * planned finish side by side, the progress dial under them down to the
- * column's foot, and the Area of Concern beside both.
+ * column's foot (its figure under the clock, not over it), and the Area of Concern beside both.
  */
 export function monthlyLeftBoxes(column: LeftColumnLayout) {
   const { colA, colB, cardRow, statusRow, metricsRow } = column;
@@ -76,11 +85,14 @@ export function monthlyLeftBoxes(column: LeftColumnLayout) {
   const rowHeight = cardRow.height;
   const dialY = rowY + rowHeight + gap;
   const dialHeight = column.bottom - dialY;
-  // The clock artwork and the figure grow with the taller box, up to a point.
-  const dialScale = Math.min(1.3, Math.max(1, dialHeight / metricsRow.height));
-  // Clock artwork (86 tall) with the figure reaching 26 under it, centred in
-  // the space above the label.
-  const artTop = Math.max(12, (dialHeight - 30 - 112 * dialScale) / 2);
+  // The clock artwork (86 tall) on top and the figure (40 tall) under it, apart,
+  // the two centred above the label; both grow or shrink with the box.
+  const labelSpace = 30;
+  const figureGap = 8;
+  const dialScale = Math.min(1.3, Math.max(0.6, (dialHeight - labelSpace - 10 - figureGap) / 126));
+  const stackHeight = 126 * dialScale + figureGap;
+  const artTop = Math.max(8, (dialHeight - labelSpace - stackHeight) / 2);
+  const figureTop = artTop + 86 * dialScale + figureGap;
   return {
     status: { x: colA.x, y: rowY, width: tileWidth, height: rowHeight },
     finish: { x: colA.x + tileWidth + tileGap, y: rowY, width: tileWidth, height: rowHeight },
@@ -91,8 +103,11 @@ export function monthlyLeftBoxes(column: LeftColumnLayout) {
       height: dialHeight,
       scale: dialScale,
       artTop,
-      /** Where the figure's foot sits, from the box's top. */
-      figureBottom: artTop + 112 * dialScale,
+      /** The artwork's left edge in the box: it sits in the middle. */
+      artLeft: (colA.width - 78 * dialScale) / 2,
+      /** The figure sits under the artwork, not over it. */
+      figureTop,
+      figureHeight: 40 * dialScale,
     },
     concern: { x: colB.x, y: rowY, width: colB.width, height: column.bottom - rowY },
   };
