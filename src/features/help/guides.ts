@@ -305,6 +305,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "Choose how: finish to start (it starts the day after the other finishes), start to start, finish to finish, or start to finish. Add a gap in days if there is one (minus for an overlap) and a short reason.",
           "Its planned start and finish now follow the other case's planned dates as they stand (after a hold or a revised date), not its contractual finish, and no 30 days of mobilization are added. When the first case moves, the second moves by itself.",
           "A date you set by hand on the case still wins: the Sequence of works line then says in amber which date is set by hand and does not follow. Clear that date to let it follow. Change or Remove the sequence from the same place; both are kept in the history.",
+          "Contract finish: on a case's Status and schedule tab, click the Contract finish box, type the date and a note. It replaces the worked-out date, earlier or later; Max contractual and the schedule follow. Empty the date to go back to the worked-out one.",
         ],
       },
       {

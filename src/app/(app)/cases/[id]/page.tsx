@@ -590,8 +590,11 @@ export default async function CasePage({
                     </span>
                   ) : null}
                 </EditableField>
-                <EditableField label="Contract finish" {...read}>
+                <EditableField label="Contract finish" {...edit("contract_finish_set")}>
                   {formatDate(c.contract_finish)}
+                  {c.contract_finish_set ? (
+                    <span className="block text-xs text-muted-foreground">set by hand</span>
+                  ) : null}
                 </EditableField>
                 <EditableField label="Revised finish" {...read}>
                   {formatDate(c.revised_finish)}

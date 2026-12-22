@@ -138,6 +138,16 @@ select pg_temp.ok((select count(*) = 1 from holidays where day = '2026-12-31'), 
 select public.admin_update_case_field('b3333333-0000-4000-8000-00000000000b', 'planned_start_set', '2026-06-01', 'Client travelling');
 select pg_temp.ok((select planned_start = '2026-06-01' from case_schedule where case_id = 'b3333333-0000-4000-8000-00000000000b'),
   'an admin sets a planned start by hand');
+-- 0086: the contract finish set by hand replaces the worked-out one, earlier or later
+select public.admin_update_case_field('b3333333-0000-4000-8000-00000000000a', 'contract_finish_set', '2026-05-01', 'Agreed with the client');
+select pg_temp.ok((select contract_finish = '2026-05-01' and max_contractual = '2026-05-01' and contract_finish_set = '2026-05-01'
+                          and planned_finish = '2026-04-30'
+                   from case_overview where id = 'b3333333-0000-4000-8000-00000000000a'),
+  'an admin sets the contract finish by hand, earlier than the worked-out one; the planned finish stays');
+select public.admin_update_case_field('b3333333-0000-4000-8000-00000000000a', 'contract_finish_set', '', 'Back to the rule');
+select pg_temp.ok((select contract_finish = '2026-05-20' and contract_finish_set is null
+                   from case_overview where id = 'b3333333-0000-4000-8000-00000000000a'),
+  'cleared: the worked-out contract finish is back');
 select pg_temp.ok((select count(*) = 1 from change_log where record_id = 'b3333333-0000-4000-8000-00000000000b'
                    and field = 'planned_start_set' and note = 'Client travelling'),
   'the change is kept in the history with its note');

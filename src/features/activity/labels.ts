@@ -66,6 +66,7 @@ const FIELD_LABELS: Record<string, string> = {
   ew_expected_finish: "expected finish",
   planned_start_set: "planned start",
   planned_finish_set: "planned finish",
+  contract_finish_set: "contract finish",
   bd_product_group: "product group",
   email_cc: "CC on every email",
   full_copy_last: "full copy downloaded",

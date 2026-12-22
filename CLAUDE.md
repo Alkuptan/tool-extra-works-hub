@@ -352,3 +352,6 @@ Plan 085 (0084, DECISIONS 0087): the admin's weekly update on Due actions (`Week
 `weekly_update_status()`): a new weekly file goes in `WEEKLY_FILES` and in that function. The Inventory sheet is a
 fourth unit source (`parseInventory`): it adds units and fills empty values only (`unit_import_diff`).
 0085 (DECISIONS 0088): `bd_status` answers Behind for a running Before Delivery case past its window's end.
+0086 (DECISIONS 0089): `cases.contract_finish_set` (admin, the case page's Contract finish box) replaces the worked-out
+contract finish in `case_overview`; a Before Delivery window is measured to it. A new hand-typed case field goes in
+`admin_update_case_field`, `change_is_revertable`, `ADMIN_FIELDS` and the activity labels.
