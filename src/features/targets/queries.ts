@@ -18,20 +18,46 @@ export async function getTargetMonth(month: string): Promise<TargetMonth | null>
 }
 
 /** The month's current targets. RLS: everything for admins and viewers; a PM, own issued ones. */
+// What the Targets screen reads of a line: not `*`, the rest is never shown
+// and every value read is processing on the free hosting plan (plan 086).
+const TARGET_COLUMNS =
+  "case_id, case_ref, stream, unit_code, scope, pm_names, contractor, amount_before_vat_egp, current_poc, poc_now, deadline_date, deadline_pct, raised_pct, override_pct, override_note, final_pct, target_hold, target_hold_note" as const;
+export type MonthTargetLine = Pick<
+  MonthTarget,
+  | "case_id"
+  | "case_ref"
+  | "stream"
+  | "unit_code"
+  | "scope"
+  | "pm_names"
+  | "contractor"
+  | "amount_before_vat_egp"
+  | "current_poc"
+  | "poc_now"
+  | "deadline_date"
+  | "deadline_pct"
+  | "raised_pct"
+  | "override_pct"
+  | "override_note"
+  | "final_pct"
+  | "target_hold"
+  | "target_hold_note"
+>;
+
 export async function listMonthTargets(
   month: string,
   // the page asks once (caseSource) and passes it on: the list over the saved
   // case figures when they are up to date, the calculated one if not (0061)
   source: Promise<CaseSource> = caseSource(),
-): Promise<MonthTarget[]> {
+): Promise<MonthTargetLine[]> {
   const supabase = await createClient();
   const view = (await source) === "case_saved" ? "month_targets_saved" : "month_targets";
-  const rows: MonthTarget[] = [];
+  const rows: MonthTargetLine[] = [];
   // the API returns at most 1,000 rows per request
   for (let from = 0; from < 20000; from += 1000) {
     const { data, error } = await supabase
       .from(view)
-      .select("*")
+      .select(TARGET_COLUMNS)
       .eq("month", month)
       .order("stream", { ascending: true })
       .order("deadline_date", { ascending: true, nullsFirst: false })

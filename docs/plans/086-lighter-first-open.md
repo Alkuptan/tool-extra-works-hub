@@ -40,7 +40,30 @@ the screen. A page that sends the person elsewhere, or "not found", now
 answers 200 and the browser does the rest (checked: a PM typing /dashboard
 lands on the cases list; an unknown case shows the 404 screen).
 
-## Next steps (not built yet)
+## Step 2: Targets for the admin
 
-2. Targets for the admin: 551 KB of lines for one answer (87 ms).
-3. The cases list's own cost inside the tool (33–37 ms for 25 rows).
+**Corrected first.** The 87 ms measured for the admin's Targets came from the
+test copy, where 1,500 cases had been completed inside the month and each
+became a line. With the test copy shaped like the live month (502 targets
+issued, as live December has 520), a move to Targets costs the admin 42 ms
+and a PM 27 ms; Help, which reads nothing, costs 20 and 15.
+
+**Measured properly.** Two built copies side by side (before / after), six
+rounds of 50 opens each in turn, so the machine's own ups and downs fall on
+both alike.
+
+**Tried and not kept.** Handing the lines to the browser as one text halved
+the answer (305 → 172 KB) and changed the processing by nothing (42.2 →
+41.1 ms, the check screen moved by as much): not kept.
+
+**Kept.** The list reads only the 18 values of a line it shows instead of all
+26 (`TARGET_COLUMNS` in `queries.ts`): 43.8 → 39.0 ms for the admin, 28.8 →
+27.9 for a PM. Small.
+
+## Where this round stands
+
+A screen that reads nothing costs 15 to 20 ms here, above the free plan's
+10 ms, and the busy screens 25 to 45. What is left to take off a single
+screen is a few milliseconds each. The numbers here are from a test machine;
+the true figures are on Cloudflare's own page (Workers → the tool → Metrics:
+CPU time and errors), which only the owner's account can open.
