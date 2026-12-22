@@ -34,7 +34,7 @@ export const UNIT_PAGE_SIZE = 50;
 
 // ---------------------------------------------------------------- unit source imports (thing 16)
 
-export const unitSourceSchema = z.enum(["sales", "handovers", "readiness"]);
+export const unitSourceSchema = z.enum(["sales", "handovers", "readiness", "inventory"]);
 
 /** Units sent per request; well inside the 1 MB action limit. */
 export const UNIT_IMPORT_CHUNK = 1000;

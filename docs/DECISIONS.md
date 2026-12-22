@@ -1333,3 +1333,23 @@ screen; a looser match (`guess_fee_type`, used by the import on the service
 text) is not used here because "Storage Room" is works. The way back is not
 automatic: changing the scope to a works one leaves the case Fees until the
 admin sets Category to Works. Script loads are not touched.
+
+## 0087 — The Inventory sheet only adds units and fills gaps; the weekly reminder is read from the upload histories
+
+**What:** the Inventory Compiled Sheet is a fourth unit source file (0084).
+It adds a unit the list does not have and fills a project or built-up area
+that is empty; it never replaces a value. The admin's weekly reminder (Due
+actions) shows, for seven files, the day of the last applied upload, read by
+`weekly_update_status()` from `unit_imports` and `import_batches`; due = not
+uploaded since Sunday in El Gouna.
+
+**Why:** the owner asked for a reminder of the weekly uploads and for the
+inventory file to count. In the files of 2026-12-22 the inventory lists
+2,585 units, 566 of them not in All Sales (unsold), which Ready Units also
+names; the two files agree on every shared unit's project, but a figure
+that differed would otherwise flip each week with the order of the uploads.
+
+**Forecloses:** no email or phone notification (template: no notification
+pipelines), the reminder shows while the tool is open; the Client Relations
+handovers file is not on the weekly list (not asked); a wrong project or
+area on a sold unit is corrected by All Sales or by hand, not by Inventory.

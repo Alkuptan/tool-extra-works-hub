@@ -169,6 +169,28 @@ describe("parseUnitWorkbook", () => {
     ]);
   });
 
+  it("reads the Inventory Compiled Sheet under its summary line: unit, project, area", () => {
+    const tabs: Record<string, unknown[][]> = {
+      "Inventory Compiled Sheet": [
+        [null, 8, 68, 0, 1208],
+        ["Projects", "Building", "Unit", "Unit Type", "Land Area", "Footprint", "BUA", "Offers"],
+        ["Tuban 1 TH", "TU1-01", "TU1-01A", "3BED", 298, 97, 162, "Standard"],
+        ["Tuban 1 TH", "TU1-01", "TU1-01B", "3BED", 293, 96, null, "Standard"],
+      ],
+      Sheet1: [],
+      REF: [],
+    };
+    expect(detectUnitSource(Object.keys(tabs))).toBe("inventory");
+    // All Sales has an "Inventory" tab of its own: it stays All Sales
+    expect(detectUnitSource(["Reserved", "2021 and above", "Inventory"])).toBe("sales");
+    const p = parseUnitWorkbook(Object.keys(tabs), (n) => tabs[n]!);
+    expect(p.source).toBe("inventory");
+    expect(p.rows).toEqual([
+      { unit: "TU1-01A", project: "Tuban 1 TH", built_up_area: "162" },
+      { unit: "TU1-01B", project: "Tuban 1 TH" },
+    ]);
+  });
+
   it("refuses a workbook that is none of the three", () => {
     expect(() => parseUnitWorkbook(["Sheet1"], () => [])).toThrow(UnitFileError);
   });

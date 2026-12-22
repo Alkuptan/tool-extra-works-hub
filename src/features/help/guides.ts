@@ -329,6 +329,16 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         ],
       },
       {
+        title: "The weekly update",
+        where: { label: "Due actions", href: "/attention" },
+        steps: [
+          "At the top of your Due actions, Weekly update lists the files to upload each week and the day each was last uploaded. The week starts on Sunday; the box is amber until every file of the week is in.",
+          "Units → Update from source files takes All Sales, the Inventory sheet and Ready Units, one at a time: you see what would change, then apply.",
+          "Import takes the iGouna reports: the quotations (Invoice Summary or Invoice Detail) and the Agreement Report, once for Gouna Services (After Delivery) and once for OD Real Estate (Before Delivery).",
+          "The Inventory sheet adds the units being built that are not in the unit list yet and fills an empty project or area. It never replaces a value, so the order of the uploads does not matter.",
+        ],
+      },
+      {
         title: "Keep a copy",
         where: { label: "Data feeds", href: "/data-feeds" },
         steps: [
