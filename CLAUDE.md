@@ -358,3 +358,5 @@ contract finish in `case_overview`; a Before Delivery window is measured to it. 
 
 Plan 086 step 1 (DECISIONS 0090): on a first load `PageFrame` draws only the skeleton on the server and the page in the
 browser; "/" is redirected in the middleware. A screen under `(app)` answers 200 even when its page redirects or is not found.
+Step 2: `listMonthTargets` reads `TARGET_COLUMNS`, not `*`: a new value shown on Targets goes there. Compare two built
+copies side by side when measuring a few ms (plan 086): one copy measured twice differs by 10 ms.

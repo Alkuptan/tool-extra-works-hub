@@ -688,3 +688,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-22 — 0086: the admin clicks Contract finish on the case page and sets it by hand (with a note; cleared = worked out again).
 
 - 2026-12-22 — plan 086 step 1: a first load of an address is lighter ("/" answered at once; the page drawn by the browser).
+- 2026-12-22 — plan 086 step 2: Targets reads only the values it shows (a few ms); handing the lines over as text was tried and not kept (no gain).
