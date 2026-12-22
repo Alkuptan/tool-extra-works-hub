@@ -684,3 +684,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-21 — 0083: "Download a full copy" carries the contractor invoices saved for a month (sheets Saved invoices and Saved invoice lines).
 - 2026-12-22 — Before Delivery newsletter: the progress figure sits under the clock, apart from it; the Planned Finish card always carries the unit's delivery date.
 - 2026-12-22 — 0084: the admin's Due actions lists the weekly uploads with the day each was last done (week from Sunday); the Inventory sheet is a fourth unit file (adds units, fills gaps only).
+- 2026-12-22 — 0085: a Before Delivery case not finished after its window ended reads Behind, not On track.

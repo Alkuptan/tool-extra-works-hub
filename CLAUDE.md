@@ -351,3 +351,4 @@ Plan 084: the bell's number is also put on the installed app's icon (`showOnIcon
 Plan 085 (0084, DECISIONS 0087): the admin's weekly update on Due actions (`WeeklyUpdate`, `weekly.ts` in imports,
 `weekly_update_status()`): a new weekly file goes in `WEEKLY_FILES` and in that function. The Inventory sheet is a
 fourth unit source (`parseInventory`): it adds units and fills empty values only (`unit_import_diff`).
+0085 (DECISIONS 0088): `bd_status` answers Behind for a running Before Delivery case past its window's end.

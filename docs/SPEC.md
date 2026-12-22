@@ -312,7 +312,9 @@ For Before Delivery works cases only. Worked out on read, like the schedule.
   readiness date is earlier than the case's expected finish — the later of its
   revised finish and the window end); **Ahead** (progress more than 15 points
   above target); **Behind** (progress below target by more than 14 days of the
-  window); otherwise **On track**.
+  window); otherwise **On track**. Once the window has ended (30 days before
+  delivery has passed), a case that is not finished is **Behind** whatever its
+  progress (0085); At risk for handover still comes first.
 - Unit without a contractual delivery date: no window, status blank.
 
 ### 2. Agreement

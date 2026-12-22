@@ -1353,3 +1353,19 @@ that differed would otherwise flip each week with the order of the uploads.
 pipelines), the reminder shows while the tool is open; the Client Relations
 handovers file is not on the weekly list (not asked); a wrong project or
 area on a sold unit is corrected by All Sales or by hand, not by Inventory.
+
+## 0088 — A Before Delivery case not finished after its window has ended is Behind
+
+**What:** `bd_status` (0085) answers Behind for a running case once today is
+past the window's end (30 days before the unit's delivery), before the Ahead
+and the 14-days rules. Completed, Hold, Cancelled, Not due and At risk for
+handover still come first.
+
+**Why:** RE-1667 (10%, delivery date passed, first progress on 20 December)
+read "On track": its window starts at the first progress, which was after
+the window's end, so the window had no days and "more than 14 days behind"
+could never be true. 18 running cases on live read On track that way on
+2026-12-22, none read Ahead.
+
+**Forecloses:** no 14 days of tolerance after the window's end: 99% the day
+after is Behind until the case is completed or put on hold.
