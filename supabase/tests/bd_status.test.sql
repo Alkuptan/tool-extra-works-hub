@@ -117,4 +117,17 @@ select pg_temp.ok((select bd_group = 'pool_landscape' and bd_window_start = '202
                    from pg_temp.bd('b1')),
   'the admin''s group replaces the scope''s, and the window follows');
 
+-- 0086: a contract finish set by hand moves the Before Delivery window
+select public.admin_update_case_field('d3333333-0000-4000-8000-0000000000a1', 'contract_finish_set', '2027-03-31', 'Sold late');
+select pg_temp.ok((select contract_finish = '2027-03-31' and bd_window_start = '2026-09-30' and bd_window_end = '2027-03-01'
+                   from pg_temp.bd('a1')),
+  'the window is measured to the contract finish set by hand: 6 months before, to 30 days before');
+select pg_temp.act_as('d1111111-0000-4000-8000-000000000002');
+do $$ begin
+  perform public.admin_update_case_field('d3333333-0000-4000-8000-0000000000a1', 'contract_finish_set', '2027-01-01', 'try');
+  raise exception 'FAILED: a PM set the contract finish';
+exception when insufficient_privilege then
+  raise notice 'ok   a PM cannot set the contract finish (refused: %)', sqlerrm;
+end $$;
+
 rollback;

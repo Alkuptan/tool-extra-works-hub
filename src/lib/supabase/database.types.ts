@@ -1569,6 +1569,7 @@ export type Database = {
           client_id: number | null;
           client_name: string | null;
           completed_by_progress_on: string | null;
+          contract_finish_set: string | null;
           contractual_duration_days: number | null;
           contractual_revised_finish: string | null;
           created_at: string;
@@ -1631,6 +1632,7 @@ export type Database = {
           client_id?: number | null;
           client_name?: string | null;
           completed_by_progress_on?: string | null;
+          contract_finish_set?: string | null;
           contractual_duration_days?: number | null;
           contractual_revised_finish?: string | null;
           created_at?: string;
@@ -1693,6 +1695,7 @@ export type Database = {
           client_id?: number | null;
           client_name?: string | null;
           completed_by_progress_on?: string | null;
+          contract_finish_set?: string | null;
           contractual_duration_days?: number | null;
           contractual_revised_finish?: string | null;
           created_at?: string;
@@ -4402,6 +4405,7 @@ export type Database = {
           client_id: number | null;
           client_name: string | null;
           contract_finish: string | null;
+          contract_finish_set: string | null;
           contractor: string | null;
           contractor_serials: string | null;
           contractual_duration_days: number | null;
@@ -4495,6 +4499,7 @@ export type Database = {
           client_id: number | null;
           client_name: string | null;
           contract_finish: string | null;
+          contract_finish_set: string | null;
           contractor: string | null;
           contractor_serials: string | null;
           contractual_duration_days: number | null;
@@ -5676,6 +5681,7 @@ export type Database = {
           client_id: number | null;
           client_name: string | null;
           contract_finish: string | null;
+          contract_finish_set: string | null;
           contractor: string | null;
           contractor_serials: string | null;
           contractual_duration_days: number | null;
@@ -5775,6 +5781,7 @@ export type Database = {
           client_id: number | null;
           client_name: string | null;
           contract_finish: string | null;
+          contract_finish_set: string | null;
           contractor: string | null;
           contractor_serials: string | null;
           contractual_duration_days: number | null;

@@ -1369,3 +1369,20 @@ could never be true. 18 running cases on live read On track that way on
 
 **Forecloses:** no 14 days of tolerance after the window's end: 99% the day
 after is Behind until the case is completed or put on hold.
+
+## 0089 — The admin sets a case's Contract finish by hand
+
+**What:** `cases.contract_finish_set` (0086), typed by the admin on the case
+page's Contract finish box with a note, replaces the worked-out date, earlier
+or later, until it is cleared. Max contractual, delayed days and the
+contractual target follow. On a Before Delivery case the planned finish
+(30 days before) and the status window follow it too.
+
+**Why:** the owner asked why the admin could not change it. The only way was
+a revised contractual finish, which can only move the date later (the later
+of the two wins), or changing the days / the unit's delivery date.
+
+**Forecloses:** the Before Delivery newsletter's Planned Finish card stays
+the unit's delivery date (owner, plan 064); a date set by hand no longer
+follows a change of the contractual days or of the unit's delivery date
+until the admin clears it.
