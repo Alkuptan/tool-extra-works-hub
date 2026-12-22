@@ -1386,3 +1386,18 @@ of the two wins), or changing the days / the unit's delivery date.
 the unit's delivery date (owner, plan 064); a date set by hand no longer
 follows a change of the contractual days or of the unit's delivery date
 until the admin clears it.
+
+## 0090 — On a first load the server draws the frame and the skeleton, the browser draws the page
+
+**What:** `PageFrame` shows only the skeleton when drawn on the server; the
+page's content, already carried in the answer, is drawn in the browser
+(plan 086). "/" is answered in the middleware with the way to /cases.
+
+**Why:** on the free hosting plan the first load of an address cost up to
+twice a move inside the tool (75 against 37 ms for a PM's cases list), and it
+is what a person does after an error page. Measured after: 58 ms.
+
+**Forecloses / to know:** no page content in the first HTML (nothing reads
+it: every screen is behind the sign-in); a redirect or "not found" decided by
+a page arrives as 200 and is finished by the browser, so do not rely on the
+status code of a screen under `(app)`. Sign-in screens are not touched.

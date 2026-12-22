@@ -69,7 +69,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <ListRefreshOnMove />
       <WaitTurn />
       <header className="flex h-16 shrink-0 items-center justify-between border-b px-4 pt-[env(safe-area-inset-top)] max-md:h-[calc(3.5rem+env(safe-area-inset-top))] md:px-6">
-        <Link href="/" className="font-heading text-base font-semibold">
+        <Link href="/cases" className="font-heading text-base font-semibold">
           {SHELL_CONFIG.toolName}
         </Link>
         <div className="flex items-center gap-4">
