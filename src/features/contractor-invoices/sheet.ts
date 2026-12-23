@@ -229,7 +229,7 @@ export function reviewWorkbook(
           "A case has one PM figure, so two agreements of a case carry the same one. The contractor's own figures are beside it to compare.",
         ],
         [
-          "Invoice value worked out = the value in the file x (contractor total - before). Claimed / worked out shows what the file adds on top (1.14 = 14% tax).",
+          "Invoice value worked out = the value in the file x (contractor total - before); the value is the one with its tax where the file has that column. Claimed / worked out shows what the file adds on top (1.14 = 14% tax).",
         ],
         [
           "To try a figure: on a file's tab change APPROVED TOTAL (it starts as the contractor's total). Approved this month, the approved invoice value, the revenue on it and the totals at the bottom follow.",

@@ -122,6 +122,93 @@ describe("reading the contractors invoice files", () => {
     expect(file.lines[0].month).toBeCloseTo(0.3);
   });
 
+  it("takes a quotation's value with its tax where the statement has that column", () => {
+    // the invoice is worked out on the value after tax: the review must add up to the file's total
+    const gs = readInvoiceFile("marina-gs.xlsx", [
+      {
+        name: "نسبة الانجاز",
+        hidden: false,
+        rows: [
+          ["مستخلص الجونة للخدمات رقم ( 133)"],
+          [
+            "رقم المقايسة",
+            null,
+            "مكان المقايسة",
+            null,
+            "قيمة  المقايسة",
+            null,
+            null,
+            null,
+            "نسبة الانجاز السابقة %",
+            "نسبة الانجاز الحالية %",
+            "قيمة نسبة الانجاز عن الفترة",
+          ],
+          [null, null, null, null, "قيمة المقايسه الأصليه", "قيمة المقايسه بعد زيادة الضرائب"],
+          [751, "A client", "FSFV-05", null, 4000, 4560, null, 4560, 0.6, 0.9, 1368],
+        ],
+      },
+    ]);
+    expect(gs.lines[0]).toMatchObject({ serial: "751", value: 4560, claim: 1368 });
+
+    const od = readInvoiceFile("marina-od.xlsx", [
+      {
+        name: "Quotations",
+        hidden: false,
+        rows: [
+          [null, null, "إلي القطاع العقاري بشركة أوراسكوم"],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "بيان التعاقد",
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "الاجمالى",
+            "الحالى",
+            "السابق",
+            null,
+            null,
+            null,
+            "قيمة المقايسه بعد زيادة الضرائب",
+            "قيمة المقايسه الأصليه",
+          ],
+          [
+            null,
+            null,
+            null,
+            1026,
+            0.9,
+            0.1,
+            0.8,
+            null,
+            null,
+            null,
+            1140,
+            1000,
+            null,
+            "NB-028",
+            "OD (226)",
+          ],
+        ],
+      },
+    ]);
+    expect(od.lines[0]).toMatchObject({ serial: "226", unit: "NB-028", value: 1140 });
+  });
+
   it("reads the Marina statement for OD Real Estate by its OD (n) serials", () => {
     const file = readInvoiceFile("marina-od.xlsx", [
       {

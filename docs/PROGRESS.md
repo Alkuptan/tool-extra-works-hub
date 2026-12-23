@@ -689,3 +689,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 
 - 2026-12-22 — plan 086 step 1: a first load of an address is lighter ("/" answered at once; the page drawn by the browser).
 - 2026-12-22 — plan 086 step 2: Targets reads only the values it shows (a few ms); handing the lines over as text was tried and not kept (no gain).
+- 2026-12-23 — plan 087: the invoice review reads a Marina quotation's value with its tax, so its total is the file's own.
