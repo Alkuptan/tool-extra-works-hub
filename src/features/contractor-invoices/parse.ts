@@ -26,7 +26,7 @@ export type FileLine = {
   serial: string;
   unit: string;
   works: string;
-  /** The quotation's value as the contractor writes it. */
+  /** The quotation's value as the contractor writes it: with its tax where the file has that column. */
   value: number | null;
   before: number;
   month: number;
@@ -108,6 +108,20 @@ function findLayout(rows: unknown[][]): Found | null {
   return null;
 }
 
+/**
+ * The column of a quotation's value with its tax, where a statement has one
+ * ("the value after the taxes are added"): the contractor's invoice is worked
+ * out on it, so the review is too. Looked for in the headings and the row
+ * under them (the Gouna Services statement splits the heading in two rows).
+ */
+function withTax(tab: Tab, at: Found): number {
+  for (const heads of [at.heads, (tab.rows[at.row + 1] ?? []).map(plain)]) {
+    const found = heads.findIndex((h) => h.startsWith("قيمه المقايسه بعد زياده الضرا"));
+    if (found >= 0) return found;
+  }
+  return -1;
+}
+
 const DAY = /(\d{1,2})\/(\d{1,2})\/(\d{4})/;
 
 function golf(tab: Tab, at: Found): { lines: FileLine[]; periodEnd: string | null } | string {
@@ -157,7 +171,8 @@ function marinaGs(tab: Tab, at: Found): { lines: FileLine[]; periodEnd: null } |
   const total = heads.findIndex((h) => h.startsWith("نسبه الانجاز الحاليه"));
   if (serial < 0 || before < 0) return "its serial or progress columns were not found";
   const unit = heads.findIndex((h) => h.startsWith("مكان المقايسه"));
-  const value = heads.findIndex((h) => h.startsWith("قيمه المقايسه"));
+  const taxed = withTax(tab, at);
+  const value = taxed >= 0 ? taxed : heads.findIndex((h) => h.startsWith("قيمه المقايسه"));
   const claim = heads.findIndex((h) => h.includes("عن الفتره"));
 
   const lines: FileLine[] = [];
@@ -188,7 +203,8 @@ function marinaOd(tab: Tab, at: Found): { lines: FileLine[]; periodEnd: null } |
   const total = heads.indexOf("الاجمالي");
   const month = heads.indexOf("الحالي");
   const before = heads.indexOf("السابق");
-  const value = heads.findIndex((h) => h.startsWith("قيمه المقايسه الاصليه"));
+  const taxed = withTax(tab, at);
+  const value = taxed >= 0 ? taxed : heads.findIndex((h) => h.startsWith("قيمه المقايسه الاصليه"));
   const above = (tab.rows[at.row - 1] ?? []).map(plain);
   const unit = above.findIndex((h) => h.startsWith("بيان التعاقد"));
 

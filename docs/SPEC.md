@@ -1346,6 +1346,8 @@ down to the PM's figure; "Back to the invoice" clears it. The typed figures
 live on the screen only and go into the Excel download, where the same column
 can be changed and the figures recalculate. They are kept when the admin
 saves the month (plan 079).
+The value of a line is the one with its tax where the contractor's statement
+has that column, so the review's invoice total is the file's own total.
 
 Plan 079 (owner 2026-12-21, "save the approved invoice per month in the
 system"): after a review, **Save for <month>** keeps the approved invoice:
