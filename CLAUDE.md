@@ -365,3 +365,5 @@ Plan 087: a Marina statement's line value is the one with its tax where the file
 Plan 088: the cases list's Status / Schedule / Project / Contractor / PM filters are tick lists (`PickFilter`); the
 address carries `a|b` or `!a|b` (`picks.ts`, `none` = empty). A new filter of that kind: `pickOf` in `schema.ts`, a
 condition in `listCases` (`pickCondition`), a `PickFilter` in `case-filters.tsx`.
+Plan 089: `CasesGrowth`'s `key` is the filters and the sort only; a list drawn again longer drops its added rows in
+place. A `key` that changes with the rows puts the person back at the top of the list after every refresh.

@@ -383,10 +383,11 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
       {/* Enlarge lays the list over the whole screen, with the same boxes to
           type in (plan 049). */}
       <Enlarge title={isPm ? (scope.leads ? "My team's cases" : "My cases") : "All cases"}>
-        {/* The key: a list read again (other filters, or longer after a save)
-          starts with no added rows. */}
+        {/* The key: other filters or another sort are another list, from its
+          top. A list read again longer (after a save) is the same list: it
+          stays where the person is and drops its added rows by itself. */}
         <CasesGrowth
-          key={`${JSON.stringify(exportFilters)}:${rows.length}`}
+          key={JSON.stringify(exportFilters)}
           firstIds={rows.map((c) => c.id!)}
           total={total}
           filters={exportFilters}

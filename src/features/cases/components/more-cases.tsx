@@ -48,8 +48,11 @@ function askedInAddress(): number {
  *
  * The address keeps the length (`show`), written without asking the server:
  * after a save, a reload or a return from a case the page itself comes back
- * that long. The page gives this a new `key` then, which drops the added rows
- * (they are in the page's own rows).
+ * that long, and the added rows are dropped (they are in the page's own rows
+ * then). Dropped in place, not by a new `key`: a new key drew the whole list
+ * again from nothing and the person was back at its top after every refresh.
+ * The page still gives a new `key` when the filters or the sort change: that
+ * is another list, and it starts at the top.
  */
 export function CasesGrowth({
   firstIds,
@@ -70,6 +73,19 @@ export function CasesGrowth({
   const [ended, setEnded] = useState(false);
   // one request at a time, whatever the scroll marker and the button ask
   const asking = useRef(false);
+  // the page came back another length: its own rows now hold the added ones
+  const [drawnWith, setDrawnWith] = useState(firstIds.length);
+  if (drawnWith !== firstIds.length) {
+    setDrawnWith(firstIds.length);
+    setAdded([]);
+    setEnded(false);
+    setFailed(false);
+  }
+  // the page's rows as they stand when an answer arrives, not when it was asked
+  const pageIds = useRef(firstIds);
+  useEffect(() => {
+    pageIds.current = firstIds;
+  }, [firstIds]);
   const shown = firstIds.length + added.length;
   const more = !ended && shown < total && shown < LIST_MOST;
 
@@ -91,14 +107,14 @@ export function CasesGrowth({
       if (rows.length < size) setEnded(true);
       setAdded((before) => {
         // a case that moved down the list while it was read is not shown twice
-        const have = new Set([...firstIds, ...before.map((a) => a.c.id!)]);
+        const have = new Set([...pageIds.current, ...before.map((a) => a.c.id!)]);
         const fresh = rows
           .filter((c) => !have.has(c.id!))
           .map((c) => ({ c, target: targets[c.id!], gained: progress[c.id!] }));
         return [...before, ...fresh];
       });
     },
-    [filters, firstIds],
+    [filters],
   );
 
   const grow = useCallback(() => {
