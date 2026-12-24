@@ -185,6 +185,21 @@ export default async function TargetsPage({
     };
   });
 
+  // The two streams together, when both are in view: what the list's totals
+  // row adds up (a case with no stream included). The gap is each stream's own
+  // gap added: a stream over its requirement does not cover the other's.
+  const bothRequired = totals.every((t) => t.requirement !== undefined);
+  const overall = stream
+    ? null
+    : {
+        cases: shown.filter(({ t }) => Number(t.final_pct ?? 0) > 0).length,
+        extra: shown.filter(({ t }) => extraIds.has(t.case_id)).length,
+        requirement: bothRequired
+          ? totals.reduce((sum, t) => sum + (t.requirement ?? 0), 0)
+          : undefined,
+        gap: totals.reduce((sum, t) => sum + (t.gap ?? 0), 0),
+      };
+
   return (
     <div className="space-y-3 pb-6">
       <PageHeader
@@ -241,6 +256,59 @@ export default async function TargetsPage({
         hidePm={pmView && !leads}
         contractors={contractorOptions}
       />
+
+      {overall ? (
+        // After + Before together: the same figures as the totals row of the list
+        <div data-overall className="rounded-lg border bg-card px-4 py-3">
+          <div className="mb-2 flex flex-wrap items-baseline gap-x-2">
+            <h2 className="text-sm font-medium">Overall (After + Before Delivery)</h2>
+            <p className="text-xs text-muted-foreground">
+              {overall.cases} case{overall.cases === 1 ? "" : "s"} with a target
+              {overall.extra > 0 ? ` · ${overall.extra} more with progress and no target` : ""}
+              {filtered ? " · in this view" : ""}
+            </p>
+          </div>
+          <dl className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <div>
+              <dt className="text-xs text-muted-foreground">Target</dt>
+              <dd className="font-medium tabular-nums">EGP {formatEgp(sums.targetEgp)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">Achieved so far</dt>
+              <dd className="font-medium tabular-nums">
+                EGP {formatEgp(sums.achievedEgp)}
+                {sums.targetEgp > 0 ? (
+                  <span className="ml-1 text-xs font-normal text-muted-foreground">
+                    ({formatPercent(sums.achievedEgp / sums.targetEgp, 0)})
+                  </span>
+                ) : null}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">Difference</dt>
+              <dd className={cn("font-medium tabular-nums", tone(sums.diffEgp))}>
+                EGP {formatEgp(sums.diffEgp)}
+              </dd>
+            </div>
+            {!filtered && overall.requirement !== undefined ? (
+              <>
+                <div>
+                  <dt className="text-xs text-muted-foreground">Requirement</dt>
+                  <dd className="tabular-nums">EGP {formatEgp(overall.requirement)}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">Gap to the requirement</dt>
+                  <dd
+                    className={overall.gap > 0 ? "tabular-nums text-destructive" : "tabular-nums"}
+                  >
+                    EGP {formatEgp(overall.gap)}
+                  </dd>
+                </div>
+              </>
+            ) : null}
+          </dl>
+        </div>
+      ) : null}
 
       <div className="grid gap-3 md:grid-cols-2">
         {totals.map((t) => (
