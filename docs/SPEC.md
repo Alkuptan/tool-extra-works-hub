@@ -1593,7 +1593,9 @@ Matching rules:
        all, as in a spreadsheet: several values at once, or all but some. The
        cases with nothing in the column are a value of their own. The address
        carries the choice (`a|b` only these, `!a|b` all but these); an address
-       saved before, with one value, opens as before.
+       saved before, with one value, opens as before. The same lists stand on
+       Targets and Contractor targets (PM, Contractor) and on Due actions (PM,
+       counted in the database: `pick_allows`, 0087) (plan 090).
      - **Latest note**: the first line of the case's notes. Clicking it shows
        all the notes and, for the admin and for a PM on a case they hold
        (not legacy), a box to add one: it goes on top as

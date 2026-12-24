@@ -1,3 +1,4 @@
+import { pickAllows, readPick } from "@/lib/picks";
 import Link from "@/components/link";
 import { requireRolePage } from "@/lib/supabase/dal";
 import { PageHeader } from "@/components/shell/page-header";
@@ -93,15 +94,16 @@ export default async function ContractorTargetsPage({
   // Agreements with nothing to add this month are left out unless asked for.
   // The PM / contractor filter narrows everything below it.
   const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
-  const pm = first(raw.pm) ?? "";
-  const contractorFilter = first(raw.contractor) ?? "";
+  // tick lists (plan 090): several PMs / contractors, or all but some
+  const pm = readPick(first(raw.pm));
+  const contractorFilter = readPick(first(raw.contractor));
   const pmOptions = [...new Set(allRows.flatMap((r) => splitNames(r.pm_names)))].sort();
   const contractorOptions = [
     ...new Set(allRows.map((r) => r.contractor).filter((c): c is string => Boolean(c))),
   ].sort();
   const inView = allRows
-    .filter((r) => !pm || splitNames(r.pm_names).includes(pm))
-    .filter((r) => !contractorFilter || r.contractor === contractorFilter);
+    .filter((r) => pickAllows(pm, splitNames(r.pm_names)))
+    .filter((r) => pickAllows(contractorFilter, r.contractor ? [r.contractor] : []));
   const rows = showAll
     ? inView
     : inView.filter(
@@ -111,8 +113,10 @@ export default async function ContractorTargetsPage({
   /** A link to this page that keeps the month and the filters. */
   const pageHref = (extra: Record<string, string> = {}) => {
     const params = new URLSearchParams({ month: month.slice(0, 7) });
-    if (pm) params.set("pm", pm);
-    if (contractorFilter) params.set("contractor", contractorFilter);
+    for (const key of ["pm", "contractor"] as const) {
+      const text = first(raw[key]);
+      if (text) params.set(key, text);
+    }
     for (const [key, value] of Object.entries(extra)) params.set(key, value);
     return `/contractor-targets?${params}`;
   };
@@ -201,8 +205,8 @@ export default async function ContractorTargetsPage({
           <TargetFilters
             path="/contractor-targets"
             month={month}
-            pm={pm}
-            contractor={contractorFilter}
+            noPm={allRows.some((r) => splitNames(r.pm_names).length === 0)}
+            noContractor={allRows.some((r) => !r.contractor)}
             pms={pmOptions}
             contractors={contractorOptions}
           />

@@ -147,6 +147,25 @@ select pg_temp.ok((select d ->> 'active' = 'no_pm' and jsonb_array_length(d -> '
                    from public.due_actions(false, null, null, 'DA Other') d),
   'one PM chosen, no box asked for: the box that opens does not depend on the PM');
 
+-- several PMs ticked, or all but some (0087, plan 090)
+select pg_temp.ok((select (d ->> 'open')::int = 2 and (d -> 'counts' ->> 'no_pm')::int = 1
+                     and (d -> 'counts' ->> 'request_waiting')::int = 1
+                   from public.due_actions(false, null, null, 'DA Other|none') d),
+  'a PM and the cases with no PM ticked: those cases only');
+select pg_temp.ok((select (d ->> 'open')::int = 15 and (d -> 'counts' ->> 'request_waiting')::int = 0
+                     and (d -> 'counts' ->> 'no_pm')::int = 1
+                   from public.due_actions(false, null, null, '!DA Other') d),
+  'all but one PM: that PM''s cases left out, the cases with no PM kept');
+select pg_temp.ok((select (d ->> 'open')::int = 14 and (d -> 'counts' ->> 'no_pm')::int = 0
+                     and d -> 'pm_names' = '["DA Other","DA PM"]'::jsonb
+                   from public.due_actions(false, null, null, '!DA Other|none') d),
+  'all but one PM and the cases with no PM; the PM names all kept');
+select pg_temp.ok(public.pick_allows(null, 'x') and public.pick_allows('', null)
+                    and public.pick_allows('none', '') and not public.pick_allows('none', 'x')
+                    and public.pick_allows('!a|b', 'c') and not public.pick_allows('!a|b', 'b')
+                    and public.pick_allows('!a', null) and not public.pick_allows('!none', null),
+  'pick_allows: no pick passes everything; none is the empty value');
+
 -- a PM reads their own cases only
 select pg_temp.act_as('8b111111-0000-4000-8000-000000000002');
 select pg_temp.ok((select (d ->> 'open')::int = 14 and coalesce((d -> 'counts' ->> 'no_pm')::int, 0) = 0

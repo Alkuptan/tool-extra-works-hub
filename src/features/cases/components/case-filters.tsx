@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/native-select";
 import { OPEN_STATUSES, SCHEDULE_INDEX_LABELS, STATUS_LABELS } from "../labels";
-import { PICK_NONE } from "../picks";
+import { PICK_NONE } from "@/lib/picks";
 import { LIST_STATUSES } from "../schema";
-import { PickFilter } from "./pick-filter";
+import { PickFilter } from "@/components/pick-filter";
 
 // Stream, status and schedule are also buttons on the page itself (one click,
 // one value); the tick lists here take several values, or all but some (plan

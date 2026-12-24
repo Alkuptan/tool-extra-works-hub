@@ -1,3 +1,4 @@
+import { pickAllows, readPick } from "@/lib/picks";
 import { requireRolePage } from "@/lib/supabase/dal";
 import { myPmScope } from "@/features/teams/queries";
 import { PageHeader } from "@/components/shell/page-header";
@@ -107,8 +108,9 @@ export default async function TargetsPage({
 
   // The filters are on top: the cards and the table both follow them.
   const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
-  const pm = first(raw.pm) ?? "";
-  const contractor = first(raw.contractor) ?? "";
+  // tick lists (plan 090): several PMs / contractors, or all but some
+  const pm = readPick(first(raw.pm));
+  const contractor = readPick(first(raw.contractor));
   const streamParam = first(raw.stream) ?? "";
   const stream = STREAMS.find((value) => value === streamParam) ?? "";
   const pmOptions = [...new Set(everyRow.flatMap((t) => splitNames(t.pm_names)))].sort();
@@ -118,8 +120,8 @@ export default async function TargetsPage({
   const filtered = Boolean(pm || contractor);
   const shown = everyRow
     .filter((t) => !stream || t.stream === stream)
-    .filter((t) => !pm || splitNames(t.pm_names).includes(pm))
-    .filter((t) => !contractor || t.contractor === contractor)
+    .filter((t) => pickAllows(pm, splitNames(t.pm_names)))
+    .filter((t) => pickAllows(contractor, t.contractor ? [t.contractor] : []))
     .map((t) => ({ t, figures: pmTargetFigures(t), value: Number(t.amount_before_vat_egp ?? 0) }));
   const sums = totalFigures(shown);
   // The contractors' targets on the same cases, beside the PM's.
@@ -228,9 +230,9 @@ export default async function TargetsPage({
       <TargetFilters
         path="/targets"
         month={month}
-        pm={pm}
-        contractor={contractor}
         stream={stream}
+        noPm={everyRow.some((t) => splitNames(t.pm_names).length === 0)}
+        noContractor={everyRow.some((t) => !t.contractor)}
         pms={pmOptions}
         hidePm={pmView && !leads}
         contractors={contractorOptions}

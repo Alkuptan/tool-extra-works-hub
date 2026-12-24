@@ -1,6 +1,7 @@
 /**
- * A filter of the cases list that takes several values, as a spreadsheet's
- * tick list does (plan 088). The address carries it as text:
+ * A filter that takes several values, as a spreadsheet's tick list does
+ * (plan 088 on the cases list; Targets and Due actions since plan 090). The
+ * address carries it as text:
  *   `a|b`   only these,
  *   `!a|b`  everything except these,
  * and `none` stands for the cases with nothing in that column. Pure: the
@@ -52,4 +53,16 @@ export function tickedOf(
 /** One value on its own, the way a button of the page sets it. */
 export function isOnly(text: string | undefined, value: string): boolean {
   return text === value;
+}
+
+/**
+ * Whether a line passes a pick, by the values it carries in that column (a
+ * case can have two PMs); a line with none carries `none`. "Only these": one
+ * of its values is ticked. "All but these": none of its values is left out.
+ */
+export function pickAllows(pick: Picked | null, values: string[]): boolean {
+  if (!pick) return true;
+  const carried = values.length > 0 ? values : [PICK_NONE];
+  const hit = carried.some((value) => pick.values.includes(value));
+  return pick.not ? !hit : hit;
 }
