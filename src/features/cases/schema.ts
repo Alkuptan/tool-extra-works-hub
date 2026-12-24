@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readPick } from "./picks";
 import { SCHEDULE_INDEX_LABELS, STATUS_ORDER } from "./labels";
 
 /** Every column All cases can show (kept in step with columns.ts by a unit test). */
@@ -307,32 +308,48 @@ export const LIST_STATUSES = [
   "void",
 ] as const;
 
+/**
+ * A filter that takes several values (`picks.ts`): the text is kept as the
+ * address carries it, and refused whole when one of its values is not known.
+ */
+const pickOf = (value: z.ZodType) =>
+  z
+    .string()
+    .trim()
+    .max(6000)
+    .refine((text) => {
+      const pick = readPick(text);
+      return pick !== null && pick.values.every((one) => value.safeParse(one).success);
+    })
+    .optional();
+
 /** URL filters of the All cases list. Unknown values are dropped, never trusted. */
 export const caseFiltersSchema = z.object({
   q: z.string().trim().max(100).optional(),
   stream: z.enum(["after_delivery", "before_delivery"]).optional(),
   // "open" = everything still running (unassigned, not started, in progress, hold)
-  status: z.enum([...LIST_STATUSES, "open"]).optional(),
-  // a PM, or "none" for the cases nobody holds
-  pm: z.union([z.guid(), z.literal("none")]).optional(),
+  // several at once, or all but some (plan 088)
+  status: pickOf(z.enum([...LIST_STATUSES, "open"])),
+  // PMs, with "none" for the cases nobody holds
+  pm: pickOf(z.union([z.guid(), z.literal("none")])),
   // invoice date range, inclusive
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
   // "late" = behind schedule or delayed, together: no button since plan 049,
   // kept so an address saved before still opens
-  sched: z.enum([...SCHEDULE_INDEXES, "late"]).optional(),
-  // the case's main contractor, by name
-  contractor: z.string().trim().min(1).max(200).optional(),
+  sched: pickOf(z.enum([...SCHEDULE_INDEXES, "late"])),
+  // the case's main contractor, by name; "none" = no contractor
+  contractor: pickOf(z.string().min(1).max(200)),
   // the case's zone (the project), capitals not minded; "none" = no zone
   // (plan 066). Letters, digits, spaces and plain marks only: it goes into a
   // pattern match
-  zone: z
-    .string()
-    .trim()
-    .min(1)
-    .max(100)
-    .regex(/^[\p{L}\p{N} .&'/+-]+$/u)
-    .optional(),
+  zone: pickOf(
+    z
+      .string()
+      .min(1)
+      .max(100)
+      .regex(/^[\p{L}\p{N} .&'/+-]+$/u),
+  ),
   // legacy cases: shown with the rest (default), left out, or on their own
   legacy: z.enum(["hide", "only"]).optional(),
   sort: z.enum(SORT_KEYS).optional(),

@@ -1,4 +1,5 @@
 import "server-only";
+import { PICK_NONE, readPick, type Picked } from "./picks";
 import { createClient } from "@/lib/supabase/server";
 import { log } from "@/lib/log";
 import type { Tables } from "@/lib/supabase/database.types";
@@ -111,7 +112,34 @@ type Filterable = {
   in: (column: string, values: readonly string[]) => Filterable;
   ilike: (column: string, pattern: string) => Filterable;
   is: (column: string, value: null) => Filterable;
+  not: (column: string, operator: string, value: string) => Filterable;
 };
+
+/** A value inside one of the API's conditions: quoted, so a comma or a dot in a name is safe. */
+const quoted = (value: string) => `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+
+/**
+ * A tick list on a text column as one condition (plan 088): only these, or
+ * all but these; `none` is the cases with nothing in the column. "All but"
+ * keeps the empty ones unless `none` is among those left out.
+ */
+function pickCondition(column: string, pick: Picked, op: "eq" | "ilike"): string | null {
+  const named = pick.values.filter((value) => value !== PICK_NONE);
+  const none = named.length < pick.values.length;
+  if (!pick.not) {
+    const parts = named.map((value) => `${column}.${op}.${quoted(value)}`);
+    if (none) parts.push(`${column}.is.null`);
+    return parts.join(",");
+  }
+  const parts = named.map((value) => `${column}.not.${op}.${quoted(value)}`);
+  if (none) return `and(${[...parts, `${column}.not.is.null`].join(",")})`;
+  return parts.length === 0 ? null : `${column}.is.null,and(${parts.join(",")})`;
+}
+
+/** The values of a pick with its short names written out ("open", "late"). */
+function spelled(pick: Picked, short: string, long: readonly string[]): string[] {
+  return [...new Set(pick.values.flatMap((value) => (value === short ? [...long] : [value])))];
+}
 
 /** The filters that live on the case itself, applied to either source. */
 function plainFilters<Q>(query: Q, filters: CaseFilters): Q {
@@ -127,10 +155,14 @@ function plainFilters<Q>(query: Q, filters: CaseFilters): Q {
   }
   if (filters.stream) q = q.eq("stream", filters.stream);
   // a project: the case's zone, whatever its capitals (plan 066)
-  if (filters.zone === "none") q = q.is("zone", null);
-  else if (filters.zone) q = q.ilike("zone", filters.zone);
-  if (filters.status === "open") q = q.in("status", OPEN_STATUSES);
-  else if (filters.status) q = q.eq("status", filters.status);
+  const zone = readPick(filters.zone);
+  const zoneIs = zone ? pickCondition("zone", zone, "ilike") : null;
+  if (zoneIs) q = q.or(zoneIs);
+  const status = readPick(filters.status);
+  if (status) {
+    const statuses = spelled(status, "open", OPEN_STATUSES);
+    q = status.not ? q.not("status", "in", `(${statuses.join(",")})`) : q.in("status", statuses);
+  }
   if (filters.from) q = q.gte("invoice_date", filters.from);
   if (filters.to) q = q.lte("invoice_date", filters.to);
   if (filters.q) {
@@ -249,16 +281,39 @@ export async function listCases(
   // "No PM" is the cases to assign: the running ones nobody holds. Without
   // the status it listed every old finished case too, thousands of rows whose
   // schedule was worked out for nothing, and ran out of time (plan 049).
-  if (filters.pm === "none") query = query.is("pm_names", null).in("status", OPEN_STATUSES);
-  else if (filters.pm) query = query.contains("pm_ids", [filters.pm]);
+  // A tick list of PMs (plan 088): a case held by any of them; "all but" leaves
+  // out the cases any of them holds.
+  const pm = readPick(filters.pm);
+  if (pm) {
+    const ids = pm.values.filter((value) => value !== PICK_NONE);
+    const none = ids.length < pm.values.length;
+    const parts: string[] = [];
+    if (!pm.not) {
+      if (ids.length > 0) parts.push(`pm_ids.ov.{${ids.join(",")}}`);
+      if (none) parts.push(`and(pm_names.is.null,status.in.(${OPEN_STATUSES.join(",")}))`);
+      query = query.or(parts.join(","));
+    } else {
+      if (ids.length > 0) query = query.or(`pm_ids.is.null,pm_ids.not.ov.{${ids.join(",")}}`);
+      if (none) query = query.not("pm_names", "is", null);
+    }
+  }
   // The database then works out the schedule of the running cases only: the
   // same rows, in a third of the time (measured on the live data, plan 046).
-  if ((RUNNING_SCHEDULES as readonly string[]).includes(filters.sched ?? "")) {
-    query = query.in("status", [...RUNNING_STATUSES]);
+  const sched = readPick(filters.sched);
+  if (sched) {
+    const schedules = spelled(sched, "late", LATE_SCHEDULES);
+    if (sched.not) {
+      query = query.or(`schedule_status.is.null,schedule_status.not.in.(${schedules.join(",")})`);
+    } else {
+      if (sched.values.every((one) => (RUNNING_SCHEDULES as readonly string[]).includes(one))) {
+        query = query.in("status", [...RUNNING_STATUSES]);
+      }
+      query = query.in("schedule_status", schedules);
+    }
   }
-  if (filters.sched === "late") query = query.in("schedule_status", [...LATE_SCHEDULES]);
-  else if (filters.sched) query = query.eq("schedule_status", filters.sched);
-  if (filters.contractor) query = query.eq("contractor", filters.contractor);
+  const contractor = readPick(filters.contractor);
+  const contractorIs = contractor ? pickCondition("contractor", contractor, "eq") : null;
+  if (contractorIs) query = query.or(contractorIs);
 
   const { data, error, count } = await query;
   if (error) throw error;

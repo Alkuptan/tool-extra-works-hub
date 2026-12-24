@@ -105,10 +105,16 @@ test.describe("admin", () => {
     );
     await expect(page.getByLabel("Contractor")).toBeVisible();
     // the list is narrowed to a project (the zone), the address carries it
-    await page.getByLabel("Project", { exact: true }).selectOption("none");
-    await page.waitForURL(/zone=none/);
+    // by a tick list, as in a spreadsheet (plan 088): one project left out
+    await page.goto("/cases");
+    await page.getByRole("button", { name: "Project: all" }).click();
+    await page.locator("[data-pick] label", { hasText: "Demo Bay" }).click();
+    await page.locator("[data-pick]").getByRole("button", { name: "OK" }).click();
+    await page.waitForURL(/zone=(!|%21)Demo/);
+    await expect(page.getByRole("button", { name: "Project: all but 1" })).toBeVisible();
+    // an address saved before, with one value, still opens on it
     await page.goto("/cases?zone=demo%20bay");
-    await expect(page.getByLabel("Project", { exact: true })).toHaveValue("Demo Bay");
+    await expect(page.getByRole("button", { name: "Project: Demo Bay" })).toBeVisible();
     await expect(page.locator("tbody tr").first()).toBeVisible();
     // a note is added without opening the case, and shows as the latest
     await page.goto("/cases?status=in_progress");

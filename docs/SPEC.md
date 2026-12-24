@@ -1588,6 +1588,12 @@ Matching rules:
        the cases with no zone. Like every filter it also rules the cards, the
        totals, the bulk sheet and the **Export**: the Excel sheet holds the
        cases the filters give at the moment Export is pressed.
+     - **Tick lists** (plan 088): Status, Schedule, Project, Contractor and PM
+       are each a list of every value with a tick box, a search and Select
+       all, as in a spreadsheet: several values at once, or all but some. The
+       cases with nothing in the column are a value of their own. The address
+       carries the choice (`a|b` only these, `!a|b` all but these); an address
+       saved before, with one value, opens as before.
      - **Latest note**: the first line of the case's notes. Clicking it shows
        all the notes and, for the admin and for a PM on a case they hold
        (not legacy), a box to add one: it goes on top as

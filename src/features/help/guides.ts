@@ -298,6 +298,17 @@ export const GUIDES: Record<Guide["role"], Guide> = {
         ],
       },
       {
+        title: "Filter the cases like a spreadsheet",
+        where: { label: "All cases", href: "/cases" },
+        steps: [
+          "Status, Schedule, Project, Contractor and PM each open a list of every value with a tick box. Untick the ones you do not want, or press Select all to clear the ticks and tick only the few you want, then OK.",
+          "Type in the search box of a long list to find a value; Select all then ticks or unticks only what was found.",
+          "The box shows what is chosen: all, one name, 3 of 12, or all but 2. Clear in the list removes that filter; Clear every filter under the boxes removes them all.",
+          "(No project), (No contractor) and No PM are the cases with nothing there: untick them to leave those cases out, or tick only them to find the cases to complete.",
+          "The rows of buttons above still work for one click on one value. The filters also rule the totals, Edit in bulk and the Export.",
+        ],
+      },
+      {
         title: "Two quotations that are a sequence of works",
         where: { label: "All cases", href: "/cases" },
         steps: [
