@@ -362,3 +362,5 @@ Step 2: `listMonthTargets` reads `TARGET_COLUMNS`, not `*`: a new value shown on
 copies side by side when measuring a few ms (plan 086): one copy measured twice differs by 10 ms.
 Plan 087: a Marina statement's line value is the one with its tax where the file has that column (`withTax` in
 `parse.ts`): the review's invoice total must equal the total at the bottom of the contractor's file.
+Plan 089: `CasesGrowth`'s `key` is the filters and the sort only; a list drawn again longer drops its added rows in
+place. A `key` that changes with the rows puts the person back at the top of the list after every refresh.
