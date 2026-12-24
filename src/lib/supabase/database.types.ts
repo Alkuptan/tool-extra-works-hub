@@ -6189,6 +6189,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      pick_allows: {
+        Args: { p_pick: string; p_value: string };
+        Returns: boolean;
+      };
       pm_holds_unit: { Args: { p_unit_id: string }; Returns: boolean };
       pm_reads_unit: { Args: { p_unit_id: string }; Returns: boolean };
       pm_set_hold: {

@@ -1,41 +1,62 @@
+"use client";
+
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "@/components/link";
 import { NativeSelect } from "@/components/native-select";
+import { PickFilter } from "@/components/pick-filter";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { PICK_NONE } from "@/lib/picks";
 
 /**
- * "Show the targets of one PM and / or one contractor." A plain form: the
- * choice goes in the address bar, so a filtered view can be bookmarked or sent.
+ * The targets of some PMs and / or some contractors: tick lists, as on the
+ * cases list (plan 090), several at once or all but some. The choice goes in
+ * the address, so a filtered view can be bookmarked or sent.
  */
 export function TargetFilters({
   path,
   month,
-  pm,
-  contractor,
   pms,
   contractors,
   hidePm = false,
   stream,
+  noPm = false,
+  noContractor = false,
 }: {
   /** "/targets" or "/contractor-targets". */
   path: string;
   month: string;
-  pm: string;
-  contractor: string;
   pms: string[];
   contractors: string[];
   /** A PM's own list has nobody else to choose. */
   hidePm?: boolean;
   /** Given on the PM targets page: "", "after_delivery" or "before_delivery". */
   stream?: string;
+  /** Some lines have no PM / no contractor: they are a choice of their own. */
+  noPm?: boolean;
+  noContractor?: boolean;
 }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const filtered = Boolean(stream) || searchParams.has("pm") || searchParams.has("contractor");
+
+  function setStream(value: string) {
+    const params = new URLSearchParams(searchParams);
+    if (value) params.set("stream", value);
+    else params.delete("stream");
+    router.replace(`${pathname}?${params.toString()}`);
+  }
+
   return (
-    <form method="get" action={path} className="flex flex-wrap items-end gap-3">
-      <input type="hidden" name="month" value={month.slice(0, 7)} />
+    <div className="flex flex-wrap items-end gap-3">
       {stream === undefined ? null : (
-        <div className="flex w-48 flex-col gap-1">
-          <Label htmlFor="filter-stream">Delivery</Label>
-          <NativeSelect id="filter-stream" name="stream" defaultValue={stream}>
+        <div className="w-48">
+          <NativeSelect
+            id="filter-stream"
+            aria-label="Delivery"
+            value={stream}
+            onChange={(event) => setStream(event.target.value)}
+          >
             <option value="">After and before</option>
             <option value="after_delivery">After Delivery</option>
             <option value="before_delivery">Before Delivery</option>
@@ -43,37 +64,32 @@ export function TargetFilters({
         </div>
       )}
       {hidePm ? null : (
-        <div className="flex w-56 flex-col gap-1">
-          <Label htmlFor="filter-pm">PM</Label>
-          <NativeSelect id="filter-pm" name="pm" defaultValue={pm}>
-            <option value="">Every PM</option>
-            {pms.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </NativeSelect>
+        <div className="w-56">
+          <PickFilter
+            name="pm"
+            label="PM"
+            options={[
+              ...(noPm ? [{ value: PICK_NONE, label: "(No PM)" }] : []),
+              ...pms.map((name) => ({ value: name, label: name })),
+            ]}
+          />
         </div>
       )}
-      <div className="flex w-64 flex-col gap-1">
-        <Label htmlFor="filter-contractor">Contractor</Label>
-        <NativeSelect id="filter-contractor" name="contractor" defaultValue={contractor}>
-          <option value="">Every contractor</option>
-          {contractors.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </NativeSelect>
+      <div className="w-64">
+        <PickFilter
+          name="contractor"
+          label="Contractor"
+          options={[
+            ...(noContractor ? [{ value: PICK_NONE, label: "(No contractor)" }] : []),
+            ...contractors.map((name) => ({ value: name, label: name })),
+          ]}
+        />
       </div>
-      <Button type="submit" variant="outline">
-        Show
-      </Button>
-      {pm || contractor || stream ? (
+      {filtered ? (
         <Button asChild variant="ghost">
           <Link href={`${path}?month=${month.slice(0, 7)}`}>Clear</Link>
         </Button>
       ) : null}
-    </form>
+    </div>
   );
 }

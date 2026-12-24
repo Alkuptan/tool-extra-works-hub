@@ -1,3 +1,5 @@
+import { PickFilter } from "@/components/pick-filter";
+import { PICK_NONE } from "@/lib/picks";
 import { myPmScope } from "@/features/teams/queries";
 import Link from "@/components/link";
 import { requireSessionPage } from "@/lib/supabase/dal";
@@ -141,6 +143,20 @@ export default async function AttentionPage({
 
         {weekly ? <WeeklyUpdate lines={weeklyLines(weekly, new Date())} /> : null}
 
+        {pmNames.length > 1 ? (
+          // several PMs at once, or all but some (plan 090); the buttons under
+          // it stay for one click on one PM
+          <div className="w-64">
+            <PickFilter
+              name="pm"
+              label="PM"
+              options={[
+                ...(isPm ? [] : [{ value: PICK_NONE, label: "(No PM)" }]),
+                ...pmNames.map((name) => ({ value: name, label: name })),
+              ]}
+            />
+          </div>
+        ) : null}
         {pmNames.length > 1 ? (
           <div className="slide-row flex flex-wrap gap-2" role="group" aria-label="Project manager">
             <Link

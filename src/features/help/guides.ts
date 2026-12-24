@@ -306,6 +306,7 @@ export const GUIDES: Record<Guide["role"], Guide> = {
           "The box shows what is chosen: all, one name, 3 of 12, or all but 2. Clear in the list removes that filter; Clear every filter under the boxes removes them all.",
           "(No project), (No contractor) and No PM are the cases with nothing there: untick them to leave those cases out, or tick only them to find the cases to complete.",
           "The rows of buttons above still work for one click on one value. The filters also rule the totals, Edit in bulk and the Export.",
+          "Targets, Contractor targets and Due actions have the same tick lists: PM and Contractor on the two targets screens, PM on Due actions. The cards, the totals and the Excel download follow them.",
         ],
       },
       {

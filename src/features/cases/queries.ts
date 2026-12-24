@@ -1,5 +1,5 @@
 import "server-only";
-import { PICK_NONE, readPick, type Picked } from "./picks";
+import { PICK_NONE, readPick, type Picked } from "@/lib/picks";
 import { createClient } from "@/lib/supabase/server";
 import { log } from "@/lib/log";
 import type { Tables } from "@/lib/supabase/database.types";

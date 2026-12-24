@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { readPick } from "./picks";
+import { readPick } from "@/lib/picks";
 import { SCHEDULE_INDEX_LABELS, STATUS_ORDER } from "./labels";
 
 /** Every column All cases can show (kept in step with columns.ts by a unit test). */

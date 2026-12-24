@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readPick, tickedOf, writePick } from "@/features/cases/picks";
+import { pickAllows, readPick, tickedOf, writePick } from "@/lib/picks";
 import { caseFiltersSchema } from "@/features/cases/schema";
 
 const all = ["none", "Golf", "Marina", "North Bay", "Tawila"];
@@ -26,6 +26,16 @@ describe("a tick list of the cases filters (plan 088)", () => {
     expect([
       ...tickedOf(all, readPick("golf"), (a, b) => a.toLowerCase() === b.toLowerCase()),
     ]).toEqual(["Golf"]);
+  });
+
+  it("a line passes by the values it carries: a case of two PMs, a line with none", () => {
+    expect(pickAllows(null, [])).toBe(true);
+    expect(pickAllows(readPick("Ali|Mona"), ["Mona", "Samir"])).toBe(true);
+    expect(pickAllows(readPick("Ali"), ["Mona"])).toBe(false);
+    expect(pickAllows(readPick("!Mona"), ["Mona", "Samir"])).toBe(false);
+    expect(pickAllows(readPick("!Mona"), [])).toBe(true);
+    expect(pickAllows(readPick("none"), [])).toBe(true);
+    expect(pickAllows(readPick("!none"), [])).toBe(false);
   });
 
   it("the filters take several values and refuse a value they do not know", () => {

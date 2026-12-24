@@ -692,3 +692,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-23 — plan 087: the invoice review reads a Marina quotation's value with its tax, so its total is the file's own.
 - 2026-12-24 — plan 088: the cases filters are tick lists (several values, or all but some) for status, schedule, project, contractor and PM.
 - 2026-12-24 — plan 089: the cases list stays where the person scrolled to when it is drawn again after a save.
+- 2026-12-24 — plan 090: tick lists for PM and Contractor on Targets and Contractor targets, and for PM on Due actions (0087).

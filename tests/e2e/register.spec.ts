@@ -476,12 +476,12 @@ test.describe("admin", () => {
         await expect(
           page.getByRole("button", { name: /Generate targets|Reset and recalculate/ }),
         ).toBeVisible();
-        await expect(page.getByLabel("PM", { exact: true })).toBeVisible();
-        await expect(page.getByLabel("Contractor", { exact: true })).toBeVisible();
+        // tick lists, as on the cases list (plan 090)
+        await expect(page.getByRole("button", { name: "PM: all" })).toBeVisible();
+        await expect(page.getByRole("button", { name: "Contractor: all" })).toBeVisible();
         await expect(page.locator("thead").first()).toContainText("Achieved EGP");
         // After / Before Delivery narrows the list and stays chosen
         await page.locator("#filter-stream").selectOption("before_delivery");
-        await page.getByRole("button", { name: "Show", exact: true }).click();
         await expect(page).toHaveURL(/stream=before_delivery/);
         await expect(page.locator("#filter-stream")).toHaveValue("before_delivery");
       } else {

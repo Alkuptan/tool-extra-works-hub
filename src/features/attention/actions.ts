@@ -1,5 +1,6 @@
 "use server";
 
+import { pickAllows, readPick } from "@/lib/picks";
 import { requireUser } from "@/lib/supabase/dal";
 import { ValidationError, fromError, toResult, type Result } from "@/lib/errors";
 import { listNewsletterStatus } from "@/features/newsletter-units/status";
@@ -20,10 +21,11 @@ export async function dueNewsletters(input: unknown): Promise<Result<DueNewslett
     if (!parsed.success) {
       throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
     }
-    const pm = parsed.data.pm ?? "";
+    const pm = readPick(parsed.data.pm);
     const due = await listNewsletterStatus("due");
     return toResult(
-      (pm ? due.filter((n) => n.pm === pm) : due)
+      due
+        .filter((n) => pickAllows(pm, n.pm ? [n.pm] : []))
         .sort((a, b) => (b.daysWaiting ?? 100000) - (a.daysWaiting ?? 100000))
         .map((n) => ({
           id: n.unitId,

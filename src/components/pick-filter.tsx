@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { readPick, tickedOf, writePick } from "../picks";
+import { readPick, tickedOf, writePick } from "@/lib/picks";
 
 export type PickOption = { value: string; label: string };
 
