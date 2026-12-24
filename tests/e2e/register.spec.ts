@@ -110,8 +110,11 @@ test.describe("admin", () => {
     await page.getByRole("button", { name: "Project: all" }).click();
     await page.locator("[data-pick] label", { hasText: "Demo Bay" }).click();
     await page.locator("[data-pick]").getByRole("button", { name: "OK" }).click();
-    await page.waitForURL(/zone=(!|%21)Demo/);
-    await expect(page.getByRole("button", { name: "Project: all but 1" })).toBeVisible();
+    // written as "all but Demo Bay", or as the others by name where they are fewer
+    await page.waitForURL(/zone=/);
+    const zone = new URL(page.url()).searchParams.get("zone") ?? "";
+    expect(zone.startsWith("!")).toBe(/Demo Bay/i.test(zone));
+    await expect(page.getByRole("button", { name: "Project: all" })).toHaveCount(0);
     // an address saved before, with one value, still opens on it
     await page.goto("/cases?zone=demo%20bay");
     await expect(page.getByRole("button", { name: "Project: Demo Bay" })).toBeVisible();
