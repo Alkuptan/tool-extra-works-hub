@@ -480,10 +480,13 @@ test.describe("admin", () => {
         await expect(page.getByRole("button", { name: "PM: all" })).toBeVisible();
         await expect(page.getByRole("button", { name: "Contractor: all" })).toBeVisible();
         await expect(page.locator("thead").first()).toContainText("Achieved EGP");
+        // After + Before together in one card, gone once one stream is chosen (plan 092)
+        await expect(page.locator("[data-overall]")).toContainText("Overall");
         // After / Before Delivery narrows the list and stays chosen
         await page.locator("#filter-stream").selectOption("before_delivery");
         await expect(page).toHaveURL(/stream=before_delivery/);
         await expect(page.locator("#filter-stream")).toHaveValue("before_delivery");
+        await expect(page.locator("[data-overall]")).toHaveCount(0);
       } else {
         await expect(page.locator("#filter-stream")).toHaveCount(0);
       }

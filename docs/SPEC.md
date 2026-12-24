@@ -601,7 +601,8 @@ PMs see their own cases' issued targets (% and EGP) on My cases, with their
 month total; never other PMs' targets, the requirement or the gap.
 
 **Review (plan 040).** The Targets page has the filters on top (delivery, PM,
-contractor); the two cards under them follow the filters and show, per stream,
+contractor); an Overall card (After + Before Delivery together: the list's
+totals row, plan 092) and the two cards under it follow the filters and show, per stream,
 the target, what was achieved so far and the difference. A case that gained
 progress in the month and has no target in it (added or assigned mid-month)
 is listed with "no target" and what it gained counts in the achieved figures,
