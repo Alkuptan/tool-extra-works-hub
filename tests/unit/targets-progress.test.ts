@@ -3,6 +3,7 @@ import {
   contractorSideByCase,
   contractorTargetFigures,
   pmTargetFigures,
+  hasPm,
   splitNames,
   totalFigures,
 } from "@/features/targets/progress";
@@ -110,6 +111,10 @@ describe("totals of the rows in view", () => {
   it("splits a list of PM names", () => {
     expect(splitNames("Nouran, Ahmed Ali ,")).toEqual(["Nouran", "Ahmed Ali"]);
     expect(splitNames(null)).toEqual([]);
+    // a case nobody holds counts toward no PM's targets (plan 091)
+    expect(hasPm({ pm_names: null })).toBe(false);
+    expect(hasPm({ pm_names: " " })).toBe(false);
+    expect(hasPm({ pm_names: "Nouran" })).toBe(true);
     expect(splitNames("Nouran / Ahmed Ali")).toEqual(["Nouran", "Ahmed Ali"]);
   });
 });

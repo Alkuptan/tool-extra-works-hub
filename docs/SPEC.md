@@ -551,7 +551,10 @@ Excluded: Hold, VOID, Cancelled, Completed, Fees, historic cases.
    - **The RE team's Before Delivery cases** follow one rule whatever the
      scope: nothing until the case has progress, then what is left in equal
      monthly parts from this month to the unit's delivery date.
-   - **A case with no PM gets no target** (either stream).
+   - **A case with no PM gets no target** (either stream), and is not on a
+     project manager's or team leader's Targets: its progress counts toward
+     no PM's achieved figure (plan 091, DECISIONS 0091). The admin's Targets
+     lists it (PM filter: "(No PM)").
    - **External furniture is out of Targets** (the owner, 2026-12-09, plan
      049 step 4, migration 0053): a case whose scope is External furniture
      (the scope as the tool shows it: the scope of work, or the iGouna

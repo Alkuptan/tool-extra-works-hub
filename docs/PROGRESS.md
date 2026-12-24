@@ -693,3 +693,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-24 — plan 088: the cases filters are tick lists (several values, or all but some) for status, schedule, project, contractor and PM.
 - 2026-12-24 — plan 089: the cases list stays where the person scrolled to when it is drawn again after a save.
 - 2026-12-24 — plan 090: tick lists for PM and Contractor on Targets and Contractor targets, and for PM on Due actions (0087).
+- 2026-12-24 — plan 091: a case with no PM is not on a PM's / team leader's Targets and counts toward nobody's achieved (DECISIONS 0091).

@@ -1401,3 +1401,22 @@ is what a person does after an error page. Measured after: 58 ms.
 it: every screen is behind the sign-in); a redirect or "not found" decided by
 a page arrives as 200 and is finished by the browser, so do not rely on the
 status code of a screen under `(app)`. Sign-in screens are not touched.
+
+## 0091 — Progress on a case with no PM counts toward no PM's targets
+
+**What:** On Targets, a project manager (and a team leader) sees only the
+lines of cases that have a PM. An open case nobody holds in the team's zones
+stays readable to the team (0070, DECISIONS 0078: to pick it up) but is not
+listed on their Targets and its progress is not added to their achieved
+figure. The admin's Targets still lists these lines (PM filter "(No PM)") and
+counts them toward the requirement.
+
+**Why:** In December a team leader's screen showed the team 170,000 ahead
+while the same four PMs in the admin's view were 415,000 behind: two cases
+with no PM had 585,000 of progress and no target (no PM = no target), which
+only added to "achieved". Checked signed in as the leader: every other line
+was identical in the two views.
+
+**Forecloses:** Nothing. The lines are left out on the Targets page
+(`hasPm`), not in the read rules: the cases list and the case page are
+unchanged.
