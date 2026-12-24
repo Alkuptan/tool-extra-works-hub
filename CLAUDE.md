@@ -369,3 +369,5 @@ Plan 089: `CasesGrowth`'s `key` is the filters and the sort only; a list drawn a
 place. A `key` that changes with the rows puts the person back at the top of the list after every refresh.
 Plan 090 (0087): the same tick lists on Targets / Contractor targets (`TargetFilters`, lines filtered with
 `pickAllows`) and on Due actions, where the database takes the pick (`pick_allows` in `due_actions`).
+Plan 091 (DECISIONS 0091): a PM's / team leader's Targets leaves out the lines of cases with no PM (`hasPm`, on the
+page, not in the read rules); the admin keeps them.

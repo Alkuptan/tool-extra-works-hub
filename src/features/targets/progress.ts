@@ -112,6 +112,11 @@ export function totalFigures(rows: { figures: ProgressFigures; value: number }[]
   };
 }
 
+/** Whether a targets line belongs to somebody: a case with no PM counts toward no PM's figures. */
+export function hasPm(row: { pm_names: string | null | undefined }): boolean {
+  return splitNames(row.pm_names).length > 0;
+}
+
 /** The separate names in a list of PMs: "A, B" or "A / B" (a shared case). */
 export function splitNames(names: string | null | undefined): string[] {
   return (names ?? "")

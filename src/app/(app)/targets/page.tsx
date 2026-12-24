@@ -21,6 +21,7 @@ import {
   contractorSideByCase,
   contractorTargetFigures,
   pmTargetFigures,
+  hasPm,
   splitNames,
   totalFigures,
 } from "@/features/targets/progress";
@@ -104,7 +105,10 @@ export default async function TargetsPage({
   // An issued month is corrected until it ends; after that it is history.
   const locked = issued && month < currentMonthInCairo();
   const extraIds = new Set(extras.map((e) => e.case_id));
-  const everyRow = [...targets, ...extras];
+  // A project manager's (or team leader's) targets are the cases that have a
+  // PM: an open case nobody holds in the team's zones is theirs to read and
+  // pick up, but its progress is nobody's achievement (plan 091).
+  const everyRow = [...targets, ...extras].filter((t) => !pmView || hasPm(t));
 
   // The filters are on top: the cards and the table both follow them.
   const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
