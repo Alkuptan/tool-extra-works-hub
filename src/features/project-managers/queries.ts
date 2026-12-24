@@ -58,10 +58,13 @@ export async function listPmsWithOpenCases(keep?: string): Promise<{ id: string;
 /** The PMs who hold an open case (and the one chosen in the filter). Shared with the cases list's frame. */
 export function withOpenCases(
   rows: { id: string | null; name: string | null; open_cases: number | null }[],
+  // the PMs named in the filter (one id, or the filter's text with several)
   keep?: string,
 ): { id: string; name: string }[] {
   return rows
-    .filter((pm) => (pm.open_cases ?? 0) > 0 || (keep !== undefined && pm.id === keep))
+    .filter(
+      (pm) => (pm.open_cases ?? 0) > 0 || (keep !== undefined && pm.id && keep.includes(pm.id)),
+    )
     .map((pm) => ({ id: pm.id as string, name: pm.name as string }));
 }
 

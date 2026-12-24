@@ -134,7 +134,7 @@ export default async function BulkEditPage({
           </Choice>
         ))}
       </div>
-      <CaseFilters pms={filterPms} contractors={contractors} withSchedule />
+      <CaseFilters pms={filterPms} contractors={contractors} />
       {/* A new page or filter starts a fresh sheet: unsaved typing does not carry over. */}
       <BulkGrid key={JSON.stringify(filters)} rows={gridRows} pms={pms} />
       <div className="flex items-center justify-between">

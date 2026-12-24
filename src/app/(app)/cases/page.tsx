@@ -365,7 +365,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
           </Choice>
         ))}
       </div>
-      <CaseFilters pms={pms} contractors={contractors} zones={zones} />
+      <CaseFilters pms={pms} contractors={contractors} zones={zones} opensOnOpen={isPm} />
       {/* the list is remembered as it is left: coming back from a case, or
           from the menu, opens it the same (plan 050) */}
       <RememberList name="cases" />

@@ -5,10 +5,14 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/native-select";
-import { SCHEDULE_INDEX_LABELS } from "../labels";
+import { OPEN_STATUSES, SCHEDULE_INDEX_LABELS, STATUS_LABELS } from "../labels";
+import { PICK_NONE } from "../picks";
+import { LIST_STATUSES } from "../schema";
+import { PickFilter } from "./pick-filter";
 
-// Stream, status and schedule are buttons on the page itself; finance system,
-// category and record class are not offered (the list is works cases,
+// Stream, status and schedule are also buttons on the page itself (one click,
+// one value); the tick lists here take several values, or all but some (plan
+// 088). Finance system, category and record class are not offered (the list is works cases,
 // historic left out).
 
 /**
@@ -20,26 +24,26 @@ export function CaseFilters({
   pms,
   contractors,
   zones = [],
-  withSchedule = false,
+  opensOnOpen = false,
 }: {
   pms: { id: string; name: string }[];
   contractors: string[];
   /** The projects (zones) of the cases the person may read. */
   zones?: string[];
-  /** The schedule as a list here, where the page has no schedule buttons. */
-  withSchedule?: boolean;
+  /** A project manager's list: no status in the address means the open cases. */
+  opensOnOpen?: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [text, setText] = useState(searchParams.get("q") ?? "");
-  const zone = searchParams.get("zone") ?? "";
 
   function set(key: string, value: string) {
     const params = new URLSearchParams(searchParams);
     if (value) params.set(key, value);
     else params.delete(key);
     params.delete("page");
+    params.delete("show");
     router.replace(`${pathname}?${params.toString()}`);
   }
 
@@ -62,62 +66,51 @@ export function CaseFilters({
           Search
         </Button>
       </form>
-      <div className="grid grid-cols-2 items-end gap-2 md:grid-cols-6">
-        {withSchedule ? (
-          <NativeSelect
-            aria-label="Every schedule"
-            value={searchParams.get("sched") ?? ""}
-            onChange={(event) => set("sched", event.target.value)}
-          >
-            <option value="">Every schedule</option>
-            <option value="late">Behind or delayed</option>
-            {Object.entries(SCHEDULE_INDEX_LABELS).map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </NativeSelect>
-        ) : null}
+      <div className="grid grid-cols-2 items-end gap-2 md:grid-cols-4 xl:grid-cols-8">
+        <PickFilter
+          name="status"
+          label="Status"
+          options={LIST_STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] }))}
+          short={{ open: OPEN_STATUSES }}
+          whenAll={opensOnOpen ? "all" : ""}
+          whenNone={opensOnOpen ? "open" : undefined}
+        />
+        <PickFilter
+          name="sched"
+          label="Schedule"
+          options={Object.entries(SCHEDULE_INDEX_LABELS).map(([value, label]) => ({
+            value,
+            label,
+          }))}
+          short={{ late: ["behind", "delayed"] }}
+        />
         {zones.length > 0 ? (
-          <NativeSelect
-            aria-label="Project"
-            value={zones.find((z) => z.toLowerCase() === zone.toLowerCase()) ?? zone}
-            onChange={(event) => set("zone", event.target.value)}
-          >
-            <option value="">Every project</option>
-            <option value="none">No project</option>
-            {zones.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </NativeSelect>
+          <PickFilter
+            name="zone"
+            label="Project"
+            loose
+            options={[
+              { value: PICK_NONE, label: "(No project)" },
+              ...zones.map((name) => ({ value: name, label: name })),
+            ]}
+          />
         ) : null}
-        <NativeSelect
-          aria-label="Contractor"
-          value={searchParams.get("contractor") ?? ""}
-          onChange={(event) => set("contractor", event.target.value)}
-        >
-          <option value="">Every contractor</option>
-          {contractors.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </NativeSelect>
-        <NativeSelect
-          aria-label="Project manager"
-          value={searchParams.get("pm") ?? ""}
-          onChange={(event) => set("pm", event.target.value)}
-        >
-          <option value="">Every PM</option>
-          <option value="none">No PM (open cases)</option>
-          {pms.map((pm) => (
-            <option key={pm.id} value={pm.id}>
-              {pm.name}
-            </option>
-          ))}
-        </NativeSelect>
+        <PickFilter
+          name="contractor"
+          label="Contractor"
+          options={[
+            { value: PICK_NONE, label: "(No contractor)" },
+            ...contractors.map((name) => ({ value: name, label: name })),
+          ]}
+        />
+        <PickFilter
+          name="pm"
+          label="PM"
+          options={[
+            { value: PICK_NONE, label: "No PM (open cases)" },
+            ...pms.map((pm) => ({ value: pm.id, label: pm.name })),
+          ]}
+        />
         <NativeSelect
           aria-label="Legacy cases"
           value={searchParams.get("legacy") ?? ""}
