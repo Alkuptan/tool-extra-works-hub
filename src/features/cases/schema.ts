@@ -392,6 +392,12 @@ export const addCaseNoteSchema = z.object({
 /** The filters of an export: the list's own, as the address carries them. */
 export const exportCasesSchema = caseFiltersSchema.omit({ page: true });
 
+/** The cases one request of the export hands over; the browser asks until it has them all. */
+export const EXPORT_PART = 500;
+export const exportPartSchema = exportCasesSchema.extend({
+  offset: z.number().int().min(0).max(1_000_000).default(0),
+});
+
 export const PAGE_SIZE = 25;
 
 /**

@@ -9,7 +9,6 @@ import { toRuleError } from "@/lib/rule-error";
 import type { Enums } from "@/lib/supabase/database.types";
 import { COLUMNS_COOKIE, STANDARD_COLUMNS, columnsToKeep } from "./columns";
 import {
-  EXPORT_MOST,
   listCases,
   listCasesForExport,
   listMonthProgress,
@@ -23,7 +22,8 @@ import { currentMonthInCairo } from "@/features/targets/schema";
 import {
   addCaseNoteSchema,
   LIST_MOST,
-  exportCasesSchema,
+  EXPORT_PART,
+  exportPartSchema,
   moreCasesSchema,
   adminUpdateFieldSchema,
   assignCaseSchema,
@@ -138,15 +138,16 @@ export async function addCaseNote(input: unknown): Promise<Result<{ notes: strin
  */
 export async function exportCases(
   input: unknown,
-): Promise<Result<{ rows: CaseListRow[]; total: number; most: number }>> {
+): Promise<Result<{ rows: CaseListRow[]; total: number | null; size: number }>> {
   try {
     await requireUser();
-    const parsed = exportCasesSchema.safeParse(input);
+    const parsed = exportPartSchema.safeParse(input);
     if (!parsed.success) {
       throw new ValidationError(parsed.error.issues, parsed.error.issues[0]?.message);
     }
-    const { rows, total } = await listCasesForExport(parsed.data);
-    return toResult({ rows, total, most: EXPORT_MOST });
+    const { offset, ...filters } = parsed.data;
+    const { rows, total } = await listCasesForExport(filters, offset);
+    return toResult({ rows, total, size: EXPORT_PART });
   } catch (err) {
     return fromError(err);
   }
