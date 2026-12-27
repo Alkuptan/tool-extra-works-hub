@@ -1,5 +1,6 @@
 import "server-only";
 import { PICK_NONE, readPick, type Picked } from "@/lib/picks";
+import { EXPORT_PART } from "./schema";
 import { createClient } from "@/lib/supabase/server";
 import { log } from "@/lib/log";
 import type { Tables } from "@/lib/supabase/database.types";
@@ -320,26 +321,20 @@ export async function listCases(
   return { rows: (data ?? []) as unknown as CaseListRow[], total: count ?? 0 };
 }
 
-/** The most cases one export holds: each row's schedule is worked out on the way. */
-export const EXPORT_MOST = 2000;
-
 /**
- * Every case the filters give, for the export (not only the rows on screen),
- * up to EXPORT_MOST. Read in pages: the API returns 1,000 rows a request.
+ * One part of the export: the cases the filters give, from `offset` on, in the
+ * order of the list. The browser asks part after part until it has them all
+ * (plan 093): no ceiling on the export, and no single request that works out
+ * thousands of schedules on the free hosting plan. The total is counted with
+ * the first part only.
  */
 export async function listCasesForExport(
   filters: CaseFilters,
-): Promise<{ rows: CaseListRow[]; total: number }> {
-  const rows: CaseListRow[] = [];
-  let total = 0;
-  const source = await caseSource();
-  for (let page = 1; (page - 1) * 1000 < EXPORT_MOST; page += 1) {
-    const part = await listCases({ ...filters, page }, 1000, { source });
-    total = part.total;
-    rows.push(...part.rows);
-    if (part.rows.length < 1000) break;
-  }
-  return { rows: rows.slice(0, EXPORT_MOST), total };
+  offset: number,
+): Promise<{ rows: CaseListRow[]; total: number | null }> {
+  const first = offset === 0;
+  const part = await listCases(filters, EXPORT_PART, { offset, count: first });
+  return { rows: part.rows, total: first ? part.total : null };
 }
 
 /** The contractors named on agreements the caller may read, for the filter. */

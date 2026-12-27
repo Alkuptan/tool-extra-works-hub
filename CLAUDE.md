@@ -372,3 +372,5 @@ Plan 090 (0087): the same tick lists on Targets / Contractor targets (`TargetFil
 Plan 091 (DECISIONS 0091): a PM's / team leader's Targets leaves out the lines of cases with no PM (`hasPm`, on the
 page, not in the read rules); the admin keeps them.
 Plan 092: Targets has an Overall card (`overall`, `data-overall`) = the totals row (`sums`); hidden when a stream is chosen.
+Plan 093: the cases Export has no ceiling: the browser asks `exportCases` part after part (`EXPORT_PART`, `offset`).
+Do not read a whole long list in one request.

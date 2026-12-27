@@ -1606,7 +1606,8 @@ Matching rules:
        "[date · name] text" and is written to the change history.
      - **Current progress** box at the end of the row for the admin too (the
        PM has it already); the admin may lower it, with a reason.
-     - **Export**: every case the filters give (up to 2,000), as an Excel
+     - **Export**: every case the filters give, however many (read 500 at a
+       time, plan 093), as an Excel
        sheet with the columns the person ticks, among them Latest note and
        All notes. Margin and dry cost are never offered.
    - **Own view**: each person can show, hide and reorder columns (also
