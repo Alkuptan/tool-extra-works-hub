@@ -695,3 +695,4 @@ nothing was due at go-live (every case at 100% was already Completed).
 - 2026-12-24 — plan 090: tick lists for PM and Contractor on Targets and Contractor targets, and for PM on Due actions (0087).
 - 2026-12-24 — plan 091: a case with no PM is not on a PM's / team leader's Targets and counts toward nobody's achieved (DECISIONS 0091).
 - 2026-12-24 — plan 092: Targets has an Overall card (After + Before Delivery) above the two stream cards.
+- 2026-12-27 — plan 094 step 1: Actual finish is a choosable column of the cases list, an Export column and a card on the case page.

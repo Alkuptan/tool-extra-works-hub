@@ -422,6 +422,10 @@ export default async function CasePage({
         <EditableField big label="Max contractual" {...read}>
           {formatDate(c.max_contractual)}
         </EditableField>
+        {/* the day the works were finished: asked for on top, not only under Details (plan 094) */}
+        <EditableField big label="Actual finish" {...edit("actual_finish")}>
+          {formatDate(c.actual_finish)}
+        </EditableField>
         <EditableField
           big
           label="Durations (contractual / planned)"

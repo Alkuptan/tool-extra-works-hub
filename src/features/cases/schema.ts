@@ -17,6 +17,7 @@ export const COLUMN_KEYS = [
   "max_contractual",
   "note",
   "case_ref",
+  "actual_finish",
   "client",
   "zone",
   "schedule",
@@ -274,6 +275,7 @@ const SCHEDULE_INDEXES = Object.keys(SCHEDULE_INDEX_LABELS) as [string, ...strin
  */
 export const SORT_KEYS = [
   "invoice_date",
+  "actual_finish",
   "invoice_paid_on",
   "status",
   "schedule_status",

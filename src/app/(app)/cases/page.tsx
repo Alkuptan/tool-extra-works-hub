@@ -88,7 +88,7 @@ function currentWeekStart(): string {
  * the latest paid date (today, then yesterday: plan 073). The next clicks go
  * on as for any column: empty first, then the other way round.
  */
-const LARGEST_FIRST = new Set<SortKey>(["delayed_days", "invoice_paid_on"]);
+const LARGEST_FIRST = new Set<SortKey>(["delayed_days", "invoice_paid_on", "actual_finish"]);
 
 /** How many "emails to send" lines the page lists before pointing to Due actions. */
 const DUE_EMAILS_SHOWN = 10;

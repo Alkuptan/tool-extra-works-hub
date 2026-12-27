@@ -75,6 +75,7 @@ export const EXPORT_COLUMNS: ExportColumn[] = [
   },
   { key: "backlog", label: "Backlog (EGP)", width: 16, value: (c) => money(c.backlog_egp) },
   { key: "max_planned", label: "Max planned", width: 14, value: (c) => day(c.max_planned) },
+  { key: "actual_finish", label: "Actual finish", width: 14, value: (c) => day(c.actual_finish) },
   {
     key: "max_contractual",
     label: "Max contractual",
