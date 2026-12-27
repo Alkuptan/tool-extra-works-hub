@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { exportCases } from "../actions";
+import type { CaseListRow } from "../queries";
 import { EXPORT_COLUMNS, EXPORT_STANDARD, exportGrid, pickExportColumns } from "../export-columns";
 
 const REMEMBER = "cases_export_columns";
@@ -44,6 +45,8 @@ export function ExportCases({
   const [open, setOpen] = useState(false);
   const [keys, setKeys] = useState<string[]>(EXPORT_STANDARD);
   const [busy, setBusy] = useState(false);
+  // cases read so far, while a long export is being put together
+  const [done, setDone] = useState(0);
 
   function show(next: boolean) {
     if (next) setKeys(remembered());
@@ -57,19 +60,35 @@ export function ExportCases({
   async function download() {
     setBusy(true);
     try {
-      const result = await exportCases(filters);
-      if (!result.ok) {
-        toast.error(result.error);
-        return;
+      // part after part, in the order of the list, until every case is here
+      const rows: CaseListRow[] = [];
+      const seen = new Set<string>();
+      let expected = total;
+      for (let offset = 0, turn = 0; turn < 400; turn += 1) {
+        const result = await exportCases({ ...filters, offset });
+        if (!result.ok) {
+          toast.error(result.error);
+          return;
+        }
+        if (result.data.total !== null) expected = result.data.total;
+        for (const row of result.data.rows) {
+          // a case added while the export runs can shift the parts by one
+          if (row.id && seen.has(row.id)) continue;
+          if (row.id) seen.add(row.id);
+          rows.push(row);
+        }
+        offset += result.data.rows.length;
+        setDone(rows.length);
+        if (result.data.rows.length < result.data.size) break;
       }
       const columns = pickExportColumns(keys);
       const XLSX = await import("xlsx");
-      const sheet = XLSX.utils.aoa_to_sheet(exportGrid(result.data.rows, columns));
+      const sheet = XLSX.utils.aoa_to_sheet(exportGrid(rows, columns));
       sheet["!cols"] = columns.map((c) => ({ wch: c.width }));
       sheet["!autofilter"] = {
         ref: XLSX.utils.encode_range({
           s: { r: 0, c: 0 },
-          e: { r: result.data.rows.length, c: columns.length - 1 },
+          e: { r: rows.length, c: columns.length - 1 },
         }),
       };
       const book = XLSX.utils.book_new();
@@ -81,18 +100,19 @@ export function ExportCases({
       } catch {
         // the choice is simply not remembered
       }
-      if (result.data.total > result.data.rows.length) {
+      if (rows.length < expected) {
         toast.warning(
-          `Exported the first ${result.data.rows.length.toLocaleString("en-GB")} of ${result.data.total.toLocaleString("en-GB")} cases. Narrow the filters to get the rest.`,
+          `Exported ${rows.length.toLocaleString("en-GB")} of ${expected.toLocaleString("en-GB")} cases: the list changed while the export ran. Export again to get them all.`,
         );
       } else {
-        toast.success(`Exported ${result.data.rows.length.toLocaleString("en-GB")} cases.`);
+        toast.success(`Exported ${rows.length.toLocaleString("en-GB")} cases.`);
       }
       setOpen(false);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "The export could not be made.");
     } finally {
       setBusy(false);
+      setDone(0);
     }
   }
 
@@ -143,7 +163,11 @@ export function ExportCases({
               Cancel
             </Button>
             <Button onClick={download} disabled={busy || keys.length === 0}>
-              {busy ? "Preparing…" : "Download Excel"}
+              {busy
+                ? done > 0
+                  ? `Preparing… ${done.toLocaleString("en-GB")} of ${total.toLocaleString("en-GB")}`
+                  : "Preparing…"
+                : "Download Excel"}
             </Button>
           </DialogFooter>
         </DialogContent>
