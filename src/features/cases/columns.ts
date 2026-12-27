@@ -38,6 +38,7 @@ export const CASE_COLUMNS = [
   { key: "note", label: "Latest note", width: 300, sort: "notes" },
   // not in the standard view; a person can add them
   { key: "case_ref", label: "Case", width: 120, sort: "case_ref" },
+  { key: "actual_finish", label: "Actual finish", width: 132, sort: "actual_finish" },
   { key: "client", label: "Client", width: 180, sort: "client_name" },
   { key: "zone", label: "Zone", width: 140, sort: "zone" },
   { key: "schedule", label: "Schedule", width: 148, sort: "schedule_status" },

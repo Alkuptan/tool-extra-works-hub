@@ -40,7 +40,7 @@ const LIST_COLUMNS =
   "contractor, contractual_duration_days, duration_days, poc_current, poc_previous, poc_week_start, poc_entered_at, backlog_egp, pm_names, pm_ids, " +
   "value_changed_flag, hold_reason, action_required, contractual_index, project_index, delayed_days, " +
   "schedule_status, bd_status, " +
-  "max_planned, max_contractual, is_legacy, notes";
+  "max_planned, max_contractual, actual_finish, is_legacy, notes";
 export type CaseListRow = Pick<
   CaseOverview,
   | "id"
@@ -84,12 +84,14 @@ export type CaseListRow = Pick<
   | "delayed_days"
   | "max_planned"
   | "max_contractual"
+  | "actual_finish"
   | "notes"
 >;
 
 /** Sorts and filters that are plain case fields: the page can be picked from `cases` first. */
 const PLAIN_SORTS = new Set([
   "invoice_date",
+  "actual_finish",
   "invoice_paid_on",
   "status",
   // what the case itself holds: sorted without working any schedule out

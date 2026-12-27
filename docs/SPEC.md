@@ -1570,6 +1570,10 @@ Matching rules:
        with the same boxes to type in (progress, note, PM); Close large view
        or Esc brings the page back.
        The Targets list has the same button (plan 050).
+     - **Actual finish** (plan 094): the day the works were finished, as a
+       column each person can show (Columns), sortable (latest first on the
+       first click), in the Export, and as a card on top of the case page
+       (the admin clicks it to change it). Set by itself when 100% is saved.
      - **Contractual days** (plan 051): a column each person can show or
        hide from Columns (not in the standard view), sorted like the others
        and offered in the export. The admin types the days in the row and

@@ -50,6 +50,8 @@ export function caseCell(
     }
     case "max_contractual":
       return { text: formatDate(c.max_contractual) };
+    case "actual_finish":
+      return { text: formatDate(c.actual_finish) };
     case "case_ref":
       return { text: c.case_ref ?? "—" };
     case "client":

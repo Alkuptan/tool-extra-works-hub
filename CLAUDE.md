@@ -374,3 +374,4 @@ page, not in the read rules); the admin keeps them.
 Plan 092: Targets has an Overall card (`overall`, `data-overall`) = the totals row (`sums`); hidden when a stream is chosen.
 Plan 093: the cases Export has no ceiling: the browser asks `exportCases` part after part (`EXPORT_PART`, `offset`).
 Do not read a whole long list in one request.
+Plan 094: `actual_finish` is a choosable cases column / Export column / case page card (set by `record_poc` at 100%).
