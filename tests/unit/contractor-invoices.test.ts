@@ -6,7 +6,7 @@ import {
   approveAtPm,
   approvedOfKept,
   filesToKeep,
-  sameInvoiceTwice,
+  sameLineTwice,
   approvedFigures,
   summarize,
   whatIfTotals,
@@ -568,11 +568,35 @@ describe("keeping a month's approved invoice (plan 079)", () => {
     );
   });
 
-  it("refuses two invoices of the same contractor and system in a month", () => {
+  it("keeps two files of the same contractor and system as one invoice", () => {
+    const second = {
+      ...files[0],
+      name: "golf more.xlsx",
+      lines: [line("7", 0.1, 0.6), line("8", 1, 1)],
+    };
+    const two = [files[0], second];
+    expect(sameLineTwice(two)).toBeNull();
+    const rows = reviewRows(two, []);
+    const kept = filesToKeep(two, rows, { "1-0": 0.5 });
+    expect(kept).toHaveLength(1);
+    expect(kept[0].name).toBe("golf.xlsx + golf more.xlsx");
+    expect(kept[0].linesRead).toBe(5);
+    expect(kept[0].lines.map((l) => [l.serial, l.approved])).toEqual([
+      ["1", null],
+      ["3", null],
+      ["7", 0.5],
+    ]);
+    const alone = filesToKeep([second], reviewRows([second], []), { "0-0": 0.5 })[0];
+    const first = filesToKeep([files[0]], reviewRows([files[0]], []), {})[0];
+    expect(kept[0].invoiceApproved).toBeCloseTo(first.invoiceApproved + alone.invoiceApproved, 6);
+    expect(saveReviewSchema.safeParse({ month: "2026-11-01", files: kept }).success).toBe(true);
+    // opened again as one file, the approved total is found at its new place
+    expect(approvedOfKept(kept)).toEqual({ "0-2": 0.5 });
+  });
+
+  it("refuses a line that is in two files of the same contractor and system", () => {
     const two = [files[0], { ...files[0], name: "golf again.xlsx" }];
-    expect(sameInvoiceTwice(two)).toBe("golf.xlsx and golf again.xlsx");
-    expect(sameInvoiceTwice([files[0], { ...files[0], system: "OD" }])).toBeNull();
-    const kept = filesToKeep(two, reviewRows(two, []), {});
-    expect(saveReviewSchema.safeParse({ month: "2026-11-01", files: kept }).success).toBe(false);
+    expect(sameLineTwice(two)).toBe("1 is in golf.xlsx and in golf again.xlsx");
+    expect(sameLineTwice([files[0], { ...files[0], system: "OD" }])).toBeNull();
   });
 });

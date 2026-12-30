@@ -483,7 +483,7 @@ export function filesToKeep(
   rows: ReviewRow[],
   approved: Approved,
 ): KeptFile[] {
-  return files.map((file, fileIndex) => {
+  const each = files.map((file, fileIndex) => {
     const lines: KeptLine[] = [];
     file.lines.forEach((line, lineIndex) => {
       if (!worthListing(line)) return;
@@ -510,6 +510,25 @@ export function filesToKeep(
       revenuePm: totals.revenuePm,
     };
   });
+  // Two files of one contractor and system (two invoices sent in a month,
+  // with different cases) are kept as one: their lines after each other.
+  const kept = new Map<string, KeptFile>();
+  for (const file of each) {
+    const key = `${file.system}|${file.contractor}`;
+    const first = kept.get(key);
+    if (!first) {
+      kept.set(key, file);
+      continue;
+    }
+    first.name = `${first.name} + ${file.name}`.slice(0, 300);
+    first.linesRead += file.linesRead;
+    first.lines.push(...file.lines);
+    first.invoiceClaimed += file.invoiceClaimed;
+    first.invoiceApproved += file.invoiceApproved;
+    first.revenueApproved += file.revenueApproved;
+    first.revenuePm += file.revenuePm;
+  }
+  return [...kept.values()];
 }
 
 /** The approved totals of files opened from what was kept, keyed as `reviewRows` keys the lines. */
@@ -523,14 +542,24 @@ export function approvedOfKept(files: { lines: { approved: number | null }[] }[]
   return out;
 }
 
-/** Two files for the same contractor and system: a month keeps one of each. */
-export function sameInvoiceTwice(files: InvoiceFile[]): string | null {
+/**
+ * Two files of the same contractor and system are kept together, unless a
+ * line worth listing is in both: it would be counted twice. Names the line.
+ */
+export function sameLineTwice(files: InvoiceFile[]): string | null {
   const seen = new Map<string, string>();
   for (const file of files) {
-    const key = `${file.system}|${file.contractor}`;
-    const first = seen.get(key);
-    if (first) return `${first} and ${file.name}`;
-    seen.set(key, file.name);
+    const own = new Set<string>();
+    for (const line of file.lines) {
+      if (!worthListing(line)) continue;
+      const key = `${file.system}|${file.contractor}|${line.serial.trim().toLowerCase()}`;
+      const first = seen.get(key);
+      if (first && first !== file.name && !own.has(key)) {
+        return `${line.serial} is in ${first} and in ${file.name}`;
+      }
+      if (!first) seen.set(key, file.name);
+      own.add(key);
+    }
   }
   return null;
 }

@@ -375,3 +375,5 @@ Plan 092: Targets has an Overall card (`overall`, `data-overall`) = the totals r
 Plan 093: the cases Export has no ceiling: the browser asks `exportCases` part after part (`EXPORT_PART`, `offset`).
 Do not read a whole long list in one request.
 Plan 094: `actual_finish` is a choosable cases column / Export column / case page card (set by `record_poc` at 100%).
+Plan 095: two files of one contractor and system are kept as one invoice (`filesToKeep` joins them; `sameLineTwice`
+refuses a serial listed in both). The table stays one row per month + system + contractor.
