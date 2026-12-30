@@ -41,7 +41,10 @@ const savedFileSchema = z.object({
 });
 export type SavedFileInput = z.infer<typeof savedFileSchema>;
 
-/** A month's review to keep: one invoice per system and contractor. */
+/**
+ * A month's review to keep: one invoice per system and contractor (two files
+ * of one contractor arrive already joined, `filesToKeep`).
+ */
 export const saveReviewSchema = z.object({
   month: monthSchema,
   files: z
@@ -50,7 +53,7 @@ export const saveReviewSchema = z.object({
     .max(8)
     .refine(
       (files) => new Set(files.map((f) => `${f.system}|${f.contractor}`)).size === files.length,
-      "Two files are for the same contractor and system: a month keeps one of each. Remove one and review again.",
+      "Two invoices are for the same contractor and system. Review the files again and save.",
     ),
 });
 

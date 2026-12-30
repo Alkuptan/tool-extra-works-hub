@@ -34,7 +34,7 @@ import {
   approveAtPm,
   approvedOfKept,
   filesToKeep,
-  sameInvoiceTwice,
+  sameLineTwice,
   approvedFigures,
   approvedTotal,
   keysToAsk,
@@ -200,17 +200,19 @@ export function InvoiceReview({
   /** Keeps the month: a file at a time, so a long invoice stays a small request. */
   async function save() {
     if (!rows || asked.length === 0) return;
-    const twice = sameInvoiceTwice(asked);
+    const twice = sameLineTwice(asked);
     if (twice) {
       toast.error(
-        `${twice} are for the same contractor and system: a month keeps one of each. Remove one and review again.`,
+        `${twice}, for the same contractor and system: it would be counted twice. Remove one of the two files and review again.`,
       );
       return;
     }
     const has = new Set(
       saved.filter((row) => row.month === month).map((row) => `${row.system}|${row.contractor}`),
     );
-    const replaced = asked.filter((file) => has.has(`${file.system}|${file.contractor}`)).length;
+    const replaced = new Set(
+      asked.map((file) => `${file.system}|${file.contractor}`).filter((key) => has.has(key)),
+    ).size;
     if (
       replaced > 0 &&
       !window.confirm(

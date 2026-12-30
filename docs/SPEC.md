@@ -1360,6 +1360,10 @@ them, the total the admin approved on each, and the totals of that day
 (invoice claimed / approved, revenue on the approved and on the PM progress),
 with who saved and when. A month keeps one invoice per contractor (Golf,
 Marina) and system (GS, OD); saving again replaces it after a confirmation.
+Two files of the same contractor and system reviewed together (two invoices
+sent in a month, with different cases) are kept as one invoice, their lines
+after each other; a line worth listing that is in both files is refused by
+name, as it would be counted twice.
 **Saved months** on the same screen lists them; **Open** brings the lines and
 approved totals back without the files and sets them against the tool as it is
 now; the bin removes a month after a confirmation. Admin only (screen, action
